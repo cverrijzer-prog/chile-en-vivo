@@ -396,6 +396,8 @@ window.__cvMute = $silencio;
             "🏠 Mi casa (cámaras del NVR) · también con ▼" to { abrirCasa() },
             ((if (mundo) "🌍 Cámaras del mundo: ver lista (" else "🇨🇱 Cámaras Chile (") + camaras.size +
                 camaras.count { estaSinSenal(it) }.let { if (it > 0) " · 🔴 $it sin señal" else "" } + ")") to { elegirCamara() },
+            (if (rotacionActiva) "⏸ Dejar fija la cámara actual" else "▶ Rotar las cámaras (ahora está fija)") to
+                { fijarRotacion(!rotacionActiva, avisar = true) },
             "Cambiar de cámara cada: ${textoIntervalo(segundosRotacion)}" to { elegirIntervalo() },
             "Calidad del video: ${NOMBRES_CALIDAD[OPCIONES_CALIDAD.indexOf(calidad).coerceAtLeast(0)]}" to { elegirCalidad() },
             "Música: $nombreRadio" to { elegirRadio() },
@@ -433,7 +435,9 @@ window.__cvMute = $silencio;
             .setTitle(if (caidas > 0) "Cámaras · $caidas sin señal (en rojo, se saltan)" else "Cámaras")
             .setSingleChoiceItems(nombres, activo.cam.coerceAtLeast(0)) { d, cual ->
                 d.dismiss()
-                if (cual != activo.cam) mostrarCamara(cual)
+                fijarRotacion(false, avisar = false)
+                if (cual != activo.cam) mostrarCamara(cual) else actualizarRotulo()
+                mostrarAviso("⏸ Cámara fija. Para volver a rotar: OK → Rotar las cámaras")
             }
             .setNegativeButton("Cerrar", null)
             .setOnDismissListener { pantallaCompleta() }
@@ -642,16 +646,38 @@ window.__cvMute = $silencio;
         if (System.currentTimeMillis() > avisoHasta) mostrarEstado("Conectando…")
     }
 
+    /** true = las cámaras rotan solas; false = la cámara actual queda fija. */
+    private var rotacionActiva: Boolean
+        get() = prefs.getBoolean("rotar", true)
+        set(v) { prefs.edit().putBoolean("rotar", v).apply() }
+
+    private fun fijarRotacion(rotar: Boolean, avisar: Boolean) {
+        rotacionActiva = rotar
+        if (rotar) {
+            ultimoCambio = System.currentTimeMillis()
+            if (activo.listo) { programarRotacion(); precargar() }
+            if (avisar) mostrarAviso("▶ Las cámaras vuelven a rotar cada " + textoIntervalo(segundosRotacion))
+        } else {
+            handler.removeCallbacks(this.rotar)
+            cambioPendiente = false
+            reserva.detener()
+            if (avisar) mostrarAviso("⏸ Cámara fija. Las flechas ◀ ▶ siguen cambiando de cámara")
+        }
+        actualizarRotulo()
+    }
+
     private fun actualizarRotulo() {
         val cam = camaras.getOrNull(activo.cam) ?: return
         prefs.edit().putInt(claveUltima, activo.cam).apply()
         txtNombre.text = cam.nombre
-        txtRegion.text = cam.region
-        txtRegion.visibility = if (cam.region.isBlank()) View.GONE else View.VISIBLE
+        val fija = if (rotacionActiva) "" else "⏸ fija"
+        txtRegion.text = listOf(cam.region, fija).filter { it.isNotBlank() }.joinToString("  ·  ")
+        txtRegion.visibility = if (txtRegion.text.isBlank()) View.GONE else View.VISIBLE
     }
 
     private fun programarRotacion() {
         handler.removeCallbacks(rotar)
+        if (!rotacionActiva) return
         handler.postDelayed(rotar, segundosRotacion * 1000L)
     }
 
@@ -669,6 +695,7 @@ window.__cvMute = $silencio;
 
     /** Empieza a cargar, oculta y en silencio, la cámara que viene después de la visible. */
     private fun precargar(desde: Int = activo.cam) {
+        if (!rotacionActiva) { reserva.detener(); return } // cámara fija: no hace falta precargar
         if (camaras.size < 2 || desde < 0) return
         val sig = siguiente(desde)
         if (sig == activo.cam) { reserva.detener(); return } // dimos la vuelta completa
@@ -693,7 +720,7 @@ window.__cvMute = $silencio;
                 reserva.fallo("no respondió a tiempo")
             }
             val limite = segundosRotacion * 1000L + 2 * ESPERA_ARRANQUE_MS + 15_000
-            if (ahora - ultimoCambio > limite) {
+            if (rotacionActiva && ahora - ultimoCambio > limite) {
                 mostrarCamara(siguiente(activo.cam.coerceAtLeast(0)))
             }
         }
@@ -780,6 +807,15 @@ window.__cvMute = $silencio;
         if (slot === reserva) {
             // Falló la que se estaba precargando: probamos con la que sigue, sin tocar la pantalla.
             precargar(slot.cam)
+            return
+        }
+        if (!rotacionActiva) {
+            // Cámara fija: no se cambia por otra; se vuelve a intentar la misma en 30 segundos.
+            val idx = slot.cam
+            mostrarAviso("«${cam.nombre}» sin señal. Cámara fija: se reintenta en 30 s")
+            handler.postDelayed({
+                if (!rotacionActiva && !activo.listo && camaras.getOrNull(idx)?.nombre == cam.nombre) mostrarCamara(idx)
+            }, 30_000L)
             return
         }
         fallosSeguidos++
