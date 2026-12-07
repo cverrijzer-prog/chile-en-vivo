@@ -23,6 +23,9 @@ import android.webkit.WebViewClient
 import androidx.webkit.ScriptHandler
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -391,7 +394,8 @@ window.__cvMute = $silencio;
         val opciones = listOf<Pair<String, () -> Unit>>(
             (if (mundo) "🇨🇱 Volver a cámaras de Chile · también con ▲" else "🌍 Cámaras del mundo (${camarasMundo.size}) · también con ▲") to { cambiarModo() },
             "🏠 Mi casa (cámaras del NVR) · también con ▼" to { abrirCasa() },
-            (if (mundo) "🌍 Cámaras del mundo: ver lista (${camaras.size})" else "🇨🇱 Cámaras Chile (${camaras.size})") to { elegirCamara() },
+            ((if (mundo) "🌍 Cámaras del mundo: ver lista (" else "🇨🇱 Cámaras Chile (") + camaras.size +
+                camaras.count { estaSinSenal(it) }.let { if (it > 0) " · 🔴 $it sin señal" else "" } + ")") to { elegirCamara() },
             "Cambiar de cámara cada: ${textoIntervalo(segundosRotacion)}" to { elegirIntervalo() },
             "Calidad del video: ${NOMBRES_CALIDAD[OPCIONES_CALIDAD.indexOf(calidad).coerceAtLeast(0)]}" to { elegirCalidad() },
             "Música: $nombreRadio" to { elegirRadio() },
@@ -415,11 +419,18 @@ window.__cvMute = $silencio;
     /** Lista de todas las cámaras: al elegir una se muestra al tiro y la rotación sigue desde ahí. */
     private fun elegirCamara() {
         if (camaras.isEmpty()) { mostrarAviso("No hay cámaras en la lista"); return }
-        val nombres = camaras.map { c ->
-            if (c.region.isBlank()) c.nombre else c.nombre + "  ·  " + c.region
+        val rojo = Color.rgb(255, 95, 95)
+        val nombres: Array<CharSequence> = camaras.map { c ->
+            val texto = (if (c.region.isBlank()) c.nombre else c.nombre + "  ·  " + c.region)
+            if (estaSinSenal(c)) {
+                SpannableString("🔴 $texto  ·  sin señal").apply {
+                    setSpan(ForegroundColorSpan(rojo), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+            } else texto
         }.toTypedArray()
+        val caidas = camaras.count { estaSinSenal(it) }
         dialogo()
-            .setTitle("Cámaras")
+            .setTitle(if (caidas > 0) "Cámaras · $caidas sin señal (en rojo, se saltan)" else "Cámaras")
             .setSingleChoiceItems(nombres, activo.cam.coerceAtLeast(0)) { d, cual ->
                 d.dismiss()
                 if (cual != activo.cam) mostrarCamara(cual)
@@ -576,7 +587,28 @@ window.__cvMute = $silencio;
 
     // ---------------------------------------------------------------- reproducción
 
-    private fun siguiente(i: Int) = (i + 1) % camaras.size
+    /**
+     * Cámaras sin señal: nombre → cuándo falló. Se marcan en rojo en la lista y la rotación las salta
+     * durante un rato (REINTENTO_SIN_SENAL); después se vuelven a probar por si regresaron.
+     * También se cargan del informe diario de GitHub (lista/estado.json).
+     */
+    private val sinSenal = HashMap<String, Long>()
+    private val REINTENTO_SIN_SENAL = 30 * 60_000L
+
+    private fun estaSinSenal(c: Camara?): Boolean {
+        val t = c?.let { sinSenal[it.nombre] } ?: return false
+        return System.currentTimeMillis() - t < REINTENTO_SIN_SENAL
+    }
+
+    /** La siguiente cámara que no esté marcada sin señal (si todas lo están, simplemente la siguiente). */
+    private fun siguiente(i: Int): Int {
+        val n = camaras.size
+        for (paso in 1..n) {
+            val j = (i + paso) % n
+            if (!estaSinSenal(camaras[j])) return j
+        }
+        return (i + 1) % n
+    }
 
     private fun siguienteCamara() {
         if (camaras.isEmpty()) return
@@ -729,6 +761,7 @@ window.__cvMute = $silencio;
 
     private fun camaraLista(slot: Slot) {
         fallosSeguidos = 0
+        camaras.getOrNull(slot.cam)?.let { sinSenal.remove(it.nombre) }
         if (slot === activo) {
             ocultarFondo()
             animarRotulo()
@@ -742,6 +775,7 @@ window.__cvMute = $silencio;
 
     private fun camaraFallida(slot: Slot, motivo: String) {
         val cam = camaras.getOrNull(slot.cam) ?: return
+        sinSenal[cam.nombre] = System.currentTimeMillis()
         mostrarAviso("Se saltó «${cam.nombre}»: $motivo")
         if (slot === reserva) {
             // Falló la que se estaba precargando: probamos con la que sigue, sin tocar la pantalla.
@@ -1029,6 +1063,37 @@ window.__cvMute = $silencio;
     private fun actualizarListaRemota(avisar: Boolean = false) {
         descargarLista(BuildConfig.URL_LISTA, "lista_remota", esMundo = false, avisar = avisar && !mundo)
         descargarLista(BuildConfig.URL_MUNDO, "lista_mundo_remota", esMundo = true, avisar = avisar && mundo)
+        descargarInforme()
+    }
+
+    /** Lee el informe diario (lista/estado.json) y marca sin señal las cámaras que GitHub vio caídas. */
+    private fun descargarInforme() {
+        val url = BuildConfig.URL_LISTA.replace("camaras.json", "estado.json")
+        if (url.isBlank() || !url.endsWith("estado.json")) return
+        thread {
+            val caidas = runCatching {
+                val con = URL("$url?t=${System.currentTimeMillis()}").openConnection() as HttpURLConnection
+                con.connectTimeout = 8000
+                con.readTimeout = 8000
+                con.useCaches = false
+                val texto = try { con.inputStream.bufferedReader().use { it.readText() } } finally { con.disconnect() }
+                val raiz = org.json.JSONObject(texto)
+                val listas = raiz.optJSONObject("listas") ?: return@runCatching emptyList<String>()
+                val nombres = mutableListOf<String>()
+                for (clave in listas.keys()) {
+                    val arr = listas.optJSONArray(clave) ?: continue
+                    for (i in 0 until arr.length()) {
+                        val o = arr.optJSONObject(i) ?: continue
+                        if (o.optBoolean("caida", false)) nombres += o.optString("nombre")
+                    }
+                }
+                nombres
+            }.getOrDefault(emptyList())
+            handler.post {
+                val ahora = System.currentTimeMillis()
+                caidas.forEach { if (it.isNotBlank() && !sinSenal.containsKey(it)) sinSenal[it] = ahora }
+            }
+        }
     }
 
     private fun descargarLista(url: String, clave: String, esMundo: Boolean, avisar: Boolean) {
