@@ -869,7 +869,11 @@ window.__cvMute = $silencio;
             web.settings.domStorageEnabled = true
             web.settings.mediaPlaybackRequiresUserGesture = false
             web.addJavascriptInterface(Puente(this), "Android")
-            web.webChromeClient = WebChromeClient()
+            web.webChromeClient = object : WebChromeClient() {
+                // Sin esto, Android muestra un ícono de play/pausa en el centro mientras el video se prepara.
+                override fun getDefaultVideoPoster(): android.graphics.Bitmap =
+                    android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888)
+            }
             web.webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String) {
                     if (modoWeb && cam >= 0) {

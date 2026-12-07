@@ -60,7 +60,10 @@
         onReady: function (e) {
           if (cfg().mute) { e.target.mute(); } else { e.target.unMute(); e.target.setVolume(80); }
           if (cfg().calidad !== 'auto') { try { e.target.setPlaybackQuality(calidadYT()); } catch (x) {} }
-          e.target.playVideo();
+          // Solo si no partió sola (autoplay): una orden repetida hace que YouTube muestre su ícono de play/pausa.
+          setTimeout(function () {
+            try { var st = e.target.getPlayerState(); if (st !== 1 && st !== 3) e.target.playVideo(); } catch (x) {}
+          }, 1500);
         },
         onStateChange: function (e) { if (e.data === 1) { revisarContenido(); } else { report('onState', e.data); } },
         onError: function (e) { report('onError', e.data); }
