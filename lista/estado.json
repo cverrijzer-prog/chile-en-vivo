@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-08 07:54",
+ "fecha": "2026-12-08 09:00",
  "listas": {
   "chile": [
    {
@@ -774,5 +774,90 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "ErUOGtBXhgY",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "-nep4sIsewM",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "NAMxg1jlx6k",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Apoquindo/Tobalaba, Las Condes, Santigo, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "lD1nI8WFtp4",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Metro Tobalaba/Los Leones, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "vXKn4qUQFMA",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Luis Thayer Ojeda, Los Leones, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "Vfq9583ZvIY",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Metro Tobalaba/Los Leones, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "ZxCeWQ3Lcig",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "z-jYdOIKcTQ",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "EarthCam Live:  Times Square Crossroads (New York City, NY)"
+  },
+  {
+   "id": "Lr-u3vIZ3KE",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "EarthCam Live:  Times Square in 4K"
+  },
+  {
+   "id": "PGrq-2mju2s",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "EKG1UaTgMeE",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "UnCmYJeJ-VU",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Earthcam Live:  WAMO Cam (Washington, D.C.)"
+  },
+  {
+   "id": "OBgCrw-IyhE",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "EarthCam Live:  Seaside Heights, NJ - North View"
+  },
+  {
+   "id": "AdUw5RdyZxI",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "EarthCam:  Times Square in 4K"
+  }
+ ]
 }
