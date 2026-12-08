@@ -101,12 +101,48 @@ object Actualizador {
         }
     }
 
+    /** Instala con el instalador de paquetes de Android: pide «Instalar» a la primera. */
     fun instalar(actividad: Activity, apk: File) {
-        val uri = FileProvider.getUriForFile(actividad, actividad.packageName + ".archivos", apk)
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(uri, "application/vnd.android.package-archive")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            val instalador = actividad.packageManager.packageInstaller
+            val params = android.content.pm.PackageInstaller.SessionParams(
+                android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+            params.setAppPackageName(actividad.packageName)
+            val id = instalador.createSession(params)
+            instalador.openSession(id).use { sesion ->
+                sesion.openWrite("app.apk", 0, apk.length()).use { salida ->
+                    apk.inputStream().use { it.copyTo(salida) }
+                    sesion.fsync(salida)
+                }
+                var flags = android.app.PendingIntent.FLAG_UPDATE_CURRENT
+                if (android.os.Build.VERSION.SDK_INT >= 31) flags = flags or android.app.PendingIntent.FLAG_MUTABLE
+                val aviso = android.app.PendingIntent.getBroadcast(
+                    actividad, id, Intent(actividad, ResultadoInstalacion::class.java), flags)
+                sesion.commit(aviso.intentSender)
+            }
+        } catch (e: Exception) {
+            val uri = FileProvider.getUriForFile(actividad, actividad.packageName + ".archivos", apk)
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            actividad.startActivity(intent)
         }
-        actividad.startActivity(intent)
+    }
+}
+
+class ResultadoInstalacion : android.content.BroadcastReceiver() {
+    override fun onReceive(contexto: android.content.Context, intent: Intent) {
+        when (intent.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, android.content.pm.PackageInstaller.STATUS_FAILURE)) {
+            android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                @Suppress("DEPRECATION")
+                val confirmar = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
+                confirmar.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                contexto.startActivity(confirmar)
+            }
+            android.content.pm.PackageInstaller.STATUS_SUCCESS -> Unit
+            else -> android.widget.Toast.makeText(contexto, "No se pudo instalar: " +
+                (intent.getStringExtra(android.content.pm.PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "error"), android.widget.Toast.LENGTH_LONG).show()
+        }
     }
 }

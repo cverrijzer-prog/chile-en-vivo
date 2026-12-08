@@ -111,6 +111,7 @@ class MainActivity : Activity() {
         setContentView(raiz)
 
         libVLC = LibVLC(this, arrayListOf("--rtsp-tcp", "--no-stats", "--no-sub-autodetect-file"))
+        cargarRadios()
         handler.postDelayed(vigilante, 10_000)
         handler.postDelayed({ buscarActualizacion(manual = false) }, 8000)
     }
@@ -118,6 +119,7 @@ class MainActivity : Activity() {
     override fun onStart() {
         super.onStart()
         activo = true
+        iniciarRadio()
         if (configurado()) conectar() else handler.post { abrirAjustes() }
     }
 
@@ -126,6 +128,7 @@ class MainActivity : Activity() {
         generacion++
         cerrarCompleto(reanudarMosaico = false)
         visores.forEach { it.detener() }
+        detenerRadio()
         super.onStop()
     }
 
@@ -133,6 +136,7 @@ class MainActivity : Activity() {
         handler.removeCallbacksAndMessages(null)
         visores.forEach { it.detener() }
         completo?.detener()
+        detenerRadio()
         libVLC?.release()
         libVLC = null
         super.onDestroy()
@@ -318,7 +322,7 @@ class MainActivity : Activity() {
         capaCompleta = capa
         etiquetaCompleta = etiqueta
 
-        val visor = nuevoVisorCompleto(camara, silencio = false)
+        val visor = nuevoVisorCompleto(camara, silencio = musica())
         capa.addView(visor.marco, 0, FrameLayout.LayoutParams(MATCH, MATCH))
         completo = visor
         capa.requestFocus()
@@ -327,18 +331,22 @@ class MainActivity : Activity() {
         programarRotacion()
     }
 
+    /** Arriba a la izquierda: nombre y resolución real de la cámara, unos 5 segundos. */
     private fun mostrarEtiqueta(texto: String? = null) {
         val e = etiquetaCompleta ?: return
-        val modo = when {
-            !rotando -> ""
-            rotacionPausada -> "   ⏸ Rotación en pausa (OK sigue)"
-            else -> "   ▶ Rotando cada ${segundosRotacion()} s (OK pausa)"
-        }
-        e.text = texto ?: "${nombre(camaraCompleta)}$modo   ◀ ▶ cambiar · Atrás: mosaico"
+        e.text = texto ?: textoResolucion()
         e.visibility = View.VISIBLE
         e.bringToFront()
         handler.removeCallbacks(ocultarEtiqueta)
-        handler.postDelayed(ocultarEtiqueta, 4000)
+        handler.postDelayed(ocultarEtiqueta, 5000)
+    }
+
+    private fun textoResolucion(): String {
+        val t = completo?.pista()
+        if (t == null || t.width <= 0) return nombre(camaraCompleta)
+        val c = t.codec ?: ""
+        val codec = when { c.contains("265") || c.contains("HEVC") -> "H.265"; c.contains("264") -> "H.264"; else -> c }
+        return "${nombre(camaraCompleta)} · ${t.width}×${t.height}" + if (codec.isNotEmpty()) " · $codec" else ""
     }
 
     private val ocultarEtiqueta = Runnable { etiquetaCompleta?.visibility = View.GONE }
@@ -411,11 +419,12 @@ class MainActivity : Activity() {
         cargandoMostrar = false
         v.marco.alpha = 1f
         v.marco.bringToFront()
-        v.ponerSilencio(false)
+        v.ponerSilencio(musica())
         viejo?.let { it.detener(); capaCompleta?.removeView(it.marco) }
         completo = v
         camaraCompleta = v.camara
         mostrarEtiqueta()
+        handler.postDelayed({ if (completo === v) mostrarEtiqueta() }, 1200)
         programarRotacion()
         precargarSiguiente()
     }
@@ -470,8 +479,9 @@ class MainActivity : Activity() {
                         if (rotando) {
                             rotacionPausada = !rotacionPausada
                             programarRotacion()
-                        }
-                        mostrarEtiqueta(); return true
+                            mostrarEtiqueta(if (rotacionPausada) "⏸ Rotación en pausa" else "▶ Rotación reanudada")
+                        } else mostrarEtiqueta()
+                        return true
                     }
                     KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
                         mostrarEtiqueta(); return true
@@ -511,6 +521,16 @@ class MainActivity : Activity() {
             return e
         }
 
+        caja.addView(TextView(this).apply {
+            text = "🎵 Sonido: ${nombreRadioActual()}   (OK para cambiar)"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setPadding(dp(8), dp(14), dp(8), dp(14))
+            isFocusable = true
+            isClickable = true
+            background = GradientDrawable().apply { setColor(0x33FFFFFF); cornerRadius = dp(6).toFloat() }
+            setOnClickListener { v -> elegirRadio { (v as TextView).text = "🎵 Sonido: ${nombreRadioActual()}   (OK para cambiar)" } }
+        }, LinearLayout.LayoutParams(MATCH, WRAP))
+
         val texto = InputType.TYPE_CLASS_TEXT
         val eLocal = campo("IP del NVR en la casa (ej. 192.168.1.64)", prefs.getString("local", "") ?: "",
             texto or InputType.TYPE_TEXT_VARIATION_URI)
@@ -547,6 +567,87 @@ class MainActivity : Activity() {
             .setNegativeButton("Cancelar", null)
             .setNeutralButton("Buscar actualización (tienes v1.${Actualizador.versionActual})") { _, _ -> buscarActualizacion(manual = true) }
             .show()
+    }
+
+    // ---------------------------------------------------------------- música
+
+    /** Las mismas radios de Sr. Plex Chile en Vivo (se leen de su lista; si no hay internet, estas). */
+    private var radios: List<Pair<String, String>> = listOf(
+        "Radio Paradise · Mellow" to "https://stream.radioparadise.com/mellow-320",
+        "Radio Paradise · Main" to "https://stream.radioparadise.com/aac-320",
+        "Radio Paradise · Global" to "https://stream.radioparadise.com/global-320",
+        "SomaFM · Groove Salad" to "https://ice1.somafm.com/groovesalad-256-mp3"
+    )
+    private var radio: MediaPlayer? = null
+
+    /** "" = sonido de las cámaras; "-" = sin sonido; otra cosa = URL de la radio. */
+    private fun urlRadio() = prefs.getString("radio", "") ?: ""
+    private fun musica() = urlRadio().isNotEmpty()
+
+    private fun nombreRadioActual(): String = when (val u = urlRadio()) {
+        "" -> "sonido de las cámaras"
+        "-" -> "sin sonido"
+        else -> radios.firstOrNull { it.second == u }?.first ?: "radio"
+    }
+
+    private fun cargarRadios() {
+        thread {
+            runCatching {
+                val txt = java.net.URL("https://raw.githubusercontent.com/cverrijzer-prog/chile-en-vivo/main/lista/camaras.json")
+                    .readText()
+                val arr = org.json.JSONObject(txt).optJSONArray("radios") ?: return@thread
+                val lista = (0 until arr.length()).mapNotNull { i ->
+                    val o = arr.optJSONObject(i) ?: return@mapNotNull null
+                    val n = o.optString("nombre"); val u = o.optString("url")
+                    if (n.isNotBlank() && u.startsWith("http")) n to u else null
+                }
+                if (lista.isNotEmpty()) runOnUiThread { radios = lista }
+            }
+        }
+    }
+
+    private fun elegirRadio(listo: () -> Unit) {
+        val nombres = listOf("🔈 Sonido de las cámaras", "🔇 Sin sonido") + radios.map { "🎵 " + it.first }
+        val urls = listOf("", "-") + radios.map { it.second }
+        val actual = urls.indexOf(urlRadio()).coerceAtLeast(0)
+        dialogo().setTitle("Sonido")
+            .setSingleChoiceItems(nombres.toTypedArray(), actual) { d, i ->
+                prefs.edit().putString("radio", urls[i]).apply()
+                d.dismiss()
+                iniciarRadio()
+                completo?.let { it.ponerSilencio(musica()); it.iniciar() }
+                listo()
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    private fun iniciarRadio() {
+        detenerRadio()
+        val u = urlRadio()
+        val vlc = libVLC ?: return
+        if (u.isEmpty() || u == "-") return
+        val p = MediaPlayer(vlc)
+        val m = Media(vlc, Uri.parse(u))
+        m.addOption(":network-caching=3000")
+        m.addOption(":no-video")
+        p.setMedia(m)
+        m.release()
+        p.setEventListener(MediaPlayer.EventListener { ev ->
+            if (ev.type == MediaPlayer.Event.EncounteredError || ev.type == MediaPlayer.Event.EndReached)
+                handler.postDelayed({ if (radio === p && activo) iniciarRadio() }, 5000)
+        })
+        p.play()
+        radio = p
+    }
+
+    private fun detenerRadio() {
+        radio?.let {
+            it.setEventListener(null as MediaPlayer.EventListener?)
+            it.stop()
+            it.release()
+        }
+        radio = null
     }
 
     // ---------------------------------------------------------------- actualización en línea
@@ -641,6 +742,8 @@ class MainActivity : Activity() {
         var silencio = false
         private var avisado = false
 
+        fun pista(): Media.VideoTrack? = runCatching { player?.currentVideoTrack }.getOrNull()
+
         fun ponerSilencio(s: Boolean) {
             silencio = s
             player?.setVolume(if (s) 0 else 100)
@@ -694,7 +797,7 @@ class MainActivity : Activity() {
                 media.addOption(":avcodec-skiploopfilter=0")
             }
             media.addOption(":rtsp-tcp")
-            if (!alta) media.addOption(":no-audio")
+            if (!alta || musica()) media.addOption(":no-audio")
             p.setMedia(media)
             media.release()
             p.setEventListener(MediaPlayer.EventListener { ev ->
@@ -707,13 +810,8 @@ class MainActivity : Activity() {
                             if (silencio) p.setVolume(0)
                             if (!avisado) { avisado = true; alListo?.invoke(this@Visor) }
                             if (alta) handler.postDelayed({
-                                // Muestra qué calidad está llegando realmente (para revisar la nitidez)
-                                if (completo === this@Visor && player === p) {
-                                    val t = p.currentVideoTrack
-                                    if (t != null && t.width > 0)
-                                        mostrarAviso("${nombre(camara)} · ${t.width}×${t.height} · ${t.codec ?: ""}", 4000)
-                                }
-                            }, 1500)
+                                if (completo === this@Visor && player === p) mostrarEtiqueta()
+                            }, 1200)
                         }
                         MediaPlayer.Event.EncounteredError, MediaPlayer.Event.EndReached, MediaPlayer.Event.Stopped ->
                             programarReintento()
