@@ -36,6 +36,7 @@ import kotlin.math.sqrt
 /**
  * Modo "Mi casa" de Chile en Vivo: cámaras de un NVR Hikvision (RTSP).
  * Los datos del NVR se guardan solo en esta TV, nunca en la lista pública de GitHub.
+ * La música es la misma de Chile en Vivo (RadioApp).
  * - Mosaico con todas las cámaras en baja calidad (sub-stream, canal X02).
  * - OK abre una cámara a pantalla completa en alta calidad (canal X01); ◀ ▶ cambian de cámara.
  * - "Rotar solas" recorre las cámaras a pantalla completa; OK pausa o reanuda la rotación.
@@ -50,7 +51,7 @@ class CasaActivity : Activity() {
     private var libVLC: LibVLC? = null
 
     private lateinit var raiz: FrameLayout
-    private lateinit var grilla: LinearLayout
+    private lateinit var grilla: FrameLayout
     private lateinit var aviso: TextView
 
     private val visores = mutableListOf<Visor>()
@@ -96,7 +97,7 @@ class CasaActivity : Activity() {
         prefs = getSharedPreferences("casa", MODE_PRIVATE)
 
         raiz = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
-        grilla = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        grilla = FrameLayout(this)
         raiz.addView(grilla, FrameLayout.LayoutParams(MATCH, MATCH))
         aviso = TextView(this).apply {
             setTextColor(Color.WHITE)
@@ -116,14 +117,16 @@ class CasaActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
-        RadioApp.entrar(this) // la misma música que en Chile y el mundo
         activo = true
+        RadioApp.entrar(this) // la misma música que en Chile y el mundo
         if (configurado()) conectar() else handler.post { abrirAjustes() }
     }
 
     override fun onStop() {
         activo = false
         generacion++
+        handler.removeCallbacks(pasarPagina)
+        descartarPrecargaGrande()
         cerrarCompleto(reanudarMosaico = false)
         visores.forEach { it.detener() }
         RadioApp.salir()
@@ -206,40 +209,231 @@ class CasaActivity : Activity() {
 
     // ---------------------------------------------------------------- mosaico
 
-    private fun construirMosaico() {
-        visores.forEach { it.detener() }
-        visores.clear()
-        grilla.removeAllViews()
+    // ---------------------------------------------------------------- vistas de mosaico
+    //
+    // Todas las vistas usan una grilla cuadrada (1×1, 2×2, 3×3 o 4×4), así cada cuadro
+    // queda en 16:9 y la pantalla se llena sin franjas negras. Las vistas "1 grande"
+    // ocupan un bloque de 2×2 o 3×3 de esa grilla.
 
+    private val VISTAS = listOf(
+        "auto" to "Todas las cámaras (3×3)",
+        "1+7" to "1 grande + 7 chicas (todas)",
+        "1+5" to "1 grande + 5 chicas",
+        "4" to "4 cámaras (2×2), van rotando",
+        "1" to "1 cámara a la vez, van rotando"
+    )
+
+    /** Un cuadro de la grilla: columna, fila, tamaño (en cuadros), cámara (0 = botón). */
+    private data class Celda(val col: Int, val fila: Int, val tam: Int, val camara: Int, val alta: Boolean,
+                             val grande: Boolean = false, val boton: Int = -1)
+
+    private var pagina = 0
+    private var destacada = 1
+    private var columnasActual = 1
+
+    private fun vista(): String {
+        val v = prefs.getString("vista", "auto") ?: "auto"
+        return if (VISTAS.any { it.first == v }) v else "auto"
+    }
+    private fun nombreVista() = VISTAS.first { it.first == vista() }.second
+    private fun conGrande() = vista() == "1+7" || vista() == "1+5"
+    private fun rotaPaginas() = vista() == "1" || vista() == "4"
+
+    private fun paginas(): Int {
         val n = cantidad()
-        val celdas = n + 2 // cámaras + "Rotar solas" + "Ajustes"
-        val columnas = maxOf(1, ceil(sqrt(celdas.toDouble())).toInt())
-        val filas = ceil(celdas / columnas.toDouble()).toInt()
-        var primero: View? = null
+        return when (vista()) {
+            "1" -> n
+            "4" -> if (n <= 4) 1 else ceil(n / 4.0).toInt()
+            else -> 1
+        }
+    }
 
-        for (f in 0 until filas) {
-            val fila = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            grilla.addView(fila, LinearLayout.LayoutParams(MATCH, 0, 1f))
-            for (c in 0 until columnas) {
-                val indice = f * columnas + c
-                val celda: View = when {
-                    indice < n -> {
-                        val camara = indice + 1
-                        val visor = Visor(camara, alta = false, tamanoTexto = 14f)
-                        visores.add(visor)
-                        visor.marco.setOnClickListener { abrirCompleto(camara) }
-                        visor.marco.setOnLongClickListener { abrirAjustes(); true }
-                        visor.marco
-                    }
-                    indice == n -> boton("▶\nRotar solas") { iniciarRotacion() }
-                    indice == n + 1 -> boton("⚙\nAjustes") { abrirAjustes() }
-                    else -> View(this)
+    /** Arma la lista de cuadros de la vista actual. Devuelve el tamaño de la grilla y los cuadros. */
+    private fun distribucion(): Pair<Int, List<Celda>> {
+        val n = cantidad()
+        if (destacada !in 1..n) destacada = 1
+        fun cam(i: Int) = ((i % n) + n) % n + 1 // vuelve a empezar: la pantalla siempre llena
+        return when (vista()) {
+            "1" -> 1 to listOf(Celda(0, 0, 1, cam(pagina), alta = true))
+            "4" -> 2 to (0 until minOf(4, n)).map { i -> Celda(i % 2, i / 2, 1, cam(pagina * 4 + i), alta = false) }
+            "1+5" -> {
+                val otras = (1 until n).map { cam(destacada - 1 + it) }.take(5)
+                val pos = listOf(2 to 0, 2 to 1, 0 to 2, 1 to 2, 2 to 2)
+                3 to (listOf(Celda(0, 0, 2, destacada, alta = true, grande = true)) +
+                    otras.mapIndexed { i, c -> Celda(pos[i].first, pos[i].second, 1, c, alta = false) })
+            }
+            "1+7" -> {
+                val chicas = (1..minOf(n, 7)).toList()
+                val pos = listOf(3 to 0, 3 to 1, 3 to 2, 0 to 3, 1 to 3, 2 to 3, 3 to 3)
+                val lista = mutableListOf(Celda(0, 0, 3, destacada, alta = true, grande = true))
+                chicas.forEachIndexed { i, c -> lista += Celda(pos[i].first, pos[i].second, 1, c, alta = false) }
+                for (i in chicas.size until 7) lista += Celda(pos[i].first, pos[i].second, 1, 0, false, boton = i - chicas.size)
+                4 to lista
+            }
+            else -> { // todas: cámaras + "Rotar solas" + "Ajustes"
+                val celdas = n + 2
+                val lado = maxOf(1, ceil(sqrt(celdas.toDouble())).toInt())
+                lado to (0 until lado * lado).map { i ->
+                    val c = i % lado; val f = i / lado
+                    if (i < n) Celda(c, f, 1, i + 1, alta = false) else Celda(c, f, 1, 0, false, boton = i - n)
                 }
-                if (primero == null) primero = celda
-                fila.addView(celda, LinearLayout.LayoutParams(0, MATCH, 1f))
             }
         }
-        primero?.requestFocus()
+    }
+
+    private val pasarPagina = Runnable {
+        if (!activo || completo != null) return@Runnable
+        when {
+            conGrande() -> cambiarDestacada(destacada % cantidad() + 1)
+            rotaPaginas() && paginas() > 1 -> irPagina(pagina + 1)
+        }
+    }
+
+    private fun programarPagina() {
+        handler.removeCallbacks(pasarPagina)
+        if (activo && completo == null && (conGrande() || (rotaPaginas() && paginas() > 1)))
+            handler.postDelayed(pasarPagina, segundosRotacion() * 1000L)
+    }
+
+    private fun irPagina(p: Int, enfocarUltima: Boolean = false) {
+        val total = paginas()
+        pagina = ((p % total) + total) % total
+        construirMosaico()
+        if (enfocarUltima) visores.lastOrNull()?.marco?.requestFocus()
+        if (total > 1) mostrarAviso("Página ${pagina + 1} de $total", 2500)
+    }
+
+    private val botonesMosaico = mutableListOf<View>()
+
+    /**
+     * Arma (o reacomoda) el mosaico. Las cámaras que siguen en pantalla no se reconectan:
+     * solo cambian de lugar o de tamaño, así la rotación de la grande no hace parpadear las chicas.
+     */
+    private fun construirMosaico() {
+        if (grilla.width == 0) { grilla.post { construirMosaico() }; return }
+        val (lado, celdas) = distribucion()
+        columnasActual = lado
+        val enfocada = currentFocus
+
+        val libres = visores.toMutableList()
+        val nuevos = mutableListOf<Visor>()
+        botonesMosaico.forEach { grilla.removeView(it) }
+        botonesMosaico.clear()
+
+        val w = grilla.width
+        val h = grilla.height
+        fun params(c: Celda) = FrameLayout.LayoutParams(
+            (c.col + c.tam) * w / lado - c.col * w / lado,
+            (c.fila + c.tam) * h / lado - c.fila * h / lado
+        ).apply { leftMargin = c.col * w / lado; topMargin = c.fila * h / lado }
+
+        var grande: View? = null
+        for (c in celdas) {
+            if (c.camara == 0) {
+                val b = when (c.boton) {
+                    0 -> boton("▶\nRotar solas") { iniciarRotacion() }
+                    1 -> boton("⚙\nAjustes") { abrirAjustes() }
+                    else -> View(this)
+                }
+                botonesMosaico += b
+                grilla.addView(b, params(c))
+                continue
+            }
+            val reusado = libres.firstOrNull { it.camara == c.camara && it.alta == c.alta && it.textura == c.grande }
+            val visor = if (reusado != null) {
+                libres.remove(reusado)
+                reusado.marco.layoutParams = params(c)
+                reusado
+            } else {
+                Visor(c.camara, alta = c.alta, tamanoTexto = if (c.alta) 18f else 14f, textura = c.grande).also {
+                    if (c.alta) it.silencio = true
+                    grilla.addView(it.marco, params(c))
+                    nuevos += it
+                }
+            }
+            val camara = c.camara
+            visor.marco.setOnClickListener {
+                if (conGrande() && !c.grande) cambiarDestacada(camara) // OK en una chica: pasa a la grande
+                else abrirCompleto(camara)
+            }
+            visor.marco.setOnLongClickListener { abrirAjustes(); true }
+            if (c.grande) grande = visor.marco
+            nuevos.remove(visor); nuevos += visor
+        }
+        libres.forEach { it.detener(); grilla.removeView(it.marco) }
+        val anteriores = visores.toSet()
+        visores.clear()
+        visores.addAll(nuevos)
+        if (host != null) visores.filter { it !in anteriores }.forEach { it.iniciar() }
+
+        val sigueEnfocada = enfocada != null && (visores.any { it.marco === enfocada })
+        if (!sigueEnfocada) (grande ?: visores.firstOrNull()?.marco ?: botonesMosaico.firstOrNull())?.requestFocus()
+        programarPagina()
+    }
+
+    private var precargaGrande: Visor? = null
+    private var tiempoPrecarga: Runnable? = null
+
+    /**
+     * Cambia la cámara grande sin pasar por negro: la nueva se conecta escondida detrás de la
+     * actual y recién cuando ya tiene imagen ocupa su lugar.
+     */
+    private fun cambiarDestacada(nueva: Int) {
+        descartarPrecargaGrande()
+        if (host == null || nueva == destacada) { destacada = nueva; construirMosaico(); return }
+        val celda = distribucion().second.firstOrNull { it.grande }
+        if (celda == null) { destacada = nueva; construirMosaico(); return }
+        handler.removeCallbacks(pasarPagina)
+        val lado = columnasActual
+        val w = grilla.width; val h = grilla.height
+        val v = Visor(nueva, alta = true, tamanoTexto = 18f, textura = true)
+        v.silencio = true
+        grilla.addView(v.marco, 0, FrameLayout.LayoutParams(
+            (celda.col + celda.tam) * w / lado - celda.col * w / lado,
+            (celda.fila + celda.tam) * h / lado - celda.fila * h / lado
+        ).apply { leftMargin = celda.col * w / lado; topMargin = celda.fila * h / lado })
+        fun usar() {
+            if (precargaGrande !== v) return
+            precargaGrande = null
+            tiempoPrecarga?.let { handler.removeCallbacks(it) }
+            visores.add(v) // construirMosaico la reutiliza en el lugar de la grande
+            destacada = nueva
+            construirMosaico()
+        }
+        v.alListo = { usar() }
+        // Si no aparece en 15 s, se cambia igual (quedará "Conectando…" en la grande)
+        tiempoPrecarga = Runnable { usar() }.also { handler.postDelayed(it, 15_000) }
+        precargaGrande = v
+        v.iniciar()
+    }
+
+    private fun descartarPrecargaGrande() {
+        tiempoPrecarga?.let { handler.removeCallbacks(it) }
+        tiempoPrecarga = null
+        precargaGrande?.let { it.detener(); grilla.removeView(it.marco) }
+        precargaGrande = null
+    }
+
+    private fun elegirVista(listo: () -> Unit) {
+        val actual = VISTAS.indexOfFirst { it.first == vista() }.coerceAtLeast(0)
+        dialogo().setTitle("Vista de mosaico")
+            .setSingleChoiceItems(VISTAS.map { it.second }.toTypedArray(), actual) { d, i ->
+                prefs.edit().putString("vista", VISTAS[i].first).apply()
+                d.dismiss()
+                pagina = 0
+                if (completo == null) construirMosaico()
+                listo()
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    /** Fondo de las opciones del menú: se ilumina cuando el control está encima. */
+    private fun fondoOpcion() = android.graphics.drawable.StateListDrawable().apply {
+        addState(intArrayOf(android.R.attr.state_focused), GradientDrawable().apply {
+            setColor(0xFF2F6FE0.toInt()); cornerRadius = dp(6).toFloat(); setStroke(dp(2), Color.WHITE)
+        })
+        addState(intArrayOf(), GradientDrawable().apply { setColor(0x33FFFFFF); cornerRadius = dp(6).toFloat() })
     }
 
     private fun boton(texto: String, accion: () -> Unit): View = FrameLayout(this).apply {
@@ -293,6 +487,8 @@ class CasaActivity : Activity() {
     /** Abre la pantalla completa desde el mosaico. */
     private fun abrirCompleto(camara: Int) {
         if (host == null) return
+        handler.removeCallbacks(pasarPagina)
+        descartarPrecargaGrande()
         visores.forEach { it.detener() } // libera ancho de banda y decodificadores
         val seguirRotando = rotando
         cerrarCompleto(reanudarMosaico = false)
@@ -311,7 +507,7 @@ class CasaActivity : Activity() {
             setPadding(dp(16), dp(10), dp(16), dp(10))
             background = GradientDrawable().apply { setColor(0xAA000000.toInt()); cornerRadius = dp(8).toFloat() }
         }
-        capa.addView(etiqueta, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.START).apply {
+        capa.addView(etiqueta, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {
             setMargins(dp(24), dp(24), dp(24), dp(24))
         })
         raiz.addView(capa, FrameLayout.LayoutParams(MATCH, MATCH))
@@ -319,7 +515,7 @@ class CasaActivity : Activity() {
         capaCompleta = capa
         etiquetaCompleta = etiqueta
 
-        val visor = nuevoVisorCompleto(camara, silencio = false)
+        val visor = nuevoVisorCompleto(camara, silencio = musica())
         capa.addView(visor.marco, 0, FrameLayout.LayoutParams(MATCH, MATCH))
         completo = visor
         capa.requestFocus()
@@ -328,18 +524,22 @@ class CasaActivity : Activity() {
         programarRotacion()
     }
 
+    /** Arriba a la izquierda: nombre y resolución real de la cámara, unos 5 segundos. */
     private fun mostrarEtiqueta(texto: String? = null) {
         val e = etiquetaCompleta ?: return
-        val modo = when {
-            !rotando -> ""
-            rotacionPausada -> "   ⏸ Rotación en pausa (OK sigue)"
-            else -> "   ▶ Rotando cada ${segundosRotacion()} s (OK pausa)"
-        }
-        e.text = texto ?: "${nombre(camaraCompleta)}$modo   ◀ ▶ cambiar · Atrás: mosaico"
+        e.text = texto ?: textoResolucion()
         e.visibility = View.VISIBLE
         e.bringToFront()
         handler.removeCallbacks(ocultarEtiqueta)
-        handler.postDelayed(ocultarEtiqueta, 4000)
+        handler.postDelayed(ocultarEtiqueta, 5000)
+    }
+
+    private fun textoResolucion(): String {
+        val t = completo?.pista()
+        if (t == null || t.width <= 0) return nombre(camaraCompleta)
+        val c = t.codec ?: ""
+        val codec = when { c.contains("265") || c.contains("HEVC") -> "H.265"; c.contains("264") -> "H.264"; else -> c }
+        return "${nombre(camaraCompleta)} · ${t.width}×${t.height}" + if (codec.isNotEmpty()) " · $codec" else ""
     }
 
     private val ocultarEtiqueta = Runnable { etiquetaCompleta?.visibility = View.GONE }
@@ -412,11 +612,12 @@ class CasaActivity : Activity() {
         cargandoMostrar = false
         v.marco.alpha = 1f
         v.marco.bringToFront()
-        v.ponerSilencio(false)
+        v.ponerSilencio(musica())
         viejo?.let { it.detener(); capaCompleta?.removeView(it.marco) }
         completo = v
         camaraCompleta = v.camara
         mostrarEtiqueta()
+        handler.postDelayed({ if (completo === v) mostrarEtiqueta() }, 1200)
         programarRotacion()
         precargarSiguiente()
     }
@@ -442,7 +643,8 @@ class CasaActivity : Activity() {
         completo = null
         if (reanudarMosaico && activo) {
             visores.forEach { it.iniciar() }
-            visores.getOrNull(camaraCompleta - 1)?.marco?.requestFocus()
+            (visores.firstOrNull { it.camara == camaraCompleta } ?: visores.firstOrNull())?.marco?.requestFocus()
+            programarPagina()
         }
     }
 
@@ -471,11 +673,24 @@ class CasaActivity : Activity() {
                         if (rotando) {
                             rotacionPausada = !rotacionPausada
                             programarRotacion()
-                        }
-                        mostrarEtiqueta(); return true
+                            mostrarEtiqueta(if (rotacionPausada) "⏸ Rotación en pausa" else "▶ Rotación reanudada")
+                        } else mostrarEtiqueta()
+                        return true
                     }
                     KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
                         mostrarEtiqueta(); return true
+                    }
+                }
+            }
+            if (completo == null && rotaPaginas() && paginas() > 1) {
+                val idx = visores.indexOfFirst { it.marco === currentFocus }
+                when {
+                    k == KeyEvent.KEYCODE_CHANNEL_UP || k == KeyEvent.KEYCODE_MEDIA_NEXT -> { irPagina(pagina + 1); return true }
+                    k == KeyEvent.KEYCODE_CHANNEL_DOWN || k == KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { irPagina(pagina - 1); return true }
+                    k == KeyEvent.KEYCODE_DPAD_RIGHT && idx >= 0 &&
+                        (idx % columnasActual == columnasActual - 1 || idx == visores.size - 1) -> { irPagina(pagina + 1); return true }
+                    k == KeyEvent.KEYCODE_DPAD_LEFT && idx >= 0 && idx % columnasActual == 0 -> {
+                        irPagina(pagina - 1, enfocarUltima = true); return true
                     }
                 }
             }
@@ -511,6 +726,17 @@ class CasaActivity : Activity() {
             caja.addView(e, LinearLayout.LayoutParams(MATCH, WRAP))
             return e
         }
+
+
+        caja.addView(TextView(this).apply {
+            text = "▦ Mosaico: ${nombreVista()}   (OK para cambiar)"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setPadding(dp(8), dp(14), dp(8), dp(14))
+            isFocusable = true
+            isClickable = true
+            background = fondoOpcion()
+            setOnClickListener { v -> elegirVista { (v as TextView).text = "▦ Mosaico: ${nombreVista()}   (OK para cambiar)" } }
+        }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(8) })
 
         val texto = InputType.TYPE_CLASS_TEXT
         val eLocal = campo("IP del NVR en la casa (ej. 192.168.1.64)", prefs.getString("local", "") ?: "",
@@ -549,6 +775,11 @@ class CasaActivity : Activity() {
             .show()
     }
 
+    /** La música la elige Chile en Vivo; si hay radio, las cámaras van sin sonido. */
+    private fun musica() = RadioApp.urlGuardada(this).isNotEmpty()
+
+    private fun dialogo() = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+
     // ---------------------------------------------------------------- utilidades
 
     private fun mostrarAviso(texto: String, ms: Long) {
@@ -577,6 +808,8 @@ class CasaActivity : Activity() {
         var alListo: ((Visor) -> Unit)? = null
         var silencio = false
         private var avisado = false
+
+        fun pista(): org.videolan.libvlc.interfaces.IMedia.VideoTrack? = runCatching { player?.currentVideoTrack }.getOrNull()
 
         fun ponerSilencio(s: Boolean) {
             silencio = s
@@ -622,10 +855,9 @@ class CasaActivity : Activity() {
             p.attachViews(video, null, false, textura)
             val media = Media(vlc, Uri.parse(urlCanal(camara, alta)))
             media.setHWDecoderEnabled(true, false)
-            media.addOption(":network-caching=" + if (alta) 500 else 600)
-            media.addOption(":rtsp-tcp")
-            // Sin audio en el mosaico, ni cuando hay música elegida.
-            if (!alta || RadioApp.urlGuardada(this@CasaActivity).isNotEmpty()) media.addOption(":no-audio")
+            media.addOption(":network-caching=" + if (alta) 300 else 600)
+            if (alta) media.addOption(":avcodec-skiploopfilter=0")
+            if (!alta || musica()) media.addOption(":no-audio")
             p.setMedia(media)
             media.release()
             p.setEventListener(MediaPlayer.EventListener { ev ->
@@ -637,6 +869,9 @@ class CasaActivity : Activity() {
                             estado.visibility = View.GONE
                             if (silencio) p.setVolume(0)
                             if (!avisado) { avisado = true; alListo?.invoke(this@Visor) }
+                            if (alta) handler.postDelayed({
+                                if (completo === this@Visor && player === p) mostrarEtiqueta()
+                            }, 1200)
                         }
                         MediaPlayer.Event.EncounteredError, MediaPlayer.Event.EndReached, MediaPlayer.Event.Stopped ->
                             programarReintento()
