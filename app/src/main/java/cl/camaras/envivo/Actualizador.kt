@@ -1,7 +1,11 @@
 package cl.camaras.envivo
 
 import android.app.Activity
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInstaller
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -101,12 +105,63 @@ object Actualizador {
         }
     }
 
+    /**
+     * Instala con el instalador de paquetes de Android (sesión). Es más confiable que pasarle el
+     * archivo al instalador: en la Shield, eso a veces no abría nada la primera vez.
+     * Si falla, se usa la forma antigua.
+     */
     fun instalar(actividad: Activity, apk: File) {
+        try {
+            instalarConSesion(actividad, apk)
+        } catch (e: Exception) {
+            instalarConArchivo(actividad, apk)
+        }
+    }
+
+    private fun instalarConSesion(actividad: Activity, apk: File) {
+        val instalador = actividad.packageManager.packageInstaller
+        val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+        params.setAppPackageName(actividad.packageName)
+        val id = instalador.createSession(params)
+        instalador.openSession(id).use { sesion ->
+            sesion.openWrite("chile-en-vivo.apk", 0, apk.length()).use { salida ->
+                apk.inputStream().use { it.copyTo(salida) }
+                sesion.fsync(salida)
+            }
+            var flags = PendingIntent.FLAG_UPDATE_CURRENT
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) flags = flags or PendingIntent.FLAG_MUTABLE
+            val aviso = PendingIntent.getBroadcast(
+                actividad, id, Intent(actividad, ResultadoInstalacion::class.java), flags
+            )
+            sesion.commit(aviso.intentSender)
+        }
+    }
+
+    private fun instalarConArchivo(actividad: Activity, apk: File) {
         val uri = FileProvider.getUriForFile(actividad, actividad.packageName + ".archivos", apk)
         val intent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(uri, "application/vnd.android.package-archive")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         actividad.startActivity(intent)
+    }
+}
+
+/** Recibe la respuesta de Android: cuando pide confirmación, abre la pantalla de "Instalar". */
+class ResultadoInstalacion : BroadcastReceiver() {
+    override fun onReceive(contexto: Context, intent: Intent) {
+        when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
+            PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                @Suppress("DEPRECATION")
+                val confirmar = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
+                confirmar.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                contexto.startActivity(confirmar)
+            }
+            PackageInstaller.STATUS_SUCCESS -> Unit
+            else -> {
+                val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "error desconocido"
+                android.widget.Toast.makeText(contexto, "No se pudo instalar: $msg", android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
     }
 }
