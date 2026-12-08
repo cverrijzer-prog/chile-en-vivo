@@ -771,7 +771,16 @@ window.__cvMute = $silencio;
     }
 
     /** La pantalla de carga se desvanece en vez de desaparecer de golpe. */
+    /** YouTube muestra un ícono de play/pausa ~1 s cuando el video parte: esperamos a que desaparezca. */
+    private val ESPERA_ICONO_MS = 1500L
+
     private fun ocultarFondo() {
+        if (imgFondo.visibility != View.VISIBLE) return
+        val t = transicion
+        handler.postDelayed({ if (t == transicion) ocultarFondoYa() }, ESPERA_ICONO_MS)
+    }
+
+    private fun ocultarFondoYa() {
         if (imgFondo.visibility != View.VISIBLE) return
         imgFondo.animate().cancel()
         imgFondo.animate().alpha(0f).setDuration(DURACION_FUNDIDO).withEndAction {
@@ -796,7 +805,11 @@ window.__cvMute = $silencio;
             programarRotacion()
             precargar()
         } else if (cambioPendiente) {
-            intercambiar()
+            // Recién partió: dejamos pasar el ícono de YouTube antes de mostrarla.
+            val t = transicion
+            handler.postDelayed({
+                if (t == transicion && cambioPendiente && reserva === slot && slot.listo) intercambiar()
+            }, ESPERA_ICONO_MS)
         }
     }
 
