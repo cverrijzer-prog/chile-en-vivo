@@ -9,8 +9,8 @@
 
     <application
         android:label="Sr. Plex Cámaras Casa"
-        android:icon="@mipmap/ic_srplex_casa"
-        android:banner="@drawable/banner_srplex_casa"
+        android:icon="@mipmap/ic_srplex_lente"
+        android:banner="@drawable/banner_srplex_lente"
         android:hardwareAccelerated="true"
         android:usesCleartextTraffic="true"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
