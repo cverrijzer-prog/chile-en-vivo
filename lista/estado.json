@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-07 18:24",
+ "fecha": "2026-12-08 07:54",
  "listas": {
   "chile": [
    {
@@ -13,20 +13,51 @@
      }
     ],
     "ok": false,
-    "caida": true
+    "caida": true,
+    "dias_caida": 2,
+    "buscar": "Tobalaba"
    },
    {
     "nombre": "Coquimbo · La Herradura",
     "fuentes": [
      {
       "id": "sYKt3OzAAb0",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Herradura N-E · Webcam en vivo Coquimbo – Bahía y clima 24/7"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Talca - Centro",
+    "fuentes": [
+     {
+      "id": "dz-_JZhw2Uc",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Aysen - Puente Carlos Ibañez",
+    "fuentes": [
+     {
+      "id": "1_W3wj2nXtc",
       "estado": "desconocido",
       "embebible": true,
       "titulo": ""
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "San Antonio · Ramón Barros Luco",
@@ -39,7 +70,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Viña del Mar · Av. Perú",
@@ -52,7 +84,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Viña del Mar · Playa Acapulco",
@@ -65,7 +98,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "San Antonio · Río Maipo",
@@ -78,7 +112,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Volcán Osorno · El Cono",
@@ -91,7 +126,22 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Viña del Mar · Centro de Viña",
+    "fuentes": [
+     {
+      "id": "dyyXuhUD2C8",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Valparaíso · Las Torpederas",
@@ -104,31 +154,22 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Punta Arenas · Estrecho de Magallanes",
     "fuentes": [
      {
-      "id": "Mh2tvK40tv4",
+      "id": "pdX8_ZxuX5c",
       "estado": "desconocido",
       "embebible": true,
       "titulo": ""
      }
     ],
     "ok": false,
-    "caida": false
-   },
-   {
-    "nombre": "Torres del Paine · Río Serrano",
-    "fuentes": [
-     {
-      "web": "https://www.skylinewebcams.com/es/webcam/chile/magallanes-region/torres-del-paine/patagonia.html",
-      "estado": "desconocido"
-     }
-    ],
-    "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Linares - Centro",
@@ -141,7 +182,36 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Curicó - Centro",
+    "fuentes": [
+     {
+      "id": "nNS2ElCYS5A",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Puerto Montt · Centro",
+    "fuentes": [
+     {
+      "id": "Bq7dsuG68KI",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "El Quisco - Playa",
@@ -154,7 +224,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Talca - Country Club",
@@ -167,7 +238,22 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Valparaíso · Valpo y Viña",
+    "fuentes": [
+     {
+      "id": "r_7P7YCiz5U",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Valle Nevado · Centros de Ski",
@@ -180,7 +266,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Farellones · El Alemán",
@@ -193,7 +280,50 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Curepto - Gualleco",
+    "fuentes": [
+     {
+      "id": "PJC4ihvi6vs",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "El Colorado · Parador",
+    "fuentes": [
+     {
+      "id": "FWidaf7LWPY",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "San Fernando · Centro",
+    "fuentes": [
+     {
+      "id": "F8NyLvCnlRs",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Concepción · San Pedro de la Paz",
@@ -206,7 +336,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Cartagena · Playa Chica",
@@ -219,7 +350,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Viña del Mar - Centro",
@@ -232,7 +364,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Valle Nevado · Hotel",
@@ -245,7 +378,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Vallenar · Plaza de Armas",
@@ -258,7 +392,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Curepto - Plaza de Armas",
@@ -271,7 +406,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Rancagua · Pichilemu",
@@ -284,7 +420,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "El Quisco - Caleta",
@@ -297,7 +434,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Observatorio - Alma",
@@ -310,7 +448,22 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "La Parva · Parva Chica",
+    "fuentes": [
+     {
+      "id": "j-JjlvLkxAQ",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Santiago · Plaza Italia",
@@ -323,7 +476,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Antofagasta · Mejillones",
@@ -336,7 +490,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Viña del Mar · Reñaca",
@@ -349,7 +504,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "La Serena · El Faro",
@@ -362,7 +518,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Valle Nevado · La Gondola",
@@ -375,7 +532,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "San Antonio · Puerto",
@@ -388,7 +546,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Concepción · Centro",
@@ -401,7 +560,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Santiago · Ñuñoa Oriente",
@@ -414,20 +574,22 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
-    "nombre": "Viña del Mar - Av. Perú",
+    "nombre": "Coquimbo · Centro",
     "fuentes": [
      {
-      "id": "d35YxvePkL4",
-      "estado": "no_en_vivo",
+      "id": "VW4dY54uFYs",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Marejadas UV || Av. Perú || Viña del Mar || Chile en vivo"
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "La Parva · Centros de Ski",
@@ -440,7 +602,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Volcán Osorno · Base del Centro de Ski",
@@ -453,7 +616,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Valparaíso · Centro",
@@ -466,7 +630,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "La Parva · Manzanito",
@@ -479,7 +644,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Valparaíso · Rapa-Nui",
@@ -492,20 +658,22 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Santiago · Costanera Center",
     "fuentes": [
      {
       "id": "Oxd6raAA-Ag",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
      }
     ],
-    "ok": true,
-    "caida": false
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "La Parva · Andarivel",
@@ -518,7 +686,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Santiago · Los Leones",
@@ -531,20 +700,23 @@
      }
     ],
     "ok": false,
-    "caida": true
+    "caida": true,
+    "dias_caida": 2,
+    "buscar": "Luis Thayer Ojeda"
    },
    {
     "nombre": "Puerto Williams · Estrecho de Magallanes",
     "fuentes": [
      {
       "id": "bI5Hl8M3OVY",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Puerto Williams, Chile — Ventana al final del mundo — En Directo"
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Llolleo · Avenida Chile",
@@ -557,7 +729,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    }
   ],
   "mundo": [
@@ -570,7 +743,8 @@
      }
     ],
     "ok": false,
-    "caida": true
+    "caida": true,
+    "dias_caida": 2
    },
    {
     "nombre": "USA · Leavenwort",
@@ -583,7 +757,8 @@
      }
     ],
     "ok": false,
-    "caida": false
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "EarthCam en vivo",
@@ -594,46 +769,10 @@
      }
     ],
     "ok": false,
-    "caida": true
+    "caida": true,
+    "dias_caida": 2
    }
   ]
  },
- "candidatos": [
-  {
-   "id": "VYfPdw29IZg",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "NRUUMNtulg4",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "XIqEAGNclus",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "FONDEF Marejadas UV || Av. Perú || Viña del Mar || Chile en vivo"
-  },
-  {
-   "id": "EfMhfMtbN2Y",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Marejadas UV || Av. Perú || Viña del Mar || Chile en vivo"
-  },
-  {
-   "id": "vXKn4qUQFMA",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Luis Thayer Ojeda, Los Leones, Santiago, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "8-OkrSCsYCc",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "EN VIVO | Punta Arenas, Chile | Estrecho de Magallanes | LIVE CAM"
-  }
- ]
+ "candidatos": []
 }
