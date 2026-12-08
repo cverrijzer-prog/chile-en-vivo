@@ -788,15 +788,8 @@ class MainActivity : Activity() {
             p.attachViews(video, null, false, textura)
             val media = Media(vlc, Uri.parse(urlCanal(camara, alta)))
             media.setHWDecoderEnabled(true, false)
-            // Alta calidad (6 MP): más margen de red para que no se descarten cuadros, que es lo que
-            // deja la imagen "pixelada" hasta el siguiente cuadro completo.
-            media.addOption(":network-caching=" + if (alta) 1500 else 600)
-            if (alta) {
-                media.addOption(":clock-jitter=0")
-                media.addOption(":clock-synchro=0")
-                media.addOption(":avcodec-skiploopfilter=0")
-            }
-            media.addOption(":rtsp-tcp")
+            media.addOption(":network-caching=" + if (alta) 500 else 600)
+            if (alta) media.addOption(":avcodec-skiploopfilter=0")
             if (!alta || musica()) media.addOption(":no-audio")
             p.setMedia(media)
             media.release()
