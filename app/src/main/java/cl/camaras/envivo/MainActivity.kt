@@ -49,7 +49,7 @@ class MainActivity : Activity() {
         private const val ORIGEN = "https://cl.camaras.envivo/"
         private const val UA_ESCRITORIO =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
-        private const val ESPERA_ARRANQUE_MS = 45_000L
+        private const val ESPERA_ARRANQUE_MS = 20_000L
         /** Duración del fundido al cambiar de cámara (milisegundos). */
         private const val DURACION_FUNDIDO = 450L
 
@@ -191,6 +191,9 @@ window.__cvMute = $silencio;
     private var avisoHasta = 0L
     /** Ya se cumplió el tiempo, pero la siguiente cámara aún no está lista: se cambia apenas lo esté. */
     private var cambioPendiente = false
+    private var momentoPendiente = 0L
+    /** Si ya tocaba cambiar y la siguiente no aparece en este tiempo, se salta (queda en rojo). */
+    private val ESPERA_PENDIENTE_MS = 6_000L
 
     private val plantillaReproductor by lazy {
         assets.open("player.html").bufferedReader().use { it.readText() }
@@ -231,7 +234,7 @@ window.__cvMute = $silencio;
         }
         actualizarListaRemota()
         handler.postDelayed({ buscarActualizacion(manual = false) }, 8000)
-        handler.postDelayed(guardian, 5000)
+        handler.postDelayed(guardian, 2000)
     }
 
     override fun onStart() {
@@ -597,11 +600,13 @@ window.__cvMute = $silencio;
      * También se cargan del informe diario de GitHub (lista/estado.json).
      */
     private val sinSenal = HashMap<String, Long>()
-    private val REINTENTO_SIN_SENAL = 30 * 60_000L
+    /** Una cámara en rojo se vuelve a probar en cada vuelta (lo que dura recorrer toda la lista). */
+    private val reintentoSinSenal: Long
+        get() = maxOf(2 * 60_000L, camaras.size * segundosRotacion * 1000L)
 
     private fun estaSinSenal(c: Camara?): Boolean {
         val t = c?.let { sinSenal[it.nombre] } ?: return false
-        return System.currentTimeMillis() - t < REINTENTO_SIN_SENAL
+        return System.currentTimeMillis() - t < reintentoSinSenal
     }
 
     /** La siguiente cámara que no esté marcada sin señal (si todas lo están, simplemente la siguiente). */
@@ -687,6 +692,7 @@ window.__cvMute = $silencio;
             intercambiar()
         } else {
             // La siguiente todavía no está lista: seguimos mostrando la actual y cambiamos apenas lo esté.
+            if (!cambioPendiente) momentoPendiente = System.currentTimeMillis()
             cambioPendiente = true
             if (reserva.cam < 0) precargar()
             programarRotacion() // por si ninguna otra responde: se vuelve a intentar en el próximo ciclo
@@ -713,9 +719,17 @@ window.__cvMute = $silencio;
      */
     private val guardian = object : Runnable {
         override fun run() {
-            handler.postDelayed(this, 5000)
+            handler.postDelayed(this, 2000)
             if (camaras.size < 2) return
             val ahora = System.currentTimeMillis()
+            // Ya tocaba cambiar y la siguiente no aparece: se marca en rojo y se pasa a la otra al tiro.
+            if (rotacionActiva && cambioPendiente && reserva.cam >= 0 && !reserva.listo &&
+                ahora - momentoPendiente > ESPERA_PENDIENTE_MS && ahora - reserva.inicioCarga > ESPERA_PENDIENTE_MS
+            ) {
+                momentoPendiente = ahora
+                camaraFallida(reserva, "no respondió a tiempo")
+                return
+            }
             if (reserva.cam >= 0 && !reserva.listo && ahora - reserva.inicioCarga > 2 * ESPERA_ARRANQUE_MS + 15_000) {
                 reserva.fallo("no respondió a tiempo")
             }
