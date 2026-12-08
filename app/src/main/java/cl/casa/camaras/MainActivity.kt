@@ -314,7 +314,7 @@ class MainActivity : Activity() {
             setPadding(dp(16), dp(10), dp(16), dp(10))
             background = GradientDrawable().apply { setColor(0xAA000000.toInt()); cornerRadius = dp(8).toFloat() }
         }
-        capa.addView(etiqueta, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.START).apply {
+        capa.addView(etiqueta, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {
             setMargins(dp(24), dp(24), dp(24), dp(24))
         })
         raiz.addView(capa, FrameLayout.LayoutParams(MATCH, MATCH))
@@ -788,7 +788,7 @@ class MainActivity : Activity() {
             p.attachViews(video, null, false, textura)
             val media = Media(vlc, Uri.parse(urlCanal(camara, alta)))
             media.setHWDecoderEnabled(true, false)
-            media.addOption(":network-caching=" + if (alta) 500 else 600)
+            media.addOption(":network-caching=" + if (alta) 300 else 600)
             if (alta) media.addOption(":avcodec-skiploopfilter=0")
             if (!alta || musica()) media.addOption(":no-audio")
             p.setMedia(media)
