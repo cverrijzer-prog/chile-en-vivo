@@ -50,7 +50,7 @@ class MainActivity : Activity() {
     private var libVLC: LibVLC? = null
 
     private lateinit var raiz: FrameLayout
-    private lateinit var grilla: LinearLayout
+    private lateinit var grilla: FrameLayout
     private lateinit var aviso: TextView
 
     private val visores = mutableListOf<Visor>()
@@ -96,7 +96,7 @@ class MainActivity : Activity() {
         prefs = getSharedPreferences("ajustes", MODE_PRIVATE)
 
         raiz = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
-        grilla = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        grilla = FrameLayout(this)
         raiz.addView(grilla, FrameLayout.LayoutParams(MATCH, MATCH))
         aviso = TextView(this).apply {
             setTextColor(Color.WHITE)
@@ -211,113 +211,167 @@ class MainActivity : Activity() {
     // ---------------------------------------------------------------- mosaico
 
     // ---------------------------------------------------------------- vistas de mosaico
+    //
+    // Todas las vistas usan una grilla cuadrada (1×1, 2×2, 3×3 o 4×4), así cada cuadro
+    // queda en 16:9 y la pantalla se llena sin franjas negras. Las vistas "1 grande"
+    // ocupan un bloque de 2×2 o 3×3 de esa grilla.
 
-    /** Vistas posibles: "auto" (todas + botones) o "COLUMNASxFILAS". */
     private val VISTAS = listOf(
-        "auto" to "Automático (todas + botones)",
-        "1x1" to "1 cámara (1×1)",
-        "2x1" to "2 en fila (2×1)",
-        "3x1" to "3 en fila (3×1)",
-        "4x1" to "4 en fila (4×1)",
-        "5x1" to "5 en fila (5×1)",
-        "6x1" to "6 en fila (6×1)",
-        "7x1" to "7 en fila (7×1)",
-        "2x2" to "4 cámaras (2×2)",
-        "3x2" to "6 cámaras (3×2)",
-        "4x2" to "8 cuadros (4×2)",
-        "3x3" to "9 cuadros (3×3)",
-        "4x4" to "16 cuadros (4×4)"
+        "auto" to "Todas las cámaras (3×3)",
+        "1+7" to "1 grande + 7 chicas (todas)",
+        "1+5" to "1 grande + 5 chicas",
+        "4" to "4 cámaras (2×2), van rotando",
+        "1" to "1 cámara a la vez, van rotando"
     )
+
+    /** Un cuadro de la grilla: columna, fila, tamaño (en cuadros), cámara (0 = botón). */
+    private data class Celda(val col: Int, val fila: Int, val tam: Int, val camara: Int, val alta: Boolean,
+                             val grande: Boolean = false, val boton: Int = -1)
+
     private var pagina = 0
+    private var destacada = 1
     private var columnasActual = 1
 
-    private fun vista() = prefs.getString("vista", "auto") ?: "auto"
-    private fun nombreVista() = VISTAS.firstOrNull { it.first == vista() }?.second ?: "Automático"
+    private fun vista(): String {
+        val v = prefs.getString("vista", "auto") ?: "auto"
+        return if (VISTAS.any { it.first == v }) v else "auto"
+    }
+    private fun nombreVista() = VISTAS.first { it.first == vista() }.second
+    private fun conGrande() = vista() == "1+7" || vista() == "1+5"
+    private fun rotaPaginas() = vista() == "1" || vista() == "4"
 
-    /** Columnas y filas elegidas, o null si es automático. */
-    private fun dimensiones(): Pair<Int, Int>? {
-        val partes = vista().split("x")
-        if (partes.size != 2) return null
-        val c = partes[0].toIntOrNull() ?: return null
-        val f = partes[1].toIntOrNull() ?: return null
-        return c.coerceIn(1, 8) to f.coerceIn(1, 8)
+    private fun paginas(): Int {
+        val n = cantidad()
+        return when (vista()) {
+            "1" -> n
+            "4" -> if (n <= 4) 1 else ceil(n / 4.0).toInt()
+            else -> 1
+        }
     }
 
-    private fun cuadros() = dimensiones()?.let { it.first * it.second } ?: (cantidad() + 2)
-    private fun paginas() = if (dimensiones() == null) 1 else maxOf(1, ceil(cantidad() / cuadros().toDouble()).toInt())
+    /** Arma la lista de cuadros de la vista actual. Devuelve el tamaño de la grilla y los cuadros. */
+    private fun distribucion(): Pair<Int, List<Celda>> {
+        val n = cantidad()
+        if (destacada !in 1..n) destacada = 1
+        fun cam(i: Int) = ((i % n) + n) % n + 1 // vuelve a empezar: la pantalla siempre llena
+        return when (vista()) {
+            "1" -> 1 to listOf(Celda(0, 0, 1, cam(pagina), alta = true))
+            "4" -> 2 to (0 until minOf(4, n)).map { i -> Celda(i % 2, i / 2, 1, cam(pagina * 4 + i), alta = false) }
+            "1+5" -> {
+                val otras = (1 until n).map { cam(destacada - 1 + it) }.take(5)
+                val pos = listOf(2 to 0, 2 to 1, 0 to 2, 1 to 2, 2 to 2)
+                3 to (listOf(Celda(0, 0, 2, destacada, alta = true, grande = true)) +
+                    otras.mapIndexed { i, c -> Celda(pos[i].first, pos[i].second, 1, c, alta = false) })
+            }
+            "1+7" -> {
+                val chicas = (1..minOf(n, 7)).toList()
+                val pos = listOf(3 to 0, 3 to 1, 3 to 2, 0 to 3, 1 to 3, 2 to 3, 3 to 3)
+                val lista = mutableListOf(Celda(0, 0, 3, destacada, alta = true, grande = true))
+                chicas.forEachIndexed { i, c -> lista += Celda(pos[i].first, pos[i].second, 1, c, alta = false) }
+                for (i in chicas.size until 7) lista += Celda(pos[i].first, pos[i].second, 1, 0, false, boton = i - chicas.size)
+                4 to lista
+            }
+            else -> { // todas: cámaras + "Rotar solas" + "Ajustes"
+                val celdas = n + 2
+                val lado = maxOf(1, ceil(sqrt(celdas.toDouble())).toInt())
+                lado to (0 until lado * lado).map { i ->
+                    val c = i % lado; val f = i / lado
+                    if (i < n) Celda(c, f, 1, i + 1, alta = false) else Celda(c, f, 1, 0, false, boton = i - n)
+                }
+            }
+        }
+    }
 
-    private val pasarPagina = Runnable { if (activo && completo == null && paginas() > 1) irPagina(pagina + 1) }
+    private val pasarPagina = Runnable {
+        if (!activo || completo != null) return@Runnable
+        when {
+            conGrande() -> { destacada = destacada % cantidad() + 1; construirMosaico() }
+            rotaPaginas() && paginas() > 1 -> irPagina(pagina + 1)
+        }
+    }
 
     private fun programarPagina() {
         handler.removeCallbacks(pasarPagina)
-        if (activo && completo == null && paginas() > 1) handler.postDelayed(pasarPagina, segundosRotacion() * 1000L)
+        if (activo && completo == null && (conGrande() || (rotaPaginas() && paginas() > 1)))
+            handler.postDelayed(pasarPagina, segundosRotacion() * 1000L)
     }
 
     private fun irPagina(p: Int, enfocarUltima: Boolean = false) {
         val total = paginas()
         pagina = ((p % total) + total) % total
         construirMosaico()
-        if (host != null) visores.forEach { it.iniciar() }
         if (enfocarUltima) visores.lastOrNull()?.marco?.requestFocus()
-        mostrarAviso("Página ${pagina + 1} de $total", 2500)
+        if (total > 1) mostrarAviso("Página ${pagina + 1} de $total", 2500)
     }
 
+    private val botonesMosaico = mutableListOf<View>()
+
+    /**
+     * Arma (o reacomoda) el mosaico. Las cámaras que siguen en pantalla no se reconectan:
+     * solo cambian de lugar o de tamaño, así la rotación de la grande no hace parpadear las chicas.
+     */
     private fun construirMosaico() {
-        visores.forEach { it.detener() }
-        visores.clear()
-        grilla.removeAllViews()
+        if (grilla.width == 0) { grilla.post { construirMosaico() }; return }
+        val (lado, celdas) = distribucion()
+        columnasActual = lado
+        val enfocada = currentFocus
 
-        val n = cantidad()
-        val dim = dimensiones()
-        val columnas: Int
-        val filas: Int
-        val primeraCamara: Int
-        val camarasEnPagina: Int
-        val conBotones: Boolean
-        if (dim == null) {
-            val celdas = n + 2 // cámaras + "Rotar solas" + "Ajustes"
-            columnas = maxOf(1, ceil(sqrt(celdas.toDouble())).toInt())
-            filas = ceil(celdas / columnas.toDouble()).toInt()
-            primeraCamara = 1; camarasEnPagina = n; conBotones = true
-            pagina = 0
-        } else {
-            columnas = dim.first; filas = dim.second
-            val celdas = columnas * filas
-            if (pagina >= paginas()) pagina = 0
-            primeraCamara = pagina * celdas + 1
-            camarasEnPagina = minOf(celdas, n - primeraCamara + 1)
-            conBotones = celdas >= n // todas caben: los cuadros que sobran llevan los botones
-        }
-        columnasActual = columnas
-        // Con 1 o 2 cuadros grandes conviene la transmisión principal (más nítida)
-        val alta = columnas * filas <= 2
-        var primero: View? = null
-        var nBotones = 0
+        val libres = visores.toMutableList()
+        val nuevos = mutableListOf<Visor>()
+        botonesMosaico.forEach { grilla.removeView(it) }
+        botonesMosaico.clear()
 
-        for (f in 0 until filas) {
-            val fila = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            grilla.addView(fila, LinearLayout.LayoutParams(MATCH, 0, 1f))
-            for (c in 0 until columnas) {
-                val indice = f * columnas + c
-                val celda: View = when {
-                    indice < camarasEnPagina -> {
-                        val camara = primeraCamara + indice
-                        val visor = Visor(camara, alta = alta, tamanoTexto = if (alta) 18f else 14f)
-                        if (alta) visor.silencio = true
-                        visores.add(visor)
-                        visor.marco.setOnClickListener { abrirCompleto(camara) }
-                        visor.marco.setOnLongClickListener { abrirAjustes(); true }
-                        visor.marco
-                    }
-                    conBotones && nBotones == 0 -> { nBotones++; boton("▶\nRotar solas") { iniciarRotacion() } }
-                    conBotones && nBotones == 1 -> { nBotones++; boton("⚙\nAjustes") { abrirAjustes() } }
+        val w = grilla.width
+        val h = grilla.height
+        fun params(c: Celda) = FrameLayout.LayoutParams(
+            (c.col + c.tam) * w / lado - c.col * w / lado,
+            (c.fila + c.tam) * h / lado - c.fila * h / lado
+        ).apply { leftMargin = c.col * w / lado; topMargin = c.fila * h / lado }
+
+        var grande: View? = null
+        for (c in celdas) {
+            if (c.camara == 0) {
+                val b = when (c.boton) {
+                    0 -> boton("▶\nRotar solas") { iniciarRotacion() }
+                    1 -> boton("⚙\nAjustes") { abrirAjustes() }
                     else -> View(this)
                 }
-                if (primero == null) primero = celda
-                fila.addView(celda, LinearLayout.LayoutParams(0, MATCH, 1f))
+                botonesMosaico += b
+                grilla.addView(b, params(c))
+                continue
             }
+            val reusado = libres.firstOrNull { it.camara == c.camara && it.alta == c.alta }
+            val visor = if (reusado != null) {
+                libres.remove(reusado)
+                reusado.marco.layoutParams = params(c)
+                reusado
+            } else {
+                Visor(c.camara, alta = c.alta, tamanoTexto = if (c.alta) 18f else 14f).also {
+                    if (c.alta) it.silencio = true
+                    grilla.addView(it.marco, params(c))
+                    nuevos += it
+                }
+            }
+            val camara = c.camara
+            visor.marco.setOnClickListener {
+                if (conGrande() && !c.grande) {
+                    // OK en una chica: pasa a la grande
+                    destacada = camara
+                    construirMosaico()
+                } else abrirCompleto(camara)
+            }
+            visor.marco.setOnLongClickListener { abrirAjustes(); true }
+            if (c.grande) grande = visor.marco
+            nuevos.remove(visor); nuevos += visor
         }
-        primero?.requestFocus()
+        libres.forEach { it.detener(); grilla.removeView(it.marco) }
+        val anteriores = visores.toSet()
+        visores.clear()
+        visores.addAll(nuevos)
+        if (host != null) visores.filter { it !in anteriores }.forEach { it.iniciar() }
+
+        val sigueEnfocada = enfocada != null && (visores.any { it.marco === enfocada })
+        if (!sigueEnfocada) (grande ?: visores.firstOrNull()?.marco ?: botonesMosaico.firstOrNull())?.requestFocus()
         programarPagina()
     }
 
@@ -328,14 +382,19 @@ class MainActivity : Activity() {
                 prefs.edit().putString("vista", VISTAS[i].first).apply()
                 d.dismiss()
                 pagina = 0
-                if (completo == null) {
-                    construirMosaico()
-                    if (host != null) visores.forEach { it.iniciar() }
-                }
+                if (completo == null) construirMosaico()
                 listo()
             }
             .setNegativeButton("Cancelar", null)
             .show()
+    }
+
+    /** Fondo de las opciones del menú: se ilumina cuando el control está encima. */
+    private fun fondoOpcion() = android.graphics.drawable.StateListDrawable().apply {
+        addState(intArrayOf(android.R.attr.state_focused), GradientDrawable().apply {
+            setColor(0xFF2F6FE0.toInt()); cornerRadius = dp(6).toFloat(); setStroke(dp(2), Color.WHITE)
+        })
+        addState(intArrayOf(), GradientDrawable().apply { setColor(0x33FFFFFF); cornerRadius = dp(6).toFloat() })
     }
 
     private fun boton(texto: String, accion: () -> Unit): View = FrameLayout(this).apply {
@@ -583,7 +642,7 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            if (completo == null && paginas() > 1) {
+            if (completo == null && rotaPaginas() && paginas() > 1) {
                 val idx = visores.indexOfFirst { it.marco === currentFocus }
                 when {
                     k == KeyEvent.KEYCODE_CHANNEL_UP || k == KeyEvent.KEYCODE_MEDIA_NEXT -> { irPagina(pagina + 1); return true }
@@ -634,7 +693,7 @@ class MainActivity : Activity() {
             setPadding(dp(8), dp(14), dp(8), dp(14))
             isFocusable = true
             isClickable = true
-            background = GradientDrawable().apply { setColor(0x33FFFFFF); cornerRadius = dp(6).toFloat() }
+            background = fondoOpcion()
             setOnClickListener { v -> elegirRadio { (v as TextView).text = "🎵 Sonido: ${nombreRadioActual()}   (OK para cambiar)" } }
         }, LinearLayout.LayoutParams(MATCH, WRAP))
 
@@ -644,7 +703,7 @@ class MainActivity : Activity() {
             setPadding(dp(8), dp(14), dp(8), dp(14))
             isFocusable = true
             isClickable = true
-            background = GradientDrawable().apply { setColor(0x33FFFFFF); cornerRadius = dp(6).toFloat() }
+            background = fondoOpcion()
             setOnClickListener { v -> elegirVista { (v as TextView).text = "▦ Mosaico: ${nombreVista()}   (OK para cambiar)" } }
         }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(8) })
 
@@ -755,8 +814,8 @@ class MainActivity : Activity() {
                 handler.postDelayed({ if (radio === p && activo) iniciarRadio() }, 5000)
         })
         p.play()
-        // Mismo volumen que la música de Sr. Plex Chile en Vivo (80 %)
-        p.setVolume(80)
+        // Volumen normal (100 %), igual que la música de Sr. Plex Chile en Vivo
+        p.setVolume(100)
         radio = p
     }
 
