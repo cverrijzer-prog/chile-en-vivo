@@ -126,6 +126,7 @@ class MainActivity : Activity() {
     override fun onStop() {
         activo = false
         generacion++
+        handler.removeCallbacks(pasarPagina)
         cerrarCompleto(reanudarMosaico = false)
         visores.forEach { it.detener() }
         detenerRadio()
@@ -209,16 +210,89 @@ class MainActivity : Activity() {
 
     // ---------------------------------------------------------------- mosaico
 
+    // ---------------------------------------------------------------- vistas de mosaico
+
+    /** Vistas posibles: "auto" (todas + botones) o "COLUMNASxFILAS". */
+    private val VISTAS = listOf(
+        "auto" to "Automático (todas + botones)",
+        "1x1" to "1 cámara (1×1)",
+        "2x1" to "2 en fila (2×1)",
+        "3x1" to "3 en fila (3×1)",
+        "4x1" to "4 en fila (4×1)",
+        "5x1" to "5 en fila (5×1)",
+        "6x1" to "6 en fila (6×1)",
+        "7x1" to "7 en fila (7×1)",
+        "2x2" to "4 cámaras (2×2)",
+        "3x2" to "6 cámaras (3×2)",
+        "4x2" to "8 cuadros (4×2)",
+        "3x3" to "9 cuadros (3×3)",
+        "4x4" to "16 cuadros (4×4)"
+    )
+    private var pagina = 0
+    private var columnasActual = 1
+
+    private fun vista() = prefs.getString("vista", "auto") ?: "auto"
+    private fun nombreVista() = VISTAS.firstOrNull { it.first == vista() }?.second ?: "Automático"
+
+    /** Columnas y filas elegidas, o null si es automático. */
+    private fun dimensiones(): Pair<Int, Int>? {
+        val partes = vista().split("x")
+        if (partes.size != 2) return null
+        val c = partes[0].toIntOrNull() ?: return null
+        val f = partes[1].toIntOrNull() ?: return null
+        return c.coerceIn(1, 8) to f.coerceIn(1, 8)
+    }
+
+    private fun cuadros() = dimensiones()?.let { it.first * it.second } ?: (cantidad() + 2)
+    private fun paginas() = if (dimensiones() == null) 1 else maxOf(1, ceil(cantidad() / cuadros().toDouble()).toInt())
+
+    private val pasarPagina = Runnable { if (activo && completo == null && paginas() > 1) irPagina(pagina + 1) }
+
+    private fun programarPagina() {
+        handler.removeCallbacks(pasarPagina)
+        if (activo && completo == null && paginas() > 1) handler.postDelayed(pasarPagina, segundosRotacion() * 1000L)
+    }
+
+    private fun irPagina(p: Int, enfocarUltima: Boolean = false) {
+        val total = paginas()
+        pagina = ((p % total) + total) % total
+        construirMosaico()
+        if (host != null) visores.forEach { it.iniciar() }
+        if (enfocarUltima) visores.lastOrNull()?.marco?.requestFocus()
+        mostrarAviso("Página ${pagina + 1} de $total", 2500)
+    }
+
     private fun construirMosaico() {
         visores.forEach { it.detener() }
         visores.clear()
         grilla.removeAllViews()
 
         val n = cantidad()
-        val celdas = n + 2 // cámaras + "Rotar solas" + "Ajustes"
-        val columnas = maxOf(1, ceil(sqrt(celdas.toDouble())).toInt())
-        val filas = ceil(celdas / columnas.toDouble()).toInt()
+        val dim = dimensiones()
+        val columnas: Int
+        val filas: Int
+        val primeraCamara: Int
+        val camarasEnPagina: Int
+        val conBotones: Boolean
+        if (dim == null) {
+            val celdas = n + 2 // cámaras + "Rotar solas" + "Ajustes"
+            columnas = maxOf(1, ceil(sqrt(celdas.toDouble())).toInt())
+            filas = ceil(celdas / columnas.toDouble()).toInt()
+            primeraCamara = 1; camarasEnPagina = n; conBotones = true
+            pagina = 0
+        } else {
+            columnas = dim.first; filas = dim.second
+            val celdas = columnas * filas
+            if (pagina >= paginas()) pagina = 0
+            primeraCamara = pagina * celdas + 1
+            camarasEnPagina = minOf(celdas, n - primeraCamara + 1)
+            conBotones = celdas >= n // todas caben: los cuadros que sobran llevan los botones
+        }
+        columnasActual = columnas
+        // Con 1 o 2 cuadros grandes conviene la transmisión principal (más nítida)
+        val alta = columnas * filas <= 2
         var primero: View? = null
+        var nBotones = 0
 
         for (f in 0 until filas) {
             val fila = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -226,16 +300,17 @@ class MainActivity : Activity() {
             for (c in 0 until columnas) {
                 val indice = f * columnas + c
                 val celda: View = when {
-                    indice < n -> {
-                        val camara = indice + 1
-                        val visor = Visor(camara, alta = false, tamanoTexto = 14f)
+                    indice < camarasEnPagina -> {
+                        val camara = primeraCamara + indice
+                        val visor = Visor(camara, alta = alta, tamanoTexto = if (alta) 18f else 14f)
+                        if (alta) visor.silencio = true
                         visores.add(visor)
                         visor.marco.setOnClickListener { abrirCompleto(camara) }
                         visor.marco.setOnLongClickListener { abrirAjustes(); true }
                         visor.marco
                     }
-                    indice == n -> boton("▶\nRotar solas") { iniciarRotacion() }
-                    indice == n + 1 -> boton("⚙\nAjustes") { abrirAjustes() }
+                    conBotones && nBotones == 0 -> { nBotones++; boton("▶\nRotar solas") { iniciarRotacion() } }
+                    conBotones && nBotones == 1 -> { nBotones++; boton("⚙\nAjustes") { abrirAjustes() } }
                     else -> View(this)
                 }
                 if (primero == null) primero = celda
@@ -243,6 +318,24 @@ class MainActivity : Activity() {
             }
         }
         primero?.requestFocus()
+        programarPagina()
+    }
+
+    private fun elegirVista(listo: () -> Unit) {
+        val actual = VISTAS.indexOfFirst { it.first == vista() }.coerceAtLeast(0)
+        dialogo().setTitle("Vista de mosaico")
+            .setSingleChoiceItems(VISTAS.map { it.second }.toTypedArray(), actual) { d, i ->
+                prefs.edit().putString("vista", VISTAS[i].first).apply()
+                d.dismiss()
+                pagina = 0
+                if (completo == null) {
+                    construirMosaico()
+                    if (host != null) visores.forEach { it.iniciar() }
+                }
+                listo()
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
     }
 
     private fun boton(texto: String, accion: () -> Unit): View = FrameLayout(this).apply {
@@ -296,6 +389,7 @@ class MainActivity : Activity() {
     /** Abre la pantalla completa desde el mosaico. */
     private fun abrirCompleto(camara: Int) {
         if (host == null) return
+        handler.removeCallbacks(pasarPagina)
         visores.forEach { it.detener() } // libera ancho de banda y decodificadores
         val seguirRotando = rotando
         cerrarCompleto(reanudarMosaico = false)
@@ -450,7 +544,8 @@ class MainActivity : Activity() {
         completo = null
         if (reanudarMosaico && activo) {
             visores.forEach { it.iniciar() }
-            visores.getOrNull(camaraCompleta - 1)?.marco?.requestFocus()
+            (visores.firstOrNull { it.camara == camaraCompleta } ?: visores.firstOrNull())?.marco?.requestFocus()
+            programarPagina()
         }
     }
 
@@ -485,6 +580,18 @@ class MainActivity : Activity() {
                     }
                     KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
                         mostrarEtiqueta(); return true
+                    }
+                }
+            }
+            if (completo == null && paginas() > 1) {
+                val idx = visores.indexOfFirst { it.marco === currentFocus }
+                when {
+                    k == KeyEvent.KEYCODE_CHANNEL_UP || k == KeyEvent.KEYCODE_MEDIA_NEXT -> { irPagina(pagina + 1); return true }
+                    k == KeyEvent.KEYCODE_CHANNEL_DOWN || k == KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { irPagina(pagina - 1); return true }
+                    k == KeyEvent.KEYCODE_DPAD_RIGHT && idx >= 0 &&
+                        (idx % columnasActual == columnasActual - 1 || idx == visores.size - 1) -> { irPagina(pagina + 1); return true }
+                    k == KeyEvent.KEYCODE_DPAD_LEFT && idx >= 0 && idx % columnasActual == 0 -> {
+                        irPagina(pagina - 1, enfocarUltima = true); return true
                     }
                 }
             }
@@ -530,6 +637,16 @@ class MainActivity : Activity() {
             background = GradientDrawable().apply { setColor(0x33FFFFFF); cornerRadius = dp(6).toFloat() }
             setOnClickListener { v -> elegirRadio { (v as TextView).text = "🎵 Sonido: ${nombreRadioActual()}   (OK para cambiar)" } }
         }, LinearLayout.LayoutParams(MATCH, WRAP))
+
+        caja.addView(TextView(this).apply {
+            text = "▦ Mosaico: ${nombreVista()}   (OK para cambiar)"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setPadding(dp(8), dp(14), dp(8), dp(14))
+            isFocusable = true
+            isClickable = true
+            background = GradientDrawable().apply { setColor(0x33FFFFFF); cornerRadius = dp(6).toFloat() }
+            setOnClickListener { v -> elegirVista { (v as TextView).text = "▦ Mosaico: ${nombreVista()}   (OK para cambiar)" } }
+        }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(8) })
 
         val texto = InputType.TYPE_CLASS_TEXT
         val eLocal = campo("IP del NVR en la casa (ej. 192.168.1.64)", prefs.getString("local", "") ?: "",
