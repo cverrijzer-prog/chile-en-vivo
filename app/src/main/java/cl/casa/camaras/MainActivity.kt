@@ -685,7 +685,14 @@ class MainActivity : Activity() {
             p.attachViews(video, null, false, textura)
             val media = Media(vlc, Uri.parse(urlCanal(camara, alta)))
             media.setHWDecoderEnabled(true, false)
-            media.addOption(":network-caching=" + if (alta) 500 else 600)
+            // Alta calidad (6 MP): más margen de red para que no se descarten cuadros, que es lo que
+            // deja la imagen "pixelada" hasta el siguiente cuadro completo.
+            media.addOption(":network-caching=" + if (alta) 1500 else 600)
+            if (alta) {
+                media.addOption(":clock-jitter=0")
+                media.addOption(":clock-synchro=0")
+                media.addOption(":avcodec-skiploopfilter=0")
+            }
             media.addOption(":rtsp-tcp")
             if (!alta) media.addOption(":no-audio")
             p.setMedia(media)
@@ -699,6 +706,14 @@ class MainActivity : Activity() {
                             estado.visibility = View.GONE
                             if (silencio) p.setVolume(0)
                             if (!avisado) { avisado = true; alListo?.invoke(this@Visor) }
+                            if (alta) handler.postDelayed({
+                                // Muestra qué calidad está llegando realmente (para revisar la nitidez)
+                                if (completo === this@Visor && player === p) {
+                                    val t = p.currentVideoTrack
+                                    if (t != null && t.width > 0)
+                                        mostrarAviso("${nombre(camara)} · ${t.width}×${t.height} · ${t.codec ?: ""}", 4000)
+                                }
+                            }, 1500)
                         }
                         MediaPlayer.Event.EncounteredError, MediaPlayer.Event.EndReached, MediaPlayer.Event.Stopped ->
                             programarReintento()
