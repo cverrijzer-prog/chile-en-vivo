@@ -72,7 +72,7 @@ object RadioApp {
             }
         })
         p.setMediaItem(MediaItem.fromUri(url))
-        p.volume = 0.8f
+        p.volume = 1.0f // mismo volumen que la música de Sr. Plex Cámaras Casa
         p.prepare()
         p.play()
         reproductor = p
