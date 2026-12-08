@@ -59,7 +59,7 @@ $c = $c -replace '- \$\{DB_DATA_LOCATION\}:/var/lib/postgresql/data', '- pgdata:
 $fotos = "      - type: bind`n        source: 'J:\'`n        target: /mnt/fotos`n        read_only: true`n"
 $c = $c -replace '(      - /etc/localtime:/etc/localtime:ro\r?\n)', ('$1' + $fotos)
 $c = $c -replace '(?m)^volumes:\r?\n  model-cache:', "volumes:`n  model-cache:`n  pgdata:"
-$c | Set-Content docker-compose.yml -Encoding utf8
+$c | Set-Content docker-compose.yml -Encoding ascii
 
 # 5. Arrancar
 Paso "Descargando e iniciando Immich (la primera vez tarda varios minutos)"
