@@ -372,6 +372,10 @@ window.__cvMute = $silencio;
     // ---------------------------------------------------------------- control remoto
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode == KeyEvent.KEYCODE_BACK || event.keyCode == KeyEvent.KEYCODE_ESCAPE) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) confirmarSalida()
+            return true
+        }
         val propias = setOf(
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER,
             KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT,
@@ -391,6 +395,15 @@ window.__cvMute = $silencio;
     }
 
     private fun dialogo() = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+
+    /** Atrás no cierra de golpe: pregunta primero. */
+    private fun confirmarSalida() {
+        dialogo()
+            .setTitle("¿Salir de Sr. Plex Chile en Vivo?")
+            .setPositiveButton("Salir") { _, _ -> finish() }
+            .setNegativeButton("Seguir viendo", null)
+            .show()
+    }
 
     private fun abrirAjustes() {
         val nombreRadio = radios.firstOrNull { it.url == urlRadio }?.nombre ?: "Apagada"
