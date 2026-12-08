@@ -699,6 +699,15 @@ class MainActivity : Activity() {
             if (k == KeyEvent.KEYCODE_MENU || k == KeyEvent.KEYCODE_SETTINGS) {
                 abrirAjustes(); return true
             }
+            if (esAtras && completo == null && event.repeatCount == 0) {
+                tragarSoltarAtras = true
+                dialogo()
+                    .setTitle("¿Salir de Sr. Plex Cámaras Casa?")
+                    .setPositiveButton("Salir") { _, _ -> finish() }
+                    .setNegativeButton("Seguir viendo", null)
+                    .show()
+                return true
+            }
         }
         if (completo != null && event.action == KeyEvent.ACTION_UP &&
             (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER)
