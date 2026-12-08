@@ -127,6 +127,7 @@ class MainActivity : Activity() {
         activo = false
         generacion++
         handler.removeCallbacks(pasarPagina)
+        descartarPrecargaGrande()
         cerrarCompleto(reanudarMosaico = false)
         visores.forEach { it.detener() }
         detenerRadio()
@@ -285,7 +286,7 @@ class MainActivity : Activity() {
     private val pasarPagina = Runnable {
         if (!activo || completo != null) return@Runnable
         when {
-            conGrande() -> { destacada = destacada % cantidad() + 1; construirMosaico() }
+            conGrande() -> cambiarDestacada(destacada % cantidad() + 1)
             rotaPaginas() && paginas() > 1 -> irPagina(pagina + 1)
         }
     }
@@ -340,13 +341,13 @@ class MainActivity : Activity() {
                 grilla.addView(b, params(c))
                 continue
             }
-            val reusado = libres.firstOrNull { it.camara == c.camara && it.alta == c.alta }
+            val reusado = libres.firstOrNull { it.camara == c.camara && it.alta == c.alta && it.textura == c.grande }
             val visor = if (reusado != null) {
                 libres.remove(reusado)
                 reusado.marco.layoutParams = params(c)
                 reusado
             } else {
-                Visor(c.camara, alta = c.alta, tamanoTexto = if (c.alta) 18f else 14f).also {
+                Visor(c.camara, alta = c.alta, tamanoTexto = if (c.alta) 18f else 14f, textura = c.grande).also {
                     if (c.alta) it.silencio = true
                     grilla.addView(it.marco, params(c))
                     nuevos += it
@@ -354,11 +355,8 @@ class MainActivity : Activity() {
             }
             val camara = c.camara
             visor.marco.setOnClickListener {
-                if (conGrande() && !c.grande) {
-                    // OK en una chica: pasa a la grande
-                    destacada = camara
-                    construirMosaico()
-                } else abrirCompleto(camara)
+                if (conGrande() && !c.grande) cambiarDestacada(camara) // OK en una chica: pasa a la grande
+                else abrirCompleto(camara)
             }
             visor.marco.setOnLongClickListener { abrirAjustes(); true }
             if (c.grande) grande = visor.marco
@@ -373,6 +371,49 @@ class MainActivity : Activity() {
         val sigueEnfocada = enfocada != null && (visores.any { it.marco === enfocada })
         if (!sigueEnfocada) (grande ?: visores.firstOrNull()?.marco ?: botonesMosaico.firstOrNull())?.requestFocus()
         programarPagina()
+    }
+
+    private var precargaGrande: Visor? = null
+    private var tiempoPrecarga: Runnable? = null
+
+    /**
+     * Cambia la cámara grande sin pasar por negro: la nueva se conecta escondida detrás de la
+     * actual y recién cuando ya tiene imagen ocupa su lugar.
+     */
+    private fun cambiarDestacada(nueva: Int) {
+        descartarPrecargaGrande()
+        if (host == null || nueva == destacada) { destacada = nueva; construirMosaico(); return }
+        val celda = distribucion().second.firstOrNull { it.grande }
+        if (celda == null) { destacada = nueva; construirMosaico(); return }
+        handler.removeCallbacks(pasarPagina)
+        val lado = columnasActual
+        val w = grilla.width; val h = grilla.height
+        val v = Visor(nueva, alta = true, tamanoTexto = 18f, textura = true)
+        v.silencio = true
+        grilla.addView(v.marco, 0, FrameLayout.LayoutParams(
+            (celda.col + celda.tam) * w / lado - celda.col * w / lado,
+            (celda.fila + celda.tam) * h / lado - celda.fila * h / lado
+        ).apply { leftMargin = celda.col * w / lado; topMargin = celda.fila * h / lado })
+        fun usar() {
+            if (precargaGrande !== v) return
+            precargaGrande = null
+            tiempoPrecarga?.let { handler.removeCallbacks(it) }
+            visores.add(v) // construirMosaico la reutiliza en el lugar de la grande
+            destacada = nueva
+            construirMosaico()
+        }
+        v.alListo = { usar() }
+        // Si no aparece en 15 s, se cambia igual (quedará "Conectando…" en la grande)
+        tiempoPrecarga = Runnable { usar() }.also { handler.postDelayed(it, 15_000) }
+        precargaGrande = v
+        v.iniciar()
+    }
+
+    private fun descartarPrecargaGrande() {
+        tiempoPrecarga?.let { handler.removeCallbacks(it) }
+        tiempoPrecarga = null
+        precargaGrande?.let { it.detener(); grilla.removeView(it.marco) }
+        precargaGrande = null
     }
 
     private fun elegirVista(listo: () -> Unit) {
@@ -449,6 +490,7 @@ class MainActivity : Activity() {
     private fun abrirCompleto(camara: Int) {
         if (host == null) return
         handler.removeCallbacks(pasarPagina)
+        descartarPrecargaGrande()
         visores.forEach { it.detener() } // libera ancho de banda y decodificadores
         val seguirRotando = rotando
         cerrarCompleto(reanudarMosaico = false)
