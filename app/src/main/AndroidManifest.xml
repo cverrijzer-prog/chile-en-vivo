@@ -8,9 +8,9 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <application
-        android:label="Cris Cámaras Casa"
-        android:icon="@mipmap/ic_cris_camaras"
-        android:banner="@drawable/banner_cris_camaras"
+        android:label="Sr. Plex Cámaras Casa"
+        android:icon="@mipmap/ic_srplex_casa"
+        android:banner="@drawable/banner_srplex_casa"
         android:hardwareAccelerated="true"
         android:usesCleartextTraffic="true"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">

@@ -34,7 +34,7 @@ import kotlin.math.ceil
 import kotlin.math.sqrt
 
 /**
- * Cris Cámaras Casa: muestra las cámaras de un NVR Hikvision (RTSP) en Android TV.
+ * Sr. Plex Cámaras Casa: muestra las cámaras de un NVR Hikvision (RTSP) en Android TV.
  * Los datos del NVR se guardan solo en esta TV.
  * - Mosaico con todas las cámaras en baja calidad (sub-stream, canal X02).
  * - OK abre una cámara a pantalla completa en alta calidad (canal X01); ◀ ▶ cambian de cámara.
@@ -528,7 +528,7 @@ class MainActivity : Activity() {
 
         val scroll = ScrollView(this).apply { addView(caja) }
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Ajustes de Cris Cámaras Casa")
+            .setTitle("Ajustes de Sr. Plex Cámaras Casa")
             .setView(scroll)
             .setPositiveButton("Guardar") { _, _ ->
                 prefs.edit()
@@ -585,7 +585,7 @@ class MainActivity : Activity() {
         if (!Actualizador.puedeInstalar(this)) {
             dialogo()
                 .setTitle("Falta un permiso")
-                .setMessage("Android tiene que permitir que Cris Cámaras Casa instale actualizaciones. En la pantalla que se abrirá, activa el permiso, vuelve con Atrás y elige otra vez «Buscar actualización». Esto se hace una sola vez.")
+                .setMessage("Android tiene que permitir que Sr. Plex Cámaras Casa instale actualizaciones. En la pantalla que se abrirá, activa el permiso, vuelve con Atrás y elige otra vez «Buscar actualización». Esto se hace una sola vez.")
                 .setPositiveButton("Abrir ajustes") { _, _ -> Actualizador.pedirPermiso(this) }
                 .setNegativeButton("Cancelar", null)
                 .show()
