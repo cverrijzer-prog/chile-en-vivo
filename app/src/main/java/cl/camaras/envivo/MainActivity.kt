@@ -772,7 +772,7 @@ window.__cvMute = $silencio;
 
     /** La pantalla de carga se desvanece en vez de desaparecer de golpe. */
     /** YouTube muestra un ícono de play/pausa ~1 s cuando el video parte: esperamos a que desaparezca. */
-    private val ESPERA_ICONO_MS = 1500L
+    private val ESPERA_ICONO_MS = 3500L
 
     private fun ocultarFondo() {
         if (imgFondo.visibility != View.VISIBLE) return
@@ -914,7 +914,10 @@ window.__cvMute = $silencio;
             web.loadUrl("about:blank")
         }
 
-        fun silenciar(s: Boolean) {
+        fun silenciar(s: Boolean, forzar: Boolean = false) {
+            // Cualquier orden al reproductor hace que YouTube muestre sus controles (la pausa del
+            // centro) unos segundos. Si la cámara ya está en el estado pedido, no se le dice nada.
+            if (!forzar && s == silenciado) return
             silenciado = s
             prepararSilencio()
             web.evaluateJavascript(
