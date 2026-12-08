@@ -179,7 +179,7 @@ window.__cvMute = $silencio;
     private lateinit var activo: Slot
     private lateinit var reserva: Slot
     private lateinit var txtNombre: TextView
-    /** Pantalla de carga (paisaje con "Cris") mientras la primera cámara se conecta. */
+    /** Pantalla de carga (Torres del Paine con "Sr. Plex") mientras la primera cámara se conecta. */
     private lateinit var imgFondo: ImageView
     private lateinit var txtRegion: TextView
     private lateinit var txtEstado: TextView
