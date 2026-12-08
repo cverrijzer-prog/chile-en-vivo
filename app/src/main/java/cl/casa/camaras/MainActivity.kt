@@ -755,6 +755,8 @@ class MainActivity : Activity() {
                 handler.postDelayed({ if (radio === p && activo) iniciarRadio() }, 5000)
         })
         p.play()
+        // Mismo volumen que la música de Sr. Plex Chile en Vivo (80 %)
+        p.setVolume(80)
         radio = p
     }
 
