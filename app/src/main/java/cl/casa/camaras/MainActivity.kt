@@ -742,7 +742,7 @@ class MainActivity : Activity() {
         var silencio = false
         private var avisado = false
 
-        fun pista(): Media.VideoTrack? = runCatching { player?.currentVideoTrack }.getOrNull()
+        fun pista(): org.videolan.libvlc.interfaces.IMedia.VideoTrack? = runCatching { player?.currentVideoTrack }.getOrNull()
 
         fun ponerSilencio(s: Boolean) {
             silencio = s
