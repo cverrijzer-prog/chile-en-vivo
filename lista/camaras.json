@@ -107,11 +107,18 @@
       "youtube": ["U9YCYQe-VvE"] }
   ],
   "radios": [
-    { "nombre": "Concierto (Chile)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/CONCIERTOAAC_SC" },
-    { "nombre": "Futuro (Chile)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/FUTUROAAC_SC" },
-    { "nombre": "Pudahuel (Chile)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/PUDAHUELAAC_SC" },
-    { "nombre": "Imagina (Chile)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/IMAGINAAAC_SC" },
-    { "nombre": "SomaFM Groove Salad · relajada", "url": "https://ice1.somafm.com/groovesalad-128-mp3" },
-    { "nombre": "SomaFM Drone Zone · ambiental", "url": "https://ice1.somafm.com/dronezone-128-mp3" }
+    {"nombre": "🎸 Radio Paradise · Mezcla (sin comerciales)", "url": "https://stream.radioparadise.com/aac-320"},
+    {"nombre": "🌙 Radio Paradise · Tranquila (sin comerciales)", "url": "https://stream.radioparadise.com/mellow-320"},
+    {"nombre": "🤘 Radio Paradise · Rock (sin comerciales)", "url": "https://stream.radioparadise.com/rock-320"},
+    {"nombre": "🌍 Radio Paradise · Mundo (sin comerciales)", "url": "https://stream.radioparadise.com/global-320"},
+    {"nombre": "❤️ Corazón · romántica y latina (Chile)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/CORAZON_SC"},
+    {"nombre": "🎤 Rock & Pop · rock latino (Chile)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ROCK_AND_POPAAC_SC"},
+    {"nombre": "📻 Concierto · 80s y 90s (Chile)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/CONCIERTOAAC_SC"},
+    {"nombre": "🎸 Futuro · rock clásico (Chile)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/FUTUROAAC_SC"},
+    {"nombre": "🎶 Pudahuel · latino (Chile)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/PUDAHUELAAC_SC"},
+    {"nombre": "✨ Imagina · pop en español (Chile)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/IMAGINAAAC_SC"},
+    {"nombre": "💃 Activa · bailable (Chile)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ACTIVA_SC"},
+    {"nombre": "🌿 SomaFM Groove Salad · ambiental (sin comerciales)", "url": "https://ice1.somafm.com/groovesalad-128-mp3"},
+    {"nombre": "🌌 SomaFM Drone Zone · relajante (sin comerciales)", "url": "https://ice1.somafm.com/dronezone-128-mp3"}
   ]
 }
