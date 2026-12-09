@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-09 08:36",
+ "fecha": "2026-12-09 09:00",
  "listas": {
   "chile": [
    {
@@ -18,10 +18,38 @@
     "buscar": "Tobalaba"
    },
    {
+    "nombre": "Chile · Monitoreo Sismico",
+    "fuentes": [
+     {
+      "id": "hls6fsRT7AE",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
     "nombre": "Coquimbo · La Herradura",
     "fuentes": [
      {
       "id": "sYKt3OzAAb0",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Santiago · Monitoreo Sismico",
+    "fuentes": [
+     {
+      "id": "bgmR3W4eXic",
       "estado": "desconocido",
       "embebible": true,
       "titulo": ""
@@ -200,6 +228,18 @@
     "dias_caida": 0
    },
    {
+    "nombre": "Valparaíso · Cartagena Playa Grande",
+    "fuentes": [
+     {
+      "id": "T0I6CDXOOxcc",
+      "estado": "no_existe"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
     "nombre": "Curicó - Centro",
     "fuentes": [
      {
@@ -358,6 +398,20 @@
     "fuentes": [
      {
       "id": "obYSVVM7RB0",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Concepción · San Pedro de la Paz - Panoramico",
+    "fuentes": [
+     {
+      "id": "ObSkuOhIqLU",
       "estado": "desconocido",
       "embebible": true,
       "titulo": ""
@@ -788,5 +842,72 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "ErUOGtBXhgY",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "wmvaXeVPYJU",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Tobalaba, Apoquindo, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "h-Cu_KAb6tI",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Apoquindo/Tobalaba, Las Condes, Santigo, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "lD1nI8WFtp4",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Metro Tobalaba/Los Leones, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "Fc8OHbjpsyw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
+  },
+  {
+   "id": "Y7m3rAzL5vs",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "vXKn4qUQFMA",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Luis Thayer Ojeda, Los Leones, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "rnXIjl_Rzy4",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "EarthCam Live:  Times Square in 4K"
+  },
+  {
+   "id": "KHy_n-EMWY8",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "JQ_jwk_7OVE",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "EarthCam Live:  Times Square North 4K"
+  },
+  {
+   "id": "PGrq-2mju2s",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  }
+ ]
 }
