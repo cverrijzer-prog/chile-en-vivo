@@ -3,6 +3,8 @@
   "camaras": [
     { "nombre": "USA · Leavenwort", "region": "Washington",
       "youtube": ["TmtVbezZaqg"] },
+    { "nombre": "Usa · Hawai", "region": "América",
+      "youtube": ["OVcVOJYXUsc"] },
     { "nombre": "Argentina · Bariloche", "region": "América",
       "youtube": ["ZXioePuiFIw"] },
     { "nombre": "Irlanda · Dublin", "region": "Europa",
