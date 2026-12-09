@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-09 09:00",
+ "fecha": "2026-12-09 09:03",
  "listas": {
   "chile": [
    {
@@ -844,31 +844,13 @@
  },
  "candidatos": [
   {
-   "id": "ErUOGtBXhgY",
+   "id": "I6XzRf5_QRY",
    "estado": "no_en_vivo",
    "embebible": true,
    "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
   },
   {
-   "id": "wmvaXeVPYJU",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Tobalaba, Apoquindo, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "h-Cu_KAb6tI",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Apoquindo/Tobalaba, Las Condes, Santigo, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "lD1nI8WFtp4",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Metro Tobalaba/Los Leones, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "Fc8OHbjpsyw",
+   "id": "UpHOS_enhjI",
    "estado": "no_en_vivo",
    "embebible": true,
    "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
@@ -880,28 +862,22 @@
    "titulo": ""
   },
   {
-   "id": "vXKn4qUQFMA",
-   "estado": "no_en_vivo",
+   "id": "VjSIXFwB_WQ",
+   "estado": "desconocido",
    "embebible": true,
-   "titulo": "Ledrium - Luis Thayer Ojeda, Los Leones, Santiago, Chile, Live cam, en vivo, en directo"
+   "titulo": ""
   },
   {
-   "id": "rnXIjl_Rzy4",
+   "id": "bD00_BXIuYc",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "EarthCam Live:  Times Square in 4K"
+   "titulo": "🔴 LIVE: Times Square, NYC 24/7 – Ultra HD Webcam by @HereIQ"
   },
   {
    "id": "KHy_n-EMWY8",
    "estado": "desconocido",
    "embebible": true,
    "titulo": ""
-  },
-  {
-   "id": "JQ_jwk_7OVE",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "EarthCam Live:  Times Square North 4K"
   },
   {
    "id": "PGrq-2mju2s",
