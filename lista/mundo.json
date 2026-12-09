@@ -1,8 +1,6 @@
 {
   "_ayuda": "Cámaras del mundo (en la app: ▲ o menú → Cámaras del mundo). Mismo formato que camaras.json: cada cámara lleva 'nombre', 'region' (país o ciudad) y una fuente: 'youtube' (ID o enlace del video en vivo; puede ser una lista), 'youtube_canal' + 'titulo' (busca en ese canal la transmisión EN VIVO cuyo título contiene esa palabra), solo 'youtube_canal' con @nombre o UC... (toma lo que el canal tenga en vivo) o 'web'. Las que no cargan se saltan solas.",
   "camaras": [
-    { "nombre": "USA · Leavenwort", "region": "Washington",
-      "youtube": ["TmtVbezZaqg"] },
     { "nombre": "Usa · Hawai", "region": "América",
       "youtube": ["OVcVOJYXUsc"] },
     { "nombre": "Argentina · Bariloche", "region": "América",
