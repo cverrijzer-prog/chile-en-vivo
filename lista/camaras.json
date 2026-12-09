@@ -3,6 +3,8 @@
   "camaras": [
     { "nombre": "Santiago · Canal San Carlos", "buscar": "Tobalaba", "region": "Región Metropolitana",
       "youtube": ["oONo9xFerDo"] },
+    { "nombre": "Chile · Monitoreo Sismico", "region": "Región Metropolitana",
+      "youtube": ["hls6fsRT7AE"] },
     { "nombre": "Coquimbo · La Herradura", "region": "Región de Coquimbo",
       "youtube": ["sYKt3OzAAb0"] },
     { "nombre": "Talca - Centro", "region": "Región del Maule",
