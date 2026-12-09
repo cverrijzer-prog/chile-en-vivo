@@ -3,6 +3,8 @@
   "camaras": [
     { "nombre": "Usa · Hawai", "region": "América",
       "youtube": ["OVcVOJYXUsc"] },
+    { "nombre": "Namibia · Desierto", "region": "Africa",
+      "youtube": ["ydYDqZQpim8"] },
     { "nombre": "Argentina · Bariloche", "region": "América",
       "youtube": ["ZXioePuiFIw"] },
     { "nombre": "Irlanda · Dublin", "region": "Europa",
