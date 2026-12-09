@@ -5,6 +5,8 @@
       "youtube_canal": "@EarthCam", "titulo": "Times Square" },
     { "nombre": "USA · Leavenwort", "region": "Washington",
       "youtube": ["TmtVbezZaqg"] },
+    { "nombre": "Irlanda · Dublin", "region": "Europa",
+      "youtube": ["3nyPER2kzqk"] },
     { "nombre": "EarthCam en vivo", "region": "Cámaras de EarthCam por el mundo",
       "youtube_canal": "@EarthCam" }
   ]
