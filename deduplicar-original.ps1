@@ -1,10 +1,13 @@
 # Sr. Plex Fotos - descarta duplicados conservando la ORIGINAL de cada grupo.
 # Criterio: 1) no WhatsApp  2) fecha de captura mas antigua  3) mayor resolucion  4) archivo mas grande
-# Primero muestra el plan y guarda un informe en el Escritorio; solo descarta si confirmas.
-# Lo descartado va a la Papelera de Immich (se puede restaurar por 30 dias).
+# Primero muestra el plan y guarda un informe en el Escritorio; solo mueve si confirmas.
+# Los descartados se MUEVEN a J:\_Duplicados (misma estructura de carpetas), no se borran.
+# Immich deja de mostrarlos y no los vuelve a importar.
 
 $ErrorActionPreference = 'Stop'
 $base = 'http://127.0.0.1:2283/api'
+$disco = 'J:\'
+$destino = 'J:\_Duplicados'
 Write-Host "Crea una clave en Immich: tu circulo de usuario > Ajustes de cuenta > Claves API > Nueva clave" -ForegroundColor Cyan
 $clave = Read-Host 'Pega aqui la clave API'
 $h = @{ 'x-api-key' = $clave.Trim(); 'Accept' = 'application/json' }
@@ -36,7 +39,7 @@ foreach ($g in $grupos) {
         @{ Expression = { Tamano $_ }; Descending = $true }
     $queda = $orden[0]
     foreach ($a in $orden | Select-Object -Skip 1) {
-        $descartar.Add($a.id)
+        $descartar.Add([string]$a.originalPath)
         $informe.Add([pscustomobject]@{
             Conserva = $queda.originalPath; FechaConserva = (Fecha $queda).ToString('yyyy-MM-dd HH:mm')
             Descarta = $a.originalPath;     FechaDescarta = (Fecha $a).ToString('yyyy-MM-dd HH:mm')
@@ -46,18 +49,45 @@ foreach ($g in $grupos) {
 $csv = Join-Path ([Environment]::GetFolderPath('Desktop')) ("duplicados_plan_{0}.csv" -f (Get-Date -Format 'yyyyMMdd_HHmm'))
 $informe | Export-Csv -Path $csv -NoTypeInformation -Encoding UTF8 -Delimiter ';'
 Write-Host ""
-Write-Host ("Se conservaria 1 por grupo y se descartarian {0} archivos." -f $descartar.Count) -ForegroundColor Yellow
+Write-Host ("Se conservaria 1 por grupo y se moverian {0} archivos a $destino" -f $descartar.Count) -ForegroundColor Yellow
 Write-Host "Informe con el detalle (abrelo en Excel): $csv"
 $informe | Select-Object -First 8 | Format-Table -AutoSize | Out-String -Width 220 | Write-Host
-$r = Read-Host 'Escribe SI para mandarlos a la Papelera de Immich (cualquier otra cosa cancela)'
+$r = Read-Host 'Escribe SI para moverlos a J:\_Duplicados (cualquier otra cosa cancela)'
 if ($r -ne 'SI') { Write-Host 'Cancelado. No se toco nada.'; return }
 
-$hecho = 0
-for ($i = 0; $i -lt $descartar.Count; $i += 500) {
-    $lote = $descartar.GetRange($i, [Math]::Min(500, $descartar.Count - $i))
-    $cuerpo = @{ ids = @($lote); force = $false } | ConvertTo-Json -Compress
-    Invoke-RestMethod "$base/assets" -Method Delete -Headers $h -Body $cuerpo -ContentType 'application/json' | Out-Null
-    $hecho += $lote.Count
-    Write-Host ("  Enviados a la papelera: {0} de {1}" -f $hecho, $descartar.Count)
+# 1) Que Immich no vuelva a importar la carpeta _Duplicados
+$libs = @(Invoke-RestMethod "$base/libraries" -Headers $h)
+foreach ($l in $libs) {
+    $pat = @($l.exclusionPatterns)
+    if ($pat -notcontains '**/_Duplicados/**') {
+        $cuerpo = @{ exclusionPatterns = @($pat + '**/_Duplicados/**') } | ConvertTo-Json -Compress
+        Invoke-RestMethod "$base/libraries/$($l.id)" -Method Put -Headers $h -Body $cuerpo -ContentType 'application/json' | Out-Null
+    }
 }
-Write-Host "Listo. Revisa la Papelera de Immich; desde ahi puedes restaurar durante 30 dias." -ForegroundColor Green
+
+# 2) Mover los archivos (se conserva la estructura de carpetas)
+$movidos = 0; $fallos = New-Object System.Collections.Generic.List[string]
+$registro = Join-Path $destino ("_movidos_{0}.csv" -f (Get-Date -Format 'yyyyMMdd_HHmm'))
+New-Item -ItemType Directory -Force -Path $destino | Out-Null
+"Origen;Destino" | Set-Content -Path $registro -Encoding UTF8
+foreach ($ruta in $descartar) {
+    $rel = ($ruta -replace '^/mnt/fotos/?', '') -replace '/', '\'
+    $src = Join-Path $disco $rel
+    $dst = Join-Path $destino $rel
+    try {
+        if (-not (Test-Path -LiteralPath $src)) { throw 'no existe' }
+        New-Item -ItemType Directory -Force -Path (Split-Path $dst -Parent) | Out-Null
+        if (Test-Path -LiteralPath $dst) { $dst = $dst -replace '(\.[^.\\]+)$', ("_" + [guid]::NewGuid().ToString('N').Substring(0,6) + '$1') }
+        Move-Item -LiteralPath $src -Destination $dst
+        Add-Content -Path $registro -Value ("{0};{1}" -f $src, $dst) -Encoding UTF8
+        $movidos++
+        if ($movidos % 500 -eq 0) { Write-Host ("  Movidos: {0} de {1}" -f $movidos, $descartar.Count) }
+    } catch { $fallos.Add("$src ($($_.Exception.Message))") }
+}
+Write-Host ("Movidos: {0}. Con problema: {1}" -f $movidos, $fallos.Count) -ForegroundColor Green
+if ($fallos.Count -gt 0) { $fallos | Select-Object -First 10 | ForEach-Object { Write-Host "  $_" } }
+Write-Host "Registro de lo movido (sirve para devolverlos): $registro"
+
+# 3) Reescanear para que Immich quite los que ya no estan
+foreach ($l in $libs) { try { Invoke-RestMethod "$base/libraries/$($l.id)/scan" -Method Post -Headers $h | Out-Null } catch {} }
+Write-Host "Immich esta reescaneando: en unos minutos dejaran de aparecer (si quedan en la Papelera como 'sin conexion', puedes vaciarla sin miedo: los archivos ya estan en J:\_Duplicados)." -ForegroundColor Cyan
