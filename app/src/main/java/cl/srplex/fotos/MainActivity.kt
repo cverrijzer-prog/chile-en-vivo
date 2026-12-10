@@ -318,12 +318,13 @@ class MainActivity : Activity() {
         private val grupos = mutableListOf<Grupo>()
         private val portadas = HashMap<String, String?>()
         private var posFoco = 0
+        private val redonda = tipo == "Personas"
         override val vista: View = raiz
 
         private val adaptador = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
             override fun getItemCount() = grupos.size
             override fun onCreateViewHolder(p: ViewGroup, t: Int): RecyclerView.ViewHolder =
-                object : RecyclerView.ViewHolder(fichaGrupo()) {}
+                object : RecyclerView.ViewHolder(fichaGrupo(redonda)) {}
             override fun onBindViewHolder(h: RecyclerView.ViewHolder, pos: Int) {
                 val g = grupos[pos]
                 val ficha = h.itemView as FrameLayout
@@ -331,7 +332,7 @@ class MainActivity : Activity() {
                 val texto = ficha.getChildAt(2) as TextView
                 texto.text = if (g.detalle.isNotBlank()) "${g.titulo}\n${g.detalle}" else g.titulo
                 val portada = g.portada ?: portadas[g.titulo]
-                if (portada != null) cargar(img, portada) else {
+                if (portada != null) cargar(img, portada, redonda) else {
                     img.setImageDrawable(null)
                     if (!portadas.containsKey(g.titulo)) {
                         portadas[g.titulo] = null
@@ -421,6 +422,7 @@ class MainActivity : Activity() {
         private val meses = ArrayList<String>()
         private val filaDeFoto = ArrayList<Int>()
         private var ultimoMes = ""
+        private var mesVisible = ""
 
         private val adaptador = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
             override fun getItemCount() = filas.size
@@ -481,7 +483,6 @@ class MainActivity : Activity() {
             }
         }
 
-        private var mesVisible = ""
         private fun mostrarMes(n: Int) {
             if (!conMeses) return
             val m = mesDe(fotos[n])
@@ -974,9 +975,10 @@ class MainActivity : Activity() {
             (api?.cabeceras ?: mapOf("x-api-key" to clave())).forEach { (k, v) -> addHeader(k, v) }
         }.build())
 
-    private fun cargar(img: ImageView, url: String?) {
+    private fun cargar(img: ImageView, url: String?, redonda: Boolean = false) {
         if (url == null) { img.setImageDrawable(null); return }
-        Glide.with(this).load(conClave(url)).centerCrop().into(img)
+        val g = Glide.with(this).load(conClave(url))
+        (if (redonda) g.circleCrop() else g.centerCrop()).into(img)
     }
 
     private fun encabezado(texto: String) = TextView(this).apply {
@@ -1033,7 +1035,41 @@ class MainActivity : Activity() {
         isFocusable = false
     }
 
-    private fun fichaGrupo() = FrameLayout(this).apply {
+    private fun fichaGrupo(redonda: Boolean = false): FrameLayout {
+        if (redonda) return fichaPersona()
+        return fichaRectangular()
+    }
+
+    /** Persona: la cara en un círculo, con el nombre debajo. Con el foco, el círculo se rodea de blanco. */
+    private fun fichaPersona() = FrameLayout(this).apply {
+        val ancho = (resources.displayMetrics.widthPixels - dp(72)) / 5
+        val diametro = ancho * 3 / 4
+        layoutParams = RecyclerView.LayoutParams(MATCH, diametro + dp(44)).apply { setMargins(dp(8), dp(8), dp(8), dp(8)) }
+        isFocusable = true; isClickable = true
+        addView(ImageView(context).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            setPadding(dp(4), dp(4), dp(4), dp(4))
+            isDuplicateParentStateEnabled = true
+            background = StateListDrawable().apply {
+                addState(intArrayOf(android.R.attr.state_focused), GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL; setColor(Color.WHITE)
+                })
+                addState(intArrayOf(), GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFF1E1E1E.toInt()) })
+            }
+        }, FrameLayout.LayoutParams(diametro, diametro, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
+        addView(View(context).apply { visibility = View.GONE }, FrameLayout.LayoutParams(0, 0))
+        addView(TextView(context).apply {
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setPadding(dp(4), 0, dp(4), dp(4))
+        }, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM))
+    }
+
+    private fun fichaRectangular() = FrameLayout(this).apply {
         val ancho = (resources.displayMetrics.widthPixels - dp(72)) / 5
         layoutParams = RecyclerView.LayoutParams(MATCH, ancho * 3 / 4).apply { setMargins(dp(8), dp(8), dp(8), dp(8)) }
         setPadding(dp(3), dp(3), dp(3), dp(3))
