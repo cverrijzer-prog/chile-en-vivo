@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-09 09:03",
+ "fecha": "2026-12-09 23:11",
  "listas": {
   "chile": [
    {
@@ -81,6 +81,18 @@
       "estado": "desconocido",
       "embebible": true,
       "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Puerto Aysén · RLN TV",
+    "fuentes": [
+     {
+      "web": "https://tv.tustreaming.cl/player.php?id=rlntv",
+      "estado": "desconocido"
      }
     ],
     "ok": false,
@@ -231,13 +243,15 @@
     "nombre": "Valparaíso · Cartagena Playa Grande",
     "fuentes": [
      {
-      "id": "T0I6CDXOOxcc",
-      "estado": "no_existe"
+      "id": "T0I6CDXOOxc",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Curicó - Centro",
@@ -247,6 +261,18 @@
       "estado": "desconocido",
       "embebible": true,
       "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Osorno · Plaza de Armas",
+    "fuentes": [
+     {
+      "hls": "http://190.121.3.148/memfs/a242862d-dfd0-4f5a-8782-13709e362040.m3u8",
+      "estado": "desconocido"
      }
     ],
     "ok": false,
@@ -538,14 +564,14 @@
     "fuentes": [
      {
       "id": "MSlsdeg_aXU",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Transmisión en vivo de Vicuña con Alameda"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Antofagasta · Mejillones",
@@ -803,22 +829,10 @@
   ],
   "mundo": [
    {
-    "nombre": "Times Square",
+    "nombre": "Usa · Hawai",
     "fuentes": [
      {
-      "canal": "@EarthCam",
-      "estado": "no_en_vivo"
-     }
-    ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 3
-   },
-   {
-    "nombre": "USA · Leavenwort",
-    "fuentes": [
-     {
-      "id": "TmtVbezZaqg",
+      "id": "OVcVOJYXUsc",
       "estado": "desconocido",
       "embebible": true,
       "titulo": ""
@@ -829,61 +843,168 @@
     "dias_caida": 0
    },
    {
-    "nombre": "EarthCam en vivo",
+    "nombre": "Namibia · Desierto",
     "fuentes": [
      {
-      "canal": "@EarthCam",
-      "estado": "no_en_vivo"
+      "id": "ydYDqZQpim8",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 3
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Argentina · Bariloche",
+    "fuentes": [
+     {
+      "id": "ZXioePuiFIw",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Argentina · El Chalten",
+    "fuentes": [
+     {
+      "id": "TUyI06tnhYc",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Islas Virgenes Britanicas · Playa",
+    "fuentes": [
+     {
+      "id": "V_I168MM-ik",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Irlanda · Dublin",
+    "fuentes": [
+     {
+      "id": "3nyPER2kzqk",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "North Island Seychelles · Playa",
+    "fuentes": [
+     {
+      "id": "Thtj8Ht7Z_c",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Italia · Vaticano",
+    "fuentes": [
+     {
+      "id": "5lfWxoaPGRg",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Curazao · Acuario",
+    "fuentes": [
+     {
+      "id": "P9gFih_9T6k",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "México · Cancun",
+    "fuentes": [
+     {
+      "id": "fQJRrJkDKo8",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
    }
   ]
  },
  "candidatos": [
   {
-   "id": "I6XzRf5_QRY",
+   "id": "BerVo05-ibo",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+   "titulo": "18.9.2025"
   },
   {
-   "id": "UpHOS_enhjI",
+   "id": "-z1_duxAk0w",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "17-07-2025 Cámara en vivo y en directo - Live and direct camera desde Santiago Chile + música chill"
+  },
+  {
+   "id": "aTelVb88hLc",
    "estado": "no_en_vivo",
    "embebible": true,
    "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
   },
   {
-   "id": "Y7m3rAzL5vs",
+   "id": "E9FK3QGdpqE",
    "estado": "desconocido",
    "embebible": true,
    "titulo": ""
   },
   {
-   "id": "VjSIXFwB_WQ",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "bD00_BXIuYc",
+   "id": "ErUOGtBXhgY",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "🔴 LIVE: Times Square, NYC 24/7 – Ultra HD Webcam by @HereIQ"
+   "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
   },
   {
-   "id": "KHy_n-EMWY8",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "PGrq-2mju2s",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
+   "id": "7mz0yp5nA2k",
+   "estado": "no_existe",
+   "embebible": null
   }
  ]
 }
