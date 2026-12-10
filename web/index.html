@@ -200,7 +200,7 @@ function barra(titulo, extra) {
 }
 
 function fallo(e) {
-  if (e instanceof ErrorClave) { aviso('La clave ya no sirve. Ingrésala de nuevo.', 5000); pedirClave(true); }
+  if (e instanceof ErrorClave) { aviso('La sesión expiró. Entra de nuevo.', 5000); pedirClave(true); }
   else aviso('No se pudo cargar: ' + e.message, 5000);
 }
 
@@ -531,58 +531,88 @@ function abrirAjustes() {
   [5, 8, 10, 15, 20, 30, 60].forEach(s => { const o = $('option', null, `${s} segundos`); o.value = s; seg.append(o); });
   seg.value = ajustes.segundos;
   seg.onchange = () => ajustes.segundos = seg.value;
-  const clave = $('button', 'grande gris', '🔑 Cambiar la clave API');
+  const clave = $('button', 'grande gris', '🔑 Entrar con otra cuenta');
   clave.onclick = () => pedirClave(false);
-  const salir = $('button', 'grande gris', '🚪 Olvidar la clave en este equipo');
-  salir.onclick = () => { borrarCookie(); location.reload(); };
+  const salir = $('button', 'grande gris', '🚪 Cerrar sesión en este equipo');
+  salir.onclick = () => { borrarCookies(); location.reload(); };
   f.append($('label', null, 'Música de la presentación'), radio, $('label', null, 'Cada foto dura'), seg, clave, salir,
     $('p', null, 'Para instalarla como app en el iPhone: en Safari toca Compartir → «Agregar a pantalla de inicio».'));
   p.append(b, f);
   abrir(p);
 }
 
-const leerCookie = () => (document.cookie.match(/(?:^|; )srplex_clave=([^;]*)/) || [])[1] || '';  // la clave va tal cual: nginx la copia a Immich
-const guardarCookie = c => document.cookie = `srplex_clave=${c.replace(/[^A-Za-z0-9._~+\/=-]/g, '')}; max-age=315360000; path=/; SameSite=Strict`;
-const borrarCookie = () => document.cookie = 'srplex_clave=; max-age=0; path=/';
+// La sesión queda en cookies de este equipo y nginx se las pasa a Immich:
+// srplex_token (entrar con correo y contraseña) o srplex_clave (clave API).
+const cookie = n => (document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')) || [])[1] || '';
+const ponerCookie = (n, v) => document.cookie = `${n}=${v.replace(/[^A-Za-z0-9._~+\/=-]/g, '')}; max-age=315360000; path=/; SameSite=Strict`;
+const quitarCookie = n => document.cookie = `${n}=; max-age=0; path=/`;
+const haySesion = () => !!(cookie('srplex_token') || cookie('srplex_clave'));
+function borrarCookies() { quitarCookie('srplex_token'); quitarCookie('srplex_clave'); }
 
 function pedirClave(obligatorio) {
   const p = $('div', 'pantalla');
   const f = $('div', 'formulario');
   f.style.paddingTop = 'calc(var(--sup) + 30px)';
-  const entrada = $('input'); entrada.placeholder = 'Pega aquí la clave API de Immich';
-  entrada.autocomplete = 'off'; entrada.autocapitalize = 'off'; entrada.spellcheck = false;
+  const correo = $('input'); correo.type = 'email'; correo.placeholder = 'Correo de Immich';
+  correo.autocomplete = 'username'; correo.autocapitalize = 'off';
+  const clave = $('input'); clave.type = 'password'; clave.placeholder = 'Contraseña de Immich';
+  clave.autocomplete = 'current-password';
   const msg = $('p');
   const ok = $('button', 'grande', 'Entrar');
-  ok.onclick = async () => {
-    const c = entrada.value.trim();
-    if (!c) return;
-    const anterior = leerCookie();
-    guardarCookie(c);
-    msg.className = ''; msg.textContent = 'Probando…';
-    try {
-      await api('/users/me');
-      location.replace(location.pathname);   // parte de cero con la clave nueva
-    } catch (e) {
-      if (anterior) guardarCookie(anterior); else borrarCookie();
+  const anteriores = { t: cookie('srplex_token'), c: cookie('srplex_clave') };
+  const restaurar = () => { borrarCookies(); if (anteriores.t) ponerCookie('srplex_token', anteriores.t); if (anteriores.c) ponerCookie('srplex_clave', anteriores.c); };
+  const probar = async () => {
+    try { await api('/users/me'); location.replace(location.pathname); }
+    catch (e) {
+      restaurar();
       msg.className = 'error';
-      msg.textContent = e instanceof ErrorClave ? 'Esa clave no sirve. Revísala en Immich.' : 'No se pudo conectar con Immich: ' + e.message;
+      msg.textContent = e instanceof ErrorClave ? 'No me dejó entrar. Revisa los datos.' : 'No se pudo conectar con Immich: ' + e.message;
     }
   };
-  entrada.onkeydown = e => { if (e.key === 'Enter') ok.click(); };
-  f.append($('h2', null, '🔑 Sr. Plex Fotos'),
-    $('p', null, 'En Immich: tu foto de perfil → Ajustes de cuenta → Claves API → Nueva clave (marca «Seleccionar todo»). Copia la clave y pégala aquí. Queda guardada solo en este equipo.'),
-    entrada, ok, msg);
+  ok.onclick = async () => {
+    const c = correo.value.trim(), pw = clave.value;
+    if (!c || !pw) return;
+    msg.className = ''; msg.textContent = 'Entrando…';
+    try {
+      const r = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: c, password: pw }) });
+      if (r.status === 401 || r.status === 400) throw new ErrorClave('datos');
+      if (!r.ok) throw new Error('Immich respondió ' + r.status);
+      const d = await r.json();
+      borrarCookies(); ponerCookie('srplex_token', d.accessToken);
+      await probar();
+    } catch (e) {
+      restaurar();
+      msg.className = 'error';
+      msg.textContent = e instanceof ErrorClave ? 'Correo o contraseña incorrectos.' : 'No se pudo conectar con Immich: ' + e.message;
+    }
+  };
+  clave.onkeydown = e => { if (e.key === 'Enter') ok.click(); };
+  // alternativa: clave API
+  const conClave = $('button', 'grande gris', 'Usar una clave API');
+  const apiKey = $('input'); apiKey.placeholder = 'Clave API de Immich'; apiKey.autocapitalize = 'off'; apiKey.spellcheck = false;
+  const okClave = $('button', 'grande', 'Entrar con la clave');
+  apiKey.style.display = okClave.style.display = 'none';
+  conClave.onclick = () => { conClave.style.display = 'none'; apiKey.style.display = okClave.style.display = ''; apiKey.focus(); };
+  okClave.onclick = async () => {
+    const k = apiKey.value.trim(); if (!k) return;
+    borrarCookies(); ponerCookie('srplex_clave', k);
+    msg.className = ''; msg.textContent = 'Probando…';
+    await probar();
+  };
+  f.append($('h2', null, '📷 Sr. Plex Fotos'),
+    $('p', null, 'Entra con el mismo correo y contraseña que usas en Immich. La sesión queda guardada en este equipo.'),
+    correo, clave, ok, msg, conClave, apiKey, okClave);
   if (!obligatorio) { const c = $('button', 'grande gris', 'Cancelar'); c.onclick = volver; f.append(c); }
   p.append(f);
   if (obligatorio) { pila.splice(0).forEach(x => x.el.remove()); document.body.append(p); }
   else abrir(p);
-  setTimeout(() => entrada.focus(), 300);
 }
 
 // ---------------------------------------------------------------- arranque
 
 (async () => {
-  if (!leerCookie()) return pedirClave(true);
+  if (!haySesion()) return pedirClave(true);
   try { await api('/users/me'); pantallaInicio(); }
   catch (e) {
     if (e instanceof ErrorClave) pedirClave(true);
