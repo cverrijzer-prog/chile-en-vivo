@@ -8,12 +8,13 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <application
-        android:label="Sr. Plex Cámaras Casa"
-        android:icon="@mipmap/ic_srplex_lente"
-        android:banner="@drawable/banner_srplex_lente"
+        android:label="Sr. Plex Fotos"
+        android:icon="@mipmap/ic_srplex_fotos"
+        android:banner="@drawable/banner_srplex_fotos"
         android:hardwareAccelerated="true"
         android:usesCleartextTraffic="true"
-        android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"
+        android:largeHeap="true">
 
         <activity
             android:name=".MainActivity"

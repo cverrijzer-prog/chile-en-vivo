@@ -1,0 +1,175 @@
+package cl.srplex.fotos
+
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.Calendar
+
+/** Una foto o video de Immich. */
+data class Foto(
+    val id: String,
+    val video: Boolean,
+    /** Fecha de captura "aaaa-mm-ddThh:mm…" (hora local de la foto). */
+    val fecha: String,
+    /** "Ciudad, País" si tiene GPS. */
+    val lugar: String
+) {
+    companion object {
+        fun de(o: JSONObject): Foto {
+            val exif = o.optJSONObject("exifInfo")
+            val lugar = listOf(exif?.optString("city").orEmpty(), exif?.optString("country").orEmpty())
+                .filter { it.isNotBlank() && it != "null" }.joinToString(", ")
+            val fecha = o.optString("localDateTime").ifBlank { o.optString("fileCreatedAt") }
+            return Foto(o.getString("id"), o.optString("type") == "VIDEO", fecha, lugar)
+        }
+    }
+}
+
+/** Un grupo para elegir: un año, una persona o un lugar. */
+data class Grupo(val titulo: String, val detalle: String, val portada: String?, val filtro: JSONObject, val id: String = "")
+
+/** Conversación con el servidor de Immich del PC de Plex (solo lectura). */
+class Immich(val base: String, private val clave: String) {
+
+    val cabeceras: Map<String, String> get() = mapOf("x-api-key" to clave)
+
+    private fun pedir(metodo: String, ruta: String, cuerpo: JSONObject? = null, espera: Int = 20_000): String {
+        val con = URL("$base/api$ruta").openConnection() as HttpURLConnection
+        con.requestMethod = metodo
+        con.connectTimeout = 8_000
+        con.readTimeout = espera
+        con.setRequestProperty("x-api-key", clave)
+        con.setRequestProperty("Accept", "application/json")
+        try {
+            if (cuerpo != null) {
+                con.doOutput = true
+                con.setRequestProperty("Content-Type", "application/json")
+                con.outputStream.use { it.write(cuerpo.toString().toByteArray()) }
+            }
+            val codigo = con.responseCode
+            if (codigo !in 200..299) {
+                val error = runCatching { con.errorStream?.bufferedReader()?.readText() }.getOrNull().orEmpty()
+                throw ErrorImmich(codigo, error.take(200))
+            }
+            return con.inputStream.bufferedReader().use { it.readText() }
+        } finally {
+            con.disconnect()
+        }
+    }
+
+    class ErrorImmich(val codigo: Int, mensaje: String) : Exception("Immich respondió $codigo $mensaje")
+
+    // ------------------------------------------------------------------ direcciones de imágenes y videos
+
+    fun miniatura(id: String) = "$base/api/assets/$id/thumbnail?size=thumbnail"
+    fun grande(id: String) = "$base/api/assets/$id/thumbnail?size=preview"
+    fun video(id: String) = "$base/api/assets/$id/video/playback"
+    fun cara(idPersona: String) = "$base/api/people/$idPersona/thumbnail"
+
+    // ------------------------------------------------------------------ consultas
+
+    /** Comprueba que la clave sirve. */
+    fun probar() { pedir("GET", "/users/me", espera = 8_000) }
+
+    /** Busca con filtros (año, persona, lugar). Devuelve las fotos de la página y si hay más. */
+    fun buscar(filtro: JSONObject, pagina: Int, tamano: Int = 200): Pair<List<Foto>, Boolean> {
+        val cuerpo = JSONObject(filtro.toString())
+            .put("page", pagina).put("size", tamano).put("order", "desc").put("withExif", true)
+        val r = JSONObject(pedir("POST", "/search/metadata", cuerpo)).getJSONObject("assets")
+        val items = r.optJSONArray("items") ?: JSONArray()
+        val lista = (0 until items.length()).map { Foto.de(items.getJSONObject(it)) }
+        val siguiente = r.opt("nextPage")
+        return lista to (siguiente != null && siguiente != JSONObject.NULL && siguiente.toString().isNotBlank())
+    }
+
+    /** Fotos al azar (para la presentación tipo marco de fotos). */
+    fun azar(cantidad: Int = 200): List<Foto> {
+        val cuerpo = JSONObject().put("size", cantidad).put("type", "IMAGE").put("withExif", true)
+        val arr = JSONArray(pedir("POST", "/search/random", cuerpo))
+        return (0 until arr.length()).map { Foto.de(arr.getJSONObject(it)) }
+    }
+
+    /** Años con fotos, del más nuevo al más antiguo, con su cantidad. */
+    fun anios(): List<Pair<Int, Int>> {
+        val texto = runCatching { pedir("GET", "/timeline/buckets") }
+            .recoverCatching { pedir("GET", "/timeline/buckets?size=MONTH") }
+            .getOrThrow()
+        val arr = JSONArray(texto)
+        val cuenta = java.util.TreeMap<Int, Int>(compareByDescending<Int> { it })
+        for (i in 0 until arr.length()) {
+            val b = arr.getJSONObject(i)
+            val anio = b.optString("timeBucket").take(4).toIntOrNull() ?: continue
+            cuenta[anio] = (cuenta[anio] ?: 0) + b.optInt("count")
+        }
+        return cuenta.map { it.key to it.value }
+    }
+
+    fun filtroAnio(anio: Int): JSONObject =
+        JSONObject().put("takenAfter", "$anio-01-01T00:00:00.000Z").put("takenBefore", "${anio + 1}-01-01T00:00:00.000Z")
+
+    /** Personas con nombre (las sin nombre no sirven para elegir). */
+    fun personas(): List<Grupo> {
+        val r = JSONObject(pedir("GET", "/people?withHidden=false&size=500"))
+        val arr = r.optJSONArray("people") ?: JSONArray()
+        return (0 until arr.length()).map { arr.getJSONObject(it) }
+            .filter { it.optString("name").isNotBlank() && !it.optBoolean("isHidden") }
+            .map { p ->
+                val id = p.getString("id")
+                Grupo(p.getString("name"), "", cara(id), JSONObject().put("personIds", JSONArray().put(id)), id)
+            }
+    }
+
+    /** Ciudades donde hay fotos con GPS, ordenadas por nombre. */
+    fun lugares(): List<Grupo> {
+        val arr = JSONArray(pedir("GET", "/search/cities"))
+        return (0 until arr.length()).map { arr.getJSONObject(it) }.mapNotNull { a ->
+            val exif = a.optJSONObject("exifInfo") ?: return@mapNotNull null
+            val ciudad = exif.optString("city").takeIf { it.isNotBlank() && it != "null" } ?: return@mapNotNull null
+            val pais = exif.optString("country").takeIf { it.isNotBlank() && it != "null" }.orEmpty()
+            val filtro = JSONObject().put("city", ciudad)
+            if (pais.isNotEmpty()) filtro.put("country", pais)
+            Grupo(ciudad, pais, miniatura(a.getString("id")), filtro)
+        }.sortedBy { it.titulo.lowercase() }
+    }
+
+    /** "Un día como hoy": fotos de esta misma fecha en años anteriores, del más reciente al más antiguo. */
+    fun unDiaComoHoy(anios: List<Int>): List<Foto> {
+        val hoy = Calendar.getInstance()
+        val mes = hoy.get(Calendar.MONTH) + 1
+        val dia = hoy.get(Calendar.DAY_OF_MONTH)
+        val esteAnio = hoy.get(Calendar.YEAR)
+        val todas = mutableListOf<Foto>()
+        for (a in anios.filter { it < esteAnio }.sortedDescending()) {
+            val desde = "%04d-%02d-%02dT00:00:00.000Z".format(a, mes, dia)
+            val c = Calendar.getInstance().apply { set(a, mes - 1, dia); add(Calendar.DAY_OF_MONTH, 1) }
+            val hasta = "%04d-%02d-%02dT00:00:00.000Z".format(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH))
+            runCatching {
+                todas += buscar(JSONObject().put("takenAfter", desde).put("takenBefore", hasta), 1, 300).first
+            }
+        }
+        return todas
+    }
+
+    /** Primera foto de un filtro (portada de un año). */
+    fun portada(filtro: JSONObject): String? =
+        runCatching { buscar(filtro, 1, 1).first.firstOrNull()?.let { miniatura(it.id) } }.getOrNull()
+
+    companion object {
+        /** Responde rápido si en esa dirección hay un Immich. */
+        fun responde(base: String): Boolean = runCatching {
+            val con = URL("$base/api/server/ping").openConnection() as HttpURLConnection
+            con.connectTimeout = 2_500
+            con.readTimeout = 2_500
+            try { con.responseCode == 200 } finally { con.disconnect() }
+        }.getOrDefault(false)
+
+        /** "192.168.1.50" → "http://192.168.1.50:2283" */
+        fun normalizar(texto: String): String {
+            val t = texto.trim().trimEnd('/')
+            if (t.isEmpty()) return ""
+            if (t.startsWith("http://") || t.startsWith("https://")) return t
+            return if (t.contains(":")) "http://$t" else "http://$t:2283"
+        }
+    }
+}

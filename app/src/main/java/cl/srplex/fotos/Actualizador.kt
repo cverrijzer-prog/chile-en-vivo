@@ -1,4 +1,4 @@
-package cl.casa.camaras
+package cl.srplex.fotos
 
 import android.app.Activity
 import android.content.Intent
@@ -12,7 +12,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Busca en GitHub (Releases → "casa") si hay una versión más nueva de la app,
+ * Busca en GitHub (Releases → "fotos") si hay una versión más nueva de la app,
  * la descarga y abre el instalador de Android.
  */
 object Actualizador {
@@ -25,12 +25,12 @@ object Actualizador {
     /** Consulta GitHub. Hace conexión de red: llamar fuera del hilo principal. */
     fun buscar(): Version? {
         if (BuildConfig.REPO.isBlank()) return null
-        val con = URL("https://api.github.com/repos/${BuildConfig.REPO}/releases/tags/casa")
+        val con = URL("https://api.github.com/repos/${BuildConfig.REPO}/releases/tags/fotos")
             .openConnection() as HttpURLConnection
         con.connectTimeout = 10_000
         con.readTimeout = 10_000
         con.setRequestProperty("Accept", "application/vnd.github+json")
-        con.setRequestProperty("User-Agent", "CrisCamarasCasa")
+        con.setRequestProperty("User-Agent", "SrPlexFotos")
         val texto = try { con.inputStream.bufferedReader().use { it.readText() } } finally { con.disconnect() }
         val json = JSONObject(texto)
         val nombre = json.optString("name")
@@ -47,7 +47,7 @@ object Actualizador {
 
     /** Descarga el APK al caché. [progreso] recibe 0–100. Llamar fuera del hilo principal. */
     fun descargar(actividad: Activity, url: String, progreso: (Int) -> Unit): File {
-        val destino = File(actividad.cacheDir, "CamarasCasa-nueva.apk")
+        val destino = File(actividad.cacheDir, "SrPlexFotos-nueva.apk")
         var direccion = url
         var con: HttpURLConnection
         var saltos = 0
@@ -56,7 +56,7 @@ object Actualizador {
             con.instanceFollowRedirects = false
             con.connectTimeout = 15_000
             con.readTimeout = 30_000
-            con.setRequestProperty("User-Agent", "CrisCamarasCasa")
+            con.setRequestProperty("User-Agent", "SrPlexFotos")
             val codigo = con.responseCode
             if (codigo in 300..399 && saltos < 5) {
                 direccion = con.getHeaderField("Location")

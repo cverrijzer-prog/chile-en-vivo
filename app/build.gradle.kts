@@ -7,18 +7,16 @@ val repo = System.getenv("GITHUB_REPOSITORY") ?: ""
 val numeroVersion = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
 
 android {
-    namespace = "cl.casa.camaras"
+    namespace = "cl.srplex.fotos"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "cl.casa.camaras"
+        applicationId = "cl.srplex.fotos"
         minSdk = 21
         targetSdk = 34
         versionCode = numeroVersion
         versionName = "1.$numeroVersion"
         buildConfigField("String", "REPO", "\"$repo\"")
-        // Casi todos los Android TV usan ARM; así la APK pesa la mitad.
-        ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
     }
 
     signingConfigs {
@@ -52,6 +50,9 @@ android {
 }
 
 dependencies {
-    implementation("org.videolan.android:libvlc-all:3.5.1")
     implementation("androidx.core:core:1.13.1")
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
+    implementation("com.github.bumptech.glide:glide:4.16.0")
+    implementation("androidx.media3:media3-exoplayer:1.4.1")
+    implementation("androidx.media3:media3-ui:1.4.1")
 }

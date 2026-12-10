@@ -1,0 +1,1003 @@
+package cl.srplex.fotos
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.SharedPreferences
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
+import android.net.Uri
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.text.InputType
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.ui.PlayerView
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.model.GlideUrl
+import com.bumptech.glide.load.model.LazyHeaders
+import com.bumptech.glide.request.target.CustomTarget
+import com.bumptech.glide.request.transition.Transition
+import org.json.JSONObject
+import java.util.concurrent.Executors
+import kotlin.concurrent.thread
+
+/**
+ * Sr. Plex Fotos: las fotos y videos de Immich (PC de Plex) en Android TV.
+ *  - Inicio: presentación al azar, "Un día como hoy", años, personas, lugares y ajustes.
+ *  - Grillas que se recorren con el control; OK abre la foto; ▶/⏯ o "Presentación" las pasa solas con música.
+ *  - Solo lee: nunca borra ni cambia nada en Immich.
+ */
+@androidx.annotation.OptIn(UnstableApi::class)
+class MainActivity : Activity() {
+
+    private val handler = Handler(Looper.getMainLooper())
+    private val hilos = Executors.newFixedThreadPool(4)
+    private lateinit var prefs: SharedPreferences
+    private lateinit var capa: FrameLayout
+    private lateinit var aviso: TextView
+    private val pila = ArrayList<Pantalla>()
+    private var api: Immich? = null
+    private var aniosCache: List<Pair<Int, Int>>? = null
+    private var descargando = false
+    private var radio: ExoPlayer? = null
+    private var conectando = false
+
+    private val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
+    private val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
+    private val AZUL = 0xFF2F6FE0.toInt()
+
+    // ================================================================ ciclo de vida
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        prefs = getSharedPreferences("ajustes", MODE_PRIVATE)
+        val raiz = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
+        capa = FrameLayout(this)
+        raiz.addView(capa, FrameLayout.LayoutParams(MATCH, MATCH))
+        aviso = TextView(this).apply {
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            background = GradientDrawable().apply { setColor(0xCC000000.toInt()); cornerRadius = dp(8).toFloat() }
+            visibility = View.GONE
+        }
+        raiz.addView(aviso, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {
+            setMargins(dp(24), dp(20), dp(24), dp(20))
+        })
+        setContentView(raiz)
+        cargarRadios()
+        handler.postDelayed({ buscarActualizacion(manual = false) }, 10_000)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (api == null) conectar() else pila.lastOrNull()?.alEntrar()
+    }
+
+    override fun onStop() {
+        pila.lastOrNull()?.alSalir()
+        detenerRadio()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        pila.forEach { it.destruir() }
+        hilos.shutdownNow()
+        super.onDestroy()
+    }
+
+    // ================================================================ conexión
+
+    private fun clave() = prefs.getString("clave", "") ?: ""
+
+    private fun conectar() {
+        if (conectando) return
+        val local = Immich.normalizar(prefs.getString("local", "") ?: "")
+        val remota = Immich.normalizar(prefs.getString("remota", "") ?: "")
+        if (clave().isBlank() || (local.isBlank() && remota.isBlank())) {
+            handler.post { abrirAjustes(primeraVez = true) }
+            return
+        }
+        conectando = true
+        mostrarAviso("Conectando con las fotos…", 0)
+        thread {
+            val base = listOf(local, remota).filter { it.isNotBlank() }.firstOrNull { Immich.responde(it) }
+            var error: String? = null
+            var nuevo: Immich? = null
+            if (base == null) {
+                error = "No encuentro Immich. ¿Está encendido el PC de Plex? Fuera de casa, ¿está activo Tailscale?"
+            } else {
+                val i = Immich(base, clave())
+                val r = runCatching { i.probar() }
+                if (r.isSuccess) nuevo = i
+                else {
+                    val e = r.exceptionOrNull()
+                    error = if (e is Immich.ErrorImmich && e.codigo == 401) "La clave API no es válida. Revísala en Ajustes."
+                    else "Immich no respondió bien: ${e?.message}"
+                }
+            }
+            runOnUiThread {
+                conectando = false
+                if (nuevo != null) {
+                    api = nuevo
+                    mostrarAviso(if (base == local) "Conectado en la casa" else "Conectado por Tailscale", 2500)
+                    if (pila.isEmpty()) abrir(PantallaInicio())
+                } else {
+                    mostrarAviso(error ?: "Error", 8000)
+                    abrirAjustes(primeraVez = pila.isEmpty())
+                }
+            }
+        }
+    }
+
+    // ================================================================ navegación entre pantallas
+
+    abstract inner class Pantalla {
+        abstract val vista: View
+        open fun alEntrar() {}
+        open fun alSalir() {}
+        open fun destruir() {}
+        /** Teclas del control. true = ya la usó. */
+        open fun tecla(codigo: Int, evento: KeyEvent): Boolean = false
+    }
+
+    private fun abrir(p: Pantalla) {
+        pila.lastOrNull()?.let { it.alSalir(); it.vista.visibility = View.GONE }
+        pila.add(p)
+        capa.addView(p.vista, FrameLayout.LayoutParams(MATCH, MATCH))
+        p.alEntrar()
+    }
+
+    private fun volver() {
+        if (pila.size <= 1) { confirmarSalida(); return }
+        val p = pila.removeAt(pila.size - 1)
+        p.alSalir()
+        p.destruir()
+        capa.removeView(p.vista)
+        pila.last().vista.visibility = View.VISIBLE
+        pila.last().alEntrar()
+    }
+
+    private fun confirmarSalida() {
+        dialogo().setTitle("¿Salir de Sr. Plex Fotos?")
+            .setPositiveButton("Salir") { _, _ -> finish() }
+            .setNegativeButton("Seguir viendo", null)
+            .show()
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val k = event.keyCode
+        if (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_ESCAPE) {
+            if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) {
+                val p = pila.lastOrNull()
+                if (p == null || !p.tecla(k, event)) volver()
+            }
+            return true
+        }
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            if (k == KeyEvent.KEYCODE_MENU || k == KeyEvent.KEYCODE_SETTINGS) { abrirAjustes(false); return true }
+            if (pila.lastOrNull()?.tecla(k, event) == true) return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    // ================================================================ pantalla de inicio
+
+    inner class PantallaInicio : Pantalla() {
+        private val fondo = Fundido()
+        private val raiz = FrameLayout(this@MainActivity)
+        private var fotos: List<Foto> = emptyList()
+        private var i = 0
+        private val cambiar = object : Runnable {
+            override fun run() {
+                if (fotos.isNotEmpty()) {
+                    val f = fotos[i % fotos.size]; i++
+                    api?.let { fondo.mostrar(it.grande(f.id)) }
+                }
+                handler.postDelayed(this, 12_000)
+            }
+        }
+        override val vista: View = raiz
+
+        init {
+            raiz.addView(fondo.vista, FrameLayout.LayoutParams(MATCH, MATCH))
+            raiz.addView(View(this@MainActivity).apply {
+                background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    intArrayOf(0x33000000, 0x66000000, 0xEE000000.toInt()))
+            }, FrameLayout.LayoutParams(MATCH, MATCH))
+            val columna = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(48), 0, dp(48), dp(40))
+            }
+            columna.addView(TextView(this@MainActivity).apply {
+                text = "Sr. Plex Fotos"
+                setTextColor(Color.WHITE)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 40f)
+                typeface = Typeface.DEFAULT_BOLD
+                setShadowLayer(8f, 0f, 2f, Color.BLACK)
+            })
+            columna.addView(TextView(this@MainActivity).apply {
+                text = "Tus fotos y videos del PC de Plex"
+                setTextColor(0xFFDDDDDD.toInt())
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                setPadding(0, 0, 0, dp(18))
+            })
+            val fila = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL }
+            val opciones = listOf(
+                "▶" to "Presentación" to { abrir(PantallaPresentacion(null, 0)) },
+                "📅" to "Un día como hoy" to { abrirUnDiaComoHoy() },
+                "🗓" to "Años" to { abrir(PantallaGrupos("Años")) },
+                "👤" to "Personas" to { abrir(PantallaGrupos("Personas")) },
+                "📍" to "Lugares" to { abrir(PantallaGrupos("Lugares")) },
+                "⚙" to "Ajustes" to { abrirAjustes(false) }
+            )
+            var primero: View? = null
+            for ((textos, accion) in opciones) {
+                val b = botonGrande(textos.first, textos.second) { accion() }
+                if (primero == null) primero = b
+                fila.addView(b, LinearLayout.LayoutParams(0, dp(110), 1f).apply { setMargins(dp(6), 0, dp(6), 0) })
+            }
+            columna.addView(fila, LinearLayout.LayoutParams(MATCH, WRAP))
+            raiz.addView(columna, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM))
+            val p = primero
+            p?.post { p.requestFocus() }
+        }
+
+        override fun alEntrar() {
+            handler.removeCallbacks(cambiar)
+            if (fotos.isEmpty()) hilos.execute {
+                val l = runCatching { api?.azar(60) }.getOrNull().orEmpty()
+                runOnUiThread { fotos = l; handler.removeCallbacks(cambiar); handler.post(cambiar) }
+            } else handler.post(cambiar)
+        }
+
+        override fun alSalir() { handler.removeCallbacks(cambiar) }
+    }
+
+    private fun abrirUnDiaComoHoy() {
+        val i = api ?: return
+        mostrarAviso("Buscando fotos de un día como hoy…", 0)
+        hilos.execute {
+            val anios = runCatching { aniosCache ?: i.anios().also { aniosCache = it } }.getOrNull().orEmpty()
+            val fotos = runCatching { i.unDiaComoHoy(anios.map { it.first }) }.getOrNull().orEmpty()
+            runOnUiThread {
+                if (fotos.isEmpty()) mostrarAviso("No hay fotos de un día como hoy en años anteriores", 5000)
+                else {
+                    ocultarAviso()
+                    abrir(PantallaGrilla("Un día como hoy", null, fotos.toMutableList()))
+                }
+            }
+        }
+    }
+
+    // ================================================================ años, personas, lugares
+
+    inner class PantallaGrupos(private val tipo: String) : Pantalla() {
+        private val raiz = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
+        private val titulo = encabezado("$tipo · cargando…")
+        private val lista = RecyclerView(this@MainActivity)
+        private val grupos = mutableListOf<Grupo>()
+        private val portadas = HashMap<String, String?>()
+        private var posFoco = 0
+        override val vista: View = raiz
+
+        private val adaptador = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+            override fun getItemCount() = grupos.size
+            override fun onCreateViewHolder(p: ViewGroup, t: Int): RecyclerView.ViewHolder =
+                object : RecyclerView.ViewHolder(fichaGrupo()) {}
+            override fun onBindViewHolder(h: RecyclerView.ViewHolder, pos: Int) {
+                val g = grupos[pos]
+                val ficha = h.itemView as FrameLayout
+                val img = ficha.getChildAt(0) as ImageView
+                val texto = ficha.getChildAt(2) as TextView
+                texto.text = if (g.detalle.isNotBlank()) "${g.titulo}\n${g.detalle}" else g.titulo
+                val portada = g.portada ?: portadas[g.titulo]
+                if (portada != null) cargar(img, portada) else {
+                    img.setImageDrawable(null)
+                    if (!portadas.containsKey(g.titulo)) {
+                        portadas[g.titulo] = null
+                        hilos.execute {
+                            val u = api?.portada(g.filtro)
+                            runOnUiThread {
+                                portadas[g.titulo] = u
+                                val p = grupos.indexOf(g)
+                                if (p >= 0 && u != null) notifyItemChanged(p)
+                            }
+                        }
+                    }
+                }
+                ficha.setOnClickListener { posFoco = pos; abrir(PantallaGrilla(g.titulo, g.filtro, mutableListOf())) }
+                ficha.setOnFocusChangeListener { v, f -> enfocar(v, f); if (f) posFoco = pos }
+            }
+        }
+
+        init {
+            raiz.addView(titulo)
+            lista.layoutManager = GridLayoutManager(this@MainActivity, 4)
+            lista.adapter = adaptador
+            lista.setPadding(dp(32), dp(4), dp(32), dp(24))
+            lista.clipToPadding = false
+            raiz.addView(lista, LinearLayout.LayoutParams(MATCH, 0, 1f))
+            cargarGrupos()
+        }
+
+        private fun cargarGrupos() {
+            val i = api ?: return
+            hilos.execute {
+                val r = runCatching {
+                    when (tipo) {
+                        "Años" -> (aniosCache ?: i.anios().also { aniosCache = it }).map { (a, n) ->
+                            Grupo(a.toString(), "$n fotos y videos", null, i.filtroAnio(a))
+                        }
+                        "Personas" -> i.personas()
+                        else -> i.lugares()
+                    }
+                }
+                runOnUiThread {
+                    r.onSuccess {
+                        grupos.clear(); grupos.addAll(it)
+                        adaptador.notifyDataSetChanged()
+                        titulo.text = when {
+                            it.isEmpty() && tipo == "Personas" -> "Personas · ponles nombre en Immich (Explorar → Personas) para verlas aquí"
+                            it.isEmpty() -> "$tipo · no hay nada todavía"
+                            else -> "$tipo · ${it.size}"
+                        }
+                        enfocarPosicion(lista, 0)
+                    }.onFailure { titulo.text = "$tipo · no se pudo cargar (${it.message})" }
+                }
+            }
+        }
+
+        override fun alEntrar() { enfocarPosicion(lista, posFoco) }
+    }
+
+    // ================================================================ grilla de fotos
+
+    inner class PantallaGrilla(
+        private val nombre: String,
+        private val filtro: JSONObject?,
+        val fotos: MutableList<Foto>
+    ) : Pantalla() {
+        private val raiz = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
+        private val titulo = encabezado(nombre)
+        private val lista = RecyclerView(this@MainActivity)
+        private var pagina = 0
+        private var hayMas = filtro != null
+        private var cargando = false
+        var posFoco = 0
+        override val vista: View = raiz
+        private val alto = (resources.displayMetrics.widthPixels - dp(64)) / 6 * 3 / 4
+
+        private val adaptador = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+            override fun getItemCount() = fotos.size
+            override fun onCreateViewHolder(p: ViewGroup, t: Int): RecyclerView.ViewHolder =
+                object : RecyclerView.ViewHolder(fichaFoto(alto)) {}
+            override fun onBindViewHolder(h: RecyclerView.ViewHolder, pos: Int) {
+                val f = fotos[pos]
+                val ficha = h.itemView as FrameLayout
+                cargar(ficha.getChildAt(0) as ImageView, api?.miniatura(f.id))
+                ficha.getChildAt(1).visibility = if (f.video) View.VISIBLE else View.GONE
+                ficha.setOnClickListener { posFoco = pos; abrir(PantallaVisor(this@PantallaGrilla, pos)) }
+                ficha.setOnLongClickListener { posFoco = pos; abrir(PantallaPresentacion(fotos, pos)); true }
+                ficha.setOnFocusChangeListener { v, foco -> enfocar(v, foco); if (foco) posFoco = pos }
+                if (pos >= fotos.size - 30) cargarMas()
+            }
+        }
+
+        init {
+            raiz.addView(titulo)
+            lista.layoutManager = GridLayoutManager(this@MainActivity, 6)
+            lista.adapter = adaptador
+            lista.setPadding(dp(32), dp(4), dp(32), dp(24))
+            lista.clipToPadding = false
+            lista.setItemViewCacheSize(30)
+            raiz.addView(lista, LinearLayout.LayoutParams(MATCH, 0, 1f))
+            actualizarTitulo()
+            if (filtro != null) cargarMas() else enfocarPosicion(lista, 0)
+        }
+
+        private fun actualizarTitulo() {
+            val n = if (hayMas) "${fotos.size}+" else "${fotos.size}"
+            titulo.text = "$nombre · $n   ·   OK: ver   ·   Mantén OK o ⏯: presentación"
+        }
+
+        private fun cargarMas() {
+            val i = api ?: return
+            if (cargando || !hayMas || filtro == null) return
+            cargando = true
+            val siguiente = pagina + 1
+            hilos.execute {
+                val r = runCatching { i.buscar(filtro, siguiente) }
+                runOnUiThread {
+                    cargando = false
+                    r.onSuccess { (nuevas, mas) ->
+                        val antes = fotos.size
+                        fotos.addAll(nuevas)
+                        pagina = siguiente
+                        hayMas = mas && nuevas.isNotEmpty()
+                        adaptador.notifyItemRangeInserted(antes, nuevas.size)
+                        actualizarTitulo()
+                        if (antes == 0) {
+                            if (fotos.isEmpty()) titulo.text = "$nombre · no hay fotos"
+                            enfocarPosicion(lista, 0)
+                        }
+                    }.onFailure {
+                        hayMas = false
+                        titulo.text = "$nombre · no se pudo cargar (${it.message})"
+                    }
+                }
+            }
+        }
+
+        override fun tecla(codigo: Int, evento: KeyEvent): Boolean {
+            if (codigo == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || codigo == KeyEvent.KEYCODE_MEDIA_PLAY) {
+                if (fotos.isNotEmpty()) abrir(PantallaPresentacion(fotos, posFoco))
+                return true
+            }
+            return false
+        }
+
+        override fun alEntrar() { enfocarPosicion(lista, posFoco) }
+    }
+
+    // ================================================================ visor: una foto o video a pantalla completa
+
+    inner class PantallaVisor(private val grilla: PantallaGrilla, private var i: Int) : Pantalla() {
+        private val raiz = FrameLayout(this@MainActivity).apply { setBackgroundColor(Color.BLACK) }
+        private val imagen = ImageView(this@MainActivity).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
+        private val reproductor = PlayerView(this@MainActivity).apply {
+            useController = false
+            setShutterBackgroundColor(Color.BLACK)
+            visibility = View.GONE
+        }
+        private val info = TextView(this@MainActivity).apply {
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            setShadowLayer(6f, 0f, 1f, Color.BLACK)
+            setPadding(dp(32), dp(16), dp(32), dp(24))
+        }
+        private var video: ExoPlayer? = null
+        private val ocultarInfo = Runnable { info.animate().alpha(0f).setDuration(600).start() }
+        override val vista: View = raiz
+        private val fotos get() = grilla.fotos
+
+        init {
+            raiz.addView(imagen, FrameLayout.LayoutParams(MATCH, MATCH))
+            raiz.addView(reproductor, FrameLayout.LayoutParams(MATCH, MATCH))
+            raiz.addView(info, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM))
+            raiz.isFocusable = true
+            mostrar()
+        }
+
+        private fun mostrar() {
+            detenerVideo()
+            if (fotos.isEmpty()) return
+            i = i.coerceIn(0, fotos.size - 1)
+            grilla.posFoco = i
+            val f = fotos[i]
+            val a = api ?: return
+            Glide.with(this@MainActivity).load(conClave(a.grande(f.id))).fitCenter().into(imagen)
+            // deja listas la anterior y la siguiente
+            for (d in listOf(1, -1)) fotos.getOrNull(i + d)?.let {
+                Glide.with(this@MainActivity).load(conClave(a.grande(it.id))).preload()
+            }
+            val partes = mutableListOf(fechaBonita(f.fecha))
+            if (f.lugar.isNotBlank()) partes += f.lugar
+            partes += "${i + 1} de ${fotos.size}"
+            info.text = partes.joinToString("   ·   ") + if (f.video) "\n▶ Video: OK para reproducir" else "\nOK: presentación desde aquí"
+            info.alpha = 1f
+            handler.removeCallbacks(ocultarInfo)
+            handler.postDelayed(ocultarInfo, 5000)
+        }
+
+        private fun reproducirVideo() {
+            val a = api ?: return
+            val f = fotos.getOrNull(i) ?: return
+            val fuente = DefaultHttpDataSource.Factory().setDefaultRequestProperties(a.cabeceras)
+            val p = ExoPlayer.Builder(this@MainActivity)
+                .setMediaSourceFactory(DefaultMediaSourceFactory(this@MainActivity).setDataSourceFactory(fuente))
+                .build()
+            p.setMediaItem(MediaItem.fromUri(Uri.parse(a.video(f.id))))
+            p.volume = 1f
+            p.prepare()
+            p.playWhenReady = true
+            p.addListener(object : Player.Listener {
+                override fun onPlaybackStateChanged(estado: Int) {
+                    if (estado == Player.STATE_ENDED) detenerVideo()
+                }
+            })
+            reproductor.player = p
+            reproductor.visibility = View.VISIBLE
+            video = p
+            pausarRadioPorVideo(true)
+            handler.post(ocultarInfo)
+        }
+
+        private fun detenerVideo() {
+            video?.release()
+            video = null
+            reproductor.player = null
+            reproductor.visibility = View.GONE
+            pausarRadioPorVideo(false)
+        }
+
+        override fun tecla(codigo: Int, evento: KeyEvent): Boolean {
+            val v = video
+            if (v != null) {
+                when (codigo) {
+                    KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> { detenerVideo(); return true }
+                    KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
+                        v.playWhenReady = !v.playWhenReady
+                        mostrarAviso(if (v.playWhenReady) "▶" else "⏸", 1200); return true
+                    }
+                    KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { v.seekTo(v.currentPosition + 10_000); return true }
+                    KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_REWIND -> { v.seekTo(maxOf(0, v.currentPosition - 10_000)); return true }
+                }
+                return false
+            }
+            when (codigo) {
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_NEXT -> {
+                    if (i < fotos.size - 1) { i++; mostrar() } else mostrarAviso("Es la última", 1500)
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_PREVIOUS -> {
+                    if (i > 0) { i--; mostrar() } else mostrarAviso("Es la primera", 1500)
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
+                    info.alpha = 1f; handler.removeCallbacks(ocultarInfo); handler.postDelayed(ocultarInfo, 5000); return true
+                }
+                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY -> {
+                    val f = fotos.getOrNull(i) ?: return true
+                    if (f.video && codigo != KeyEvent.KEYCODE_MEDIA_PLAY) reproducirVideo()
+                    else abrir(PantallaPresentacion(fotos, i))
+                    return true
+                }
+            }
+            return false
+        }
+
+        override fun alEntrar() { raiz.requestFocus() }
+        override fun alSalir() { detenerVideo(); handler.removeCallbacks(ocultarInfo) }
+        override fun destruir() { detenerVideo() }
+    }
+
+    // ================================================================ presentación con música
+
+    /** [lista] null = fotos al azar de toda la biblioteca. */
+    inner class PantallaPresentacion(lista: List<Foto>?, inicio: Int) : Pantalla() {
+        private val azar = lista == null
+        private val fotos = (lista ?: emptyList()).filter { !it.video }.toMutableList()
+        private var i: Int
+        private val fondo = Fundido()
+        private val raiz = FrameLayout(this@MainActivity).apply { setBackgroundColor(Color.BLACK) }
+        private val info = TextView(this@MainActivity).apply {
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setShadowLayer(6f, 0f, 1f, Color.BLACK)
+            setPadding(dp(32), dp(12), dp(32), dp(20))
+        }
+        private var pausada = false
+        private var cargandoAzar = false
+        override val vista: View = raiz
+
+        private val siguiente = Runnable { avanzar(1) }
+
+        init {
+            // la posición de partida, contando solo fotos (los videos se saltan)
+            val inicial = lista?.getOrNull(inicio)
+            i = if (inicial != null) fotos.indexOfFirst { it.id == inicial.id }.coerceAtLeast(0) else 0
+            raiz.addView(fondo.vista, FrameLayout.LayoutParams(MATCH, MATCH))
+            raiz.addView(info, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM))
+            raiz.isFocusable = true
+        }
+
+        override fun alEntrar() {
+            raiz.requestFocus()
+            iniciarRadio()
+            if (fotos.isEmpty()) {
+                if (azar) traerAzar { mostrarActual() } else mostrarAviso("No hay fotos para mostrar", 4000)
+            } else mostrarActual()
+            mostrarAviso("Presentación · ◀ ▶ cambiar · OK pausa · Atrás salir", 4000)
+        }
+
+        override fun alSalir() {
+            handler.removeCallbacks(siguiente)
+            detenerRadio()
+        }
+
+        private fun traerAzar(luego: () -> Unit) {
+            val a = api ?: return
+            if (cargandoAzar) return
+            cargandoAzar = true
+            hilos.execute {
+                val nuevas = runCatching { a.azar(200) }.getOrNull().orEmpty()
+                runOnUiThread { cargandoAzar = false; fotos.addAll(nuevas.filter { !it.video }); luego() }
+            }
+        }
+
+        private fun mostrarActual() {
+            val a = api ?: return
+            val f = fotos.getOrNull(i) ?: return
+            fondo.mostrar(a.grande(f.id))
+            fotos.getOrNull(i + 1)?.let { Glide.with(this@MainActivity).load(conClave(a.grande(it.id))).preload() }
+            info.text = listOf(fechaBonita(f.fecha), f.lugar).filter { it.isNotBlank() }.joinToString("   ·   ")
+            if (azar && i >= fotos.size - 10) traerAzar {}
+            handler.removeCallbacks(siguiente)
+            if (!pausada) handler.postDelayed(siguiente, segundos() * 1000L)
+        }
+
+        private fun avanzar(d: Int) {
+            if (fotos.isEmpty()) return
+            i = if (azar) (i + d).coerceAtLeast(0).coerceAtMost(fotos.size - 1)
+            else ((i + d) % fotos.size + fotos.size) % fotos.size
+            mostrarActual()
+        }
+
+        override fun tecla(codigo: Int, evento: KeyEvent): Boolean {
+            when (codigo) {
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_NEXT -> { avanzar(1); return true }
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { avanzar(-1); return true }
+                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
+                    pausada = !pausada
+                    if (pausada) { handler.removeCallbacks(siguiente); mostrarAviso("⏸ En pausa", 2000) }
+                    else { mostrarAviso("▶", 1200); handler.postDelayed(siguiente, 1500) }
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> return true
+            }
+            return false
+        }
+
+        override fun destruir() { handler.removeCallbacks(siguiente) }
+    }
+
+    /** Dos imágenes superpuestas: la nueva aparece con un fundido sobre la anterior. */
+    inner class Fundido {
+        private val a = ImageView(this@MainActivity).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
+        private val b = ImageView(this@MainActivity).apply { scaleType = ImageView.ScaleType.FIT_CENTER; alpha = 0f }
+        val vista = FrameLayout(this@MainActivity).apply {
+            addView(a, FrameLayout.LayoutParams(MATCH, MATCH))
+            addView(b, FrameLayout.LayoutParams(MATCH, MATCH))
+        }
+        private var visible = a
+        private var pedida = ""
+
+        fun mostrar(url: String) {
+            pedida = url
+            val destino = if (visible === a) b else a
+            Glide.with(this@MainActivity).load(conClave(url)).fitCenter()
+                .into(object : CustomTarget<Drawable>() {
+                    override fun onResourceReady(recurso: Drawable, t: Transition<in Drawable>?) {
+                        if (pedida != url) return
+                        destino.setImageDrawable(recurso)
+                        destino.bringToFront()
+                        destino.alpha = 0f
+                        destino.animate().alpha(1f).setDuration(1200).start()
+                        val viejo = visible
+                        visible = destino
+                        handler.postDelayed({ if (visible !== viejo) viejo.alpha = 0f }, 1300)
+                    }
+                    override fun onLoadCleared(p: Drawable?) {}
+                })
+        }
+    }
+
+    // ================================================================ música (las radios de Chile en Vivo)
+
+    private var radios: List<Pair<String, String>> = listOf(
+        "Radio Paradise · Mellow" to "https://stream.radioparadise.com/mellow-320",
+        "Radio Paradise · Main" to "https://stream.radioparadise.com/aac-320",
+        "Radio Paradise · Global" to "https://stream.radioparadise.com/global-320",
+        "SomaFM · Groove Salad" to "https://ice1.somafm.com/groovesalad-256-mp3"
+    )
+
+    /** "-" = sin música. Por defecto, música tranquila. */
+    private fun urlRadio() = prefs.getString("radio", "https://stream.radioparadise.com/mellow-320") ?: ""
+
+    private fun nombreRadio(): String = when (val u = urlRadio()) {
+        "-", "" -> "sin música"
+        else -> radios.firstOrNull { it.second == u }?.first ?: "radio"
+    }
+
+    private fun cargarRadios() {
+        thread {
+            runCatching {
+                val txt = java.net.URL("https://raw.githubusercontent.com/cverrijzer-prog/chile-en-vivo/main/lista/camaras.json").readText()
+                val arr = JSONObject(txt).optJSONArray("radios") ?: return@thread
+                val l = (0 until arr.length()).mapNotNull { i ->
+                    val o = arr.optJSONObject(i) ?: return@mapNotNull null
+                    val n = o.optString("nombre"); val u = o.optString("url")
+                    if (n.isNotBlank() && u.startsWith("http")) n to u else null
+                }
+                if (l.isNotEmpty()) runOnUiThread { radios = l }
+            }
+        }
+    }
+
+    private fun iniciarRadio() {
+        detenerRadio()
+        val u = urlRadio()
+        if (u.isBlank() || u == "-") return
+        val p = ExoPlayer.Builder(this).build()
+        p.setMediaItem(MediaItem.fromUri(u))
+        p.volume = 1f
+        p.prepare()
+        p.playWhenReady = true
+        radio = p
+    }
+
+    private fun detenerRadio() { radio?.release(); radio = null }
+
+    private fun pausarRadioPorVideo(pausar: Boolean) { radio?.playWhenReady = !pausar }
+
+    private fun segundos() = prefs.getInt("segundos", 8)
+
+    // ================================================================ ajustes
+
+    private fun abrirAjustes(primeraVez: Boolean) {
+        val caja = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(8), dp(24), dp(8))
+        }
+        fun campo(titulo: String, valor: String, pista: String, tipo: Int = InputType.TYPE_CLASS_TEXT): EditText {
+            caja.addView(TextView(this).apply {
+                text = titulo; setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f); setPadding(0, dp(10), 0, 0)
+            })
+            val e = EditText(this).apply { setText(valor); hint = pista; inputType = tipo; isSingleLine = true }
+            caja.addView(e, LinearLayout.LayoutParams(MATCH, WRAP))
+            return e
+        }
+        fun opcion(texto: () -> String, accion: (TextView) -> Unit) {
+            caja.addView(TextView(this).apply {
+                text = texto()
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                setPadding(dp(8), dp(14), dp(8), dp(14))
+                isFocusable = true; isClickable = true
+                background = fondoOpcion()
+                setOnClickListener { v -> accion(v as TextView) }
+            }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(8) })
+        }
+        opcion({ "🎵 Música de la presentación: ${nombreRadio()}" }) { v -> elegirRadio { v.text = "🎵 Música de la presentación: ${nombreRadio()}" } }
+        opcion({ "⏱ Cada foto dura: ${segundos()} segundos" }) { v -> elegirSegundos { v.text = "⏱ Cada foto dura: ${segundos()} segundos" } }
+        val eLocal = campo("IP del PC de Plex en la casa", prefs.getString("local", "") ?: "", "por ejemplo 192.168.1.50")
+        val eRemota = campo("IP de Tailscale del PC de Plex (para ver fuera de casa)", prefs.getString("remota", "") ?: "", "por ejemplo 100.102.185.14")
+        val eClave = campo("Clave API de Immich (Ajustes de cuenta → Claves API)", clave(), "pega la clave aquí",
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)
+        caja.addView(TextView(this).apply {
+            text = "Para la clave, en Immich crea una con permisos de lectura (asset.read, asset.view, person.read, timeline.read, library.read, user.read) o «Seleccionar todo». Queda guardada solo en esta TV."
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); setPadding(0, dp(10), 0, 0)
+        })
+        val d = dialogo()
+            .setTitle(if (primeraVez) "Configurar Sr. Plex Fotos" else "Ajustes de Sr. Plex Fotos")
+            .setView(android.widget.ScrollView(this).apply { addView(caja) })
+            .setPositiveButton("Guardar") { _, _ ->
+                prefs.edit()
+                    .putString("local", eLocal.text.toString().trim())
+                    .putString("remota", eRemota.text.toString().trim())
+                    .putString("clave", eClave.text.toString().trim())
+                    .apply()
+                api = null
+                aniosCache = null
+                pila.toList().forEach { it.destruir(); capa.removeView(it.vista) }
+                pila.clear()
+                conectar()
+            }
+            .setNeutralButton("Buscar actualización (tienes v1.${Actualizador.versionActual})") { _, _ -> buscarActualizacion(true) }
+        if (!primeraVez) d.setNegativeButton("Cancelar", null)
+        else d.setOnCancelListener { if (pila.isEmpty()) finish() }
+        d.show()
+    }
+
+    private fun elegirRadio(listo: () -> Unit) {
+        val nombres = listOf("🔇 Sin música") + radios.map { "🎵 " + it.first }
+        val urls = listOf("-") + radios.map { it.second }
+        val actual = urls.indexOf(urlRadio()).coerceAtLeast(0)
+        dialogo().setTitle("Música de la presentación")
+            .setSingleChoiceItems(nombres.toTypedArray(), actual) { d, i ->
+                prefs.edit().putString("radio", urls[i]).apply(); d.dismiss(); listo()
+            }.setNegativeButton("Cancelar", null).show()
+    }
+
+    private fun elegirSegundos(listo: () -> Unit) {
+        val opciones = intArrayOf(5, 8, 10, 15, 20, 30, 60)
+        val actual = opciones.indexOf(segundos()).coerceAtLeast(0)
+        dialogo().setTitle("Cada foto dura")
+            .setSingleChoiceItems(opciones.map { "$it segundos" }.toTypedArray(), actual) { d, i ->
+                prefs.edit().putInt("segundos", opciones[i]).apply(); d.dismiss(); listo()
+            }.setNegativeButton("Cancelar", null).show()
+    }
+
+    // ================================================================ actualización en línea
+
+    private fun buscarActualizacion(manual: Boolean) {
+        if (descargando) return
+        if (manual) mostrarAviso("Buscando actualización…", 0)
+        thread {
+            val nueva = runCatching { Actualizador.buscar() }.getOrNull()
+            runOnUiThread {
+                when {
+                    nueva == null -> if (manual) mostrarAviso("No se pudo revisar si hay actualización", 5000)
+                    nueva.numero <= Actualizador.versionActual ->
+                        if (manual) mostrarAviso("Ya tienes la última versión (v1.${Actualizador.versionActual})", 5000)
+                    manual -> confirmarActualizacion(nueva)
+                    else -> mostrarAviso("Hay una versión nueva (v1.${nueva.numero}). Menú → Ajustes → Buscar actualización", 8000)
+                }
+            }
+        }
+    }
+
+    private fun confirmarActualizacion(v: Actualizador.Version) {
+        dialogo().setTitle("Actualización disponible")
+            .setMessage("Tienes la v1.${Actualizador.versionActual} y está disponible la v1.${v.numero}. ¿Descargarla e instalarla?")
+            .setPositiveButton("Actualizar") { _, _ -> descargarEInstalar(v) }
+            .setNegativeButton("Ahora no", null).show()
+    }
+
+    private fun descargarEInstalar(v: Actualizador.Version) {
+        if (!Actualizador.puedeInstalar(this)) {
+            dialogo().setTitle("Falta un permiso")
+                .setMessage("Android tiene que permitir que Sr. Plex Fotos instale actualizaciones. En la pantalla que se abrirá, activa el permiso, vuelve con Atrás y elige otra vez «Buscar actualización». Esto se hace una sola vez.")
+                .setPositiveButton("Abrir ajustes") { _, _ -> Actualizador.pedirPermiso(this) }
+                .setNegativeButton("Cancelar", null).show()
+            return
+        }
+        descargando = true
+        mostrarAviso("Descargando actualización… 0%", 0)
+        thread {
+            val archivo = runCatching {
+                Actualizador.descargar(this, v.urlApk) { p -> runOnUiThread { mostrarAviso("Descargando actualización… $p%", 0) } }
+            }
+            runOnUiThread {
+                descargando = false
+                archivo.onSuccess {
+                    mostrarAviso("Descarga lista. Confirma la instalación.", 6000)
+                    runCatching { Actualizador.instalar(this, it) }.onFailure { mostrarAviso("No se pudo abrir el instalador", 5000) }
+                }.onFailure { mostrarAviso("No se pudo descargar la actualización", 5000) }
+            }
+        }
+    }
+
+    // ================================================================ piezas de la interfaz
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    private fun dialogo() = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+
+    private fun conClave(url: String): GlideUrl =
+        GlideUrl(url, LazyHeaders.Builder().addHeader("x-api-key", clave()).build())
+
+    private fun cargar(img: ImageView, url: String?) {
+        if (url == null) { img.setImageDrawable(null); return }
+        Glide.with(this).load(conClave(url)).centerCrop().into(img)
+    }
+
+    private fun encabezado(texto: String) = TextView(this).apply {
+        text = texto
+        setTextColor(Color.WHITE)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+        typeface = Typeface.DEFAULT_BOLD
+        setPadding(dp(40), dp(24), dp(40), dp(12))
+    }
+
+    private fun fondoOpcion() = StateListDrawable().apply {
+        addState(intArrayOf(android.R.attr.state_focused), GradientDrawable().apply {
+            setColor(AZUL); cornerRadius = dp(6).toFloat(); setStroke(dp(2), Color.WHITE)
+        })
+        addState(intArrayOf(), GradientDrawable().apply { setColor(0x33FFFFFF); cornerRadius = dp(6).toFloat() })
+    }
+
+    /** Borde blanco y un leve zoom en el cuadro donde está el control. */
+    private fun enfocar(v: View, foco: Boolean) {
+        v.animate().scaleX(if (foco) 1.06f else 1f).scaleY(if (foco) 1.06f else 1f).setDuration(120).start()
+        v.translationZ = if (foco) 10f else 0f
+    }
+
+    private fun bordeFoco() = StateListDrawable().apply {
+        addState(intArrayOf(android.R.attr.state_focused), GradientDrawable().apply {
+            setColor(Color.WHITE); cornerRadius = dp(8).toFloat()
+        })
+        addState(intArrayOf(), GradientDrawable().apply { setColor(0xFF1E1E1E.toInt()); cornerRadius = dp(8).toFloat() })
+    }
+
+    private fun fichaFoto(alto: Int) = FrameLayout(this).apply {
+        layoutParams = RecyclerView.LayoutParams(MATCH, alto).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) }
+        setPadding(dp(3), dp(3), dp(3), dp(3))
+        background = bordeFoco()
+        isFocusable = true; isClickable = true
+        addView(ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }, FrameLayout.LayoutParams(MATCH, MATCH))
+        addView(TextView(context).apply {
+            text = "▶"
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            setShadowLayer(6f, 0f, 1f, Color.BLACK)
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END))
+    }
+
+    private fun fichaGrupo() = FrameLayout(this).apply {
+        val ancho = (resources.displayMetrics.widthPixels - dp(64)) / 4
+        layoutParams = RecyclerView.LayoutParams(MATCH, ancho * 3 / 4).apply { setMargins(dp(8), dp(8), dp(8), dp(8)) }
+        setPadding(dp(3), dp(3), dp(3), dp(3))
+        background = bordeFoco()
+        isFocusable = true; isClickable = true
+        addView(ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }, FrameLayout.LayoutParams(MATCH, MATCH))
+        addView(View(context).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0x00000000, 0xDD000000.toInt()))
+        }, FrameLayout.LayoutParams(MATCH, MATCH))
+        addView(TextView(context).apply {
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            typeface = Typeface.DEFAULT_BOLD
+            setShadowLayer(6f, 0f, 1f, Color.BLACK)
+            setPadding(dp(12), dp(8), dp(12), dp(10))
+        }, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM))
+    }
+
+    private fun botonGrande(icono: String, texto: String, accion: () -> Unit) = TextView(this).apply {
+        text = "$icono\n$texto"
+        gravity = Gravity.CENTER
+        setTextColor(Color.WHITE)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+        typeface = Typeface.DEFAULT_BOLD
+        isFocusable = true; isClickable = true
+        background = StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_focused), GradientDrawable().apply {
+                setColor(AZUL); cornerRadius = dp(12).toFloat(); setStroke(dp(3), Color.WHITE)
+            })
+            addState(intArrayOf(), GradientDrawable().apply { setColor(0x99202020.toInt()); cornerRadius = dp(12).toFloat() })
+        }
+        setOnClickListener { accion() }
+        setOnFocusChangeListener { v, f -> enfocar(v, f) }
+    }
+
+    private fun enfocarPosicion(lista: RecyclerView, pos: Int) {
+        val n = lista.adapter?.itemCount ?: 0
+        if (n == 0) { lista.requestFocus(); return }
+        val p = pos.coerceIn(0, n - 1)
+        lista.scrollToPosition(p)
+        lista.post {
+            (lista.findViewHolderForAdapterPosition(p)?.itemView ?: lista.getChildAt(0))?.requestFocus()
+        }
+    }
+
+    private fun fechaBonita(iso: String): String {
+        val meses = listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
+        val a = iso.take(4); val m = iso.drop(5).take(2).toIntOrNull(); val d = iso.drop(8).take(2).toIntOrNull()
+        return if (m == null || d == null || m !in 1..12) a else "$d ${meses[m - 1]} $a"
+    }
+
+    private val quitarAviso = Runnable { aviso.visibility = View.GONE }
+
+    private fun mostrarAviso(texto: String, ms: Long) {
+        aviso.text = texto
+        aviso.visibility = View.VISIBLE
+        aviso.bringToFront()
+        handler.removeCallbacks(quitarAviso)
+        if (ms > 0) handler.postDelayed(quitarAviso, ms)
+    }
+
+    private fun ocultarAviso() { handler.removeCallbacks(quitarAviso); aviso.visibility = View.GONE }
+}
