@@ -156,16 +156,31 @@ class Immich(val base: String, private val clave: String, private val token: Str
 
     /** Ciudades donde hay fotos con GPS, ordenadas por nombre. */
     fun lugares(tipo: String? = null): List<Grupo> {
+        // Immich ubica por comuna o localidad, y así quedan muchos lugares con pocas fotos. Se agrupan:
+        // el país con más lugares (Chile) por región, y el resto del mundo por país.
         val arr = JSONArray(pedir("GET", "/search/cities"))
-        return (0 until arr.length()).map { arr.getJSONObject(it) }.mapNotNull { a ->
-            val exif = a.optJSONObject("exifInfo") ?: return@mapNotNull null
-            val ciudad = exif.optString("city").takeIf { it.isNotBlank() && it != "null" } ?: return@mapNotNull null
-            val pais = exif.optString("country").takeIf { it.isNotBlank() && it != "null" }.orEmpty()
-            val filtro = JSONObject().put("city", ciudad).also { f -> tipo?.let { f.put("type", it) } }
-            if (pais.isNotEmpty()) filtro.put("country", pais)
-            // con tipo, la portada se busca después con el filtro (para que un video no salga con foto)
-            Grupo(ciudad, pais, if (tipo == null) miniatura(a.getString("id")) else null, filtro)
-        }.sortedBy { it.titulo.lowercase() }
+        fun limpio(o: JSONObject, k: String) = o.optString(k).takeIf { it.isNotBlank() && it != "null" }.orEmpty()
+        val sitios = (0 until arr.length()).mapNotNull { arr.getJSONObject(it).optJSONObject("exifInfo") }
+            .map { Triple(limpio(it, "city"), limpio(it, "state"), limpio(it, "country")) }
+            .filter { it.third.isNotEmpty() || it.second.isNotEmpty() }
+        val casa = sitios.groupingBy { it.third }.eachCount().maxByOrNull { it.value }?.key.orEmpty()
+        val grupos = sitios.groupBy { (_, region, pais) ->
+            if (pais == casa && region.isNotEmpty()) "R|$region" else "P|$pais"
+        }
+        return grupos.map { (clave, lista) ->
+            val (_, region, pais) = lista.first()
+            val filtro = JSONObject()
+            val comunas = lista.map { it.first }.filter { it.isNotEmpty() }.distinct().size
+            val g = if (clave.startsWith("R|")) {
+                filtro.put("state", region).put("country", pais)
+                Grupo(region, if (comunas == 1) lista.first().first else "$comunas comunas", null, filtro)
+            } else {
+                filtro.put("country", pais)
+                Grupo(pais.ifEmpty { "Sin país" }, if (comunas == 1) lista.first().first else "$comunas ciudades", null, filtro)
+            }
+            tipo?.let { filtro.put("type", it) }
+            Triple(if (clave.startsWith("R|")) 0 else 1, g.titulo.lowercase(), g)
+        }.sortedWith(compareBy({ it.first }, { it.second })).map { it.third }
     }
 
     /** "Un día como hoy": fotos de esta misma fecha en años anteriores, del más reciente al más antiguo. */
