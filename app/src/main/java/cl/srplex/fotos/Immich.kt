@@ -30,16 +30,18 @@ data class Foto(
 data class Grupo(val titulo: String, val detalle: String, val portada: String?, val filtro: JSONObject, val id: String = "")
 
 /** Conversación con el servidor de Immich del PC de Plex (solo lectura). */
-class Immich(val base: String, private val clave: String) {
+class Immich(val base: String, private val clave: String, private val token: String = "") {
 
-    val cabeceras: Map<String, String> get() = mapOf("x-api-key" to clave)
+    /** Con sesión (correo y contraseña) va como "Bearer"; si no, la clave API. */
+    val cabeceras: Map<String, String> get() =
+        if (token.isNotBlank()) mapOf("Authorization" to "Bearer $token") else mapOf("x-api-key" to clave)
 
     private fun pedir(metodo: String, ruta: String, cuerpo: JSONObject? = null, espera: Int = 20_000): String {
         val con = URL("$base/api$ruta").openConnection() as HttpURLConnection
         con.requestMethod = metodo
         con.connectTimeout = 8_000
         con.readTimeout = espera
-        con.setRequestProperty("x-api-key", clave)
+        cabeceras.forEach { (k, v) -> con.setRequestProperty(k, v) }
         con.setRequestProperty("Accept", "application/json")
         try {
             if (cuerpo != null) {
@@ -163,6 +165,26 @@ class Immich(val base: String, private val clave: String) {
             con.readTimeout = 2_500
             try { con.responseCode == 200 } finally { con.disconnect() }
         }.getOrDefault(false)
+
+        /** Entra con correo y contraseña de Immich y devuelve la sesión (accessToken). */
+        fun entrar(base: String, correo: String, contrasena: String): String {
+            val con = URL("$base/api/auth/login").openConnection() as HttpURLConnection
+            con.requestMethod = "POST"
+            con.connectTimeout = 8_000
+            con.readTimeout = 15_000
+            con.doOutput = true
+            con.setRequestProperty("Content-Type", "application/json")
+            try {
+                con.outputStream.use {
+                    it.write(JSONObject().put("email", correo).put("password", contrasena).toString().toByteArray())
+                }
+                val codigo = con.responseCode
+                if (codigo !in 200..299) throw ErrorImmich(if (codigo == 400) 401 else codigo, "al entrar")
+                return JSONObject(con.inputStream.bufferedReader().use { it.readText() }).getString("accessToken")
+            } finally {
+                con.disconnect()
+            }
+        }
 
         /** "192.168.1.50" → "http://192.168.1.50:2283" */
         fun normalizar(texto: String): String {

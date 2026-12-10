@@ -111,12 +111,15 @@ class MainActivity : Activity() {
     // ================================================================ conexión
 
     private fun clave() = prefs.getString("clave", "") ?: ""
+    private fun token() = prefs.getString("token", "") ?: ""
+    /** Contraseña recién escrita en Ajustes: se usa una vez para entrar y no se guarda. */
+    private var contrasenaPendiente: String? = null
 
     private fun conectar() {
         if (conectando) return
         val local = Immich.normalizar(prefs.getString("local", "") ?: "")
         val remota = Immich.normalizar(prefs.getString("remota", "") ?: "")
-        if (clave().isBlank() || (local.isBlank() && remota.isBlank())) {
+        if ((clave().isBlank() && token().isBlank() && contrasenaPendiente == null) || (local.isBlank() && remota.isBlank())) {
             handler.post { abrirAjustes(primeraVez = true) }
             return
         }
@@ -129,12 +132,18 @@ class MainActivity : Activity() {
             if (base == null) {
                 error = "No encuentro Immich. ¿Está encendido el PC de Plex? Fuera de casa, ¿está activo Tailscale?"
             } else {
-                val i = Immich(base, clave())
-                val r = runCatching { i.probar() }
-                if (r.isSuccess) nuevo = i
+                val r = runCatching {
+                    contrasenaPendiente?.let { pw ->
+                        val t = Immich.entrar(base, prefs.getString("correo", "") ?: "", pw)
+                        prefs.edit().putString("token", t).apply()
+                    }
+                    Immich(base, clave(), token()).also { it.probar() }
+                }
+                contrasenaPendiente = null
+                if (r.isSuccess) nuevo = r.getOrNull()
                 else {
                     val e = r.exceptionOrNull()
-                    error = if (e is Immich.ErrorImmich && e.codigo == 401) "La clave API no es válida. Revísala en Ajustes."
+                    error = if (e is Immich.ErrorImmich && e.codigo == 401) "Immich no me dejó entrar. Revisa el correo y la contraseña en Ajustes."
                     else "Immich no respondió bien: ${e?.message}"
                 }
             }
@@ -785,10 +794,14 @@ class MainActivity : Activity() {
         opcion({ "⏱ Cada foto dura: ${segundos()} segundos" }) { v -> elegirSegundos { v.text = "⏱ Cada foto dura: ${segundos()} segundos" } }
         val eLocal = campo("IP del PC de Plex en la casa", prefs.getString("local", "") ?: "", "por ejemplo 192.168.1.50")
         val eRemota = campo("IP de Tailscale del PC de Plex (para ver fuera de casa)", prefs.getString("remota", "") ?: "", "por ejemplo 100.102.185.14")
-        val eClave = campo("Clave API de Immich (Ajustes de cuenta → Claves API)", clave(), "pega la clave aquí",
+        val eCorreo = campo("Correo de Immich", prefs.getString("correo", "") ?: "", "el mismo con que entras a Immich",
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
+        val eContrasena = campo(if (token().isNotBlank()) "Contraseña de Immich (ya entraste; déjala vacía para seguir igual)" else "Contraseña de Immich",
+            "", "contraseña", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        val eClave = campo("O bien, clave API de Immich (opcional)", clave(), "solo si no usas correo y contraseña",
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)
         caja.addView(TextView(this).apply {
-            text = "Para la clave, en Immich crea una con permisos de lectura (asset.read, asset.view, person.read, timeline.read, library.read, user.read) o «Seleccionar todo». Queda guardada solo en esta TV."
+            text = "La contraseña se usa solo para entrar; no queda guardada. Tip: desde la app Google TV del iPhone puedes escribir con el teclado del teléfono."
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); setPadding(0, dp(10), 0, 0)
         })
         val d = dialogo()
@@ -799,7 +812,10 @@ class MainActivity : Activity() {
                     .putString("local", eLocal.text.toString().trim())
                     .putString("remota", eRemota.text.toString().trim())
                     .putString("clave", eClave.text.toString().trim())
+                    .putString("correo", eCorreo.text.toString().trim())
                     .apply()
+                val pw = eContrasena.text.toString()
+                if (pw.isNotEmpty()) { contrasenaPendiente = pw; prefs.edit().remove("token").apply() }
                 api = null
                 aniosCache = null
                 pila.toList().forEach { it.destruir(); capa.removeView(it.vista) }
@@ -888,7 +904,9 @@ class MainActivity : Activity() {
     private fun dialogo() = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
 
     private fun conClave(url: String): GlideUrl =
-        GlideUrl(url, LazyHeaders.Builder().addHeader("x-api-key", clave()).build())
+        GlideUrl(url, LazyHeaders.Builder().apply {
+            (api?.cabeceras ?: mapOf("x-api-key" to clave())).forEach { (k, v) -> addHeader(k, v) }
+        }.build())
 
     private fun cargar(img: ImageView, url: String?) {
         if (url == null) { img.setImageDrawable(null); return }
