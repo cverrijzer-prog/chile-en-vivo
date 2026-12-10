@@ -58,7 +58,16 @@ class MainActivity : Activity() {
     private lateinit var aviso: TextView
     private val pila = ArrayList<Pantalla>()
     private var api: Immich? = null
-    private var aniosCache: List<Pair<Int, Int>>? = null
+    /** Años por modo ("IMAGE" o "VIDEO"). */
+    private val aniosCache = HashMap<String, List<Pair<Int, Int>>>()
+    /** "IMAGE" = Fotos, "VIDEO" = Videos. Todo (línea de tiempo, años, personas, lugares) se ve por separado. */
+    private var modo: String
+        get() = prefs.getString("modo", "IMAGE") ?: "IMAGE"
+        set(v) { prefs.edit().putString("modo", v).apply() }
+    private val esVideo get() = modo == "VIDEO"
+    private fun palabra() = if (esVideo) "videos" else "fotos"
+    private fun conTipo(f: JSONObject) = JSONObject(f.toString()).put("type", modo)
+    private fun aniosDe(i: Immich) = aniosCache[modo] ?: i.anios(modo).also { aniosCache[modo] = it }
     private var descargando = false
     private var radio: ExoPlayer? = null
     private var conectando = false
@@ -217,6 +226,8 @@ class MainActivity : Activity() {
     inner class PantallaInicio : Pantalla() {
         private val fondo = Fundido()
         private val raiz = FrameLayout(this@MainActivity)
+        private val botonesModo = HashMap<String, View>()
+        private var botonPresentacion: View? = null
         private var fotos: List<Foto> = emptyList()
         private var i = 0
         private val cambiar = object : Runnable {
@@ -252,8 +263,19 @@ class MainActivity : Activity() {
                 text = "Tus fotos y videos del PC de Plex"
                 setTextColor(0xFFDDDDDD.toInt())
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-                setPadding(0, 0, 0, dp(18))
+                setPadding(0, 0, 0, dp(14))
             })
+            val pestanas = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                clipChildren = false; clipToPadding = false
+                setPadding(dp(7), dp(4), 0, dp(6))
+            }
+            for ((m, t) in listOf("IMAGE" to "📷  Fotos", "VIDEO" to "🎬  Videos")) {
+                val p = pestana(t) { elegirModo(m) }
+                pestanas.addView(p, LinearLayout.LayoutParams(dp(150), dp(44)).apply { setMargins(0, 0, dp(14), 0) })
+                botonesModo[m] = p
+            }
+            columna.addView(pestanas, LinearLayout.LayoutParams(WRAP, WRAP))
             // sin recortar: el botón con el foco crece un poco y su borde blanco tiene que verse entero
             val fila = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -263,7 +285,7 @@ class MainActivity : Activity() {
             raiz.clipChildren = false
             val opciones = listOf(
                 "▶" to "Presentación" to { abrir(PantallaPresentacion(null, 0)) },
-                "🎞" to "Línea de tiempo" to { abrir(PantallaGrilla("Línea de tiempo", JSONObject(), mutableListOf(), conMeses = true)) },
+                "🎞" to "Línea de tiempo" to { abrir(PantallaGrilla(if (esVideo) "Videos" else "Fotos", JSONObject(), mutableListOf(), conMeses = true)) },
                 "📅" to "Un día como hoy" to { abrirUnDiaComoHoy() },
                 "🗓" to "Años" to { abrir(PantallaGrupos("Años")) },
                 "👤" to "Personas" to { abrir(PantallaGrupos("Personas")) },
@@ -273,13 +295,28 @@ class MainActivity : Activity() {
             var primero: View? = null
             for ((textos, accion) in opciones) {
                 val b = botonGrande(textos.first, textos.second) { accion() }
+                if (textos.second == "Presentación") botonPresentacion = b
                 if (primero == null) primero = b
                 fila.addView(b, LinearLayout.LayoutParams(0, dp(78), 1f).apply { setMargins(dp(7), 0, dp(7), 0) })
             }
             columna.addView(fila, LinearLayout.LayoutParams(MATCH, WRAP))
             raiz.addView(columna, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM))
-            val p = primero
+            marcarModo()
+            val p = if (esVideo) fila.getChildAt(1) else primero
             p?.post { p.requestFocus() }
+        }
+
+        private fun elegirModo(m: String) {
+            if (m == modo) return
+            modo = m
+            marcarModo()
+            mostrarAviso(if (esVideo) "Viendo solo videos" else "Viendo solo fotos", 2000)
+        }
+
+        /** Pestaña elegida marcada; en Videos no hay presentación (es para fotos). */
+        private fun marcarModo() {
+            botonesModo.forEach { (m, v) -> v.isSelected = m == modo }
+            botonPresentacion?.visibility = if (esVideo) View.GONE else View.VISIBLE
         }
 
         override fun alEntrar() {
@@ -295,12 +332,13 @@ class MainActivity : Activity() {
 
     private fun abrirUnDiaComoHoy() {
         val i = api ?: return
-        mostrarAviso("Buscando fotos de un día como hoy…", 0)
+        mostrarAviso("Buscando ${palabra()} de un día como hoy…", 0)
+        val tipo = modo
         hilos.execute {
-            val anios = runCatching { aniosCache ?: i.anios().also { aniosCache = it } }.getOrNull().orEmpty()
-            val fotos = runCatching { i.unDiaComoHoy(anios.map { it.first }) }.getOrNull().orEmpty()
+            val anios = runCatching { aniosDe(i) }.getOrNull().orEmpty()
+            val fotos = runCatching { i.unDiaComoHoy(anios.map { it.first }, tipo) }.getOrNull().orEmpty()
             runOnUiThread {
-                if (fotos.isEmpty()) mostrarAviso("No hay fotos de un día como hoy en años anteriores", 5000)
+                if (fotos.isEmpty()) mostrarAviso("No hay ${palabra()} de un día como hoy en años anteriores", 5000)
                 else {
                     ocultarAviso()
                     abrir(PantallaGrilla("Un día como hoy", null, fotos.toMutableList()))
@@ -313,7 +351,9 @@ class MainActivity : Activity() {
 
     inner class PantallaGrupos(private val tipo: String) : Pantalla() {
         private val raiz = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
-        private val titulo = encabezado("$tipo · cargando…")
+        private val titulo = encabezado("${if (esVideo) "Videos" else "Fotos"} · $tipo · cargando…")
+        private val nombreTipo = if (esVideo) "Videos" else "Fotos"
+        private val tipoMedio = modo
         private val lista = RecyclerView(this@MainActivity)
         private val grupos = mutableListOf<Grupo>()
         private val portadas = HashMap<String, String?>()
@@ -346,7 +386,11 @@ class MainActivity : Activity() {
                         }
                     }
                 }
-                ficha.setOnClickListener { posFoco = pos; abrir(PantallaGrilla(g.titulo, g.filtro, mutableListOf(), g.cantidad)) }
+                ficha.setOnClickListener {
+                    posFoco = pos
+                    if (modo != tipoMedio) modo = tipoMedio
+                    abrir(PantallaGrilla(g.titulo, g.filtro, mutableListOf(), g.cantidad))
+                }
                 ficha.setOnFocusChangeListener { v, f -> enfocar(v, f); if (f) posFoco = pos }
             }
         }
@@ -368,11 +412,12 @@ class MainActivity : Activity() {
             hilos.execute {
                 val r = runCatching {
                     when (tipo) {
-                        "Años" -> (aniosCache ?: i.anios().also { aniosCache = it }).map { (a, n) ->
-                            Grupo(a.toString(), "${miles(n)} fotos y videos", null, i.filtroAnio(a), cantidad = n)
+                        "Años" -> aniosDe(i).map { (a, n) ->
+                            Grupo(a.toString(), "${miles(n)} ${palabra()}", null, conTipo(i.filtroAnio(a)), cantidad = n)
                         }
-                        "Personas" -> i.personas()
-                        else -> i.lugares()
+                        else -> i.conCantidades(if (tipo == "Personas") i.personas(tipoMedio) else i.lugares(tipoMedio)).map {
+                            it.copy(detalle = listOfNotNull(it.detalle.ifBlank { null }, it.cantidad?.let { n -> "${miles(n)} ${palabra()}" }).joinToString(" · "))
+                        }
                     }
                 }
                 runOnUiThread {
@@ -380,12 +425,12 @@ class MainActivity : Activity() {
                         grupos.clear(); grupos.addAll(it)
                         adaptador.notifyDataSetChanged()
                         titulo.text = when {
-                            it.isEmpty() && tipo == "Personas" -> "Personas · ponles nombre en Immich (Explorar → Personas) para verlas aquí"
-                            it.isEmpty() -> "$tipo · no hay nada todavía"
-                            else -> "$tipo · ${it.size}"
+                            it.isEmpty() && tipo == "Personas" && !esVideo -> "Fotos · Personas · ponles nombre en Immich (Explorar → Personas) para verlas aquí"
+                            it.isEmpty() -> "$nombreTipo · $tipo · no hay nada todavía"
+                            else -> "$nombreTipo · $tipo · ${it.size}"
                         }
                         enfocarPosicion(lista, 0)
-                    }.onFailure { titulo.text = "$tipo · no se pudo cargar (${it.message})" }
+                    }.onFailure { titulo.text = "$nombreTipo · $tipo · no se pudo cargar (${it.message})" }
                 }
             }
         }
@@ -401,11 +446,13 @@ class MainActivity : Activity() {
      */
     inner class PantallaGrilla(
         private val nombre: String,
-        private val filtro: JSONObject?,
+        filtroBase: JSONObject?,
         val fotos: MutableList<Foto>,
         private var total: Int? = null,
         private val conMeses: Boolean = false
     ) : Pantalla() {
+        private val filtro: JSONObject? = filtroBase?.let { conTipo(it) }
+        private val unidad = palabra()
         private val raiz = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
         private val titulo = encabezado(nombre)
         private val lista = RecyclerView(this@MainActivity)
@@ -490,8 +537,8 @@ class MainActivity : Activity() {
         }
 
         private fun actualizarTitulo() {
-            val cuenta = total?.let { "${miles(it)} fotos y videos" }
-                ?: if (hayMas) "${miles(fotos.size)}+" else "${miles(fotos.size)} fotos y videos"
+            val cuenta = total?.let { "${miles(it)} $unidad" }
+                ?: if (hayMas) "${miles(fotos.size)}+" else "${miles(fotos.size)} $unidad"
             val mes = if (conMeses && mesVisible.isNotEmpty()) "   ·   $mesVisible" else ""
             titulo.text = "$nombre · $cuenta$mes"
         }
@@ -517,7 +564,7 @@ class MainActivity : Activity() {
                         if (!hayMas && total == null) total = fotos.size
                         actualizarTitulo()
                         if (antes == 0) {
-                            if (fotos.isEmpty()) titulo.text = "$nombre · no hay fotos"
+                            if (fotos.isEmpty()) titulo.text = "$nombre · no hay $unidad"
                             enfocarPosicion(lista, filaDeFoto.firstOrNull() ?: 0)
                         }
                     }.onFailure {
@@ -884,7 +931,7 @@ class MainActivity : Activity() {
                 val pw = eContrasena.text.toString()
                 if (pw.isNotEmpty()) { contrasenaPendiente = pw; prefs.edit().remove("token").apply() }
                 api = null
-                aniosCache = null
+                aniosCache.clear()
                 pila.toList().forEach { it.destruir(); capa.removeView(it.vista) }
                 pila.clear()
                 conectar()
@@ -978,7 +1025,7 @@ class MainActivity : Activity() {
     private fun cargar(img: ImageView, url: String?, redonda: Boolean = false) {
         if (url == null) { img.setImageDrawable(null); return }
         val g = Glide.with(this).load(conClave(url))
-        (if (redonda) g.circleCrop() else g.centerCrop()).into(img)
+        (if (redonda) g.transform(Ovalado()) else g.centerCrop()).into(img)
     }
 
     private fun encabezado(texto: String) = TextView(this).apply {
@@ -1040,11 +1087,12 @@ class MainActivity : Activity() {
         return fichaRectangular()
     }
 
-    /** Persona: la cara en un círculo, con el nombre debajo. Con el foco, el círculo se rodea de blanco. */
+    /** Persona: la cara en un óvalo (un pelín más alto que ancho), con el nombre debajo. Con el foco, se rodea de blanco. */
     private fun fichaPersona() = FrameLayout(this).apply {
         val ancho = (resources.displayMetrics.widthPixels - dp(72)) / 5
-        val diametro = ancho * 3 / 4
-        layoutParams = RecyclerView.LayoutParams(MATCH, diametro + dp(44)).apply { setMargins(dp(8), dp(8), dp(8), dp(8)) }
+        val anchoOvalo = ancho * 7 / 10
+        val altoOvalo = anchoOvalo * 6 / 5
+        layoutParams = RecyclerView.LayoutParams(MATCH, altoOvalo + dp(58)).apply { setMargins(dp(8), dp(8), dp(8), dp(8)) }
         isFocusable = true; isClickable = true
         addView(ImageView(context).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
@@ -1056,14 +1104,14 @@ class MainActivity : Activity() {
                 })
                 addState(intArrayOf(), GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFF1E1E1E.toInt()) })
             }
-        }, FrameLayout.LayoutParams(diametro, diametro, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
+        }, FrameLayout.LayoutParams(anchoOvalo, altoOvalo, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
         addView(View(context).apply { visibility = View.GONE }, FrameLayout.LayoutParams(0, 0))
         addView(TextView(context).apply {
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-            maxLines = 1
+            maxLines = 2
             ellipsize = android.text.TextUtils.TruncateAt.END
             setPadding(dp(4), 0, dp(4), dp(4))
         }, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM))
@@ -1101,6 +1149,29 @@ class MainActivity : Activity() {
                 setColor(AZUL); cornerRadius = dp(12).toFloat(); setStroke(dp(2), Color.WHITE)
             })
             addState(intArrayOf(), GradientDrawable().apply { setColor(0x99202020.toInt()); cornerRadius = dp(12).toFloat() })
+        }
+        setOnClickListener { accion() }
+        setOnFocusChangeListener { v, f -> enfocar(v, f) }
+    }
+
+    /** Pestaña Fotos / Videos: azul si está elegida, borde blanco si tiene el foco. */
+    private fun pestana(texto: String, accion: () -> Unit) = TextView(this).apply {
+        text = texto
+        gravity = Gravity.CENTER
+        setTextColor(Color.WHITE)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+        typeface = Typeface.DEFAULT_BOLD
+        isFocusable = true; isClickable = true
+        val r = dp(22).toFloat()
+        background = StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_focused, android.R.attr.state_selected), GradientDrawable().apply {
+                setColor(AZUL); cornerRadius = r; setStroke(dp(2), Color.WHITE)
+            })
+            addState(intArrayOf(android.R.attr.state_focused), GradientDrawable().apply {
+                setColor(0xCC404040.toInt()); cornerRadius = r; setStroke(dp(2), Color.WHITE)
+            })
+            addState(intArrayOf(android.R.attr.state_selected), GradientDrawable().apply { setColor(AZUL); cornerRadius = r })
+            addState(intArrayOf(), GradientDrawable().apply { setColor(0x99202020.toInt()); cornerRadius = r })
         }
         setOnClickListener { accion() }
         setOnFocusChangeListener { v, f -> enfocar(v, f) }

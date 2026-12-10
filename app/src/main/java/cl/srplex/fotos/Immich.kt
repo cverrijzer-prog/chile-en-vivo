@@ -92,8 +92,38 @@ class Immich(val base: String, private val clave: String, private val token: Str
         return (0 until arr.length()).map { Foto.de(arr.getJSONObject(it)) }
     }
 
-    /** Años con fotos, del más nuevo al más antiguo, con su cantidad. */
-    fun anios(): List<Pair<Int, Int>> {
+    /** Años con fotos o videos ([tipo] IMAGE o VIDEO), del más nuevo al más antiguo, con su cantidad. */
+    fun anios(tipo: String?): List<Pair<Int, Int>> {
+        val todos = aniosMezclados()
+        if (tipo == null) return todos
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(6)
+        try {
+            val cuentas = todos.map { (a, n) -> pool.submit<Pair<Int, Int>> { a to (contar(filtroAnio(a).put("type", tipo)) ?: n) } }
+            return cuentas.map { it.get() }.filter { it.second > 0 }
+        } finally { pool.shutdown() }
+    }
+
+    /** Cuenta cuántos hay con ese filtro; null si esta versión de Immich no lo dice. */
+    fun contar(filtro: JSONObject): Int? = runCatching {
+        val r = JSONObject(pedir("POST", "/search/statistics", JSONObject(filtro.toString())))
+        if (r.has("total")) r.getInt("total") else null
+    }.getOrNull()
+
+    /**
+     * Cuenta, en paralelo, cuántos tiene cada grupo con su filtro (que ya trae el tipo) y deja solo los que
+     * tienen alguno. Si Immich no sabe contar, los deja todos.
+     */
+    fun conCantidades(grupos: List<Grupo>): List<Grupo> {
+        if (grupos.isEmpty()) return grupos
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(8)
+        try {
+            val cuentas = grupos.map { g -> pool.submit<Int?> { contar(g.filtro) } }.map { it.get() }
+            if (cuentas.all { it == null }) return grupos
+            return grupos.zip(cuentas).filter { (_, n) -> n == null || n > 0 }.map { (g, n) -> g.copy(cantidad = n) }
+        } finally { pool.shutdown() }
+    }
+
+    private fun aniosMezclados(): List<Pair<Int, Int>> {
         val texto = runCatching { pedir("GET", "/timeline/buckets") }
             .recoverCatching { pedir("GET", "/timeline/buckets?size=MONTH") }
             .getOrThrow()
@@ -111,32 +141,35 @@ class Immich(val base: String, private val clave: String, private val token: Str
         JSONObject().put("takenAfter", "$anio-01-01T00:00:00.000Z").put("takenBefore", "${anio + 1}-01-01T00:00:00.000Z")
 
     /** Personas con nombre (las sin nombre no sirven para elegir). */
-    fun personas(): List<Grupo> {
+    fun personas(tipo: String? = null): List<Grupo> {
         val r = JSONObject(pedir("GET", "/people?withHidden=false&size=500"))
         val arr = r.optJSONArray("people") ?: JSONArray()
         return (0 until arr.length()).map { arr.getJSONObject(it) }
             .filter { it.optString("name").isNotBlank() && !it.optBoolean("isHidden") }
             .map { p ->
                 val id = p.getString("id")
-                Grupo(p.getString("name"), "", cara(id), JSONObject().put("personIds", JSONArray().put(id)), id)
+                val filtro = JSONObject().put("personIds", JSONArray().put(id))
+                tipo?.let { filtro.put("type", it) }
+                Grupo(p.getString("name"), "", cara(id), filtro, id)
             }
     }
 
     /** Ciudades donde hay fotos con GPS, ordenadas por nombre. */
-    fun lugares(): List<Grupo> {
+    fun lugares(tipo: String? = null): List<Grupo> {
         val arr = JSONArray(pedir("GET", "/search/cities"))
         return (0 until arr.length()).map { arr.getJSONObject(it) }.mapNotNull { a ->
             val exif = a.optJSONObject("exifInfo") ?: return@mapNotNull null
             val ciudad = exif.optString("city").takeIf { it.isNotBlank() && it != "null" } ?: return@mapNotNull null
             val pais = exif.optString("country").takeIf { it.isNotBlank() && it != "null" }.orEmpty()
-            val filtro = JSONObject().put("city", ciudad)
+            val filtro = JSONObject().put("city", ciudad).also { f -> tipo?.let { f.put("type", it) } }
             if (pais.isNotEmpty()) filtro.put("country", pais)
-            Grupo(ciudad, pais, miniatura(a.getString("id")), filtro)
+            // con tipo, la portada se busca después con el filtro (para que un video no salga con foto)
+            Grupo(ciudad, pais, if (tipo == null) miniatura(a.getString("id")) else null, filtro)
         }.sortedBy { it.titulo.lowercase() }
     }
 
     /** "Un día como hoy": fotos de esta misma fecha en años anteriores, del más reciente al más antiguo. */
-    fun unDiaComoHoy(anios: List<Int>): List<Foto> {
+    fun unDiaComoHoy(anios: List<Int>, tipo: String? = null): List<Foto> {
         val hoy = Calendar.getInstance()
         val mes = hoy.get(Calendar.MONTH) + 1
         val dia = hoy.get(Calendar.DAY_OF_MONTH)
@@ -147,7 +180,9 @@ class Immich(val base: String, private val clave: String, private val token: Str
             val c = Calendar.getInstance().apply { set(a, mes - 1, dia); add(Calendar.DAY_OF_MONTH, 1) }
             val hasta = "%04d-%02d-%02dT00:00:00.000Z".format(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH))
             runCatching {
-                todas += buscar(JSONObject().put("takenAfter", desde).put("takenBefore", hasta), 1, 300).first
+                val f = JSONObject().put("takenAfter", desde).put("takenBefore", hasta)
+                tipo?.let { f.put("type", it) }
+                todas += buscar(f, 1, 300).first
             }
         }
         return todas
@@ -160,7 +195,8 @@ class Immich(val base: String, private val clave: String, private val token: Str
             if (r.has("total")) return r.getInt("total")
         }
         val persona = filtro.optJSONArray("personIds")?.optString(0)
-        if (!persona.isNullOrBlank()) runCatching {
+        // la estadística de la persona mezcla fotos y videos: solo sirve sin tipo
+        if (!persona.isNullOrBlank() && !filtro.has("type")) runCatching {
             return JSONObject(pedir("GET", "/people/$persona/statistics")).getInt("assets")
         }
         return null
