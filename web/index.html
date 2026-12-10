@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sr. Plex Fotos">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="icon" href="icono.png">
+<title>Sr. Plex Fotos</title>
+<style>
+  :root { --azul: #2f6fe0; --sup: env(safe-area-inset-top); --inf: env(safe-area-inset-bottom); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden;
+    font: 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  button { font: inherit; color: #fff; border: 0; cursor: pointer; }
+  .pantalla { position: fixed; inset: 0; background: #0d0d0d; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .barra { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px;
+    padding: calc(var(--sup) + 10px) 14px 10px; background: rgba(13,13,13,.92); backdrop-filter: blur(10px); }
+  .barra h1 { font-size: 20px; margin: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barra small { color: #aaa; font-weight: normal; font-size: 14px; }
+  .icono { background: rgba(255,255,255,.12); border-radius: 50%; width: 40px; height: 40px; font-size: 18px; flex: none; }
+  .accion { background: var(--azul); border-radius: 20px; padding: 8px 14px; font-size: 15px; flex: none; }
+
+  /* inicio */
+  #inicio { background: #000; overflow: hidden; }
+  #inicio .fondo, .presenta .fondo { position: absolute; inset: 0; }
+  .capa { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s; }
+  .presenta .capa { object-fit: contain; }
+  .capa.ver { opacity: 1; }
+  #inicio .velo { position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.2), rgba(0,0,0,.35) 45%, rgba(0,0,0,.92)); }
+  #inicio .contenido { position: absolute; left: 0; right: 0; bottom: 0; padding: 20px 18px calc(var(--inf) + 22px); }
+  #inicio h2 { font-size: 36px; margin: 0; text-shadow: 0 2px 8px #000; }
+  #inicio p { margin: 2px 0 16px; color: #ddd; }
+  .menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 900px; }
+  @media (min-width: 900px) { .menu { grid-template-columns: repeat(6, 1fr); } }
+  .menu button { background: rgba(32,32,32,.7); backdrop-filter: blur(6px); border-radius: 14px; padding: 14px 6px;
+    font-weight: 600; font-size: 15px; line-height: 1.5; }
+  .menu button:hover, .menu button:active { background: var(--azul); }
+  .menu b { display: block; font-size: 24px; }
+  #lugarFondo { position: absolute; top: calc(var(--sup) + 12px); right: 14px; color: #fff; font-size: 13px;
+    text-shadow: 0 1px 4px #000; opacity: .8; }
+
+  /* grillas */
+  .grilla { display: grid; gap: 3px; padding: 3px 3px calc(var(--inf) + 20px);
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+  @media (min-width: 900px) { .grilla { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
+  .ficha { position: relative; aspect-ratio: 1; background: #1e1e1e; overflow: hidden; cursor: pointer; }
+  .ficha img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ficha .play { position: absolute; top: 4px; right: 6px; text-shadow: 0 1px 4px #000; font-size: 14px; }
+  .grupos { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; padding: 10px 10px calc(var(--inf) + 20px); }
+  .grupos .ficha { aspect-ratio: 4/3; border-radius: 10px; }
+  .grupos .ficha.cara { aspect-ratio: 1; }
+  .grupos .texto { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 10px 8px; font-weight: 700;
+    background: linear-gradient(transparent, rgba(0,0,0,.85)); }
+  .grupos .texto small { display: block; font-weight: normal; color: #ccc; font-size: 13px; }
+  .aviso { padding: 30px 20px; color: #bbb; text-align: center; }
+
+  /* visor y presentación */
+  .visor, .presenta { background: #000; overflow: hidden; touch-action: pan-y pinch-zoom; }
+  .visor .medio { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .visor .arriba, .presenta .arriba { position: absolute; left: 0; right: 0; top: 0; display: flex; gap: 8px; align-items: center;
+    padding: calc(var(--sup) + 10px) 12px 30px; background: linear-gradient(rgba(0,0,0,.7), transparent); transition: opacity .4s; z-index: 3; }
+  .visor .abajo, .presenta .abajo { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 16px calc(var(--inf) + 14px);
+    background: linear-gradient(transparent, rgba(0,0,0,.7)); transition: opacity .4s; z-index: 3; text-shadow: 0 1px 4px #000; }
+  .oculto .arriba, .oculto .abajo { opacity: 0; pointer-events: none; }
+  .visor .flecha { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; background: rgba(0,0,0,.35);
+    width: 48px; height: 80px; font-size: 26px; border-radius: 8px; display: none; }
+  @media (hover: hover) { .visor .flecha { display: block; } }
+  .visor .izq { left: 10px; } .visor .der { right: 10px; }
+  .espacio { flex: 1; }
+  a.icono { display: inline-flex; align-items: center; justify-content: center; color: #fff; text-decoration: none; }
+
+  /* ajustes */
+  .formulario { padding: 16px 18px calc(var(--inf) + 30px); max-width: 560px; margin: 0 auto; }
+  .formulario label { display: block; color: #aaa; font-size: 14px; margin: 18px 0 6px; }
+  .formulario input, .formulario select { width: 100%; padding: 12px; font-size: 16px; color: #fff;
+    background: #1e1e1e; border: 1px solid #333; border-radius: 10px; }
+  .formulario .grande { width: 100%; margin-top: 22px; padding: 14px; border-radius: 12px; background: var(--azul); font-weight: 600; }
+  .formulario .gris { background: #2a2a2a; }
+  .formulario p { color: #aaa; font-size: 14px; line-height: 1.45; }
+  .error { color: #ff8a80 !important; }
+
+  #toast { position: fixed; left: 50%; bottom: calc(var(--inf) + 30px); transform: translateX(-50%); z-index: 99;
+    background: rgba(0,0,0,.85); padding: 10px 16px; border-radius: 10px; display: none; max-width: 90%; text-align: center; }
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<script>
+'use strict';
+/* Sr. Plex Fotos (web). La sirve un pequeño nginx en el PC de Plex, junto a Immich.
+   La clave API queda en una cookie de este equipo; nginx se la pasa a Immich. Solo lee: nunca borra nada. */
+
+const $ = (etiqueta, clase, texto) => { const e = document.createElement(etiqueta); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; };
+const miniatura = id => `/api/assets/${id}/thumbnail?size=thumbnail`;
+const grande = id => `/api/assets/${id}/thumbnail?size=preview`;
+const video = id => `/api/assets/${id}/video/playback`;
+const original = id => `/api/assets/${id}/original`;
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+const ajustes = {
+  get radio() { return localStorage.getItem('radio') ?? 'https://stream.radioparadise.com/mellow-320'; },
+  set radio(v) { localStorage.setItem('radio', v); },
+  get segundos() { return +(localStorage.getItem('segundos') || 8); },
+  set segundos(v) { localStorage.setItem('segundos', v); }
+};
+let radios = [
+  ['🌙 Radio Paradise · Tranquila', 'https://stream.radioparadise.com/mellow-320'],
+  ['🎸 Radio Paradise · Mezcla', 'https://stream.radioparadise.com/aac-320'],
+  ['🌍 Radio Paradise · Global', 'https://stream.radioparadise.com/global-320'],
+  ['🥗 SomaFM · Groove Salad', 'https://ice1.somafm.com/groovesalad-256-mp3']
+];
+fetch('https://raw.githubusercontent.com/cverrijzer-prog/chile-en-vivo/main/lista/camaras.json')
+  .then(r => r.json()).then(d => {
+    const l = (d.radios || []).filter(r => r.nombre && /^https?:/.test(r.url)).map(r => [r.nombre, r.url]);
+    if (l.length) radios = l;
+  }).catch(() => {});
+
+// ---------------------------------------------------------------- Immich
+
+class ErrorClave extends Error {}
+async function api(ruta, cuerpo) {
+  const r = await fetch('/api' + ruta, cuerpo === undefined ? {} :
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
+  if (r.status === 401) throw new ErrorClave('clave');
+  if (!r.ok) throw new Error('Immich respondió ' + r.status);
+  return r.json();
+}
+const foto = o => ({
+  id: o.id, video: o.type === 'VIDEO', fecha: o.localDateTime || o.fileCreatedAt || '',
+  lugar: [o.exifInfo?.city, o.exifInfo?.country].filter(Boolean).join(', ')
+});
+async function buscar(filtro, pagina, tamano = 200) {
+  const r = await api('/search/metadata', { ...filtro, page: pagina, size: tamano, order: 'desc', withExif: true });
+  return { fotos: r.assets.items.map(foto), mas: !!r.assets.nextPage };
+}
+async function azar(n = 200) { return (await api('/search/random', { size: n, type: 'IMAGE', withExif: true })).map(foto); }
+let aniosCache = null;
+async function anios() {
+  if (aniosCache) return aniosCache;
+  const b = await api('/timeline/buckets');
+  const cuenta = {};
+  for (const x of b) { const a = +String(x.timeBucket).slice(0, 4); if (a) cuenta[a] = (cuenta[a] || 0) + (x.count || 0); }
+  return aniosCache = Object.keys(cuenta).map(Number).sort((a, b) => b - a).map(a => ({ anio: a, n: cuenta[a] }));
+}
+const filtroAnio = a => ({ takenAfter: `${a}-01-01T00:00:00.000Z`, takenBefore: `${a + 1}-01-01T00:00:00.000Z` });
+const dos = n => String(n).padStart(2, '0');
+async function unDiaComoHoy() {
+  const hoy = new Date(), m = hoy.getMonth(), d = hoy.getDate();
+  const lista = (await anios()).map(x => x.anio).filter(a => a < hoy.getFullYear());
+  const partes = await Promise.all(lista.map(a => {
+    const sig = new Date(Date.UTC(a, m, d + 1));
+    return buscar({ takenAfter: `${a}-${dos(m + 1)}-${dos(d)}T00:00:00.000Z`,
+      takenBefore: `${sig.getUTCFullYear()}-${dos(sig.getUTCMonth() + 1)}-${dos(sig.getUTCDate())}T00:00:00.000Z` }, 1, 300)
+      .then(r => r.fotos).catch(() => []);
+  }));
+  return partes.flat();
+}
+function fechaBonita(iso) {
+  const a = iso.slice(0, 4), m = +iso.slice(5, 7), d = +iso.slice(8, 10);
+  return m >= 1 && m <= 12 && d ? `${d} ${MESES[m - 1]} ${a}` : a;
+}
+
+// ---------------------------------------------------------------- pantallas (el botón Atrás del teléfono las cierra)
+
+const pila = [];
+function abrir(el, alCerrar) {
+  document.body.appendChild(el);
+  pila.push({ el, alCerrar });
+  history.pushState({ n: pila.length }, '');
+}
+function cerrarArriba() {
+  const t = pila.pop();
+  if (!t) return;
+  t.alCerrar?.();
+  t.el.remove();
+}
+window.addEventListener('popstate', cerrarArriba);
+const volver = () => history.back();
+
+let toastT;
+function aviso(texto, ms = 2500) {
+  const t = document.getElementById('toast');
+  t.textContent = texto; t.style.display = 'block';
+  clearTimeout(toastT);
+  if (ms) toastT = setTimeout(() => t.style.display = 'none', ms);
+}
+
+function barra(titulo, extra) {
+  const b = $('div', 'barra');
+  const atras = $('button', 'icono', '‹'); atras.style.fontSize = '28px'; atras.onclick = volver;
+  const h = $('h1'); h.append(titulo);
+  b.append(atras, h);
+  if (extra) b.append(extra);
+  return { barra: b, titulo: h };
+}
+
+function fallo(e) {
+  if (e instanceof ErrorClave) { aviso('La clave ya no sirve. Ingrésala de nuevo.', 5000); pedirClave(true); }
+  else aviso('No se pudo cargar: ' + e.message, 5000);
+}
+
+// ---------------------------------------------------------------- inicio
+
+function pantallaInicio() {
+  const p = $('div', 'pantalla'); p.id = 'inicio';
+  const fondo = new Fundido(); fondo.el.className = 'fondo';
+  const lugar = $('div'); lugar.id = 'lugarFondo';
+  const c = $('div', 'contenido');
+  c.append($('h2', null, 'Sr. Plex Fotos'), $('p', null, 'Tus fotos y videos del PC de Plex'));
+  const menu = $('div', 'menu');
+  const opciones = [
+    ['▶', 'Presentación', () => abrirPresentacion(null, 0)],
+    ['📅', 'Un día como hoy', abrirUnDiaComoHoy],
+    ['🗓', 'Años', () => abrirGrupos('Años')],
+    ['👤', 'Personas', () => abrirGrupos('Personas')],
+    ['📍', 'Lugares', () => abrirGrupos('Lugares')],
+    ['⚙', 'Ajustes', abrirAjustes]
+  ];
+  for (const [i, t, f] of opciones) {
+    const b = $('button'); b.append($('b', null, i), t); b.onclick = f; menu.append(b);
+  }
+  c.append(menu);
+  p.append(fondo.el, $('div', 'velo'), lugar, c);
+  document.body.prepend(p);
+  let fotos = [], i = 0;
+  const pasar = () => {
+    if (pila.length) return;           // no gasta datos si hay otra pantalla encima
+    const f = fotos[i++ % (fotos.length || 1)];
+    if (f) { fondo.mostrar(grande(f.id)); lugar.textContent = [fechaBonita(f.fecha), f.lugar].filter(Boolean).join(' · '); }
+  };
+  azar(60).then(l => { fotos = l; pasar(); setInterval(pasar, 10000); }).catch(fallo);
+}
+
+async function abrirUnDiaComoHoy() {
+  aviso('Buscando fotos de un día como hoy…', 0);
+  try {
+    const l = await unDiaComoHoy();
+    if (!l.length) return aviso('No hay fotos de un día como hoy en años anteriores', 4000);
+    aviso('', 1);
+    abrirGrilla('Un día como hoy', null, l);
+  } catch (e) { fallo(e); }
+}
+
+// ---------------------------------------------------------------- años, personas y lugares
+
+function abrirGrupos(tipo) {
+  const p = $('div', 'pantalla');
+  const { barra: b, titulo } = barra(tipo);
+  const g = $('div', 'grilla grupos');
+  p.append(b, g);
+  abrir(p);
+  const portadas = new IntersectionObserver(entradas => {
+    for (const e of entradas) if (e.isIntersecting) { portadas.unobserve(e.target); e.target._cargar(); }
+  }, { root: p, rootMargin: '300px' });
+  const ficha = (nombre, detalle, imagen, filtro, cara) => {
+    const f = $('div', 'ficha' + (cara ? ' cara' : ''));
+    const img = $('img'); img.loading = 'lazy'; img.alt = '';
+    const t = $('div', 'texto', nombre); if (detalle) t.append($('small', null, detalle));
+    f.append(img, t);
+    if (imagen) img.src = imagen;
+    else { f._cargar = () => buscar(filtro, 1, 1).then(r => { if (r.fotos[0]) img.src = miniatura(r.fotos[0].id); }).catch(() => {}); portadas.observe(f); }
+    f.onclick = () => abrirGrilla(nombre, filtro);
+    g.append(f);
+  };
+  (async () => {
+    try {
+      if (tipo === 'Años') {
+        const l = await anios();
+        l.forEach(x => ficha(String(x.anio), `${x.n.toLocaleString('es-CL')} fotos y videos`, null, filtroAnio(x.anio)));
+        titulo.append(' ', $('small', null, `· ${l.length}`));
+      } else if (tipo === 'Personas') {
+        const r = await api('/people?withHidden=false&size=500');
+        const l = (r.people || []).filter(x => x.name && !x.isHidden);
+        l.forEach(x => ficha(x.name, '', `/api/people/${x.id}/thumbnail`, { personIds: [x.id] }, true));
+        if (!l.length) g.replaceWith($('div', 'aviso', 'Ponles nombre a las personas en Immich (Explorar → Personas) para verlas aquí.'));
+        else titulo.append(' ', $('small', null, `· ${l.length}`));
+      } else {
+        const r = await api('/search/cities');
+        const l = r.filter(a => a.exifInfo?.city).map(a => ({ id: a.id, ciudad: a.exifInfo.city, pais: a.exifInfo.country || '' }))
+          .sort((a, b) => a.ciudad.localeCompare(b.ciudad, 'es'));
+        l.forEach(x => ficha(x.ciudad, x.pais, miniatura(x.id), x.pais ? { city: x.ciudad, country: x.pais } : { city: x.ciudad }));
+        titulo.append(' ', $('small', null, `· ${l.length}`));
+      }
+    } catch (e) { fallo(e); }
+  })();
+}
+
+// ---------------------------------------------------------------- grilla de fotos
+
+function abrirGrilla(nombre, filtro, lista) {
+  const fotos = lista ? [...lista] : [];
+  let pagina = 0, mas = !!filtro, cargando = false;
+  const p = $('div', 'pantalla');
+  const pres = $('button', 'accion', '▶ Presentación');
+  pres.onclick = () => fotos.length && abrirPresentacion(fotos, 0);
+  const { barra: b, titulo } = barra(nombre, pres);
+  const cuenta = $('small'); titulo.append(' ', cuenta);
+  const g = $('div', 'grilla');
+  const fin = $('div'); fin.style.height = '1px';
+  p.append(b, g, fin);
+  abrir(p);
+  const contar = () => cuenta.textContent = `· ${fotos.length.toLocaleString('es-CL')}${mas ? '+' : ''}`;
+  const agregar = desde => {
+    for (let i = desde; i < fotos.length; i++) {
+      const f = fotos[i];
+      const d = $('div', 'ficha');
+      const img = $('img'); img.loading = 'lazy'; img.alt = ''; img.src = miniatura(f.id);
+      d.append(img);
+      if (f.video) d.append($('span', 'play', '▶'));
+      d.onclick = () => abrirVisor(fotos, i);
+      g.append(d);
+    }
+    contar();
+  };
+  const cargarMas = async () => {
+    if (cargando || !mas) return;
+    cargando = true;
+    try {
+      const r = await buscar(filtro, pagina + 1);
+      pagina++; mas = r.mas && r.fotos.length > 0;
+      const antes = fotos.length; fotos.push(...r.fotos); agregar(antes);
+      if (!fotos.length) g.replaceWith($('div', 'aviso', 'No hay fotos aquí.'));
+    } catch (e) { mas = false; fallo(e); }
+    cargando = false;
+    if (mas && fin.getBoundingClientRect().top < innerHeight + 1500) cargarMas();
+  };
+  agregar(0);
+  if (filtro) {
+    new IntersectionObserver(e => { if (e[0].isIntersecting) cargarMas(); }, { root: p, rootMargin: '1500px' }).observe(fin);
+    cargarMas();
+  }
+}
+
+// ---------------------------------------------------------------- visor
+
+function abrirVisor(fotos, inicio) {
+  let i = inicio, ocultarT, medio = null;
+  const p = $('div', 'pantalla visor');
+  const arriba = $('div', 'arriba'), abajo = $('div', 'abajo');
+  const cerrarB = $('button', 'icono', '✕'); cerrarB.onclick = volver;
+  const descarga = $('a', 'icono', '⬇'); descarga.title = 'Descargar original'; descarga.target = '_blank';
+  const pres = $('button', 'accion', '▶ Presentación');
+  pres.onclick = () => abrirPresentacion(fotos, i);
+  arriba.append(cerrarB, $('div', 'espacio'), descarga, pres);
+  const izq = $('button', 'flecha izq', '‹'), der = $('button', 'flecha der', '›');
+  izq.onclick = e => { e.stopPropagation(); mover(-1); };
+  der.onclick = e => { e.stopPropagation(); mover(1); };
+  p.append(arriba, abajo, izq, der);
+
+  const mostrarBarras = () => {
+    p.classList.remove('oculto'); clearTimeout(ocultarT);
+    ocultarT = setTimeout(() => p.classList.add('oculto'), 4000);
+  };
+  const mostrar = () => {
+    const f = fotos[i];
+    medio?.remove();
+    if (f.video) {
+      medio = $('video', 'medio'); medio.controls = true; medio.playsInline = true;
+      medio.poster = grande(f.id); medio.src = video(f.id); medio.preload = 'metadata';
+    } else {
+      medio = $('img', 'medio'); medio.src = grande(f.id); medio.alt = '';
+      for (const d of [1, -1]) if (fotos[i + d] && !fotos[i + d].video) new Image().src = grande(fotos[i + d].id);
+    }
+    p.prepend(medio);
+    descarga.href = original(f.id);
+    abajo.textContent = [fechaBonita(f.fecha), f.lugar, `${i + 1} de ${fotos.length}`].filter(Boolean).join('  ·  ');
+    if (f.video) abajo.append($('div', null, '▶ Video'));
+    mostrarBarras();
+  };
+  const mover = d => {
+    const n = i + d;
+    if (n < 0) return aviso('Es la primera', 1200);
+    if (n >= fotos.length) return aviso('Es la última', 1200);
+    i = n; mostrar();
+  };
+  // deslizar con el dedo
+  let x0 = null, y0 = 0;
+  p.addEventListener('touchstart', e => { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive: true });
+  p.addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) mover(dx < 0 ? 1 : -1);
+    else if (Math.abs(dy) > 90 && dy > 0) volver();
+  });
+  p.addEventListener('click', e => {
+    if (e.target === medio && medio.tagName === 'VIDEO') return;
+    if (e.target.closest('.arriba')) return;
+    p.classList.contains('oculto') ? mostrarBarras() : p.classList.add('oculto');
+  });
+  const tecla = e => {
+    if (pila[pila.length - 1]?.el !== p) return;
+    if (e.key === 'ArrowRight') mover(1);
+    else if (e.key === 'ArrowLeft') mover(-1);
+    else if (e.key === 'Escape') volver();
+  };
+  addEventListener('keydown', tecla);
+  abrir(p, () => { removeEventListener('keydown', tecla); clearTimeout(ocultarT); medio?.pause?.(); });
+  mostrar();
+}
+
+// ---------------------------------------------------------------- presentación con música
+
+class Fundido {
+  constructor() {
+    this.el = $('div');
+    this.a = $('img', 'capa'); this.b = $('img', 'capa');
+    this.el.append(this.a, this.b);
+    this.visible = this.a; this.pedida = '';
+  }
+  mostrar(url) {
+    this.pedida = url;
+    const destino = this.visible === this.a ? this.b : this.a;
+    const img = new Image();
+    img.onload = () => {
+      if (this.pedida !== url) return;
+      destino.src = url;
+      destino.classList.add('ver');
+      this.visible.classList.remove('ver');
+      this.visible = destino;
+    };
+    img.src = url;
+  }
+}
+
+let musica = null;
+function iniciarMusica() {
+  pararMusica();
+  const u = ajustes.radio;
+  if (!u || u === '-') return;
+  musica = new Audio(u);
+  musica.play().catch(() => aviso('Toca la pantalla para que suene la música', 3000));
+}
+function pararMusica() { if (musica) { musica.pause(); musica.src = ''; musica = null; } }
+
+async function abrirPresentacion(lista, inicio) {
+  const alAzar = !lista;
+  const inicial = lista?.[inicio];
+  const fotos = (lista || []).filter(f => !f.video);
+  let i = inicial ? Math.max(0, fotos.findIndex(f => f.id === inicial.id)) : 0;
+  let pausa = false, t = null, ocultarT, bloqueo = null, trayendo = false;
+
+  const p = $('div', 'pantalla presenta oculto');
+  const fondo = new Fundido(); fondo.el.className = 'fondo';
+  const arriba = $('div', 'arriba'), abajo = $('div', 'abajo');
+  const cerrarB = $('button', 'icono', '✕'); cerrarB.onclick = e => { e.stopPropagation(); volver(); };
+  const pausaB = $('button', 'icono', '⏸'); pausaB.onclick = e => { e.stopPropagation(); alternar(); };
+  const musicaB = $('button', 'icono', '🎵'); musicaB.onclick = e => {
+    e.stopPropagation();
+    if (musica) { pararMusica(); musicaB.style.opacity = .4; } else { iniciarMusica(); musicaB.style.opacity = 1; }
+  };
+  if (ajustes.radio === '-') musicaB.style.opacity = .4;
+  arriba.append(cerrarB, $('div', 'espacio'), musicaB, pausaB);
+  p.append(fondo.el, arriba, abajo);
+
+  const traer = async () => {
+    if (trayendo) return; trayendo = true;
+    try { fotos.push(...await azar(200)); } catch (e) { fallo(e); }
+    trayendo = false;
+  };
+  const mostrar = () => {
+    clearTimeout(t);
+    const f = fotos[i];
+    if (!f) return;
+    fondo.mostrar(grande(f.id));
+    if (fotos[i + 1]) new Image().src = grande(fotos[i + 1].id);
+    abajo.textContent = [fechaBonita(f.fecha), f.lugar].filter(Boolean).join('  ·  ');
+    if (alAzar && i >= fotos.length - 10) traer();
+    if (!pausa) t = setTimeout(() => mover(1), ajustes.segundos * 1000);
+  };
+  const mover = d => {
+    if (!fotos.length) return;
+    i = alAzar ? Math.min(Math.max(0, i + d), fotos.length - 1) : (i + d + fotos.length) % fotos.length;
+    mostrar();
+  };
+  const alternar = () => {
+    pausa = !pausa; pausaB.textContent = pausa ? '▶' : '⏸';
+    aviso(pausa ? '⏸ En pausa' : '▶ Sigue', 1200);
+    pausa ? clearTimeout(t) : mostrar();
+  };
+  const barras = () => {
+    p.classList.remove('oculto'); clearTimeout(ocultarT);
+    ocultarT = setTimeout(() => p.classList.add('oculto'), 3500);
+  };
+  let x0 = null;
+  p.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  p.addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) { e.preventDefault(); mover(dx < 0 ? 1 : -1); }
+  });
+  p.addEventListener('click', barras);
+  const tecla = e => {
+    if (pila[pila.length - 1]?.el !== p) return;
+    if (e.key === 'ArrowRight') mover(1);
+    else if (e.key === 'ArrowLeft') mover(-1);
+    else if (e.key === ' ') { e.preventDefault(); alternar(); }
+    else if (e.key === 'Escape') volver();
+  };
+  addEventListener('keydown', tecla);
+
+  // la música parte aquí mismo, dentro del toque (el iPhone no deja que parta sola)
+  iniciarMusica();
+  abrir(p, () => {
+    clearTimeout(t); clearTimeout(ocultarT); pararMusica();
+    removeEventListener('keydown', tecla); bloqueo?.release?.().catch(() => {});
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  });
+  try { bloqueo = await navigator.wakeLock?.request('screen'); } catch (e) {}
+  if (matchMedia('(hover: hover)').matches) p.requestFullscreen?.().catch(() => {});
+  aviso('Desliza para cambiar · toca para ver los botones', 3000);
+  if (!fotos.length) { if (alAzar) await traer(); else return aviso('No hay fotos para mostrar', 3000); }
+  mostrar();
+}
+
+// ---------------------------------------------------------------- ajustes y clave
+
+function abrirAjustes() {
+  const p = $('div', 'pantalla');
+  const { barra: b } = barra('Ajustes');
+  const f = $('div', 'formulario');
+  const radio = $('select');
+  [['🔇 Sin música', '-'], ...radios].forEach(([n, u]) => { const o = $('option', null, n); o.value = u; radio.append(o); });
+  radio.value = ajustes.radio; if (radio.selectedIndex < 0) radio.value = '-';
+  radio.onchange = () => ajustes.radio = radio.value;
+  const seg = $('select');
+  [5, 8, 10, 15, 20, 30, 60].forEach(s => { const o = $('option', null, `${s} segundos`); o.value = s; seg.append(o); });
+  seg.value = ajustes.segundos;
+  seg.onchange = () => ajustes.segundos = seg.value;
+  const clave = $('button', 'grande gris', '🔑 Cambiar la clave API');
+  clave.onclick = () => pedirClave(false);
+  const salir = $('button', 'grande gris', '🚪 Olvidar la clave en este equipo');
+  salir.onclick = () => { borrarCookie(); location.reload(); };
+  f.append($('label', null, 'Música de la presentación'), radio, $('label', null, 'Cada foto dura'), seg, clave, salir,
+    $('p', null, 'Para instalarla como app en el iPhone: en Safari toca Compartir → «Agregar a pantalla de inicio».'));
+  p.append(b, f);
+  abrir(p);
+}
+
+const leerCookie = () => (document.cookie.match(/(?:^|; )srplex_clave=([^;]*)/) || [])[1] || '';  // la clave va tal cual: nginx la copia a Immich
+const guardarCookie = c => document.cookie = `srplex_clave=${c.replace(/[^A-Za-z0-9._~+\/=-]/g, '')}; max-age=315360000; path=/; SameSite=Strict`;
+const borrarCookie = () => document.cookie = 'srplex_clave=; max-age=0; path=/';
+
+function pedirClave(obligatorio) {
+  const p = $('div', 'pantalla');
+  const f = $('div', 'formulario');
+  f.style.paddingTop = 'calc(var(--sup) + 30px)';
+  const entrada = $('input'); entrada.placeholder = 'Pega aquí la clave API de Immich';
+  entrada.autocomplete = 'off'; entrada.autocapitalize = 'off'; entrada.spellcheck = false;
+  const msg = $('p');
+  const ok = $('button', 'grande', 'Entrar');
+  ok.onclick = async () => {
+    const c = entrada.value.trim();
+    if (!c) return;
+    const anterior = leerCookie();
+    guardarCookie(c);
+    msg.className = ''; msg.textContent = 'Probando…';
+    try {
+      await api('/users/me');
+      location.replace(location.pathname);   // parte de cero con la clave nueva
+    } catch (e) {
+      if (anterior) guardarCookie(anterior); else borrarCookie();
+      msg.className = 'error';
+      msg.textContent = e instanceof ErrorClave ? 'Esa clave no sirve. Revísala en Immich.' : 'No se pudo conectar con Immich: ' + e.message;
+    }
+  };
+  entrada.onkeydown = e => { if (e.key === 'Enter') ok.click(); };
+  f.append($('h2', null, '🔑 Sr. Plex Fotos'),
+    $('p', null, 'En Immich: tu foto de perfil → Ajustes de cuenta → Claves API → Nueva clave (marca «Seleccionar todo»). Copia la clave y pégala aquí. Queda guardada solo en este equipo.'),
+    entrada, ok, msg);
+  if (!obligatorio) { const c = $('button', 'grande gris', 'Cancelar'); c.onclick = volver; f.append(c); }
+  p.append(f);
+  if (obligatorio) { pila.splice(0).forEach(x => x.el.remove()); document.body.append(p); }
+  else abrir(p);
+  setTimeout(() => entrada.focus(), 300);
+}
+
+// ---------------------------------------------------------------- arranque
+
+(async () => {
+  if (!leerCookie()) return pedirClave(true);
+  try { await api('/users/me'); pantallaInicio(); }
+  catch (e) {
+    if (e instanceof ErrorClave) pedirClave(true);
+    else { document.body.append($('div', 'aviso', 'No encuentro Immich. ¿Está encendido el PC de Plex? Fuera de casa, ¿está activo Tailscale? (' + e.message + ')')); }
+  }
+})();
+</script>
+</body>
+</html>
