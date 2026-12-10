@@ -280,10 +280,22 @@ function abrirGrupos(tipo) {
         if (!l.length) g.replaceWith($('div', 'aviso', 'Ponles nombre a las personas en Immich (Explorar → Personas) para verlas aquí.'));
         else titulo.append(' ', $('small', null, `· ${l.length}`));
       } else {
+        // por región en el país con más lugares (Chile) y por país en el resto del mundo
         const r = await api('/search/cities');
-        const l = r.filter(a => a.exifInfo?.city).map(a => ({ id: a.id, ciudad: a.exifInfo.city, pais: a.exifInfo.country || '' }))
-          .sort((a, b) => a.ciudad.localeCompare(b.ciudad, 'es'));
-        l.forEach(x => ficha(x.ciudad, x.pais, miniatura(x.id), x.pais ? { city: x.ciudad, country: x.pais } : { city: x.ciudad }));
+        const sitios = r.map(a => a.exifInfo || {}).filter(e => e.country || e.state);
+        const veces = {};
+        sitios.forEach(e => veces[e.country] = (veces[e.country] || 0) + 1);
+        const casa = Object.keys(veces).sort((a, b) => veces[b] - veces[a])[0];
+        const grupos = new Map();
+        for (const e of sitios) {
+          const reg = e.country === casa && e.state;
+          const k = reg ? 'R|' + e.state : 'P|' + e.country;
+          if (!grupos.has(k)) grupos.set(k, { reg: !!reg, nombre: reg ? e.state : (e.country || 'Sin país'),
+            filtro: reg ? { state: e.state, country: e.country } : { country: e.country }, comunas: new Set() });
+          if (e.city) grupos.get(k).comunas.add(e.city);
+        }
+        const l = [...grupos.values()].sort((a, b) => (a.reg === b.reg ? a.nombre.localeCompare(b.nombre, 'es') : a.reg ? -1 : 1));
+        l.forEach(g => ficha(g.nombre, g.comunas.size === 1 ? [...g.comunas][0] : `${g.comunas.size} ${g.reg ? 'comunas' : 'ciudades'}`, null, g.filtro));
         titulo.append(' ', $('small', null, `· ${l.length}`));
       }
     } catch (e) { fallo(e); }
