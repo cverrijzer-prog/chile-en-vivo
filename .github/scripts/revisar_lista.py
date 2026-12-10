@@ -32,9 +32,9 @@ if datos is not None:
     for c in camaras:
         nombre = c.get("nombre", "(sin nombre)")
         ln = linea_de(f'"{nombre}"')
-        fuentes = [k for k in ("youtube", "youtube_canal", "web") if c.get(k)]
+        fuentes = [k for k in ("youtube", "youtube_canal", "web", "hls") if c.get(k)]
         if not fuentes:
-            errores.append((ln, f"«{nombre}» no tiene fuente: falta \"youtube\", \"youtube_canal\" o \"web\"."))
+            errores.append((ln, f"«{nombre}» no tiene fuente: falta \"youtube\", \"youtube_canal\", \"web\" o \"hls\"."))
         yt = c.get("youtube", [])
         for v in (yt if isinstance(yt, list) else [yt]):
             m = re.search(r"(?:v=|youtu\.be/|/live/|/embed/)([A-Za-z0-9_-]{11})", v) or re.fullmatch(r"([A-Za-z0-9_-]{11})", v.strip())

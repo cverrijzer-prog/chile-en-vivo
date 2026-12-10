@@ -134,6 +134,8 @@ for nombre_lista, ruta in (("chile", "lista/camaras.json"), ("mundo", "lista/mun
             fila["fuentes"].append(video(vid) if vid else revisar_canal(canal))
         if c.get("web"):
             fila["fuentes"].append({"web": c["web"], "estado": "desconocido"})
+        if c.get("hls"):
+            fila["fuentes"].append({"hls": c["hls"], "estado": "desconocido"})
         estados = [f.get("estado") for f in fila["fuentes"]]
         fila["ok"] = "en_vivo" in estados
         fila["caida"] = bool(estados) and all(e in ("no_en_vivo", "no_existe") for e in estados)

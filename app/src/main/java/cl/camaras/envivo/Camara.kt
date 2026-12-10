@@ -16,6 +16,8 @@ sealed class Fuente {
     data class BusquedaCanal(val canal: String, val palabra: String) : Fuente()
     /** Una página web con un reproductor de video (IPCamLive, RTSP.me, etc.). */
     data class Web(val url: String) : Fuente()
+    /** Transmisión directa .m3u8 (HLS), por ejemplo de una cámara municipal. */
+    data class Hls(val url: String) : Fuente()
 }
 
 data class Camara(val nombre: String, val region: String, val fuentes: List<Fuente>)
@@ -74,6 +76,7 @@ object ListaCamaras {
                 extraerIdYouTube(canal)?.let { fuentes += Fuente.VideoYouTube(it) }
             }
             o.optString("web").takeIf { it.startsWith("http") }?.let { fuentes += Fuente.Web(it) }
+            o.optString("hls").takeIf { it.startsWith("http") }?.let { fuentes += Fuente.Hls(it) }
 
             if (fuentes.isNotEmpty()) {
                 camaras += Camara(

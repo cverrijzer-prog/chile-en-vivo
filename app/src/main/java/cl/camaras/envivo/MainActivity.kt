@@ -983,6 +983,7 @@ window.__cvMute = $silencio;
                     }
                 }
                 is Fuente.Web -> cargarWeb(f.url)
+                is Fuente.Hls -> cargarHls(f.url)
             }
             vigilar(g)
         }
@@ -1001,6 +1002,30 @@ window.__cvMute = $silencio;
             web.settings.userAgentString =
                 if (url.contains("youtube.com/")) UA_ESCRITORIO else WebSettings.getDefaultUserAgent(this@MainActivity)
             web.loadUrl(url)
+        }
+
+        /**
+         * Transmisión directa (.m3u8): una página mínima con hls.js. Se carga con la dirección del propio
+         * servidor como base, así el navegador lo trata como del mismo sitio (sirve también si es http).
+         */
+        private fun cargarHls(url: String) {
+            modoWeb = true
+            prepararSilencio()
+            web.settings.userAgentString = WebSettings.getDefaultUserAgent(this@MainActivity)
+            val base = Regex("^(https?://[^/]+/)").find(url)?.value ?: url
+            val html = """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;background:#000;height:100%;overflow:hidden}video{width:100vw;height:100vh;object-fit:cover}</style>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script></head><body>
+<video id="v" autoplay muted playsinline></video>
+<script>
+var v=document.getElementById('v'),src=${org.json.JSONObject.quote(url)};
+function nativo(){v.src=src;v.play().catch(function(){});}
+if(window.Hls&&Hls.isSupported()){var h=new Hls({liveSyncDurationCount:3,maxBufferLength:10});
+h.loadSource(src);h.attachMedia(v);h.on(Hls.Events.MANIFEST_PARSED,function(){v.play().catch(function(){});});
+h.on(Hls.Events.ERROR,function(e,d){if(d.fatal){if(d.type===Hls.ErrorTypes.NETWORK_ERROR)h.startLoad();else if(d.type===Hls.ErrorTypes.MEDIA_ERROR)h.recoverMediaError();}});}
+else nativo();
+</script></body></html>"""
+            web.loadDataWithBaseURL(base, html, "text/html", "utf-8", null)
         }
 
         private fun cargarReproductor(llamada: String) {
