@@ -425,11 +425,12 @@ class MainActivity : Activity() {
 
         private fun cargarMas() {
             val i = api ?: return
-            if (cargando || !hayMas || filtro == null) return
+            val f = filtro
+            if (cargando || !hayMas || f == null) return
             cargando = true
             val siguiente = pagina + 1
             hilos.execute {
-                val r = runCatching { i.buscar(filtro, siguiente) }
+                val r = runCatching { i.buscar(f, siguiente) }
                 runOnUiThread {
                     cargando = false
                     r.onSuccess { (nuevas, mas) ->
