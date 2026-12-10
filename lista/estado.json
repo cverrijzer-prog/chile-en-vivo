@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-09 23:11",
+ "fecha": "2026-12-10 08:36",
  "listas": {
   "chile": [
    {
@@ -14,7 +14,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 3,
+    "dias_caida": 4,
     "buscar": "Tobalaba"
    },
    {
@@ -571,7 +571,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Antofagasta · Mejillones",
@@ -767,7 +767,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 2
+    "dias_caida": 3
    },
    {
     "nombre": "La Parva · Andarivel",
@@ -795,7 +795,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 3,
+    "dias_caida": 4,
     "buscar": "Luis Thayer Ojeda"
    },
    {
@@ -970,41 +970,5 @@
    }
   ]
  },
- "candidatos": [
-  {
-   "id": "BerVo05-ibo",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "18.9.2025"
-  },
-  {
-   "id": "-z1_duxAk0w",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "17-07-2025 Cámara en vivo y en directo - Live and direct camera desde Santiago Chile + música chill"
-  },
-  {
-   "id": "aTelVb88hLc",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
-  },
-  {
-   "id": "E9FK3QGdpqE",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "ErUOGtBXhgY",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "7mz0yp5nA2k",
-   "estado": "no_existe",
-   "embebible": null
-  }
- ]
+ "candidatos": []
 }
