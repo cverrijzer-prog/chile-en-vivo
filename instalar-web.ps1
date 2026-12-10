@@ -1,10 +1,10 @@
-# Sr. Plex Fotos (web) - la versión para iPhone y computador.
+﻿# Sr. Plex Fotos (web) - la versión para iPhone y computador.
 # Instala (o actualiza) un pequeño servidor nginx junto a Immich en el PC de Plex, en el puerto 2284.
 # Se abre en Safari con http://<IP del PC de Plex>:2284  (fuera de casa, con la IP de Tailscale).
 # Ejecutar en PowerShell como administrador. Volver a ejecutarlo actualiza la página.
 
 $carpeta = 'C:\immich-app\web'
-$base = 'https://raw.githubusercontent.com/cverrijzer-prog/chile-en-vivo/fotos/web'
+$base = 'https://raw.githubusercontent.com/cverrijzer-prog/chile-en-vivo/refs/heads/fotos/web'
 function Paso($t) { Write-Host "`n== $t" -ForegroundColor Cyan }
 
 Paso 'Revisando que Immich esté funcionando'
