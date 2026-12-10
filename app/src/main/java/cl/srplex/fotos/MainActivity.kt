@@ -451,7 +451,13 @@ class MainActivity : Activity() {
         private var total: Int? = null,
         private val conMeses: Boolean = false
     ) : Pantalla() {
-        private val filtro: JSONObject? = filtroBase?.let { conTipo(it) }
+        private val filtroInicial: JSONObject? = filtroBase?.let { conTipo(it) }
+        private var filtro: JSONObject? = filtroInicial
+        /** Columna de años a la derecha (solo en la línea de tiempo). */
+        private val columnaAnios = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
+        private val botonesAnio = LinkedHashMap<Int, TextView>()
+        private var anioMarcado = 0
+        private var cargas = 0
         private val unidad = palabra()
         private val raiz = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
         private val titulo = encabezado(nombre)
@@ -502,12 +508,22 @@ class MainActivity : Activity() {
             lista.clipToPadding = false
             lista.clipChildren = false
             lista.setItemViewCacheSize(40)
-            raiz.addView(lista, LinearLayout.LayoutParams(MATCH, 0, 1f))
+            if (conMeses) {
+                val cuerpo = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL; clipChildren = false }
+                cuerpo.addView(lista, LinearLayout.LayoutParams(0, MATCH, 1f))
+                cuerpo.addView(android.widget.ScrollView(this@MainActivity).apply {
+                    isVerticalScrollBarEnabled = false
+                    setPadding(0, dp(6), dp(24), dp(24)); clipToPadding = false
+                    addView(columnaAnios)
+                }, LinearLayout.LayoutParams(dp(104), MATCH))
+                raiz.addView(cuerpo, LinearLayout.LayoutParams(MATCH, 0, 1f))
+                cargarAnios()
+            } else raiz.addView(lista, LinearLayout.LayoutParams(MATCH, 0, 1f))
             agregarFilas(0)
             actualizarTitulo()
             if (filtro != null) cargarMas() else enfocarPosicion(lista, 0)
             if (total == null && filtro != null) hilos.execute {
-                val t = api?.total(filtro)
+                val t = filtroInicial?.let { api?.total(it) }
                 if (t != null) runOnUiThread { total = t; actualizarTitulo() }
             }
         }
@@ -534,6 +550,53 @@ class MainActivity : Activity() {
             if (!conMeses) return
             val m = mesDe(fotos[n])
             if (m != mesVisible) { mesVisible = m; actualizarTitulo() }
+            fotos[n].fecha.take(4).toIntOrNull()?.let { marcarAnio(it) }
+        }
+
+        private fun cargarAnios() {
+            val i = api ?: return
+            hilos.execute {
+                val l = runCatching { aniosDe(i) }.getOrNull().orEmpty()
+                runOnUiThread {
+                    for ((a, _) in l) {
+                        val b = TextView(this@MainActivity).apply {
+                            text = a.toString()
+                            gravity = Gravity.CENTER
+                            setTextColor(0xFFBBBBBB.toInt())
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                            setPadding(0, dp(7), 0, dp(7))
+                            isFocusable = true; isClickable = true
+                            background = fondoOpcion()
+                            setOnClickListener { saltarA(a) }
+                        }
+                        columnaAnios.addView(b, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(4) })
+                        botonesAnio[a] = b
+                    }
+                    val a = anioMarcado.takeIf { it != 0 } ?: fotos.firstOrNull()?.fecha?.take(4)?.toIntOrNull()
+                    anioMarcado = 0
+                    a?.let { marcarAnio(it) }
+                }
+            }
+        }
+
+        private fun marcarAnio(a: Int) {
+            if (a == anioMarcado) return
+            botonesAnio[anioMarcado]?.apply { setTextColor(0xFFBBBBBB.toInt()); typeface = Typeface.DEFAULT }
+            anioMarcado = a
+            botonesAnio[a]?.apply { setTextColor(Color.WHITE); typeface = Typeface.DEFAULT_BOLD }
+        }
+
+        /** Vuelve a cargar la línea de tiempo partiendo en diciembre de ese año. */
+        private fun saltarA(anio: Int) {
+            filtro = JSONObject((filtroInicial ?: JSONObject()).toString())
+                .put("takenBefore", "${anio + 1}-01-01T00:00:00.000Z")
+            fotos.clear(); filas.clear(); meses.clear(); filaDeFoto.clear()
+            ultimoMes = ""; mesVisible = ""
+            pagina = 0; hayMas = true; cargando = false; fotoFoco = 0
+            adaptador.notifyDataSetChanged()
+            marcarAnio(anio)
+            titulo.text = "$nombre · cargando $anio…"
+            cargarMas()
         }
 
         private fun actualizarTitulo() {
@@ -549,9 +612,11 @@ class MainActivity : Activity() {
             if (cargando || !hayMas || f == null) return
             cargando = true
             val siguiente = pagina + 1
+            val generacion = ++cargas
             hilos.execute {
                 val r = runCatching { i.buscar(f, siguiente, if (conMeses) 400 else 200) }
                 runOnUiThread {
+                    if (generacion != cargas) return@runOnUiThread   // llegó tarde: ya se saltó a otro año
                     cargando = false
                     r.onSuccess { (nuevas, mas) ->
                         val antes = fotos.size
@@ -630,10 +695,11 @@ class MainActivity : Activity() {
             val partes = mutableListOf(fechaBonita(f.fecha))
             if (f.lugar.isNotBlank()) partes += f.lugar
             partes += "${i + 1} de ${fotos.size}"
-            info.text = partes.joinToString("   ·   ") + if (f.video) "\n▶ Video: OK para reproducir" else "\nOK: presentación desde aquí"
+            info.text = partes.joinToString("   ·   ") + if (f.video) "\n🎬 ◀ ▶ retroceder o adelantar · OK pausa · Atrás volver" else "\nOK: presentación desde aquí"
             info.alpha = 1f
             handler.removeCallbacks(ocultarInfo)
             handler.postDelayed(ocultarInfo, 5000)
+            if (f.video) reproducirVideo()   // al elegir un video, parte solo
         }
 
         private fun reproducirVideo() {
@@ -656,7 +722,8 @@ class MainActivity : Activity() {
             reproductor.visibility = View.VISIBLE
             video = p
             pausarRadioPorVideo(true)
-            handler.post(ocultarInfo)
+            handler.removeCallbacks(ocultarInfo)
+            handler.postDelayed(ocultarInfo, 3500)
         }
 
         private fun detenerVideo() {
@@ -671,7 +738,7 @@ class MainActivity : Activity() {
             val v = video
             if (v != null) {
                 when (codigo) {
-                    KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> { detenerVideo(); return true }
+                    KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> return false   // sale del visor de una vez
                     KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
                         v.playWhenReady = !v.playWhenReady
                         mostrarAviso(if (v.playWhenReady) "▶" else "⏸", 1200); return true
