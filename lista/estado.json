@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-10 09:07",
+ "fecha": "2026-12-10 09:11",
  "listas": {
   "chile": [
    {
@@ -22,12 +22,12 @@
     "fuentes": [
      {
       "id": "hls6fsRT7AE",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Monitor Sísmico Chile - EN VIVO 24/7 #temblor #terremoto #sismo #temblores"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -480,12 +480,12 @@
     "fuentes": [
      {
       "id": "145NS0R_Pxk",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Plaza de Armas, Vallenar"
+      "titulo": ""
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -972,34 +972,22 @@
  },
  "candidatos": [
   {
-   "id": "ZNHH8qu-MKY",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "wmvaXeVPYJU",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Tobalaba, Apoquindo, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "lD1nI8WFtp4",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Metro Tobalaba/Los Leones, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "h-Cu_KAb6tI",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Apoquindo/Tobalaba, Las Condes, Santigo, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "Fc8OHbjpsyw",
+   "id": "aTelVb88hLc",
    "estado": "no_en_vivo",
    "embebible": true,
    "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
+  },
+  {
+   "id": "UpHOS_enhjI",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
+  },
+  {
+   "id": "qHResF3i5QY",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
   },
   {
    "id": "Y7m3rAzL5vs",
@@ -1008,28 +996,34 @@
    "titulo": ""
   },
   {
-   "id": "vXKn4qUQFMA",
+   "id": "FaDSN0SLfTU",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "Vfq9583ZvIY",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Ledrium - Luis Thayer Ojeda, Los Leones, Santiago, Chile, Live cam, en vivo, en directo"
+   "titulo": "Ledrium - Metro Tobalaba/Los Leones, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
   },
   {
-   "id": "1SCwsxbdwrg",
+   "id": "NfkvNhUccPw",
    "estado": "no_existe",
    "embebible": null
   },
   {
-   "id": "jwIljnKj_lU",
+   "id": "kRG9ZTZc_DY",
    "estado": "no_existe",
    "embebible": null
   },
   {
-   "id": "gwsbGt-srRc",
+   "id": "NY1kB_qd2hs",
    "estado": "no_existe",
    "embebible": null
   },
   {
-   "id": "vF7qDv3UYso",
+   "id": "BWnk2HwKBzA",
    "estado": "no_existe",
    "embebible": null
   }
