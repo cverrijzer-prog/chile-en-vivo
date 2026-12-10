@@ -238,7 +238,8 @@ class MainActivity : Activity() {
             }, FrameLayout.LayoutParams(MATCH, MATCH))
             val columna = LinearLayout(this@MainActivity).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(dp(48), 0, dp(48), dp(40))
+                setPadding(dp(48), 0, dp(48), dp(36))
+                clipChildren = false; clipToPadding = false
             }
             columna.addView(TextView(this@MainActivity).apply {
                 text = "Sr. Plex Fotos"
@@ -253,9 +254,16 @@ class MainActivity : Activity() {
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
                 setPadding(0, 0, 0, dp(18))
             })
-            val fila = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL }
+            // sin recortar: el botón con el foco crece un poco y su borde blanco tiene que verse entero
+            val fila = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                clipChildren = false; clipToPadding = false
+                setPadding(0, dp(8), 0, dp(8))
+            }
+            raiz.clipChildren = false
             val opciones = listOf(
                 "▶" to "Presentación" to { abrir(PantallaPresentacion(null, 0)) },
+                "🎞" to "Línea de tiempo" to { abrir(PantallaGrilla("Línea de tiempo", JSONObject(), mutableListOf(), conMeses = true)) },
                 "📅" to "Un día como hoy" to { abrirUnDiaComoHoy() },
                 "🗓" to "Años" to { abrir(PantallaGrupos("Años")) },
                 "👤" to "Personas" to { abrir(PantallaGrupos("Personas")) },
@@ -266,7 +274,7 @@ class MainActivity : Activity() {
             for ((textos, accion) in opciones) {
                 val b = botonGrande(textos.first, textos.second) { accion() }
                 if (primero == null) primero = b
-                fila.addView(b, LinearLayout.LayoutParams(0, dp(110), 1f).apply { setMargins(dp(6), 0, dp(6), 0) })
+                fila.addView(b, LinearLayout.LayoutParams(0, dp(78), 1f).apply { setMargins(dp(7), 0, dp(7), 0) })
             }
             columna.addView(fila, LinearLayout.LayoutParams(MATCH, WRAP))
             raiz.addView(columna, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM))
@@ -337,17 +345,19 @@ class MainActivity : Activity() {
                         }
                     }
                 }
-                ficha.setOnClickListener { posFoco = pos; abrir(PantallaGrilla(g.titulo, g.filtro, mutableListOf())) }
+                ficha.setOnClickListener { posFoco = pos; abrir(PantallaGrilla(g.titulo, g.filtro, mutableListOf(), g.cantidad)) }
                 ficha.setOnFocusChangeListener { v, f -> enfocar(v, f); if (f) posFoco = pos }
             }
         }
 
         init {
             raiz.addView(titulo)
-            lista.layoutManager = GridLayoutManager(this@MainActivity, 4)
+            lista.layoutManager = GridLayoutManager(this@MainActivity, 5)
             lista.adapter = adaptador
-            lista.setPadding(dp(32), dp(4), dp(32), dp(24))
+            lista.setPadding(dp(36), dp(10), dp(36), dp(30))
             lista.clipToPadding = false
+            lista.clipChildren = false
+            raiz.clipChildren = false
             raiz.addView(lista, LinearLayout.LayoutParams(MATCH, 0, 1f))
             cargarGrupos()
         }
@@ -358,7 +368,7 @@ class MainActivity : Activity() {
                 val r = runCatching {
                     when (tipo) {
                         "Años" -> (aniosCache ?: i.anios().also { aniosCache = it }).map { (a, n) ->
-                            Grupo(a.toString(), "$n fotos y videos", null, i.filtroAnio(a))
+                            Grupo(a.toString(), "${miles(n)} fotos y videos", null, i.filtroAnio(a), cantidad = n)
                         }
                         "Personas" -> i.personas()
                         else -> i.lugares()
@@ -384,52 +394,105 @@ class MainActivity : Activity() {
 
     // ================================================================ grilla de fotos
 
+    /**
+     * Grilla de fotos. Con [conMeses] es la línea de tiempo: toda la biblioteca, de lo más nuevo a lo más
+     * antiguo, con un título por cada mes.
+     */
     inner class PantallaGrilla(
         private val nombre: String,
         private val filtro: JSONObject?,
-        val fotos: MutableList<Foto>
+        val fotos: MutableList<Foto>,
+        private var total: Int? = null,
+        private val conMeses: Boolean = false
     ) : Pantalla() {
-        private val raiz = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
+        private val raiz = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
         private val titulo = encabezado(nombre)
         private val lista = RecyclerView(this@MainActivity)
         private var pagina = 0
         private var hayMas = filtro != null
         private var cargando = false
-        var posFoco = 0
+        /** Foto (índice en [fotos]) donde quedó el control. */
+        var fotoFoco = 0
         override val vista: View = raiz
-        private val alto = (resources.displayMetrics.widthPixels - dp(64)) / 6 * 3 / 4
+        private val columnas = 7
+        private val alto = (resources.displayMetrics.widthPixels - dp(64)) / columnas * 3 / 4
+        /** Lo que muestra la grilla: n ≥ 0 es la foto n; n < 0 es el título de mes número -n-1. */
+        private val filas = ArrayList<Int>()
+        private val meses = ArrayList<String>()
+        private val filaDeFoto = ArrayList<Int>()
+        private var ultimoMes = ""
 
         private val adaptador = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-            override fun getItemCount() = fotos.size
+            override fun getItemCount() = filas.size
+            override fun getItemViewType(pos: Int) = if (filas[pos] < 0) 1 else 0
             override fun onCreateViewHolder(p: ViewGroup, t: Int): RecyclerView.ViewHolder =
-                object : RecyclerView.ViewHolder(fichaFoto(alto)) {}
+                object : RecyclerView.ViewHolder(if (t == 1) tituloMes() else fichaFoto(alto)) {}
             override fun onBindViewHolder(h: RecyclerView.ViewHolder, pos: Int) {
-                val f = fotos[pos]
+                val n = filas[pos]
+                if (n < 0) { (h.itemView as TextView).text = meses[-n - 1]; return }
+                val f = fotos[n]
                 val ficha = h.itemView as FrameLayout
                 cargar(ficha.getChildAt(0) as ImageView, api?.miniatura(f.id))
                 ficha.getChildAt(1).visibility = if (f.video) View.VISIBLE else View.GONE
-                ficha.setOnClickListener { posFoco = pos; abrir(PantallaVisor(this@PantallaGrilla, pos)) }
-                ficha.setOnLongClickListener { posFoco = pos; abrir(PantallaPresentacion(fotos, pos)); true }
-                ficha.setOnFocusChangeListener { v, foco -> enfocar(v, foco); if (foco) posFoco = pos }
-                if (pos >= fotos.size - 30) cargarMas()
+                ficha.setOnClickListener { fotoFoco = n; abrir(PantallaVisor(this@PantallaGrilla, n)) }
+                ficha.setOnLongClickListener { fotoFoco = n; abrir(PantallaPresentacion(fotos, n)); true }
+                ficha.setOnFocusChangeListener { v, foco -> enfocar(v, foco); if (foco) { fotoFoco = n; mostrarMes(n) } }
+                if (n >= fotos.size - 60) cargarMas()
             }
         }
 
         init {
             raiz.addView(titulo)
-            lista.layoutManager = GridLayoutManager(this@MainActivity, 6)
+            lista.layoutManager = GridLayoutManager(this@MainActivity, columnas).apply {
+                spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                    override fun getSpanSize(pos: Int) = if (filas.getOrNull(pos)?.let { it < 0 } == true) columnas else 1
+                }
+            }
             lista.adapter = adaptador
-            lista.setPadding(dp(32), dp(4), dp(32), dp(24))
+            lista.setPadding(dp(36), dp(10), dp(36), dp(30))
             lista.clipToPadding = false
-            lista.setItemViewCacheSize(30)
+            lista.clipChildren = false
+            lista.setItemViewCacheSize(40)
             raiz.addView(lista, LinearLayout.LayoutParams(MATCH, 0, 1f))
+            agregarFilas(0)
             actualizarTitulo()
             if (filtro != null) cargarMas() else enfocarPosicion(lista, 0)
+            if (total == null && filtro != null) hilos.execute {
+                val t = api?.total(filtro)
+                if (t != null) runOnUiThread { total = t; actualizarTitulo() }
+            }
+        }
+
+        private fun mesDe(f: Foto): String {
+            val nombres = listOf("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto",
+                "Septiembre", "Octubre", "Noviembre", "Diciembre")
+            val m = f.fecha.drop(5).take(2).toIntOrNull() ?: return f.fecha.take(4)
+            return if (m in 1..12) "${nombres[m - 1]} ${f.fecha.take(4)}" else f.fecha.take(4)
+        }
+
+        private fun agregarFilas(desde: Int) {
+            for (n in desde until fotos.size) {
+                if (conMeses) {
+                    val m = mesDe(fotos[n])
+                    if (m != ultimoMes) { ultimoMes = m; meses.add(m); filas.add(-meses.size) }
+                }
+                filaDeFoto.add(filas.size)
+                filas.add(n)
+            }
+        }
+
+        private var mesVisible = ""
+        private fun mostrarMes(n: Int) {
+            if (!conMeses) return
+            val m = mesDe(fotos[n])
+            if (m != mesVisible) { mesVisible = m; actualizarTitulo() }
         }
 
         private fun actualizarTitulo() {
-            val n = if (hayMas) "${fotos.size}+" else "${fotos.size}"
-            titulo.text = "$nombre · $n   ·   OK: ver   ·   Mantén OK o ⏯: presentación"
+            val cuenta = total?.let { "${miles(it)} fotos y videos" }
+                ?: if (hayMas) "${miles(fotos.size)}+" else "${miles(fotos.size)} fotos y videos"
+            val mes = if (conMeses && mesVisible.isNotEmpty()) "   ·   $mesVisible" else ""
+            titulo.text = "$nombre · $cuenta$mes"
         }
 
         private fun cargarMas() {
@@ -439,19 +502,22 @@ class MainActivity : Activity() {
             cargando = true
             val siguiente = pagina + 1
             hilos.execute {
-                val r = runCatching { i.buscar(f, siguiente) }
+                val r = runCatching { i.buscar(f, siguiente, if (conMeses) 400 else 200) }
                 runOnUiThread {
                     cargando = false
                     r.onSuccess { (nuevas, mas) ->
                         val antes = fotos.size
+                        val filasAntes = filas.size
                         fotos.addAll(nuevas)
+                        agregarFilas(antes)
                         pagina = siguiente
                         hayMas = mas && nuevas.isNotEmpty()
-                        adaptador.notifyItemRangeInserted(antes, nuevas.size)
+                        adaptador.notifyItemRangeInserted(filasAntes, filas.size - filasAntes)
+                        if (!hayMas && total == null) total = fotos.size
                         actualizarTitulo()
                         if (antes == 0) {
                             if (fotos.isEmpty()) titulo.text = "$nombre · no hay fotos"
-                            enfocarPosicion(lista, 0)
+                            enfocarPosicion(lista, filaDeFoto.firstOrNull() ?: 0)
                         }
                     }.onFailure {
                         hayMas = false
@@ -463,13 +529,13 @@ class MainActivity : Activity() {
 
         override fun tecla(codigo: Int, evento: KeyEvent): Boolean {
             if (codigo == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || codigo == KeyEvent.KEYCODE_MEDIA_PLAY) {
-                if (fotos.isNotEmpty()) abrir(PantallaPresentacion(fotos, posFoco))
+                if (fotos.isNotEmpty()) abrir(PantallaPresentacion(fotos, fotoFoco))
                 return true
             }
             return false
         }
 
-        override fun alEntrar() { enfocarPosicion(lista, posFoco) }
+        override fun alEntrar() { enfocarPosicion(lista, filaDeFoto.getOrNull(fotoFoco) ?: 0) }
     }
 
     // ================================================================ visor: una foto o video a pantalla completa
@@ -505,7 +571,7 @@ class MainActivity : Activity() {
             detenerVideo()
             if (fotos.isEmpty()) return
             i = i.coerceIn(0, fotos.size - 1)
-            grilla.posFoco = i
+            grilla.fotoFoco = i
             val f = fotos[i]
             val a = api ?: return
             Glide.with(this@MainActivity).load(conClave(a.grande(f.id))).fitCenter().into(imagen)
@@ -930,7 +996,7 @@ class MainActivity : Activity() {
 
     /** Borde blanco y un leve zoom en el cuadro donde está el control. */
     private fun enfocar(v: View, foco: Boolean) {
-        v.animate().scaleX(if (foco) 1.06f else 1f).scaleY(if (foco) 1.06f else 1f).setDuration(120).start()
+        v.animate().scaleX(if (foco) 1.05f else 1f).scaleY(if (foco) 1.05f else 1f).setDuration(120).start()
         v.translationZ = if (foco) 10f else 0f
     }
 
@@ -956,8 +1022,19 @@ class MainActivity : Activity() {
         }, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END))
     }
 
+    private fun miles(n: Int) = String.format(java.util.Locale("es", "CL"), "%,d", n)
+
+    private fun tituloMes() = TextView(this).apply {
+        layoutParams = RecyclerView.LayoutParams(MATCH, WRAP)
+        setTextColor(Color.WHITE)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
+        typeface = Typeface.DEFAULT_BOLD
+        setPadding(dp(6), dp(18), dp(6), dp(6))
+        isFocusable = false
+    }
+
     private fun fichaGrupo() = FrameLayout(this).apply {
-        val ancho = (resources.displayMetrics.widthPixels - dp(64)) / 4
+        val ancho = (resources.displayMetrics.widthPixels - dp(72)) / 5
         layoutParams = RecyclerView.LayoutParams(MATCH, ancho * 3 / 4).apply { setMargins(dp(8), dp(8), dp(8), dp(8)) }
         setPadding(dp(3), dp(3), dp(3), dp(3))
         background = bordeFoco()
@@ -979,12 +1056,13 @@ class MainActivity : Activity() {
         text = "$icono\n$texto"
         gravity = Gravity.CENTER
         setTextColor(Color.WHITE)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
         typeface = Typeface.DEFAULT_BOLD
+        setLineSpacing(dp(2).toFloat(), 1f)
         isFocusable = true; isClickable = true
         background = StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_focused), GradientDrawable().apply {
-                setColor(AZUL); cornerRadius = dp(12).toFloat(); setStroke(dp(3), Color.WHITE)
+                setColor(AZUL); cornerRadius = dp(12).toFloat(); setStroke(dp(2), Color.WHITE)
             })
             addState(intArrayOf(), GradientDrawable().apply { setColor(0x99202020.toInt()); cornerRadius = dp(12).toFloat() })
         }

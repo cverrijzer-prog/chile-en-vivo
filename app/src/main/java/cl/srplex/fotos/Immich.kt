@@ -27,7 +27,7 @@ data class Foto(
 }
 
 /** Un grupo para elegir: un año, una persona o un lugar. */
-data class Grupo(val titulo: String, val detalle: String, val portada: String?, val filtro: JSONObject, val id: String = "")
+data class Grupo(val titulo: String, val detalle: String, val portada: String?, val filtro: JSONObject, val id: String = "", val cantidad: Int? = null)
 
 /** Conversación con el servidor de Immich del PC de Plex (solo lectura). */
 class Immich(val base: String, private val clave: String, private val token: String = "") {
@@ -151,6 +151,19 @@ class Immich(val base: String, private val clave: String, private val token: Str
             }
         }
         return todas
+    }
+
+    /** Cuántas fotos y videos hay en total con ese filtro (null si Immich no lo dice). */
+    fun total(filtro: JSONObject): Int? {
+        runCatching {
+            val r = JSONObject(pedir("POST", "/search/statistics", JSONObject(filtro.toString())))
+            if (r.has("total")) return r.getInt("total")
+        }
+        val persona = filtro.optJSONArray("personIds")?.optString(0)
+        if (!persona.isNullOrBlank()) runCatching {
+            return JSONObject(pedir("GET", "/people/$persona/statistics")).getInt("assets")
+        }
+        return null
     }
 
     /** Primera foto de un filtro (portada de un año). */
