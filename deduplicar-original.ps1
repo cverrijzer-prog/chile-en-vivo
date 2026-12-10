@@ -13,7 +13,8 @@ $clave = Read-Host 'Pega aqui la clave API'
 $h = @{ 'x-api-key' = $clave.Trim(); 'Accept' = 'application/json' }
 
 Write-Host "Leyendo grupos de duplicados..."
-$grupos = @(Invoke-RestMethod "$base/duplicates" -Headers $h)
+# (PowerShell 5 devuelve la lista JSON como un solo objeto: se "desenrolla" con ForEach-Object)
+$grupos = @(Invoke-RestMethod "$base/duplicates" -Headers $h | ForEach-Object { $_ })
 Write-Host ("Grupos encontrados: {0}" -f $grupos.Count)
 
 function EsWhatsApp($a) { return ($a.originalFileName -match '(?i)(-WA\d+|whatsapp)') -or ($a.originalPath -match '(?i)whatsapp') }
@@ -32,6 +33,7 @@ $descartar = New-Object System.Collections.Generic.List[string]
 foreach ($g in $grupos) {
     $activos = @($g.assets | Where-Object { -not $_.isTrashed })
     if ($activos.Count -lt 2) { continue }
+    if ($activos.Count -gt 20) { Write-Host ("  Grupo raro con {0} archivos: se omite por seguridad" -f $activos.Count) -ForegroundColor DarkYellow; continue }
     $orden = $activos | Sort-Object `
         @{ Expression = { if (EsWhatsApp $_) { 1 } else { 0 } } }, `
         @{ Expression = { Fecha $_ } }, `
@@ -56,7 +58,7 @@ $r = Read-Host 'Escribe SI para moverlos a J:\_Duplicados (cualquier otra cosa c
 if ($r -ne 'SI') { Write-Host 'Cancelado. No se toco nada.'; return }
 
 # 1) Que Immich no vuelva a importar la carpeta _Duplicados
-$libs = @(Invoke-RestMethod "$base/libraries" -Headers $h)
+$libs = @(Invoke-RestMethod "$base/libraries" -Headers $h | ForEach-Object { $_ })
 foreach ($l in $libs) {
     $pat = @($l.exclusionPatterns)
     if ($pat -notcontains '**/_Duplicados/**') {
