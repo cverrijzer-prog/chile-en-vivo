@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-10 08:36",
+ "fecha": "2026-12-10 09:07",
  "listas": {
   "chile": [
    {
@@ -480,12 +480,12 @@
     "fuentes": [
      {
       "id": "145NS0R_Pxk",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Plaza de Armas, Vallenar"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -970,5 +970,68 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "ZNHH8qu-MKY",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "wmvaXeVPYJU",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Tobalaba, Apoquindo, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "lD1nI8WFtp4",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Metro Tobalaba/Los Leones, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "h-Cu_KAb6tI",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Apoquindo/Tobalaba, Las Condes, Santigo, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "Fc8OHbjpsyw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
+  },
+  {
+   "id": "Y7m3rAzL5vs",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "vXKn4qUQFMA",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Luis Thayer Ojeda, Los Leones, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "1SCwsxbdwrg",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "jwIljnKj_lU",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "gwsbGt-srRc",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "vF7qDv3UYso",
+   "estado": "no_existe",
+   "embebible": null
+  }
+ ]
 }
