@@ -229,6 +229,7 @@ class MainActivity : Activity() {
         private val botonesModo = HashMap<String, View>()
         private var botonPresentacion: View? = null
         private var fotos: List<Foto> = emptyList()
+        private var yaFueAAlbumes = false
         private var i = 0
         private val cambiar = object : Runnable {
             override fun run() {
@@ -290,6 +291,7 @@ class MainActivity : Activity() {
                 "🗓" to "Años" to { abrir(PantallaGrupos("Años")) },
                 "👤" to "Personas" to { abrir(PantallaGrupos("Personas")) },
                 "📍" to "Lugares" to { abrir(PantallaGrupos("Lugares")) },
+                "📁" to "Álbumes" to { abrir(PantallaGrupos("Álbumes")) },
                 "⚙" to "Ajustes" to { abrirAjustes(false) }
             )
             var primero: View? = null
@@ -322,12 +324,35 @@ class MainActivity : Activity() {
         override fun alEntrar() {
             handler.removeCallbacks(cambiar)
             if (fotos.isEmpty()) hilos.execute {
-                val l = runCatching { api?.azar(60) }.getOrNull().orEmpty()
-                runOnUiThread { fotos = l; handler.removeCallbacks(cambiar); handler.post(cambiar) }
+                var l = runCatching { api?.azar(60) }.getOrNull().orEmpty()
+                val sinPropias = l.isEmpty()
+                if (sinPropias) l = runCatching { api?.azarDeAlbumes(60) }.getOrNull().orEmpty()
+                runOnUiThread {
+                    fotos = l; handler.removeCallbacks(cambiar); handler.post(cambiar)
+                    // quien no tiene fotos propias (solo álbumes compartidos) parte directo en sus álbumes
+                    if (sinPropias && !yaFueAAlbumes && pila.lastOrNull() === this) {
+                        yaFueAAlbumes = true
+                        abrir(PantallaGrupos("Álbumes"))
+                    }
+                }
             } else handler.post(cambiar)
         }
 
         override fun alSalir() { handler.removeCallbacks(cambiar) }
+    }
+
+    private fun abrirAlbum(g: Grupo) {
+        val i = api ?: return
+        mostrarAviso("Abriendo ${g.titulo}…", 0)
+        hilos.execute {
+            val r = runCatching { i.fotosAlbum(g.id) }
+            runOnUiThread {
+                r.onSuccess { l ->
+                    if (l.isEmpty()) mostrarAviso("El álbum está vacío", 3000)
+                    else { ocultarAviso(); abrir(PantallaGrilla(g.titulo, null, l.toMutableList(), l.size, conMeses = true, conAnios = false, mixto = true)) }
+                }.onFailure { mostrarAviso("No se pudo abrir el álbum (${it.message})", 6000) }
+            }
+        }
     }
 
     private fun abrirUnDiaComoHoy() {
@@ -351,8 +376,9 @@ class MainActivity : Activity() {
 
     inner class PantallaGrupos(private val tipo: String) : Pantalla() {
         private val raiz = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
-        private val titulo = encabezado("${if (esVideo) "Videos" else "Fotos"} · $tipo · cargando…")
-        private val nombreTipo = if (esVideo) "Videos" else "Fotos"
+        private val esAlbum = tipo == "Álbumes"
+        private val titulo = encabezado(if (esAlbum) "Álbumes · cargando…" else "${if (esVideo) "Videos" else "Fotos"} · $tipo · cargando…")
+        private val nombreTipo = if (esAlbum) "Fotos y videos" else if (esVideo) "Videos" else "Fotos"
         private val tipoMedio = modo
         private val lista = RecyclerView(this@MainActivity)
         private val grupos = mutableListOf<Grupo>()
@@ -388,6 +414,7 @@ class MainActivity : Activity() {
                 }
                 ficha.setOnClickListener {
                     posFoco = pos
+                    if (esAlbum) { abrirAlbum(g); return@setOnClickListener }
                     if (modo != tipoMedio) modo = tipoMedio
                     abrir(PantallaGrilla(g.titulo, g.filtro, mutableListOf(), g.cantidad))
                 }
@@ -412,6 +439,7 @@ class MainActivity : Activity() {
             hilos.execute {
                 val r = runCatching {
                     when (tipo) {
+                        "Álbumes" -> i.albumes().map { it.copy(detalle = it.detalle.replaceFirst(Regex("^\\d+"), "${miles(it.cantidad ?: 0)} fotos y videos")) }
                         "Años" -> aniosDe(i).map { (a, n) ->
                             Grupo(a.toString(), "${miles(n)} ${palabra()}", null, conTipo(i.filtroAnio(a)), cantidad = n)
                         }
@@ -426,6 +454,8 @@ class MainActivity : Activity() {
                         adaptador.notifyDataSetChanged()
                         titulo.text = when {
                             it.isEmpty() && tipo == "Personas" && !esVideo -> "Fotos · Personas · ponles nombre en Immich (Explorar → Personas) para verlas aquí"
+                            it.isEmpty() && esAlbum -> "Álbumes · todavía no hay álbumes (ni compartidos contigo)"
+                            esAlbum -> "Álbumes · ${it.size}"
                             it.isEmpty() -> "$nombreTipo · $tipo · no hay nada todavía"
                             else -> "$nombreTipo · $tipo · ${it.size}"
                         }
@@ -449,7 +479,11 @@ class MainActivity : Activity() {
         filtroBase: JSONObject?,
         val fotos: MutableList<Foto>,
         private var total: Int? = null,
-        private val conMeses: Boolean = false
+        private val conMeses: Boolean = false,
+        /** Columna de años a la derecha (en la línea de tiempo; no en un álbum). */
+        private val conAnios: Boolean = conMeses,
+        /** Fotos y videos juntos (un álbum). */
+        private val mixto: Boolean = false
     ) : Pantalla() {
         private val filtroInicial: JSONObject? = filtroBase?.let { conTipo(it) }
         private var filtro: JSONObject? = filtroInicial
@@ -458,7 +492,7 @@ class MainActivity : Activity() {
         private val botonesAnio = LinkedHashMap<Int, TextView>()
         private var anioMarcado = 0
         private var cargas = 0
-        private val unidad = palabra()
+        private val unidad = if (mixto) "fotos y videos" else palabra()
         private val raiz = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL; clipChildren = false }
         private val titulo = encabezado(nombre)
         private val lista = RecyclerView(this@MainActivity)
@@ -508,7 +542,7 @@ class MainActivity : Activity() {
             lista.clipToPadding = false
             lista.clipChildren = false
             lista.setItemViewCacheSize(40)
-            if (conMeses) {
+            if (conAnios) {
                 val cuerpo = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL; clipChildren = false }
                 cuerpo.addView(lista, LinearLayout.LayoutParams(0, MATCH, 1f))
                 cuerpo.addView(android.widget.ScrollView(this@MainActivity).apply {

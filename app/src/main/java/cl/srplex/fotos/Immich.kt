@@ -218,6 +218,74 @@ class Immich(val base: String, private val clave: String, private val token: Str
     }
 
     /** Primera foto de un filtro (portada de un año). */
+    // ------------------------------------------------------------------ álbumes (propios y compartidos conmigo)
+
+    /** Álbumes que puedo ver: los míos y los que otros compartieron conmigo. "Para borrar" no se muestra. */
+    fun albumes(): List<Grupo> {
+        val vistos = LinkedHashMap<String, JSONObject>()
+        for (ruta in listOf("/albums", "/albums?shared=true")) runCatching {
+            val arr = JSONArray(pedir("GET", ruta))
+            for (i in 0 until arr.length()) arr.getJSONObject(i).let { vistos.putIfAbsent(it.getString("id"), it) }
+        }
+        val yo = runCatching { JSONObject(pedir("GET", "/users/me")).optString("id") }.getOrDefault("")
+        return vistos.values
+            .filter { it.optString("albumName") != "Para borrar" && it.optInt("assetCount") > 0 }
+            .sortedByDescending { it.optString("endDate").ifBlank { it.optString("updatedAt") } }
+            .map { a ->
+                val id = a.getString("id")
+                val n = a.optInt("assetCount")
+                val dueno = a.optJSONObject("owner")?.optString("name").orEmpty()
+                val de = if (a.optString("ownerId") != yo && dueno.isNotBlank()) " · de $dueno" else ""
+                val portada = a.optString("albumThumbnailAssetId").takeIf { it.isNotBlank() && it != "null" }?.let { miniatura(it) }
+                Grupo(a.optString("albumName").ifBlank { "Sin nombre" }, "$n$de", portada, JSONObject().put("albumIds", JSONArray().put(id)), id, n)
+            }
+    }
+
+    /** Todo lo que tiene un álbum, de lo más nuevo a lo más antiguo (sirve también con álbumes compartidos). */
+    fun fotosAlbum(albumId: String): List<Foto> {
+        val buckets = JSONArray(pedir("GET", "/timeline/buckets?albumId=$albumId&order=desc"))
+        val todas = mutableListOf<Foto>()
+        for (b in 0 until buckets.length()) {
+            val tb = java.net.URLEncoder.encode(buckets.getJSONObject(b).getString("timeBucket"), "UTF-8")
+            val texto = pedir("GET", "/timeline/bucket?albumId=$albumId&timeBucket=$tb&order=desc", espera = 30_000)
+            if (texto.trimStart().startsWith("[")) {
+                val arr = JSONArray(texto)
+                for (i in 0 until arr.length()) todas += Foto.de(arr.getJSONObject(i))
+            } else todas += columnas(JSONObject(texto))
+        }
+        return todas
+    }
+
+    /** Las versiones nuevas de Immich mandan cada mes "por columnas": una lista por dato. */
+    private fun columnas(o: JSONObject): List<Foto> {
+        val ids = o.optJSONArray("id") ?: return emptyList()
+        val imagen = o.optJSONArray("isImage")
+        val fechas = o.optJSONArray("fileCreatedAt")
+        val desfase = o.optJSONArray("localOffsetHours")
+        val ciudad = o.optJSONArray("city")
+        val pais = o.optJSONArray("country")
+        fun txt(a: JSONArray?, i: Int) = a?.optString(i).orEmpty().takeIf { it.isNotBlank() && it != "null" }.orEmpty()
+        return (0 until ids.length()).map { i ->
+            var fecha = txt(fechas, i)
+            runCatching {
+                val horas = desfase?.optDouble(i, 0.0) ?: 0.0
+                fecha = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US).apply {
+                    timeZone = java.util.TimeZone.getTimeZone("UTC")
+                }.let { f ->
+                    val t = f.parse(fecha.take(19))!!.time + (horas * 3_600_000).toLong()
+                    f.format(java.util.Date(t))
+                }
+            }
+            Foto(ids.getString(i), imagen?.optBoolean(i, true) == false, fecha,
+                listOf(txt(ciudad, i), txt(pais, i)).filter { it.isNotEmpty() }.joinToString(", "))
+        }
+    }
+
+    /** Fotos al azar de los álbumes (para quien no tiene fotos propias). */
+    fun azarDeAlbumes(cantidad: Int = 120): List<Foto> =
+        albumes().shuffled().take(4).flatMap { runCatching { fotosAlbum(it.id) }.getOrDefault(emptyList()) }
+            .filter { !it.video }.shuffled().take(cantidad)
+
     fun portada(filtro: JSONObject): String? =
         runCatching { buscar(filtro, 1, 1).first.firstOrNull()?.let { miniatura(it.id) } }.getOrNull()
 
