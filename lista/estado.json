@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-11 08:26",
+ "fecha": "2026-12-11 09:00",
  "listas": {
   "chile": [
    {
@@ -7,14 +7,13 @@
     "fuentes": [
      {
       "id": "oONo9xFerDo",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Ledrium - Canal San Carlos, Santiago, Chile, live cam, en vivo, en directo"
+      "estado": "desconocido",
+      "embebible": true
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 5,
+    "caida": false,
+    "dias_caida": 0,
     "buscar": "Tobalaba"
    },
    {
@@ -23,8 +22,7 @@
      {
       "id": "hls6fsRT7AE",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -37,8 +35,7 @@
      {
       "id": "sYKt3OzAAb0",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -51,8 +48,7 @@
      {
       "id": "bgmR3W4eXic",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -65,8 +61,7 @@
      {
       "id": "dz-_JZhw2Uc",
       "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
+      "embebible": false
      }
     ],
     "ok": false,
@@ -79,8 +74,7 @@
      {
       "id": "1_W3wj2nXtc",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -105,8 +99,7 @@
      {
       "id": "lNiNKqLAgkw",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -119,8 +112,7 @@
      {
       "id": "T0I6CDXOOxc",
       "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
+      "embebible": false
      }
     ],
     "ok": false,
@@ -133,8 +125,7 @@
      {
       "id": "pcuIPu9Bf-4",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -147,8 +138,7 @@
      {
       "id": "BZ2dYK_RxiY",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -161,8 +151,7 @@
      {
       "id": "TFtUniwZs80",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -175,8 +164,7 @@
      {
       "id": "ZnY8VXENFDc",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -189,8 +177,7 @@
      {
       "id": "dyyXuhUD2C8",
       "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
+      "embebible": false
      }
     ],
     "ok": false,
@@ -203,8 +190,7 @@
      {
       "id": "dq65S75-ppM",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -217,8 +203,7 @@
      {
       "id": "eZcOfhcRa3c",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -231,8 +216,7 @@
      {
       "id": "Bqk0gd8anmY",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -245,8 +229,7 @@
      {
       "id": "T0I6CDXOOxc",
       "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
+      "embebible": false
      }
     ],
     "ok": false,
@@ -258,14 +241,13 @@
     "fuentes": [
      {
       "id": "nNS2ElCYS5A",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Cámara en vivo desde el Cerro Carlos Condell, Curicó, región del Maule, Chile."
+      "estado": "desconocido",
+      "embebible": true
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Osorno · Plaza de Armas",
@@ -285,8 +267,7 @@
      {
       "id": "Bq7dsuG68KI",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -299,8 +280,7 @@
      {
       "id": "TObzj--t6L4",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -313,8 +293,7 @@
      {
       "id": "_XuPs-R6IE4",
       "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
+      "embebible": false
      }
     ],
     "ok": false,
@@ -327,8 +306,7 @@
      {
       "id": "r_7P7YCiz5U",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -341,8 +319,7 @@
      {
       "id": "uyt8JsITTac",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -355,8 +332,7 @@
      {
       "id": "XMSj64qslWc",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -369,8 +345,7 @@
      {
       "id": "PJC4ihvi6vs",
       "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
+      "embebible": false
      }
     ],
     "ok": false,
@@ -383,8 +358,7 @@
      {
       "id": "FWidaf7LWPY",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -397,8 +371,7 @@
      {
       "id": "F8NyLvCnlRs",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -411,8 +384,7 @@
      {
       "id": "ObSkuOhIqLU",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -425,8 +397,7 @@
      {
       "id": "obYSVVM7RB0",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -439,8 +410,7 @@
      {
       "id": "ObSkuOhIqLU",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -453,8 +423,7 @@
      {
       "id": "gJ2PGPOcckE",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -467,8 +436,7 @@
      {
       "id": "tmS73xQ4zVc",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -481,8 +449,7 @@
      {
       "id": "145NS0R_Pxk",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -495,8 +462,7 @@
      {
       "id": "6L9J86CNpn8",
       "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
+      "embebible": false
      }
     ],
     "ok": false,
@@ -509,8 +475,7 @@
      {
       "id": "NxvwIihDsXo",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -523,8 +488,7 @@
      {
       "id": "v4GRrUus3cs",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -537,8 +501,7 @@
      {
       "id": "BVKRAzTSnB0",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -551,8 +514,7 @@
      {
       "id": "j-JjlvLkxAQ",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -564,14 +526,13 @@
     "fuentes": [
      {
       "id": "MSlsdeg_aXU",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Transmisión en vivo de Vicuña con Alameda"
+      "estado": "desconocido",
+      "embebible": true
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 3
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Antofagasta · Mejillones",
@@ -579,8 +540,7 @@
      {
       "id": "CcbPOnfTaAg",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -593,8 +553,7 @@
      {
       "id": "Km1J2_q87jE",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -607,8 +566,7 @@
      {
       "id": "W0saA8N-cso",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -621,8 +579,7 @@
      {
       "id": "nFhaQUonFJE",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -635,8 +592,7 @@
      {
       "id": "pobB4JkToSo",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -649,8 +605,7 @@
      {
       "id": "RhdmP5017VM",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -663,8 +618,7 @@
      {
       "id": "_Nrt155MExU",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -677,8 +631,7 @@
      {
       "id": "VW4dY54uFYs",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -691,8 +644,7 @@
      {
       "id": "rV6JR-lvNQk",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -705,8 +657,7 @@
      {
       "id": "2bammq8s89w",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -719,8 +670,7 @@
      {
       "id": "5jPpMkg5daM",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -733,8 +683,7 @@
      {
       "id": "85IzX2kG90o",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -747,8 +696,7 @@
      {
       "id": "Hen0ifw8ucQ",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -760,14 +708,13 @@
     "fuentes": [
      {
       "id": "Oxd6raAA-Ag",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
+      "estado": "desconocido",
+      "embebible": true
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 4
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "La Parva · Andarivel",
@@ -775,8 +722,7 @@
      {
       "id": "ebY0tHOjaXM",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -788,14 +734,13 @@
     "fuentes": [
      {
       "id": "COu4Z-Y4Jmo",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Ledrium - Luis Thayer Ojeda, Los Leones, Santiago, Chile, Live cam, en vivo, en directo"
+      "estado": "desconocido",
+      "embebible": true
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 5,
+    "caida": false,
+    "dias_caida": 0,
     "buscar": "Luis Thayer Ojeda"
    },
    {
@@ -804,8 +749,7 @@
      {
       "id": "bI5Hl8M3OVY",
       "estado": "desconocido",
-      "embebible": null,
-      "titulo": ""
+      "embebible": null
      }
     ],
     "ok": false,
@@ -818,8 +762,7 @@
      {
       "id": "U9YCYQe-VvE",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -834,8 +777,7 @@
      {
       "id": "OVcVOJYXUsc",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -848,8 +790,7 @@
      {
       "id": "ydYDqZQpim8",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -862,8 +803,7 @@
      {
       "id": "ZXioePuiFIw",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -876,8 +816,7 @@
      {
       "id": "TUyI06tnhYc",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -890,8 +829,7 @@
      {
       "id": "V_I168MM-ik",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -904,8 +842,7 @@
      {
       "id": "3nyPER2kzqk",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -918,8 +855,7 @@
      {
       "id": "Thtj8Ht7Z_c",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -932,8 +868,7 @@
      {
       "id": "5lfWxoaPGRg",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -946,8 +881,7 @@
      {
       "id": "P9gFih_9T6k",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -960,8 +894,7 @@
      {
       "id": "fQJRrJkDKo8",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -970,5 +903,51 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "cAjWS3GsNSk",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "wmvaXeVPYJU",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "h-Cu_KAb6tI",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "BerVo05-ibo",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "UpHOS_enhjI",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "Y7m3rAzL5vs",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "vOPozNWDuow",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "vXKn4qUQFMA",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "Vfq9583ZvIY",
+   "estado": "desconocido",
+   "embebible": true
+  }
+ ]
 }
