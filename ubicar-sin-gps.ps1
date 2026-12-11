@@ -16,6 +16,7 @@ if (-not $Horas) { $Horas = 2 }
 if (-not $KmMaximo) { $KmMaximo = 25 }
 
 $ErrorActionPreference = 'Stop'
+trap { Write-Host "Error en la linea $($_.InvocationInfo.ScriptLineNumber): $($_.Exception.Message)" -ForegroundColor Red; Write-Host "   $($_.InvocationInfo.Line.Trim())"; break }
 $base = 'http://localhost:2283/api'
 function Paso($t) { Write-Host "`n== $t" -ForegroundColor Cyan }
 
@@ -67,7 +68,9 @@ $sin = New-Object System.Collections.Generic.List[object]
 foreach ($a in $todos) {
     $e = $a.exifInfo
     try { $t = AUtc $a.fileCreatedAt } catch { continue }
-    $item = [pscustomobject]@{ A = $a; T = $t.Ticks }
+    $item = New-Object PSObject
+    $item | Add-Member NoteProperty A $a
+    $item | Add-Member NoteProperty T ([long]$t.Ticks)
     if ($e -and $e.latitude -ne $null -and $e.longitude -ne $null -and ([double]$e.latitude -ne 0 -or [double]$e.longitude -ne 0)) { $con.Add($item) }
     else { $sin.Add($item) }
 }
@@ -101,18 +104,22 @@ foreach ($s in $sin) {
     $re = $ref.A.exifInfo
     $lugar = (@($re.city, $re.state, $re.country) | Where-Object { $_ }) -join ', '
     $nombre = [string]$s.A.originalFileName
-    $plan.Add([pscustomobject]@{
-        Archivo     = $nombre
-        Fecha       = (New-Object DateTime $s.T, ([DateTimeKind]::Utc)).ToLocalTime().ToString('yyyy-MM-dd HH:mm')
-        Lugar       = $lugar
-        Minutos     = [int]([TimeSpan]::FromTicks($dif).TotalMinutes)
-        Referencia  = [string]$ref.A.originalFileName
-        WhatsApp    = if ($nombre -match '-WA\d+' -or [string]$s.A.originalPath -match 'WhatsApp') { 'si' } else { '' }
-        Ruta        = [string]$s.A.originalPath
-        Id          = $s.A.id
-        Latitud     = [double]$re.latitude
-        Longitud    = [double]$re.longitude
-    })
+    $wa = ''
+    if ($nombre -match '-WA\d+' -or [string]$s.A.originalPath -match 'WhatsApp') { $wa = 'si' }
+    $fecha = (New-Object DateTime $s.T, ([DateTimeKind]::Utc)).ToLocalTime().ToString('yyyy-MM-dd HH:mm')
+    $minutos = [int]([TimeSpan]::FromTicks($dif).TotalMinutes)
+    $fila = New-Object PSObject
+    $fila | Add-Member NoteProperty Archivo $nombre
+    $fila | Add-Member NoteProperty Fecha $fecha
+    $fila | Add-Member NoteProperty Lugar $lugar
+    $fila | Add-Member NoteProperty Minutos $minutos
+    $fila | Add-Member NoteProperty Referencia ([string]$ref.A.originalFileName)
+    $fila | Add-Member NoteProperty WhatsApp $wa
+    $fila | Add-Member NoteProperty Ruta ([string]$s.A.originalPath)
+    $fila | Add-Member NoteProperty Id ([string]$s.A.id)
+    $fila | Add-Member NoteProperty Latitud ([double]$re.latitude)
+    $fila | Add-Member NoteProperty Longitud ([double]$re.longitude)
+    $plan.Add($fila)
 }
 Write-Progress -Activity 'Armando el plan' -Completed
 

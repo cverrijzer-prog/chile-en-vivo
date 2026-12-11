@@ -10,6 +10,7 @@
 # Nunca borra nada de J:\ por su cuenta.
 
 $ErrorActionPreference = 'Stop'
+trap { Write-Host "Error en la linea $($_.InvocationInfo.ScriptLineNumber): $($_.Exception.Message)" -ForegroundColor Red; Write-Host "   $($_.InvocationInfo.Line.Trim())"; break }
 $base = 'http://localhost:2283/api'
 $disco = 'J:\'
 $destino = 'J:\_Para_borrar'
@@ -61,12 +62,23 @@ if (-not $assets.Count) { Write-Host "`nEl album `"$nombreAlbum`" esta vacio. No
 
 # ------------------------------------------------------------------ 2. la lista (con el video de las Live Photos)
 $lista = New-Object System.Collections.Generic.List[object]
+function Fila($x, $nota) {
+    $o = New-Object PSObject
+    $o | Add-Member NoteProperty Id ([string]$x.id)
+    $o | Add-Member NoteProperty Archivo ([string]$x.originalFileName + $nota)
+    $o | Add-Member NoteProperty Tipo ([string]$x.type)
+    $o | Add-Member NoteProperty Ruta ([string]$x.originalPath)
+    $o | Add-Member NoteProperty Origen (RutaWindows ([string]$x.originalPath))
+    return $o
+}
 foreach ($a in $assets) {
-    $lista.Add([pscustomobject]@{ Id = $a.id; Archivo = $a.originalFileName; Tipo = $a.type; Ruta = $a.originalPath; Origen = RutaWindows $a.originalPath })
+    $f = Fila $a ''
+    $lista.Add($f)
     if ($a.livePhotoVideoId) {
         try {
             $v = Pedir 'GET' "/assets/$($a.livePhotoVideoId)" $null
-            $lista.Add([pscustomobject]@{ Id = $v.id; Archivo = "$($v.originalFileName) (video de Live Photo)"; Tipo = $v.type; Ruta = $v.originalPath; Origen = RutaWindows $v.originalPath })
+            $f = Fila $v ' (video de Live Photo)'
+            $lista.Add($f)
         } catch {}
     }
 }
