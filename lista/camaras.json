@@ -3,6 +3,8 @@
   "camaras": [
     { "nombre": "Canal San Carlos · Providencia", "buscar": "Tobalaba", "region": "Región Metropolitana",
       "youtube": ["oONo9xFerDo"] },
+    { "nombre": "Tobalaba · Providencia", "region": "Región Metropolitana",
+      "youtube": ["vOPozNWDuow"] },
     { "nombre": "Monitoreo Sismico · Santiago", "region": "Región Metropolitana",
       "youtube": ["hls6fsRT7AE"] },
     { "nombre": "La Herradura · Coquimbo", "region": "Región de Coquimbo",
