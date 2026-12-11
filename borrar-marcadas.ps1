@@ -45,19 +45,19 @@ if (-not $album) {
     Write-Host "`nCree el album `"$nombreAlbum`" en Immich. Agrega ahi lo que quieras borrar y vuelve a ejecutar este script." -ForegroundColor Yellow
     return
 }
-$assets = New-Object System.Collections.Generic.List[object]
+$encontrados = New-Object System.Collections.Generic.List[object]
 try {
     $pagina = 1
     while ($pagina) {
         $r = Pedir 'POST' '/search/metadata' @{ albumIds = @($album.id); page = [int]$pagina; size = 1000 }
-        $r.assets.items | ForEach-Object { $assets.Add($_) }
+        $r.assets.items | ForEach-Object { [void]$encontrados.Add($_) }
         $pagina = $r.assets.nextPage
     }
 } catch {
     $detalle = Pedir 'GET' "/albums/$($album.id)" $null
-    $detalle.assets | ForEach-Object { $assets.Add($_) }
+    $detalle.assets | ForEach-Object { [void]$encontrados.Add($_) }
 }
-$assets = @($assets)
+$assets = $encontrados.ToArray()
 if (-not $assets.Count) { Write-Host "`nEl album `"$nombreAlbum`" esta vacio. No hay nada que borrar." -ForegroundColor Yellow; return }
 
 # ------------------------------------------------------------------ 2. la lista (con el video de las Live Photos)
