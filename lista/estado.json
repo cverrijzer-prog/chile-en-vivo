@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-10 09:11",
+ "fecha": "2026-12-11 08:26",
  "listas": {
   "chile": [
    {
@@ -14,7 +14,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 4,
+    "dias_caida": 5,
     "buscar": "Tobalaba"
    },
    {
@@ -22,12 +22,12 @@
     "fuentes": [
      {
       "id": "hls6fsRT7AE",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Monitor Sísmico Chile - EN VIVO 24/7 #temblor #terremoto #sismo #temblores"
+      "titulo": ""
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -258,14 +258,14 @@
     "fuentes": [
      {
       "id": "nNS2ElCYS5A",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Cámara en vivo desde el Cerro Carlos Condell, Curicó, región del Maule, Chile."
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Osorno · Plaza de Armas",
@@ -571,7 +571,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 2
+    "dias_caida": 3
    },
    {
     "nombre": "Antofagasta · Mejillones",
@@ -767,7 +767,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 3
+    "dias_caida": 4
    },
    {
     "nombre": "La Parva · Andarivel",
@@ -795,7 +795,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 4,
+    "dias_caida": 5,
     "buscar": "Luis Thayer Ojeda"
    },
    {
@@ -970,62 +970,5 @@
    }
   ]
  },
- "candidatos": [
-  {
-   "id": "aTelVb88hLc",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
-  },
-  {
-   "id": "UpHOS_enhjI",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
-  },
-  {
-   "id": "qHResF3i5QY",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "Y7m3rAzL5vs",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "FaDSN0SLfTU",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "Vfq9583ZvIY",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Metro Tobalaba/Los Leones, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "NfkvNhUccPw",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "kRG9ZTZc_DY",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "NY1kB_qd2hs",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "BWnk2HwKBzA",
-   "estado": "no_existe",
-   "embebible": null
-  }
- ]
+ "candidatos": []
 }
