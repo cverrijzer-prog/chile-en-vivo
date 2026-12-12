@@ -226,6 +226,10 @@ let apiLista = false; const esperandoApi = [];
 window.onYouTubeIframeAPIReady = () => { apiLista = true; esperandoApi.splice(0).forEach(f => f()); };
 function conApi(f) { if (apiLista) f(); else esperandoApi.push(f); }
 
+// En iPhone/iPad, Safari solo deja partir solos los videos SIN sonido: ahí las cámaras van siempre en silencio
+// (la música de la radio sí suena).
+const ES_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
 class Slot {
   constructor(el) { this.el = el; this.caja = el.querySelector(".caja"); this.cam = -1; this.listo = false;
     this.gen = 0; this.fuente = 0; this.player = null; this.silencio = true; this.tipo = null; this.revisando = null; }
@@ -258,7 +262,12 @@ class Slot {
       conApi(() => {
         if (g !== this.gen) return;
         this.player = new YT.Player(div, { width: "100%", height: "100%", videoId, playerVars: vars, events: {
-          onReady: e => { this.aplicarSilencio(); e.target.playVideo(); },
+          onReady: e => { this.aplicarSilencio(); e.target.playVideo();
+            // si el navegador no lo dejó partir (con sonido no se puede sin tocar), se intenta de nuevo sin sonido
+            setTimeout(() => { if (g !== this.gen || !this.player || this.listo) return;
+              let st; try { st = this.player.getPlayerState(); } catch (x) {}
+              if (st === -1 || st === 5 || st === 2) { try { this.player.mute(); this.player.playVideo(); } catch (x) {} }
+            }, 4000); },
           onStateChange: e => { if (g !== this.gen) return;
             if (e.data === 1) this.revisarContenido(g);
             else if (e.data === 0) this.fallo("la transmisión terminó"); },
@@ -286,7 +295,7 @@ class Slot {
     if (!this.player) return;
     try { if (this.silencio) this.player.mute(); else { this.player.unMute(); this.player.setVolume(80); } } catch (e) {}
   }
-  silenciar(s) { this.silencio = s; this.aplicarSilencio(); }
+  silenciar(s) { this.silencio = s || ES_IOS; this.aplicarSilencio(); }
 
   fallo(motivo) {
     const c = camaras[this.cam]; if (!c) return;
@@ -314,7 +323,7 @@ function mostrarCamara(i) {
   reserva.detener();
   activo.el.className = "slot visible"; reserva.el.className = "slot oculto";
   fondo.classList.remove("oculto"); $("comenzar").style.display = "none";
-  activo.silencio = musicaEncendida();
+  activo.silencio = musicaEncendida() || ES_IOS;
   activo.cargar(i); rotular();
   if (Date.now() > avisoHasta) ponerEstado("Conectando…");
 }
