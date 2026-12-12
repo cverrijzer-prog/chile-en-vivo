@@ -13,6 +13,7 @@ import kotlin.concurrent.thread
  * Pequeño servidor dentro de la app, solo para esta TV (127.0.0.1).
  * VLC u otra app de video no saben mandar la clave de Immich; piden aquí http://127.0.0.1:PUERTO/v/<id>
  * y este servidor se lo pide a Immich con la clave, respetando los saltos (Range) para adelantar.
+ * Se entrega el ARCHIVO ORIGINAL (calidad completa): /video/playback puede ser una copia achicada a 720p.
  */
 object ProxyVideo {
     @Volatile var base = ""
@@ -65,7 +66,7 @@ object ProxyVideo {
             salida.write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
             return
         }
-        val con = URL("$base/api/assets/$id/video/playback").openConnection() as HttpURLConnection
+        val con = URL("$base/api/assets/$id/original").openConnection() as HttpURLConnection
         con.connectTimeout = 10_000
         con.readTimeout = 60_000
         con.requestMethod = if (metodo == "HEAD") "HEAD" else "GET"
