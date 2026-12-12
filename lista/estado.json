@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-12 19:24",
+ "fecha": "2026-12-12 19:27",
  "listas": {
   "chile": [
    {
@@ -565,14 +565,14 @@
     "fuentes": [
      {
       "id": "W0saA8N-cso",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "La Gondola · Valle Nevado",
@@ -1037,6 +1037,10 @@
   ]
  },
  "candidatos": [
+  {
+   "canal": "@LofiGirl",
+   "estado": "no_en_vivo"
+  },
   {
    "canal": "@verticePatagoniaTDP",
    "estado": "no_en_vivo"
