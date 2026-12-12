@@ -38,6 +38,9 @@
     background: rgba(0,0,0,.45); text-shadow: 0 1px 4px #000; transition: opacity 400ms, transform 400ms;
     max-width: 60vw; }
   #rotulo.entrando { opacity: 0; transform: translateX(-24px); }
+  #rotulo { display: flex; align-items: center; }
+  #numero { font-weight: 800; font-size: clamp(34px, 4.2vw, 66px); line-height: 1; margin-right: .3em; }
+  #numero:empty { display: none; }
   #nombre { font-weight: 700; font-size: clamp(16px, 1.9vw, 30px); }
   #region { font-size: clamp(12px, 1.25vw, 19px); opacity: .88; margin-top: .15em; }
   #estado { position: fixed; right: 2vw; top: 3vh; z-index: 6; padding: .5em 1em; border-radius: 8px;
@@ -83,7 +86,7 @@
 
 <div id="fondo"><button id="comenzar" autofocus>▶ Comenzar</button></div>
 
-<div id="rotulo" class="entrando"><div id="nombre"></div><div id="region"></div></div>
+<div id="rotulo" class="entrando"><div id="numero"></div><div><div id="nombre"></div><div id="region"></div></div></div>
 <div id="estado"></div>
 
 <div id="barra">
@@ -206,7 +209,7 @@ function aviso(t) {
 }
 function rotular() {
   const c = camaras[activo.cam]; if (!c) return;
-  $("nombre").textContent = c.nombre; $("region").textContent = c.region;
+  $("numero").textContent = String(activo.cam + 1); $("nombre").textContent = c.nombre; $("region").textContent = c.region;
   rotulo.classList.add("entrando"); setTimeout(() => rotulo.classList.remove("entrando"), 150);
   guardar(ajustes.mundo ? "ultima_mundo" : "ultima", activo.cam);
 }
@@ -386,7 +389,7 @@ function usarModo(esMundo, inicio) {
   camaras = esMundo ? mundo : chile;
   if (!camaras.length) {
     clearTimeout(timerRotar); activo.detener(); reserva.detener(); fondo.classList.remove("oculto");
-    $("nombre").textContent = esMundo ? "🌍 Cámaras del mundo" : "🇨🇱 Cámaras de Chile"; $("region").textContent = "";
+    $("numero").textContent = ""; $("nombre").textContent = esMundo ? "🌍 Cámaras del mundo" : "🇨🇱 Cámaras de Chile"; $("region").textContent = "";
     ponerEstado("Esta lista todavía no tiene cámaras."); return;
   }
   const ultima = +guardado(esMundo ? "ultima_mundo" : "ultima", 0);

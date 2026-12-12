@@ -179,6 +179,9 @@ window.__cvMute = $silencio;
     private lateinit var activo: Slot
     private lateinit var reserva: Slot
     private lateinit var txtNombre: TextView
+    /** Número de la cámara en la lista (grande, a la izquierda del nombre) y el recuadro completo. */
+    private lateinit var txtNumero: TextView
+    private lateinit var rotulo: View
     /** Pantalla de carga (Torres del Paine con "Sr. Plex") mientras la primera cámara se conecta. */
     private lateinit var imgFondo: ImageView
     private lateinit var txtRegion: TextView
@@ -297,7 +300,8 @@ window.__cvMute = $silencio;
         raiz.addView(imgFondo, FrameLayout.LayoutParams(-1, -1))
 
         val caja = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
             val pad = dp(14f).toInt()
             setPadding(pad + 6, pad, pad + 6, pad)
             background = GradientDrawable().apply {
@@ -316,8 +320,21 @@ window.__cvMute = $silencio;
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             setShadowLayer(4f, 0f, 1f, Color.BLACK)
         }
-        caja.addView(txtNombre)
-        caja.addView(txtRegion)
+        // el número ocupa el alto de las dos líneas (nombre y región), en negrita
+        txtNumero = TextView(this).apply {
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 46f)
+            typeface = Typeface.DEFAULT_BOLD
+            includeFontPadding = false
+            setShadowLayer(4f, 0f, 1f, Color.BLACK)
+            setPadding(0, 0, dp(14f).toInt(), 0)
+        }
+        val textos = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        textos.addView(txtNombre)
+        textos.addView(txtRegion)
+        caja.addView(txtNumero)
+        caja.addView(textos)
+        rotulo = caja
         raiz.addView(caja, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply {
             val m = dp(28f).toInt(); setMargins(m, m, m, m)
         })
@@ -656,7 +673,7 @@ window.__cvMute = $silencio;
         activo.web.alpha = 1f
         reserva.web.alpha = 0f
         imgFondo.bringToFront()
-        txtNombre.parent?.let { (it as View).bringToFront() }
+        rotulo.bringToFront()
         txtEstado.bringToFront()
         mostrarFondo()
         activo.cargar(i)
@@ -688,6 +705,8 @@ window.__cvMute = $silencio;
         val cam = camaras.getOrNull(activo.cam) ?: return
         prefs.edit().putInt(claveUltima, activo.cam).apply()
         txtNombre.text = cam.nombre
+        txtNumero.text = (activo.cam + 1).toString()
+        txtNumero.visibility = View.VISIBLE
         val fija = if (rotacionActiva) "" else "⏸ fija"
         txtRegion.text = listOf(cam.region, fija).filter { it.isNotBlank() }.joinToString("  ·  ")
         txtRegion.visibility = if (txtRegion.text.isBlank()) View.GONE else View.VISIBLE
@@ -768,7 +787,7 @@ window.__cvMute = $silencio;
         activo.web.animate().cancel()
         activo.web.alpha = 0f
         activo.web.bringToFront()
-        txtNombre.parent?.let { (it as View).bringToFront() }
+        rotulo.bringToFront()
         txtEstado.bringToFront()
         activo.silenciar(urlRadio.isNotEmpty())
         imgFondo.visibility = View.GONE
@@ -790,7 +809,7 @@ window.__cvMute = $silencio;
 
     /** El nombre de la cámara entra deslizándose un poco. */
     private fun animarRotulo() {
-        val caja = txtNombre.parent as? View ?: return
+        val caja = rotulo
         caja.animate().cancel()
         caja.alpha = 0f
         caja.translationX = -dp(24f)
@@ -1158,6 +1177,7 @@ else nativo();
             mostrarFondo()
             txtNombre.text = titulo
             txtRegion.visibility = View.GONE
+            txtNumero.visibility = View.GONE
             avisoHasta = 0
             mostrarEstado("Esta lista todavía no tiene cámaras. Agrégalas en GitHub (lista/" +
                 (if (mundo) "mundo" else "camaras") + ".json)")
