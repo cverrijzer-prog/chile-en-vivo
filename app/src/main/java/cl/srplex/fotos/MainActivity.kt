@@ -705,6 +705,47 @@ class MainActivity : Activity() {
             setPadding(dp(32), dp(16), dp(32), dp(24))
         }
         private val capaVlc = VLCVideoLayout(this@MainActivity).apply { visibility = View.GONE }
+        // línea de tiempo del video: minuto actual, barra y duración total
+        private val tiempoActual = textoTiempo()
+        private val tiempoTotal = textoTiempo()
+        private val barraTiempo = android.widget.ProgressBar(this@MainActivity, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 1000
+            progressTintList = android.content.res.ColorStateList.valueOf(AZUL)
+            progressBackgroundTintList = android.content.res.ColorStateList.valueOf(0x55FFFFFF)
+        }
+        private val pausaIcono = TextView(this@MainActivity).apply {
+            setTextColor(Color.WHITE); setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f); setPadding(0, 0, dp(14), 0)
+        }
+        private val panelTiempo = LinearLayout(this@MainActivity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(40), dp(40), dp(40), dp(28))
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0x00000000, 0xCC000000.toInt()))
+            visibility = View.GONE
+            addView(pausaIcono)
+            addView(tiempoActual)
+            addView(barraTiempo, LinearLayout.LayoutParams(0, dp(6), 1f).apply { setMargins(dp(16), 0, dp(16), 0) })
+            addView(tiempoTotal)
+        }
+        private var sonando = true
+        private var verTiempoHasta = 0L
+        private val actualizarTiempo = object : Runnable {
+            override fun run() {
+                val v = video ?: run { panelTiempo.visibility = View.GONE; return }
+                val pos = v.posicion(); val dur = v.duracion()
+                tiempoActual.text = reloj(pos)
+                tiempoTotal.text = if (dur > 0) reloj(dur) else "--:--"
+                barraTiempo.progress = if (dur > 0) (pos * 1000 / dur).toInt() else 0
+                pausaIcono.text = if (sonando) "▶" else "⏸"
+                // se ve en pausa, al adelantar y los primeros segundos; mientras corre se esconde
+                panelTiempo.visibility = if (!sonando || System.currentTimeMillis() < verTiempoHasta) View.VISIBLE else View.GONE
+                handler.postDelayed(this, 300)
+            }
+        }
+        private fun verTiempo(ms: Long = 4000) {
+            verTiempoHasta = System.currentTimeMillis() + ms
+            handler.removeCallbacks(actualizarTiempo); handler.post(actualizarTiempo)
+        }
         private var video: Reproduccion? = null
         private val ocultarInfo = Runnable { info.animate().alpha(0f).setDuration(600).start() }
         override val vista: View = raiz
@@ -714,6 +755,7 @@ class MainActivity : Activity() {
             raiz.addView(imagen, FrameLayout.LayoutParams(MATCH, MATCH))
             raiz.addView(reproductor, FrameLayout.LayoutParams(MATCH, MATCH))
             raiz.addView(capaVlc, FrameLayout.LayoutParams(MATCH, MATCH))
+            raiz.addView(panelTiempo, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM))
             raiz.addView(info, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM))
             raiz.isFocusable = true
             mostrar()
@@ -782,6 +824,8 @@ class MainActivity : Activity() {
             pausarRadioPorVideo(true)
             handler.removeCallbacks(ocultarInfo)
             handler.postDelayed(ocultarInfo, 3500)
+            sonando = true
+            verTiempo(5000)
         }
 
         private fun detenerVideo() {
@@ -790,6 +834,8 @@ class MainActivity : Activity() {
             reproductor.player = null
             reproductor.visibility = View.GONE
             capaVlc.visibility = View.GONE
+            handler.removeCallbacks(actualizarTiempo)
+            panelTiempo.visibility = View.GONE
             pausarRadioPorVideo(false)
         }
 
@@ -799,10 +845,11 @@ class MainActivity : Activity() {
                 when (codigo) {
                     KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> return false   // sale del visor de una vez
                     KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
-                        mostrarAviso(if (v.alternar()) "▶" else "⏸", 1200); return true
+                        sonando = v.alternar(); verTiempo(); return true
                     }
-                    KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { v.saltar(10_000); return true }
-                    KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_REWIND -> { v.saltar(-10_000); return true }
+                    KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { v.saltar(10_000); verTiempo(); return true }
+                    KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_REWIND -> { v.saltar(-10_000); verTiempo(); return true }
+                    KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> { verTiempo(); return true }
                 }
                 return false
             }
@@ -1124,12 +1171,17 @@ class MainActivity : Activity() {
         fun alternar(): Boolean
         fun saltar(ms: Long)
         fun liberar()
+        /** Dónde va y cuánto dura, en milisegundos (0 si todavía no se sabe). */
+        fun posicion(): Long
+        fun duracion(): Long
     }
 
     inner class ReproduccionExo(private val p: ExoPlayer) : Reproduccion {
         override fun alternar(): Boolean { p.playWhenReady = !p.playWhenReady; return p.playWhenReady }
         override fun saltar(ms: Long) { p.seekTo(maxOf(0, p.currentPosition + ms)) }
         override fun liberar() { p.release() }
+        override fun posicion() = maxOf(0L, p.currentPosition)
+        override fun duracion() = p.duration.takeIf { it > 0 } ?: 0L
     }
 
     inner class ReproduccionVlc(private val capa: VLCVideoLayout, url: String, alTerminar: () -> Unit) : Reproduccion {
@@ -1147,6 +1199,8 @@ class MainActivity : Activity() {
         private var sonando = true
         override fun alternar(): Boolean { if (sonando) p.pause() else p.play(); sonando = !sonando; return sonando }
         override fun saltar(ms: Long) { p.time = maxOf(0, p.time + ms) }
+        override fun posicion() = maxOf(0L, p.time)
+        override fun duracion() = maxOf(0L, p.length)
         override fun liberar() {
             p.setEventListener(null)
             runCatching { p.stop() }
@@ -1272,6 +1326,16 @@ class MainActivity : Activity() {
             setShadowLayer(6f, 0f, 1f, Color.BLACK)
             setPadding(dp(8), dp(4), dp(8), dp(4))
         }, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END))
+    }
+
+    private fun textoTiempo() = TextView(this).apply {
+        setTextColor(Color.WHITE); setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f); typeface = Typeface.MONOSPACE
+    }
+
+    /** 75000 → "1:15"; 3725000 → "1:02:05" */
+    private fun reloj(ms: Long): String {
+        val t = ms / 1000; val h = t / 3600; val m = (t % 3600) / 60; val s = t % 60
+        return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
     }
 
     private fun miles(n: Int) = String.format(java.util.Locale("es", "CL"), "%,d", n)
