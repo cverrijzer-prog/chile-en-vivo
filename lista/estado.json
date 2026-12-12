@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-12 07:56",
+ "fecha": "2026-12-12 18:51",
  "listas": {
   "chile": [
    {
@@ -230,14 +230,14 @@
     "fuentes": [
      {
       "id": "Bqk0gd8anmY",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Linares Chile, Region de Maule"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Cerro Carlos Condell · Curicó",
@@ -270,12 +270,12 @@
     "fuentes": [
      {
       "id": "TObzj--t6L4",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "El Quisco  Playa En Vivo"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -480,12 +480,12 @@
     "fuentes": [
      {
       "id": "v4GRrUus3cs",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Caleta de pescadores  El Quisco En Vivo"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -763,6 +763,18 @@
       "estado": "desconocido",
       "embebible": true,
       "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Muelle UCN · Coquimbo",
+    "fuentes": [
+     {
+      "hls": "https://ucncamcq.ucn.cl:8181/memfs/62e76aea-0f11-4c9f-ac40-3bb6da9ff5dd.m3u8",
+      "estado": "desconocido"
      }
     ],
     "ok": false,
