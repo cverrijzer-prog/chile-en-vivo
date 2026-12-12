@@ -41,6 +41,8 @@
   #rotulo { display: flex; align-items: center; }
   #numero { font-weight: 800; font-size: clamp(34px, 4.2vw, 66px); line-height: 1; margin-right: .3em; }
   #numero:empty { display: none; }
+  .rojo { color: #ff5f5f !important; }
+  #lista .num { display: inline-block; min-width: 2.2em; font-size: 1.15em; }
   #nombre { font-weight: 700; font-size: clamp(16px, 1.9vw, 30px); }
   #region { font-size: clamp(12px, 1.25vw, 19px); opacity: .88; margin-top: .15em; }
   #estado { position: fixed; right: 2vw; top: 3vh; z-index: 6; padding: .5em 1em; border-radius: 8px;
@@ -209,7 +211,7 @@ function aviso(t) {
 }
 function rotular() {
   const c = camaras[activo.cam]; if (!c) return;
-  $("numero").textContent = String(activo.cam + 1); $("nombre").textContent = c.nombre; $("region").textContent = c.region;
+  $("numero").textContent = String(activo.cam + 1); $("numero").classList.toggle("rojo", estaSinSenal(c)); $("nombre").textContent = c.nombre; $("region").textContent = c.region;
   rotulo.classList.add("entrando"); setTimeout(() => rotulo.classList.remove("entrando"), 150);
   guardar(ajustes.mundo ? "ultima_mundo" : "ultima", activo.cam);
 }
@@ -318,7 +320,16 @@ function motivoError(c) {
 let activo = new Slot($("slotA")), reserva = new Slot($("slotB"));
 let cambioPendiente = false, timerRotar = null, ultimoCambio = Date.now(), fallosSeguidos = 0, transicion = 0;
 const musicaEncendida = () => !!ajustes.radio;
-const siguiente = i => (i + 1) % camaras.length;
+/* Cámaras sin señal (nombre → cuándo falló): quedan en rojo y la rotación las salta durante una vuelta;
+   después se vuelven a probar. Al abrir no hay ninguna marcada: se prueban de verdad en la primera pasada. */
+const sinSenal = new Map();
+const reintentoSinSenal = () => Math.max(120000, camaras.length * ajustes.segundos * 1000);
+const estaSinSenal = c => !!c && sinSenal.has(c.nombre) && Date.now() - sinSenal.get(c.nombre) < reintentoSinSenal();
+const siguiente = i => {
+  const n = camaras.length;
+  for (let paso = 1; paso <= n; paso++) { const j = (i + paso) % n; if (!estaSinSenal(camaras[j])) return j; }
+  return (i + 1) % n;
+};
 
 function mostrarCamara(i) {
   if (!camaras.length) return;
@@ -355,12 +366,15 @@ function intercambiar() {
 }
 function camaraLista(s) {
   fallosSeguidos = 0;
+  if (camaras[s.cam]) sinSenal.delete(camaras[s.cam].nombre);
+  if (s === activo) $("numero").classList.remove("rojo");
   if (s === activo) { fondo.classList.add("oculto"); if (Date.now() > avisoHasta) ponerEstado(null); programarRotacion(); precargar(); }
   else if (cambioPendiente) intercambiar();
 }
 function camaraFallida(s, motivo) {
   const c = camaras[s.cam]; if (!c) return;
-  aviso("Se saltó «" + c.nombre + "»: " + motivo);
+  sinSenal.set(c.nombre, Date.now());
+  aviso("Se saltó la " + (s.cam + 1) + " · «" + c.nombre + "»: " + motivo);
   if (s === reserva) { precargar(s.cam); return; }
   if (++fallosSeguidos >= camaras.length) {
     fallosSeguidos = 0; const r = siguiente(s.cam);
@@ -425,7 +439,8 @@ function abrirMenu() {
                                           : "🌍 Cámaras del mundo (" + mundo.length + ") · también con ▲";
   const total = ajustes.mundo ? totalMundo : totalChile, ocultas = total - camaras.length;
   $("opLista").textContent = (ajustes.mundo ? "🌍 Cámaras del mundo: ver lista (" : "🇨🇱 Cámaras Chile (") + camaras.length +
-    (ocultas > 0 ? " de " + total + " · " + ocultas + " solo en YouTube" : "") + ")";
+    (ocultas > 0 ? " de " + total + " · " + ocultas + " solo en YouTube" : "") +
+    ((n => n ? " · 🔴 " + n + " sin señal" : "")(camaras.filter(estaSinSenal).length)) + ")";
   $("lista").classList.remove("abierta");
   $("selIntervalo").value = ajustes.segundos; $("selCalidad").value = ajustes.calidad;
   $("selRadio").value = ajustes.radio;
@@ -442,7 +457,11 @@ $("opLista").onclick = () => {
   if (l.classList.toggle("abierta")) {
     l.innerHTML = "";
     camaras.forEach((c, i) => { const b = document.createElement("button");
-      b.textContent = c.nombre + (c.region ? "  ·  " + c.region : ""); if (i === activo.cam) b.className = "actual";
+      const sin = estaSinSenal(c);
+      const num = document.createElement("b"); num.className = "num" + (sin ? " rojo" : ""); num.textContent = i + 1;
+      b.append(num, c.nombre + (c.region ? "  ·  " + c.region : ""));
+      if (sin) { const r = document.createElement("span"); r.className = "rojo"; r.textContent = "  ·  sin señal"; b.append(r); }
+      if (i === activo.cam) b.className = "actual";
       b.onclick = () => { cerrarMenu(); if (i !== activo.cam) mostrarCamara(i); }; l.appendChild(b); });
     (l.querySelector(".actual") || l.firstChild)?.focus();
   }
