@@ -17,6 +17,7 @@ android {
         versionCode = numeroVersion
         versionName = "1.$numeroVersion"
         buildConfigField("String", "REPO", "\"$repo\"")
+        ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
     }
 
     signingConfigs {
@@ -55,4 +56,5 @@ dependencies {
     implementation("com.github.bumptech.glide:glide:4.16.0")
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-ui:1.4.1")
+    implementation("org.videolan.android:libvlc-all:3.5.1")
 }

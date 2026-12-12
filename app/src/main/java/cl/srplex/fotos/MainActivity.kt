@@ -39,6 +39,9 @@ import com.bumptech.glide.load.model.LazyHeaders
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
 import org.json.JSONObject
+import org.videolan.libvlc.LibVLC
+import org.videolan.libvlc.Media
+import org.videolan.libvlc.util.VLCVideoLayout
 import java.util.concurrent.Executors
 import kotlin.concurrent.thread
 
@@ -701,7 +704,8 @@ class MainActivity : Activity() {
             setShadowLayer(6f, 0f, 1f, Color.BLACK)
             setPadding(dp(32), dp(16), dp(32), dp(24))
         }
-        private var video: ExoPlayer? = null
+        private val capaVlc = VLCVideoLayout(this@MainActivity).apply { visibility = View.GONE }
+        private var video: Reproduccion? = null
         private val ocultarInfo = Runnable { info.animate().alpha(0f).setDuration(600).start() }
         override val vista: View = raiz
         private val fotos get() = grilla.fotos
@@ -709,6 +713,7 @@ class MainActivity : Activity() {
         init {
             raiz.addView(imagen, FrameLayout.LayoutParams(MATCH, MATCH))
             raiz.addView(reproductor, FrameLayout.LayoutParams(MATCH, MATCH))
+            raiz.addView(capaVlc, FrameLayout.LayoutParams(MATCH, MATCH))
             raiz.addView(info, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM))
             raiz.isFocusable = true
             mostrar()
@@ -739,32 +744,52 @@ class MainActivity : Activity() {
         private fun reproducirVideo() {
             val a = api ?: return
             val f = fotos.getOrNull(i) ?: return
-            val fuente = DefaultHttpDataSource.Factory().setDefaultRequestProperties(a.cabeceras)
-            val p = ExoPlayer.Builder(this@MainActivity)
-                .setMediaSourceFactory(DefaultMediaSourceFactory(this@MainActivity).setDataSourceFactory(fuente))
-                .build()
-            p.setMediaItem(MediaItem.fromUri(Uri.parse(a.video(f.id))))
-            p.volume = 1f
-            p.prepare()
-            p.playWhenReady = true
-            p.addListener(object : Player.Listener {
-                override fun onPlaybackStateChanged(estado: Int) {
-                    if (estado == Player.STATE_ENDED) detenerVideo()
+            ProxyVideo.base = a.base
+            ProxyVideo.cabeceras = a.cabeceras
+            when (reproductorElegido()) {
+                "externo" -> {
+                    // otra app (VLC, Kodi, MX Player…): Android pregunta cuál la primera vez
+                    val intento = android.content.Intent(android.content.Intent.ACTION_VIEW)
+                        .setDataAndType(Uri.parse(ProxyVideo.url(f.id)), "video/*")
+                        .putExtra("title", f.fecha.take(10))
+                    try { startActivity(intento) }
+                    catch (e: Exception) { mostrarAviso("No hay otra app de video instalada. Instala VLC desde Google Play o elige otro reproductor en Ajustes.", 7000) }
+                    return
                 }
-            })
-            reproductor.player = p
-            reproductor.visibility = View.VISIBLE
-            video = p
+                "vlc" -> {
+                    capaVlc.visibility = View.VISIBLE
+                    video = ReproduccionVlc(capaVlc, ProxyVideo.url(f.id)) { runOnUiThread { detenerVideo() } }
+                }
+                else -> {
+                    val fuente = DefaultHttpDataSource.Factory().setDefaultRequestProperties(a.cabeceras)
+                    val p = ExoPlayer.Builder(this@MainActivity)
+                        .setMediaSourceFactory(DefaultMediaSourceFactory(this@MainActivity).setDataSourceFactory(fuente))
+                        .build()
+                    p.setMediaItem(MediaItem.fromUri(Uri.parse(a.video(f.id))))
+                    p.volume = 1f
+                    p.prepare()
+                    p.playWhenReady = true
+                    p.addListener(object : Player.Listener {
+                        override fun onPlaybackStateChanged(estado: Int) {
+                            if (estado == Player.STATE_ENDED) detenerVideo()
+                        }
+                    })
+                    reproductor.player = p
+                    reproductor.visibility = View.VISIBLE
+                    video = ReproduccionExo(p)
+                }
+            }
             pausarRadioPorVideo(true)
             handler.removeCallbacks(ocultarInfo)
             handler.postDelayed(ocultarInfo, 3500)
         }
 
         private fun detenerVideo() {
-            video?.release()
+            video?.liberar()
             video = null
             reproductor.player = null
             reproductor.visibility = View.GONE
+            capaVlc.visibility = View.GONE
             pausarRadioPorVideo(false)
         }
 
@@ -774,11 +799,10 @@ class MainActivity : Activity() {
                 when (codigo) {
                     KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> return false   // sale del visor de una vez
                     KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
-                        v.playWhenReady = !v.playWhenReady
-                        mostrarAviso(if (v.playWhenReady) "▶" else "⏸", 1200); return true
+                        mostrarAviso(if (v.alternar()) "▶" else "⏸", 1200); return true
                     }
-                    KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { v.seekTo(v.currentPosition + 10_000); return true }
-                    KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_REWIND -> { v.seekTo(maxOf(0, v.currentPosition - 10_000)); return true }
+                    KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { v.saltar(10_000); return true }
+                    KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_REWIND -> { v.saltar(-10_000); return true }
                 }
                 return false
             }
@@ -1025,6 +1049,7 @@ class MainActivity : Activity() {
         }
         opcion({ "🎵 Música de la presentación: ${nombreRadio()}" }) { v -> elegirRadio { v.text = "🎵 Música de la presentación: ${nombreRadio()}" } }
         opcion({ "⏱ Cada foto dura: ${segundos()} segundos" }) { v -> elegirSegundos { v.text = "⏱ Cada foto dura: ${segundos()} segundos" } }
+        opcion({ "🎬 Reproductor de videos: ${nombreReproductor()}" }) { v -> elegirReproductor { v.text = "🎬 Reproductor de videos: ${nombreReproductor()}" } }
         val eLocal = campo("IP del PC de Plex en la casa", prefs.getString("local", "") ?: "", "por ejemplo 192.168.1.50")
         val eRemota = campo("IP de Tailscale del PC de Plex (para ver fuera de casa)", prefs.getString("remota", "") ?: "", "por ejemplo 100.102.185.14")
         val eCorreo = campo("Correo de Immich", prefs.getString("correo", "") ?: "", "el mismo con que entras a Immich",
@@ -1069,6 +1094,65 @@ class MainActivity : Activity() {
             .setSingleChoiceItems(nombres.toTypedArray(), actual) { d, i ->
                 prefs.edit().putString("radio", urls[i]).apply(); d.dismiss(); listo()
             }.setNegativeButton("Cancelar", null).show()
+    }
+
+    // ---------------------------------------------------------------- reproductor de videos
+
+    private val reproductores = listOf(
+        "vlc" to "VLC integrado (recomendado)",
+        "exo" to "Reproductor básico de Android",
+        "externo" to "Otra app (VLC, Kodi, MX Player…)"
+    )
+    private fun reproductorElegido() = prefs.getString("reproductor", "vlc") ?: "vlc"
+    private fun nombreReproductor() = reproductores.firstOrNull { it.first == reproductorElegido() }?.second ?: "VLC integrado"
+
+    private fun elegirReproductor(listo: () -> Unit) {
+        val actual = reproductores.indexOfFirst { it.first == reproductorElegido() }.coerceAtLeast(0)
+        dialogo().setTitle("Reproductor de videos")
+            .setSingleChoiceItems(reproductores.map { it.second }.toTypedArray(), actual) { d, i ->
+                prefs.edit().putString("reproductor", reproductores[i].first).apply(); d.dismiss(); listo()
+            }.setNegativeButton("Cancelar", null).show()
+    }
+
+    private val libVlc by lazy {
+        LibVLC(this, arrayListOf("--no-stats", "--no-sub-autodetect-file", "--network-caching=1500", "--audio-time-stretch"))
+    }
+
+    /** Lo común entre los reproductores integrados. */
+    interface Reproduccion {
+        /** Pausa o sigue; devuelve true si quedó reproduciendo. */
+        fun alternar(): Boolean
+        fun saltar(ms: Long)
+        fun liberar()
+    }
+
+    inner class ReproduccionExo(private val p: ExoPlayer) : Reproduccion {
+        override fun alternar(): Boolean { p.playWhenReady = !p.playWhenReady; return p.playWhenReady }
+        override fun saltar(ms: Long) { p.seekTo(maxOf(0, p.currentPosition + ms)) }
+        override fun liberar() { p.release() }
+    }
+
+    inner class ReproduccionVlc(private val capa: VLCVideoLayout, url: String, alTerminar: () -> Unit) : Reproduccion {
+        private val p = org.videolan.libvlc.MediaPlayer(libVlc)
+        init {
+            p.attachViews(capa, null, false, false)
+            val m = Media(libVlc, Uri.parse(url))
+            m.setHWDecoderEnabled(true, false)
+            p.media = m
+            m.release()
+            p.volume = 100
+            p.setEventListener { e -> if (e.type == org.videolan.libvlc.MediaPlayer.Event.EndReached) alTerminar() }
+            p.play()
+        }
+        private var sonando = true
+        override fun alternar(): Boolean { if (sonando) p.pause() else p.play(); sonando = !sonando; return sonando }
+        override fun saltar(ms: Long) { p.time = maxOf(0, p.time + ms) }
+        override fun liberar() {
+            p.setEventListener(null)
+            runCatching { p.stop() }
+            runCatching { p.detachViews() }
+            p.release()
+        }
     }
 
     private fun elegirSegundos(listo: () -> Unit) {
