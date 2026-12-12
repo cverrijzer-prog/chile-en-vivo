@@ -921,16 +921,15 @@ class MainActivity : Activity() {
                     val nuevo = if (viejo === a) b else a
                     viejo.animate().cancel(); nuevo.animate().cancel()
                     nuevo.setImageDrawable(recurso)
-                    // la nueva va encima (sin reordenar vistas, que hace saltar la pantalla) y aparece sobre la
-                    // anterior, que sigue entera debajo: no se ve negro a mitad del fundido
+                    // cruce: la nueva aparece mientras la anterior se desvanece al mismo tiempo, así una foto
+                    // chica o vertical no deja la grande "pegada" detrás
                     nuevo.translationZ = 1f; viejo.translationZ = 0f
-                    viejo.alpha = 1f
                     nuevo.alpha = 0f
-                    nuevo.animate().alpha(1f).setDuration(1500)
-                        .setInterpolator(android.view.animation.AccelerateDecelerateInterpolator())
-                        .withLayer()
-                        .withEndAction { if (visible === nuevo) { viejo.alpha = 0f; viejo.setImageDrawable(null) } }
+                    val curva = android.view.animation.AccelerateDecelerateInterpolator()
+                    viejo.animate().alpha(0f).setDuration(1500).setInterpolator(curva).withLayer()
+                        .withEndAction { if (visible !== viejo) viejo.setImageDrawable(null) }
                         .start()
+                    nuevo.animate().alpha(1f).setDuration(1500).setInterpolator(curva).withLayer().start()
                     visible = nuevo
                 }
                 override fun onLoadCleared(p: Drawable?) {}
