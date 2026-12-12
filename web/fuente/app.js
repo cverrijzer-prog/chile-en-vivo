@@ -311,6 +311,13 @@ function abrirGrupos(tipo) {
         }
         const l = [...grupos.values()].sort((a, b) => (a.reg === b.reg ? a.nombre.localeCompare(b.nombre, 'es') : a.reg ? -1 : 1));
         l.forEach(g => ficha(g.nombre, g.comunas.size === 1 ? [...g.comunas][0] : `${g.comunas.size} ${g.reg ? 'comunas' : 'ciudades'}`, null, conTipo(g.filtro)));
+        // al final, las que no se pudieron ubicar (sin GPS); si Immich no entiende "sin ciudad" no se muestra
+        const sinF = conTipo({ city: null });
+        Promise.all([contar(sinF), contar(conTipo({}))]).then(([sin, todo]) => {
+          if (!sin || (todo != null && sin >= todo)) return;
+          const f = ficha('Sin lugar', 'no se sabe dónde', null, sinF);
+          f._total = sin;
+        }).catch(() => {});
         titulo.append(' ', $('small', null, `· ${l.length}`));
       }
     } catch (e) { fallo(e); }
@@ -518,14 +525,19 @@ class Fundido {
     this.pedida = url;
     const destino = this.visible === this.a ? this.b : this.a;
     const img = new Image();
-    img.onload = () => {
+    // se decodifica antes de mostrarla, así el fundido no se traba
+    const cambiar = () => {
       if (this.pedida !== url) return;
+      const viejo = this.visible;
       destino.src = url;
+      // la nueva aparece encima; la anterior sigue entera debajo (sin oscurecerse a mitad del cambio)
+      destino.style.zIndex = 2; viejo.style.zIndex = 1;
       destino.classList.add('ver');
-      this.visible.classList.remove('ver');
       this.visible = destino;
+      setTimeout(() => { if (this.visible !== viejo) viejo.classList.remove('ver'); }, 1600);
     };
     img.src = url;
+    if (img.decode) img.decode().then(cambiar, cambiar); else img.onload = cambiar;
   }
 }
 
@@ -569,7 +581,7 @@ async function abrirPresentacion(lista, inicio) {
     const f = fotos[i];
     if (!f) return;
     fondo.mostrar(grande(f.id));
-    if (fotos[i + 1]) new Image().src = grande(fotos[i + 1].id);
+    for (const d of [1, 2]) if (fotos[i + d]) new Image().src = grande(fotos[i + d].id);
     abajo.textContent = [fechaBonita(f.fecha), f.lugar].filter(Boolean).join('  ·  ');
     if (alAzar && i >= fotos.length - 10) traer();
     if (!pausa) t = setTimeout(() => mover(1), ajustes.segundos * 1000);

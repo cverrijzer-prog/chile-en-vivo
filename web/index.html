@@ -28,7 +28,7 @@
   /* inicio */
   #inicio { background: #000; overflow: hidden; }
   #inicio .fondo, .presenta .fondo { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
-  .capa { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s; }
+  .capa { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.5s ease-in-out; will-change: opacity; }
   .presenta .capa { object-fit: contain; }
   .capa.ver { opacity: 1; }
   #inicio .velo { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(rgba(0,0,0,.2), rgba(0,0,0,.35) 45%, rgba(0,0,0,.92)); }
@@ -528,6 +528,13 @@ function abrirGrupos(tipo) {
         }
         const l = [...grupos.values()].sort((a, b2) => a.reg === b2.reg ? a.nombre.localeCompare(b2.nombre, "es") : a.reg ? -1 : 1);
         l.forEach((g2) => ficha(g2.nombre, g2.comunas.size === 1 ? [...g2.comunas][0] : "".concat(g2.comunas.size, " ").concat(g2.reg ? "comunas" : "ciudades"), null, conTipo(g2.filtro)));
+        const sinF = conTipo({ city: null });
+        Promise.all([contar(sinF), contar(conTipo({}))]).then(([sin, todo]) => {
+          if (!sin || todo != null && sin >= todo) return;
+          const f = ficha("Sin lugar", "no se sabe d\xF3nde", null, sinF);
+          f._total = sin;
+        }).catch(() => {
+        });
         titulo.append(" ", $("small", null, "\xB7 ".concat(l.length)));
       }
     } catch (e) {
@@ -812,14 +819,21 @@ class Fundido {
     this.pedida = url;
     const destino = this.visible === this.a ? this.b : this.a;
     const img = new Image();
-    img.onload = () => {
+    const cambiar = () => {
       if (this.pedida !== url) return;
+      const viejo = this.visible;
       destino.src = url;
+      destino.style.zIndex = 2;
+      viejo.style.zIndex = 1;
       destino.classList.add("ver");
-      this.visible.classList.remove("ver");
       this.visible = destino;
+      setTimeout(() => {
+        if (this.visible !== viejo) viejo.classList.remove("ver");
+      }, 1600);
     };
     img.src = url;
+    if (img.decode) img.decode().then(cambiar, cambiar);
+    else img.onload = cambiar;
   }
 }
 let musica = null;
@@ -887,7 +901,7 @@ async function abrirPresentacion(lista, inicio) {
     const f = fotos[i];
     if (!f) return;
     fondo.mostrar(grande(f.id));
-    if (fotos[i + 1]) new Image().src = grande(fotos[i + 1].id);
+    for (const d of [1, 2]) if (fotos[i + d]) new Image().src = grande(fotos[i + d].id);
     abajo.textContent = [fechaBonita(f.fecha), f.lugar].filter(Boolean).join("  \xB7  ");
     if (alAzar && i >= fotos.length - 10) traer();
     if (!pausa) t = setTimeout(() => mover(1), ajustes.segundos * 1e3);
