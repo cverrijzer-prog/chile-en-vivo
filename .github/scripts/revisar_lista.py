@@ -1,7 +1,8 @@
-"""Revisa lista/camaras.json y explica en español cualquier error, con el número de línea."""
+"""Revisa lista/camaras.json (o la lista que se indique, por ejemplo lista/mundo.json) y explica en español cualquier error, con el número de línea."""
 import json, re, sys
 
-RUTA = "lista/camaras.json"
+import sys as _s
+RUTA = _s.argv[1] if len(_s.argv) > 1 else "lista/camaras.json"
 texto = open(RUTA, encoding="utf-8").read()
 errores, avisos = [], []
 

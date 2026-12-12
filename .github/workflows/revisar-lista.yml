@@ -11,4 +11,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Revisar camaras.json
-        run: python3 .github/scripts/revisar_lista.py
+        run: python3 .github/scripts/revisar_lista.py lista/camaras.json && python3 .github/scripts/revisar_lista.py lista/mundo.json
