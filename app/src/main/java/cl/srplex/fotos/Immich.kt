@@ -66,6 +66,11 @@ class Immich(val base: String, private val clave: String, private val token: Str
 
     fun miniatura(id: String) = "$base/api/assets/$id/thumbnail?size=thumbnail"
     fun grande(id: String) = "$base/api/assets/$id/thumbnail?size=preview"
+    /**
+     * La foto en calidad completa (el archivo original; la app la achica al tamaño de la pantalla).
+     * La "preview" de Immich mide solo 1440 px y en la tele se ve blanda. Los videos usan la preview como imagen.
+     */
+    fun nitida(f: Foto) = if (f.video) grande(f.id) else "$base/api/assets/${f.id}/original"
     fun video(id: String) = "$base/api/assets/$id/video/playback"
     fun cara(idPersona: String) = "$base/api/people/$idPersona/thumbnail"
 

@@ -240,7 +240,7 @@ class MainActivity : Activity() {
             override fun run() {
                 if (fotos.isNotEmpty()) {
                     val f = fotos[i % fotos.size]; i++
-                    api?.let { fondo.mostrar(it.grande(f.id)) }
+                    api?.let { fondo.mostrar(it.nitida(f)) }
                 }
                 handler.postDelayed(this, 12_000)
             }
@@ -782,10 +782,10 @@ class MainActivity : Activity() {
             grilla.volverA = i
             val f = fotos[i]
             val a = api ?: return
-            pedirGrande(a.grande(f.id)).into(imagen)
+            pedirGrande(a.nitida(f)).into(imagen)
             // deja listas la anterior y la siguiente
             for (d in listOf(1, -1)) fotos.getOrNull(i + d)?.let {
-                pedirGrande(a.grande(it.id)).preload(anchoPantalla, altoPantalla)
+                pedirGrande(a.nitida(it)).preload(anchoPantalla, altoPantalla)
             }
             val partes = mutableListOf(fechaBonita(f.fecha))
             if (f.lugar.isNotBlank()) partes += f.lugar
@@ -969,9 +969,9 @@ class MainActivity : Activity() {
             val a = api ?: return
             val f = fotos.getOrNull(i) ?: return
             if (!azar) ultimaVista = f.id
-            fondo.mostrar(a.grande(f.id))
+            fondo.mostrar(a.nitida(f))
             // deja listas (ya decodificadas, al tamaño de la pantalla) las dos que vienen
-            for (d in 1..2) fotos.getOrNull(i + d)?.let { pedirGrande(a.grande(it.id)).preload(anchoPantalla, altoPantalla) }
+            for (d in 1..2) fotos.getOrNull(i + d)?.let { pedirGrande(a.nitida(it)).preload(anchoPantalla, altoPantalla) }
             info.text = listOf(fechaBonita(f.fecha), f.lugar).filter { it.isNotBlank() }.joinToString("   ·   ")
             if (azar && i >= fotos.size - 10) traerAzar {}
             handler.removeCallbacks(siguiente)
@@ -1047,9 +1047,14 @@ class MainActivity : Activity() {
      * Pide una foto grande siempre igual (mismo tamaño y ajuste), para que la que se dejó lista
      * antes se use al tiro desde la memoria, sin volver a decodificarla en el momento del cambio.
      */
-    private fun pedirGrande(url: String) =
-        Glide.with(this).load(conClave(url)).override(anchoPantalla, altoPantalla).fitCenter()
-            .dontAnimate()
+    private fun pedirGrande(url: String): com.bumptech.glide.RequestBuilder<Drawable> {
+        val pedido = Glide.with(this).load(conClave(url)).override(anchoPantalla, altoPantalla).fitCenter()
+            .dontAnimate().timeout(30_000)
+        // si el original no se puede abrir (un formato raro), se usa la versión de Immich
+        if (!url.endsWith("/original")) return pedido
+        val respaldo = url.removeSuffix("/original") + "/thumbnail?size=preview"
+        return pedido.error(Glide.with(this).load(conClave(respaldo)).override(anchoPantalla, altoPantalla).fitCenter().dontAnimate())
+    }
 
     // ================================================================ música (las radios de Chile en Vivo)
 
