@@ -1304,8 +1304,23 @@ class MainActivity : Activity() {
 
     private fun cargar(img: ImageView, url: String?, redonda: Boolean = false) {
         if (url == null) { img.setImageDrawable(null); return }
-        val g = Glide.with(this).load(conClave(url))
-        (if (redonda) g.transform(Ovalado()) else g.centerCrop()).into(img)
+        // Immich a veces se demora en entregar miniaturas (sobre todo de videos, o con muchas pedidas a la vez):
+        // se espera hasta 20 s (Glide espera solo 2,5 s por defecto) y si falla se reintenta una vez.
+        fun pedir(intento: Int) {
+            val g = Glide.with(this).load(conClave(url)).timeout(20_000)
+                .listener(object : com.bumptech.glide.request.RequestListener<Drawable> {
+                    override fun onLoadFailed(e: com.bumptech.glide.load.engine.GlideException?, m: Any?,
+                                              t: com.bumptech.glide.request.target.Target<Drawable>, primero: Boolean): Boolean {
+                        if (intento == 0) img.postDelayed({ if (img.getTag(R.id.url_miniatura) == url) pedir(1) }, 1500)
+                        return false
+                    }
+                    override fun onResourceReady(r: Drawable, m: Any, t: com.bumptech.glide.request.target.Target<Drawable>?,
+                                                 d: com.bumptech.glide.load.DataSource, primero: Boolean) = false
+                })
+            (if (redonda) g.transform(Ovalado()) else g.centerCrop()).into(img)
+        }
+        img.setTag(R.id.url_miniatura, url)
+        pedir(0)
     }
 
     private fun encabezado(texto: String) = TextView(this).apply {
