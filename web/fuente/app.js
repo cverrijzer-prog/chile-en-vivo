@@ -291,7 +291,7 @@ function abrirGrupos(tipo) {
       } else if (tipo === 'Personas') {
         const r = await api('/people?withHidden=false&size=500');
         const l = (r.people || []).filter(x => x.name && !x.isHidden);
-        l.forEach(x => ficha(x.name, '', `/api/people/${x.id}/thumbnail`, conTipo({ personIds: [x.id] }), true));
+        l.forEach(x => ficha(x.name, '', `/api/people/${x.id}/thumbnail?v=${encodeURIComponent(x.updatedAt || '')}`, conTipo({ personIds: [x.id] }), true));
         if (!l.length) g.replaceWith($('div', 'aviso', 'Ponles nombre a las personas en Immich (Explorar → Personas) para verlas aquí.'));
         else titulo.append(' ', $('small', null, `· ${l.length}`));
       } else {
