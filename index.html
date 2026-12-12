@@ -87,6 +87,8 @@
 <div id="estado"></div>
 
 <div id="barra">
+  <button id="btnAnterior" title="Cámara anterior (◀)">◀</button>
+  <button id="btnSiguiente" title="Cámara siguiente (▶)">▶</button>
   <button id="btnMenu" title="Menú (Enter o M)">☰ Menú</button>
   <button id="btnCompleta" title="Pantalla completa (F)">⛶</button>
 </div>
@@ -446,6 +448,8 @@ $("opBloqueadas").onclick = () => { bloqueados.clear(); guardar("bloqueados", "[
 $("cerrar").onclick = cerrarMenu;
 menu.addEventListener("click", e => { if (e.target === menu) cerrarMenu(); });
 $("btnMenu").onclick = abrirMenu;
+$("btnAnterior").onclick = () => { camaraAnterior(); actividad(); };
+$("btnSiguiente").onclick = () => { siguienteCamara(); actividad(); };
 $("btnCompleta").onclick = pantallaCompleta;
 
 function pantallaCompleta() {
