@@ -73,6 +73,8 @@ class MainActivity : Activity() {
     private fun aniosDe(i: Immich) = aniosCache[modo] ?: i.anios(modo).also { aniosCache[modo] = it }
     private var descargando = false
     private var radio: ExoPlayer? = null
+    /** La última foto que se vio en la presentación: al volver, la grilla y el visor quedan en esa. */
+    private var ultimaVista: String? = null
     private var conectando = false
 
     private val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
@@ -685,7 +687,11 @@ class MainActivity : Activity() {
             return false
         }
 
-        override fun alEntrar() { enfocarPosicion(lista, filaDeFoto.getOrNull(fotoFoco) ?: 0) }
+        override fun alEntrar() {
+            ultimaVista?.let { id -> fotos.indexOfFirst { it.id == id }.takeIf { it >= 0 }?.let { fotoFoco = it } }
+            ultimaVista = null
+            enfocarPosicion(lista, filaDeFoto.getOrNull(fotoFoco) ?: 0)
+        }
     }
 
     // ================================================================ visor: una foto o video a pantalla completa
@@ -875,7 +881,15 @@ class MainActivity : Activity() {
             return false
         }
 
-        override fun alEntrar() { raiz.requestFocus() }
+        override fun alEntrar() {
+            // si se vuelve de una presentación, queda en la última foto que se mostró
+            ultimaVista?.let { id ->
+                val n = fotos.indexOfFirst { it.id == id }
+                if (n >= 0 && n != i) { i = n; mostrar() }
+            }
+            ultimaVista = null
+            raiz.requestFocus()
+        }
         override fun alSalir() { detenerVideo(); handler.removeCallbacks(ocultarInfo) }
         override fun destruir() { detenerVideo() }
     }
@@ -937,6 +951,7 @@ class MainActivity : Activity() {
         private fun mostrarActual() {
             val a = api ?: return
             val f = fotos.getOrNull(i) ?: return
+            if (!azar) ultimaVista = f.id
             fondo.mostrar(a.grande(f.id))
             // deja listas (ya decodificadas, al tamaño de la pantalla) las dos que vienen
             for (d in 1..2) fotos.getOrNull(i + d)?.let { pedirGrande(a.grande(it.id)).preload(anchoPantalla, altoPantalla) }
@@ -1448,10 +1463,20 @@ class MainActivity : Activity() {
         val n = lista.adapter?.itemCount ?: 0
         if (n == 0) { lista.requestFocus(); return }
         val p = pos.coerceIn(0, n - 1)
-        lista.scrollToPosition(p)
-        lista.post {
-            (lista.findViewHolderForAdapterPosition(p)?.itemView ?: lista.getChildAt(0))?.requestFocus()
+        // la deja a un tercio de la pantalla, con su fila de arriba a la vista
+        val lm = lista.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager
+        if (lm != null) lm.scrollToPositionWithOffset(p, lista.height / 3) else lista.scrollToPosition(p)
+        // el RecyclerView tarda un momento en acomodar las fichas (sobre todo al volver de otra pantalla):
+        // se reintenta hasta que la ficha exista, en vez de caer en la primera que esté a la vista
+        fun intentar(veces: Int) {
+            val h = lista.findViewHolderForAdapterPosition(p)
+            when {
+                h != null -> h.itemView.requestFocus()
+                veces > 0 -> lista.postDelayed({ intentar(veces - 1) }, 40)
+                else -> lista.getChildAt(0)?.requestFocus()
+            }
         }
+        lista.post { intentar(15) }
     }
 
     private fun fechaBonita(iso: String): String {
