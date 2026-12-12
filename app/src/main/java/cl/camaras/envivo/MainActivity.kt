@@ -460,8 +460,15 @@ window.__cvMute = $silencio;
             val texto = (if (c.region.isBlank()) c.nombre else c.nombre + "  ·  " + c.region)
             val sin = estaSinSenal(c)
             SpannableString("$num   $texto" + if (sin) "  ·  sin señal" else "").apply {
+                // letra más chica para que cada cámara quepa en una línea
+                setSpan(android.text.style.RelativeSizeSpan(0.72f), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 setSpan(android.text.style.StyleSpan(Typeface.BOLD), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                setSpan(android.text.style.RelativeSizeSpan(1.25f), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(android.text.style.RelativeSizeSpan(1.2f), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                // la región en gris, para que se distinga del nombre
+                if (c.region.isNotBlank()) {
+                    val ini = num.length + 3 + c.nombre.length
+                    setSpan(ForegroundColorSpan(Color.argb(170, 255, 255, 255)), ini, ini + 5 + c.region.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
                 // el número (y el aviso) en rojo si no tuvo señal en esta pasada
                 if (sin) {
                     setSpan(ForegroundColorSpan(rojo), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
