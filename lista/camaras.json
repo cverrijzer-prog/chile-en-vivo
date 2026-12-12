@@ -1,130 +1,446 @@
 {
   "_ayuda": "Cada cámara lleva 'nombre', 'region' y una fuente: 'youtube' (ID o enlace; puede ser una lista, se prueban en orden), 'youtube_canal' + 'titulo' (busca en ese canal la transmisión EN VIVO cuyo título contiene esa palabra), solo 'youtube_canal' (lo que el canal tenga en vivo) o 'web' (página con un reproductor, por ejemplo IPCamLive). Si YouTube bloquea el reproductor, la app abre la página de YouTube como plan B. Las que no cargan se saltan solas. 'radios' es la lista de música del menú.",
   "camaras": [
-    { "nombre": "Canal San Carlos · Providencia", "buscar": "Tobalaba", "region": "Región Metropolitana",
-      "youtube": ["oONo9xFerDo"] },
-    { "nombre": "Tobalaba · Providencia", "region": "Región Metropolitana",
-      "youtube": ["vOPozNWDuow"] },
-    { "nombre": "Monitoreo Sísmico · Santiago", "region": "Región Metropolitana",
-      "youtube": ["hls6fsRT7AE"] },
-    { "nombre": "La Herradura · Coquimbo", "region": "Región de Coquimbo",
-      "youtube": ["sYKt3OzAAb0"] },
-    { "nombre": "Monitoreo Sísmico 2 · Santiago", "region": "Región Metropolitana",
-      "youtube": ["bgmR3W4eXic"] },
-    { "nombre": "Calle 5 Norte · Talca", "region": "Región del Maule",
-      "youtube": ["dz-_JZhw2Uc"] },
-    { "nombre": "Calle Sargento Aldea · Puerto Aysen", "region": "Región de Aysen",
-      "web": "https://tv.tustreaming.cl/player.php?id=rlntv" },
-    { "nombre": "Avenida Ramón Barros Luco · San Antonio", "region": "Región de Valparaiso",
-      "youtube": ["lNiNKqLAgkw"] },
-    { "nombre": "Playa Grande · Cartagena", "region": "Región de Valparaiso",
-      "youtube": ["T0I6CDXOOxc"] },
-    { "nombre": "Avenida Perú · Viña del Mar", "region": "Región de Valparaiso",
-      "youtube": ["pcuIPu9Bf-4"] },
-    { "nombre": "Playa Acapulco · Viña del Mar", "region": "Región de Valparaiso",
-      "youtube": ["BZ2dYK_RxiY"] },
-    { "nombre": "Desembocadura Rió Maipo · San Antonio", "region": "Región de Valparaiso",
-      "youtube": ["TFtUniwZs80"] },
-    { "nombre": "Cono Volcán Osorno · Osorno", "region": "Región de Los Lagos",
-      "youtube": ["ZnY8VXENFDc"] },
-    { "nombre": "Avenida Álvarez · Viña del Mar", "region": "Región de Valparaiso",
-      "youtube": ["dyyXuhUD2C8"] },
-    { "nombre": "Las Torpederas · Valparaíso", "region": "Región de Valparaiso",
-      "youtube": ["dq65S75-ppM"] },
-    { "nombre": "Estrecho de Magallanes · Punta Arenas", "region": "Región de Magallanes",
-      "youtube": ["oPGuB1SX4OE"] },
-    { "nombre": "Torre Catedral · Linares", "region": "Región del Maule",
-      "youtube": ["Bqk0gd8anmY"] },
-    { "nombre": "Cerro Carlos Condell · Curicó", "region": "Región del Maule",
-      "youtube": ["EGxV5imcRdQ"] },
-    { "nombre": "Plaza de Armas · Osorno", "region": "Región de Los Lagos",
-      "hls": "http://190.121.3.148/memfs/a242862d-dfd0-4f5a-8782-13709e362040.m3u8" },
-    { "nombre": "Vista Playa · El Quisco", "region": "Región de Valparaíso",
-      "youtube": ["TObzj--t6L4"] },
-    { "nombre": "Country Club · Talca", "region": "Región del Maule",
-      "youtube": ["_XuPs-R6IE4"] },
-    { "nombre": "Vista Piscina · Valle Nevado", "region": "Región Metropolitana",
-      "youtube": ["uyt8JsITTac"] },
-    { "nombre": "Restaurant El Alemán · Farellones", "region": "Región Metropolitana",
-      "youtube": ["XMSj64qslWc"] },
-    { "nombre": "Restaurant El Alemán Vista 2 · Farellones", "region": "Región Metropolitana",
-      "youtube": ["1omhYOneDOQ"] },
-    { "nombre": "GUalleco · Curepto", "region": "Región del Maule",
-      "youtube": ["PJC4ihvi6vs"] },
-    { "nombre": "Parador · El Colorado", "region": "Región Metropolitana",
-      "youtube": ["FWidaf7LWPY"] },
-    { "nombre": "Torre de Bomberos · San Fernando", "region": "Región de O'Higgins",
-       "youtube": ["F8NyLvCnlRs"] },
-    { "nombre": "San Pedro de la Paz · Concepción", "region": "Región del Bio-Bio",
-      "youtube": ["ObSkuOhIqLU"] },
-    { "nombre": "Playa Chica · Cartagena", "region": "Región de Valparaiso",
-      "youtube": ["obYSVVM7RB0"] },
-     { "nombre": "Viña del Mar · Centro", "region": "Región de Valparaiso",
-      "youtube": ["gJ2PGPOcckE"] },
-     { "nombre": "Hotel Puerta del Sol · Valle Nevado", "region": "Región Metropolitana",
-      "youtube": ["tmS73xQ4zVc"] },
-    { "nombre": "Plaza de Armas · Vallenar", "region": "Región de Atacama",
-       "youtube": ["145NS0R_Pxk"] },
-    { "nombre": "Plaza de Armas · Curepto", "region": "Región del Maule",
-      "youtube": ["6L9J86CNpn8"] },
-    { "nombre": "Playa · Pichilemu", "region": "Región de O'Higgins",
-       "youtube": ["NxvwIihDsXo"] },
-      { "nombre": "Vista Caleta · El Quisco", "region": "Región de Valparaíso",
-      "youtube": ["v4GRrUus3cs"] },
-     { "nombre": "Observatorio Alma · Llano de Chajnantor", "region": "Región de Atacama",
-      "youtube": ["BVKRAzTSnB0"] },
-    { "nombre": "Parva Chica · La Parva", "region": "Región Metropolitana",
-      "youtube": ["j-JjlvLkxAQ"] },
-    { "nombre": "Plaza Baquedano · Santiago", "region": "Región Metropolitana",
-      "youtube": ["MSlsdeg_aXU"] },
-    { "nombre": "Playa · Mejillones", "region": "Región de Antofagasta",
-      "youtube": ["CcbPOnfTaAg"] },
-    { "nombre": "Reñaca · Viña deñ Mar", "region": "Región de Valparaiso",
-      "youtube": ["Km1J2_q87jE"] },
-    { "nombre": "El Faro · La Serena", "region": "Región de Coquimbo",
-      "youtube": ["W0saA8N-cso"] },
-    { "nombre": "La Gondola · Valle Nevado", "region": "Región Metropolitana",
-      "youtube": ["nFhaQUonFJE"] },
-     { "nombre": "Puerto · San Antonio", "region": "Región de Valparaiso",
-      "youtube": ["pobB4JkToSo"] },
-    { "nombre": "Vista Panorámica · Concepción", "region": "Región del Bio-Bio",
-      "youtube": ["RhdmP5017VM"] },
-    { "nombre": "Vista Oriente · Ñuñoa", "region": "Región Metropolitana",
-      "youtube": ["_Nrt155MExU"] },
-    { "nombre": "Torre Bomberos · Coquimbo", "region": "Región de Coquimbo",
-      "youtube": ["VW4dY54uFYs"] },
-    { "nombre": "Placa Comercial · La Parva", "region": "Región Metropolitana",
-      "youtube": ["rV6JR-lvNQk"] },
-    { "nombre": "Base del Centro de Ski · Volcán Osorno", "region": "Región de Los Lagos",
-      "youtube": ["2bammq8s89w"] },
-    { "nombre": "Vista Panorámica · Valparaíso", "region": "Región de Valparaiso",
-      "youtube": ["5jPpMkg5daM"] },
-     { "nombre": "El Manzanito · La Parva", "region": "Región Metropolitana",
-      "youtube": ["85IzX2kG90o"] },
-    { "nombre": "Anakena · Rapa-Nui", "region": "Región de Valparaiso",
-      "youtube": ["Hen0ifw8ucQ"] },
-    { "nombre": "Costanera Center · Providencia", "region": "Región Metropolitana",
-      "youtube": ["Oxd6raAA-Ag"] },
-    { "nombre": "Cima Tortolas · La Parva", "region": "Región Metropolitana",
-      "youtube": ["ebY0tHOjaXM"] },
-    { "nombre": "Puerto Williams · Estrecho de Magallanes", "region": "Región de Magallanes",
-      "youtube": ["aayN5gdk1O0"] },
-    { "nombre": "Avenida Chile · Llolleo", "region": "Región de Valparaiso",
-      "youtube": ["U9YCYQe-VvE"] }
+    {
+      "nombre": "Canal San Carlos · Providencia",
+      "buscar": "Tobalaba",
+      "region": "Región Metropolitana",
+      "youtube": [
+        "oONo9xFerDo"
+      ]
+    },
+    {
+      "nombre": "Tobalaba · Providencia",
+      "region": "Región Metropolitana",
+      "youtube": [
+        "vOPozNWDuow"
+      ]
+    },
+    {
+      "nombre": "Monitoreo Sísmico · Santiago",
+      "region": "Región Metropolitana",
+      "youtube": [
+        "hls6fsRT7AE"
+      ]
+    },
+    {
+      "nombre": "La Herradura · Coquimbo",
+      "region": "Región de Coquimbo",
+      "youtube": [
+        "sYKt3OzAAb0"
+      ]
+    },
+    {
+      "nombre": "Monitoreo Sísmico 2 · Santiago",
+      "region": "Región Metropolitana",
+      "youtube": [
+        "bgmR3W4eXic"
+      ]
+    },
+    {
+      "nombre": "Calle 5 Norte · Talca",
+      "region": "Región del Maule",
+      "youtube": [
+        "dz-_JZhw2Uc"
+      ]
+    },
+    {
+      "nombre": "Calle Sargento Aldea · Puerto Aysen",
+      "region": "Región de Aysen",
+      "web": "https://tv.tustreaming.cl/player.php?id=rlntv"
+    },
+    {
+      "nombre": "Avenida Ramón Barros Luco · San Antonio",
+      "region": "Región de Valparaiso",
+      "youtube": [
+        "lNiNKqLAgkw"
+      ]
+    },
+    {
+      "nombre": "Playa Grande · Cartagena",
+      "region": "Región de Valparaiso",
+      "youtube": [
+        "T0I6CDXOOxc"
+      ]
+    },
+    {
+      "nombre": "Avenida Perú · Viña del Mar",
+      "region": "Región de Valparaiso",
+      "youtube": [
+        "pcuIPu9Bf-4"
+      ]
+    },
+    {
+      "nombre": "Playa Acapulco · Viña del Mar",
+      "region": "Región de Valparaiso",
+      "youtube": [
+        "BZ2dYK_RxiY"
+      ]
+    },
+    {
+      "nombre": "Desembocadura Rió Maipo · San Antonio",
+      "region": "Región de Valparaiso",
+      "youtube": [
+        "TFtUniwZs80"
+      ]
+    },
+    {
+      "nombre": "Cono Volcán Osorno · Osorno",
+      "region": "Región de Los Lagos",
+      "youtube": [
+        "ZnY8VXENFDc"
+      ]
+    },
+    {
+      "nombre": "Avenida Álvarez · Viña del Mar",
+      "region": "Región de Valparaiso",
+      "youtube": [
+        "dyyXuhUD2C8"
+      ]
+    },
+    {
+      "nombre": "Las Torpederas · Valparaíso",
+      "region": "Región de Valparaiso",
+      "youtube": [
+        "dq65S75-ppM"
+      ]
+    },
+    {
+      "nombre": "Estrecho de Magallanes · Punta Arenas",
+      "region": "Región de Magallanes",
+      "youtube": [
+        "oPGuB1SX4OE"
+      ]
+    },
+    {
+      "nombre": "Torre Catedral · Linares",
+      "region": "Región del Maule",
+      "youtube": [
+        "Bqk0gd8anmY"
+      ]
+    },
+    {
+      "nombre": "Cerro Carlos Condell · Curicó",
+      "region": "Región del Maule",
+      "youtube": [
+        "EGxV5imcRdQ"
+      ]
+    },
+    {
+      "nombre": "Plaza de Armas · Osorno",
+      "region": "Región de Los Lagos",
+      "hls": "http://190.121.3.148/memfs/a242862d-dfd0-4f5a-8782-13709e362040.m3u8"
+    },
+    {
+      "nombre": "Vista Playa · El Quisco",
+      "region": "Región de Valparaíso",
+      "youtube": [
+        "TObzj--t6L4"
+      ]
+    },
+    {
+      "nombre": "Country Club · Talca",
+      "region": "Región del Maule",
+      "youtube": [
+        "_XuPs-R6IE4"
+      ]
+    },
+    {
+      "nombre": "Vista Piscina · Valle Nevado",
+      "region": "Región Metropolitana",
+      "youtube": [
+        "uyt8JsITTac"
+      ]
+    },
+    {
+      "nombre": "Restaurant El Alemán · Farellones",
+      "region": "Región Metropolitana",
+      "youtube": [
+        "XMSj64qslWc"
+      ]
+    },
+    {
+      "nombre": "Restaurant El Alemán Vista 2 · Farellones",
+      "region": "Región Metropolitana",
+      "youtube": [
+        "1omhYOneDOQ"
+      ]
+    },
+    {
+      "nombre": "GUalleco · Curepto",
+      "region": "Región del Maule",
+      "youtube": [
+        "PJC4ihvi6vs"
+      ]
+    },
+    {
+      "nombre": "Parador · El Colorado",
+      "region": "Región Metropolitana",
+      "youtube": [
+        "FWidaf7LWPY"
+      ]
+    },
+    {
+      "nombre": "Torre de Bomberos · San Fernando",
+      "region": "Región de O'Higgins",
+      "youtube": [
+        "F8NyLvCnlRs"
+      ]
+    },
+    {
+      "nombre": "San Pedro de la Paz · Concepción",
+      "region": "Región del Bio-Bio",
+      "youtube": [
+        "ObSkuOhIqLU"
+      ]
+    },
+    {
+      "nombre": "Playa Chica · Cartagena",
+      "region": "Región de Valparaiso",
+      "youtube": [
+        "obYSVVM7RB0"
+      ]
+    },
+    {
+      "nombre": "Viña del Mar · Centro",
+      "region": "Región de Valparaiso",
+      "youtube": [
+        "gJ2PGPOcckE"
+      ]
+    },
+    {
+      "nombre": "Hotel Puerta del Sol · Valle Nevado",
+      "region": "Región Metropolitana",
+      "youtube": [
+        "tmS73xQ4zVc"
+      ]
+    },
+    {
+      "nombre": "Plaza de Armas · Vallenar",
+      "region": "Región de Atacama",
+      "youtube": [
+        "145NS0R_Pxk"
+      ]
+    },
+    {
+      "nombre": "Plaza de Armas · Curepto",
+      "region": "Región del Maule",
+      "youtube": [
+        "6L9J86CNpn8"
+      ]
+    },
+    {
+      "nombre": "Playa · Pichilemu",
+      "region": "Región de O'Higgins",
+      "youtube": [
+        "NxvwIihDsXo"
+      ]
+    },
+    {
+      "nombre": "Vista Caleta · El Quisco",
+      "region": "Región de Valparaíso",
+      "youtube": [
+        "v4GRrUus3cs"
+      ]
+    },
+    {
+      "nombre": "Observatorio Alma · Llano de Chajnantor",
+      "region": "Región de Atacama",
+      "youtube": [
+        "BVKRAzTSnB0"
+      ]
+    },
+    {
+      "nombre": "Parva Chica · La Parva",
+      "region": "Región Metropolitana",
+      "youtube": [
+        "j-JjlvLkxAQ"
+      ]
+    },
+    {
+      "nombre": "Plaza Baquedano · Santiago",
+      "region": "Región Metropolitana",
+      "youtube": [
+        "MSlsdeg_aXU"
+      ]
+    },
+    {
+      "nombre": "Playa · Mejillones",
+      "region": "Región de Antofagasta",
+      "youtube": [
+        "CcbPOnfTaAg"
+      ]
+    },
+    {
+      "nombre": "Reñaca · Viña deñ Mar",
+      "region": "Región de Valparaiso",
+      "youtube": [
+        "Km1J2_q87jE"
+      ]
+    },
+    {
+      "nombre": "El Faro · La Serena",
+      "region": "Región de Coquimbo",
+      "youtube": [
+        "W0saA8N-cso"
+      ]
+    },
+    {
+      "nombre": "La Gondola · Valle Nevado",
+      "region": "Región Metropolitana",
+      "youtube": [
+        "nFhaQUonFJE"
+      ]
+    },
+    {
+      "nombre": "Puerto · San Antonio",
+      "region": "Región de Valparaiso",
+      "youtube": [
+        "pobB4JkToSo"
+      ]
+    },
+    {
+      "nombre": "Vista Panorámica · Concepción",
+      "region": "Región del Bio-Bio",
+      "youtube": [
+        "RhdmP5017VM"
+      ]
+    },
+    {
+      "nombre": "Vista Oriente · Ñuñoa",
+      "region": "Región Metropolitana",
+      "youtube": [
+        "_Nrt155MExU"
+      ]
+    },
+    {
+      "nombre": "Torre Bomberos · Coquimbo",
+      "region": "Región de Coquimbo",
+      "youtube": [
+        "VW4dY54uFYs"
+      ]
+    },
+    {
+      "nombre": "Placa Comercial · La Parva",
+      "region": "Región Metropolitana",
+      "youtube": [
+        "rV6JR-lvNQk"
+      ]
+    },
+    {
+      "nombre": "Base del Centro de Ski · Volcán Osorno",
+      "region": "Región de Los Lagos",
+      "youtube": [
+        "2bammq8s89w"
+      ]
+    },
+    {
+      "nombre": "Vista Panorámica · Valparaíso",
+      "region": "Región de Valparaiso",
+      "youtube": [
+        "5jPpMkg5daM"
+      ]
+    },
+    {
+      "nombre": "El Manzanito · La Parva",
+      "region": "Región Metropolitana",
+      "youtube": [
+        "85IzX2kG90o"
+      ]
+    },
+    {
+      "nombre": "Anakena · Rapa-Nui",
+      "region": "Región de Valparaiso",
+      "youtube": [
+        "Hen0ifw8ucQ"
+      ]
+    },
+    {
+      "nombre": "Costanera Center · Providencia",
+      "region": "Región Metropolitana",
+      "youtube": [
+        "Oxd6raAA-Ag"
+      ]
+    },
+    {
+      "nombre": "Cima Tortolas · La Parva",
+      "region": "Región Metropolitana",
+      "youtube": [
+        "ebY0tHOjaXM"
+      ]
+    },
+    {
+      "nombre": "Puerto Williams · Estrecho de Magallanes",
+      "region": "Región de Magallanes",
+      "youtube": [
+        "aayN5gdk1O0"
+      ]
+    },
+    {
+      "nombre": "Avenida Chile · Llolleo",
+      "region": "Región de Valparaiso",
+      "youtube": [
+        "U9YCYQe-VvE"
+      ]
+    },
+    {
+      "nombre": "Muelle UCN · Coquimbo",
+      "region": "Región de Coquimbo",
+      "hls": "https://ucncamcq.ucn.cl:8181/memfs/62e76aea-0f11-4c9f-ac40-3bb6da9ff5dd.m3u8"
+    }
   ],
   "radios": [
-    {"nombre": "🎸 Radio Paradise · Mezcla (sin comerciales)", "url": "https://stream.radioparadise.com/aac-320"},
-    {"nombre": "🌙 Radio Paradise · Tranquila (sin comerciales)", "url": "https://stream.radioparadise.com/mellow-320"},
-    {"nombre": "🤘 Radio Paradise · Rock (sin comerciales)", "url": "https://stream.radioparadise.com/rock-320"},
-    {"nombre": "🌍 Radio Paradise · Mundo (sin comerciales)", "url": "https://stream.radioparadise.com/global-320"},
-    {"nombre": "❤️ Corazón · romántica y latina (Chile)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/CORAZON_SC"},
-    {"nombre": "🎤 Rock & Pop · rock latino (Chile)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ROCK_AND_POPAAC_SC"},
-    {"nombre": "📻 Concierto · 80s y 90s (Chile)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/CONCIERTOAAC_SC"},
-    {"nombre": "🎸 Futuro · rock clásico (Chile)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/FUTUROAAC_SC"},
-    {"nombre": "🎶 Pudahuel · latino (Chile)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/PUDAHUELAAC_SC"},
-    {"nombre": "✨ Imagina · pop en español (Chile)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/IMAGINAAAC_SC"},
-    {"nombre": "💃 Activa · bailable (Chile)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ACTIVA_SC"},
-    {"nombre": "🌿 SomaFM Groove Salad · ambiental (sin comerciales)", "url": "https://ice1.somafm.com/groovesalad-128-mp3"},
-    {"nombre": "🌌 SomaFM Drone Zone · relajante (sin comerciales)", "url": "https://ice1.somafm.com/dronezone-128-mp3"}
+    {
+      "nombre": "🎸 Radio Paradise · Mezcla (sin comerciales)",
+      "url": "https://stream.radioparadise.com/aac-320"
+    },
+    {
+      "nombre": "🌙 Radio Paradise · Tranquila (sin comerciales)",
+      "url": "https://stream.radioparadise.com/mellow-320"
+    },
+    {
+      "nombre": "🤘 Radio Paradise · Rock (sin comerciales)",
+      "url": "https://stream.radioparadise.com/rock-320"
+    },
+    {
+      "nombre": "🌍 Radio Paradise · Mundo (sin comerciales)",
+      "url": "https://stream.radioparadise.com/global-320"
+    },
+    {
+      "nombre": "❤️ Corazón · romántica y latina (Chile)",
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/CORAZON_SC"
+    },
+    {
+      "nombre": "🎤 Rock & Pop · rock latino (Chile)",
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ROCK_AND_POPAAC_SC"
+    },
+    {
+      "nombre": "📻 Concierto · 80s y 90s (Chile)",
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/CONCIERTOAAC_SC"
+    },
+    {
+      "nombre": "🎸 Futuro · rock clásico (Chile)",
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/FUTUROAAC_SC"
+    },
+    {
+      "nombre": "🎶 Pudahuel · latino (Chile)",
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/PUDAHUELAAC_SC"
+    },
+    {
+      "nombre": "✨ Imagina · pop en español (Chile)",
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/IMAGINAAAC_SC"
+    },
+    {
+      "nombre": "💃 Activa · bailable (Chile)",
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ACTIVA_SC"
+    },
+    {
+      "nombre": "🌿 SomaFM Groove Salad · ambiental (sin comerciales)",
+      "url": "https://ice1.somafm.com/groovesalad-128-mp3"
+    },
+    {
+      "nombre": "🌌 SomaFM Drone Zone · relajante (sin comerciales)",
+      "url": "https://ice1.somafm.com/dronezone-128-mp3"
+    }
   ]
 }
