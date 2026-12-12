@@ -159,7 +159,9 @@ class Immich(val base: String, private val clave: String, private val token: Str
                 val id = p.getString("id")
                 val filtro = JSONObject().put("personIds", JSONArray().put(id))
                 tipo?.let { filtro.put("type", it) }
-                Grupo(p.getString("name"), "", cara(id), filtro, id)
+                // la versión va en la dirección: si cambias la foto de la persona en Immich, la app no muestra la vieja guardada
+                val version = p.optString("updatedAt").ifBlank { p.optString("thumbnailPath") }
+                Grupo(p.getString("name"), "", cara(id) + "?v=" + java.net.URLEncoder.encode(version, "UTF-8"), filtro, id)
             }
     }
 
