@@ -1,28 +1,44 @@
 {
- "fecha": "2026-12-11 09:00",
+ "fecha": "2026-12-12 07:56",
  "listas": {
   "chile": [
    {
-    "nombre": "Santiago · Canal San Carlos",
+    "nombre": "Canal San Carlos · Providencia",
     "fuentes": [
      {
       "id": "oONo9xFerDo",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Ledrium - Canal San Carlos, Santiago, Chile, live cam, en vivo, en directo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1,
+    "buscar": "Tobalaba"
+   },
+   {
+    "nombre": "Tobalaba · Providencia",
+    "fuentes": [
+     {
+      "id": "vOPozNWDuow",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
     "caida": false,
-    "dias_caida": 0,
-    "buscar": "Tobalaba"
+    "dias_caida": 0
    },
    {
-    "nombre": "Chile · Monitoreo Sismico",
+    "nombre": "Monitoreo Sísmico · Santiago",
     "fuentes": [
      {
       "id": "hls6fsRT7AE",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -30,12 +46,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Coquimbo · La Herradura",
+    "nombre": "La Herradura · Coquimbo",
     "fuentes": [
      {
       "id": "sYKt3OzAAb0",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -43,12 +60,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Santiago · Monitoreo Sismico",
+    "nombre": "Monitoreo Sísmico 2 · Santiago",
     "fuentes": [
      {
       "id": "bgmR3W4eXic",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -56,12 +74,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Talca - Centro",
+    "nombre": "Calle 5 Norte · Talca",
     "fuentes": [
      {
       "id": "dz-_JZhw2Uc",
       "estado": "desconocido",
-      "embebible": false
+      "embebible": false,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -69,20 +88,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Aysen - Puente Carlos Ibañez",
-    "fuentes": [
-     {
-      "id": "1_W3wj2nXtc",
-      "estado": "desconocido",
-      "embebible": true
-     }
-    ],
-    "ok": false,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Puerto Aysén · RLN TV",
+    "nombre": "Calle Sargento Aldea · Puerto Aysen",
     "fuentes": [
      {
       "web": "https://tv.tustreaming.cl/player.php?id=rlntv",
@@ -94,12 +100,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "San Antonio · Ramón Barros Luco",
+    "nombre": "Avenida Ramón Barros Luco · San Antonio",
     "fuentes": [
      {
       "id": "lNiNKqLAgkw",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -107,12 +114,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Valparaíso · Cartagena 2",
+    "nombre": "Playa Grande · Cartagena",
     "fuentes": [
      {
       "id": "T0I6CDXOOxc",
       "estado": "desconocido",
-      "embebible": false
+      "embebible": false,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -120,38 +128,41 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Viña del Mar · Av. Perú",
+    "nombre": "Avenida Perú · Viña del Mar",
     "fuentes": [
      {
       "id": "pcuIPu9Bf-4",
-      "estado": "desconocido",
-      "embebible": true
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Marejadas UV || Av. Perú || Viña del Mar || Chile en vivo"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
-    "nombre": "Viña del Mar · Playa Acapulco",
+    "nombre": "Playa Acapulco · Viña del Mar",
     "fuentes": [
      {
       "id": "BZ2dYK_RxiY",
-      "estado": "desconocido",
-      "embebible": true
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Marejadas UV || Playa Acapulco || Viña del Mar || Chile en vivo"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
-    "nombre": "San Antonio · Río Maipo",
+    "nombre": "Desembocadura Rió Maipo · San Antonio",
     "fuentes": [
      {
       "id": "TFtUniwZs80",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -159,12 +170,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Volcán Osorno · El Cono",
+    "nombre": "Cono Volcán Osorno · Osorno",
     "fuentes": [
      {
       "id": "ZnY8VXENFDc",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -172,12 +184,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Viña del Mar · Centro de Viña",
+    "nombre": "Avenida Álvarez · Viña del Mar",
     "fuentes": [
      {
       "id": "dyyXuhUD2C8",
       "estado": "desconocido",
-      "embebible": false
+      "embebible": false,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -185,25 +198,27 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Valparaíso · Las Torpederas",
+    "nombre": "Las Torpederas · Valparaíso",
     "fuentes": [
      {
       "id": "dq65S75-ppM",
-      "estado": "desconocido",
-      "embebible": true
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Marejadas UV || Playa Las Torpederas || Valparaíso || chile en vivo"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
-    "nombre": "Punta Arenas · Estrecho de Magallanes",
+    "nombre": "Estrecho de Magallanes · Punta Arenas",
     "fuentes": [
      {
-      "id": "eZcOfhcRa3c",
+      "id": "oPGuB1SX4OE",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -211,12 +226,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Linares - Centro",
+    "nombre": "Torre Catedral · Linares",
     "fuentes": [
      {
       "id": "Bqk0gd8anmY",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -224,12 +240,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Valparaíso · Cartagena Playa Grande",
+    "nombre": "Cerro Carlos Condell · Curicó",
     "fuentes": [
      {
-      "id": "T0I6CDXOOxc",
+      "id": "EGxV5imcRdQ",
       "estado": "desconocido",
-      "embebible": false
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -237,20 +254,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Curicó - Centro",
-    "fuentes": [
-     {
-      "id": "nNS2ElCYS5A",
-      "estado": "desconocido",
-      "embebible": true
-     }
-    ],
-    "ok": false,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Osorno · Plaza de Armas",
+    "nombre": "Plaza de Armas · Osorno",
     "fuentes": [
      {
       "hls": "http://190.121.3.148/memfs/a242862d-dfd0-4f5a-8782-13709e362040.m3u8",
@@ -262,25 +266,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Puerto Montt · Centro",
-    "fuentes": [
-     {
-      "id": "Bq7dsuG68KI",
-      "estado": "desconocido",
-      "embebible": true
-     }
-    ],
-    "ok": false,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "El Quisco - Playa",
+    "nombre": "Vista Playa · El Quisco",
     "fuentes": [
      {
       "id": "TObzj--t6L4",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -288,12 +280,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Talca - Country Club",
+    "nombre": "Country Club · Talca",
     "fuentes": [
      {
       "id": "_XuPs-R6IE4",
       "estado": "desconocido",
-      "embebible": false
+      "embebible": false,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -301,25 +294,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Valparaíso · Valpo y Viña",
-    "fuentes": [
-     {
-      "id": "r_7P7YCiz5U",
-      "estado": "desconocido",
-      "embebible": true
-     }
-    ],
-    "ok": false,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Valle Nevado · Centros de Ski",
+    "nombre": "Vista Piscina · Valle Nevado",
     "fuentes": [
      {
       "id": "uyt8JsITTac",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -327,12 +308,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Farellones · El Alemán",
+    "nombre": "Restaurant El Alemán · Farellones",
     "fuentes": [
      {
       "id": "XMSj64qslWc",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -340,12 +322,27 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Curepto - Gualleco",
+    "nombre": "Restaurant El Alemán Vista 2 · Farellones",
+    "fuentes": [
+     {
+      "id": "1omhYOneDOQ",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "GUalleco · Curepto",
     "fuentes": [
      {
       "id": "PJC4ihvi6vs",
       "estado": "desconocido",
-      "embebible": false
+      "embebible": false,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -353,12 +350,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "El Colorado · Parador",
+    "nombre": "Parador · El Colorado",
     "fuentes": [
      {
       "id": "FWidaf7LWPY",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -366,12 +364,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "San Fernando · Centro",
+    "nombre": "Torre de Bomberos · San Fernando",
     "fuentes": [
      {
       "id": "F8NyLvCnlRs",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -379,12 +378,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Concepción · San Pedro de la Paz",
+    "nombre": "San Pedro de la Paz · Concepción",
     "fuentes": [
      {
       "id": "ObSkuOhIqLU",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -392,12 +392,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Cartagena · Playa Chica",
+    "nombre": "Playa Chica · Cartagena",
     "fuentes": [
      {
       "id": "obYSVVM7RB0",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -405,38 +406,27 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Concepción · San Pedro de la Paz - Panoramico",
-    "fuentes": [
-     {
-      "id": "ObSkuOhIqLU",
-      "estado": "desconocido",
-      "embebible": true
-     }
-    ],
-    "ok": false,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Viña del Mar - Centro",
+    "nombre": "Viña del Mar · Centro",
     "fuentes": [
      {
       "id": "gJ2PGPOcckE",
-      "estado": "desconocido",
-      "embebible": true
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "🔴#EpicentroCam | CÁMARA EN VIVO DESDE VIÑA DEL MAR"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
-    "nombre": "Valle Nevado · Hotel",
+    "nombre": "Hotel Puerta del Sol · Valle Nevado",
     "fuentes": [
      {
       "id": "tmS73xQ4zVc",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -444,12 +434,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Vallenar · Plaza de Armas",
+    "nombre": "Plaza de Armas · Vallenar",
     "fuentes": [
      {
       "id": "145NS0R_Pxk",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -457,38 +448,41 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Curepto - Plaza de Armas",
+    "nombre": "Plaza de Armas · Curepto",
     "fuentes": [
      {
       "id": "6L9J86CNpn8",
-      "estado": "desconocido",
-      "embebible": false
+      "estado": "no_en_vivo",
+      "embebible": false,
+      "titulo": "🔴 LIVE | Curepto, Maule Region, Chile 🇨🇱 | 24/7 Panoramic Live Camera | Real-Time Views"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
-    "nombre": "Rancagua · Pichilemu",
+    "nombre": "Playa · Pichilemu",
     "fuentes": [
      {
       "id": "NxvwIihDsXo",
-      "estado": "desconocido",
-      "embebible": true
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Marejadas UV || Pichilemu || Chile en vivo"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
-    "nombre": "El Quisco - Caleta",
+    "nombre": "Vista Caleta · El Quisco",
     "fuentes": [
      {
       "id": "v4GRrUus3cs",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -496,12 +490,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Observatorio - Alma",
+    "nombre": "Observatorio Alma · Llano de Chajnantor",
     "fuentes": [
      {
       "id": "BVKRAzTSnB0",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -509,12 +504,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "La Parva · Parva Chica",
+    "nombre": "Parva Chica · La Parva",
     "fuentes": [
      {
       "id": "j-JjlvLkxAQ",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -522,51 +518,55 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Santiago · Plaza Italia",
+    "nombre": "Plaza Baquedano · Santiago",
     "fuentes": [
      {
       "id": "MSlsdeg_aXU",
-      "estado": "desconocido",
-      "embebible": true
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Transmisión en vivo de Vicuña con Alameda"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
-    "nombre": "Antofagasta · Mejillones",
+    "nombre": "Playa · Mejillones",
     "fuentes": [
      {
       "id": "CcbPOnfTaAg",
-      "estado": "desconocido",
-      "embebible": true
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Marejadas UV || Mejillones || Chile en vivo"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
-    "nombre": "Viña del Mar · Reñaca",
+    "nombre": "Reñaca · Viña deñ Mar",
     "fuentes": [
      {
       "id": "Km1J2_q87jE",
-      "estado": "desconocido",
-      "embebible": true
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Marejadas UV || Reñaca || Viña del Mar || Chile en vivo"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
-    "nombre": "La Serena · El Faro",
+    "nombre": "El Faro · La Serena",
     "fuentes": [
      {
       "id": "W0saA8N-cso",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -574,12 +574,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Valle Nevado · La Gondola",
+    "nombre": "La Gondola · Valle Nevado",
     "fuentes": [
      {
       "id": "nFhaQUonFJE",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -587,12 +588,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "San Antonio · Puerto",
+    "nombre": "Puerto · San Antonio",
     "fuentes": [
      {
       "id": "pobB4JkToSo",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -600,12 +602,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Concepción · Centro",
+    "nombre": "Vista Panorámica · Concepción",
     "fuentes": [
      {
       "id": "RhdmP5017VM",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -613,12 +616,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Santiago · Ñuñoa Oriente",
+    "nombre": "Vista Oriente · Ñuñoa",
     "fuentes": [
      {
       "id": "_Nrt155MExU",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -626,12 +630,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Coquimbo · Centro",
+    "nombre": "Torre Bomberos · Coquimbo",
     "fuentes": [
      {
       "id": "VW4dY54uFYs",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -639,12 +644,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "La Parva · Centros de Ski",
+    "nombre": "Placa Comercial · La Parva",
     "fuentes": [
      {
       "id": "rV6JR-lvNQk",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -652,12 +658,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Volcán Osorno · Base del Centro de Ski",
+    "nombre": "Base del Centro de Ski · Volcán Osorno",
     "fuentes": [
      {
       "id": "2bammq8s89w",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -665,12 +672,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Valparaíso · Centro",
+    "nombre": "Vista Panorámica · Valparaíso",
     "fuentes": [
      {
       "id": "5jPpMkg5daM",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -678,12 +686,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "La Parva · Manzanito",
+    "nombre": "El Manzanito · La Parva",
     "fuentes": [
      {
       "id": "85IzX2kG90o",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -691,65 +700,55 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Valparaíso · Rapa-Nui",
+    "nombre": "Anakena · Rapa-Nui",
     "fuentes": [
      {
       "id": "Hen0ifw8ucQ",
-      "estado": "desconocido",
-      "embebible": true
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Marejadas UV || Rapa Nui || Chile en vivo"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
-    "nombre": "Santiago · Costanera Center",
+    "nombre": "Costanera Center · Providencia",
     "fuentes": [
      {
       "id": "Oxd6raAA-Ag",
-      "estado": "desconocido",
-      "embebible": true
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
-    "nombre": "La Parva · Andarivel",
+    "nombre": "Cima Tortolas · La Parva",
     "fuentes": [
      {
       "id": "ebY0tHOjaXM",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
     "caida": false,
     "dias_caida": 0
-   },
-   {
-    "nombre": "Santiago · Los Leones",
-    "fuentes": [
-     {
-      "id": "COu4Z-Y4Jmo",
-      "estado": "desconocido",
-      "embebible": true
-     }
-    ],
-    "ok": false,
-    "caida": false,
-    "dias_caida": 0,
-    "buscar": "Luis Thayer Ojeda"
    },
    {
     "nombre": "Puerto Williams · Estrecho de Magallanes",
     "fuentes": [
      {
-      "id": "bI5Hl8M3OVY",
+      "id": "aayN5gdk1O0",
       "estado": "desconocido",
-      "embebible": null
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -757,12 +756,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Llolleo · Avenida Chile",
+    "nombre": "Avenida Chile · Llolleo",
     "fuentes": [
      {
       "id": "U9YCYQe-VvE",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -777,7 +777,8 @@
      {
       "id": "OVcVOJYXUsc",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -790,7 +791,8 @@
      {
       "id": "ydYDqZQpim8",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -803,7 +805,8 @@
      {
       "id": "ZXioePuiFIw",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -816,7 +819,8 @@
      {
       "id": "TUyI06tnhYc",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -829,7 +833,8 @@
      {
       "id": "V_I168MM-ik",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -842,7 +847,8 @@
      {
       "id": "3nyPER2kzqk",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -855,7 +861,8 @@
      {
       "id": "Thtj8Ht7Z_c",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -868,7 +875,8 @@
      {
       "id": "5lfWxoaPGRg",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -881,7 +889,8 @@
      {
       "id": "P9gFih_9T6k",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -894,7 +903,8 @@
      {
       "id": "fQJRrJkDKo8",
       "estado": "desconocido",
-      "embebible": true
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -903,51 +913,5 @@
    }
   ]
  },
- "candidatos": [
-  {
-   "id": "cAjWS3GsNSk",
-   "estado": "desconocido",
-   "embebible": true
-  },
-  {
-   "id": "wmvaXeVPYJU",
-   "estado": "desconocido",
-   "embebible": true
-  },
-  {
-   "id": "h-Cu_KAb6tI",
-   "estado": "desconocido",
-   "embebible": true
-  },
-  {
-   "id": "BerVo05-ibo",
-   "estado": "desconocido",
-   "embebible": true
-  },
-  {
-   "id": "UpHOS_enhjI",
-   "estado": "desconocido",
-   "embebible": true
-  },
-  {
-   "id": "Y7m3rAzL5vs",
-   "estado": "desconocido",
-   "embebible": true
-  },
-  {
-   "id": "vOPozNWDuow",
-   "estado": "desconocido",
-   "embebible": true
-  },
-  {
-   "id": "vXKn4qUQFMA",
-   "estado": "desconocido",
-   "embebible": true
-  },
-  {
-   "id": "Vfq9583ZvIY",
-   "estado": "desconocido",
-   "embebible": true
-  }
- ]
+ "candidatos": []
 }
