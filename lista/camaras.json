@@ -126,7 +126,11 @@
     { "nombre": "Tobalaba y MUT · Providencia", "region": "Región Metropolitana",
       "youtube": ["WypSxs59_bk", "JxJ76MjyqSM"] },
     { "nombre": "Centro de Ski · Farellones", "region": "Región Metropolitana",
-      "youtube": ["En1RoDVhTbc", "xI327v6R5w8"] }
+      "youtube": ["En1RoDVhTbc", "xI327v6R5w8"] },
+    { "nombre": "Refugios Vértice · Torres del Paine", "region": "Región de Magallanes",
+      "youtube_canal": "@verticePatagoniaTDP" },
+    { "nombre": "Costanera · Puerto Natales", "region": "Región de Magallanes",
+      "youtube_canal": "@patagoniawebcam" }
   ],
   "radios": [
     {"nombre": "🎸 Radio Paradise · Mezcla (sin comerciales)", "url": "https://stream.radioparadise.com/aac-320"},
