@@ -152,6 +152,8 @@ for v in cand.get("ids", []):
     vid = id_video(v)
     if vid:
         resultado["candidatos"].append(video(vid))
+for c in cand.get("canales", []):
+    resultado["candidatos"].append(revisar_canal(str(c).strip()))
 
 json.dump(resultado, open("lista/estado.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
@@ -162,4 +164,5 @@ for nl, filas in resultado["listas"].items():
     for n in caidas:
         print("   caída:", n)
 if resultado["candidatos"]:
-    print("candidatos:", [(c["id"], c["estado"]) for c in resultado["candidatos"]])
+    for c in resultado["candidatos"]:
+        print("candidato:", c.get("canal", ""), c.get("id", ""), c["estado"], "embebible" if c.get("embebible") else "", c.get("titulo", ""))
