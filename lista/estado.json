@@ -1,27 +1,12 @@
 {
- "fecha": "2026-12-12 18:51",
+ "fecha": "2026-12-12 19:15",
  "listas": {
   "chile": [
    {
     "nombre": "Canal San Carlos · Providencia",
     "fuentes": [
      {
-      "id": "oONo9xFerDo",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Ledrium - Canal San Carlos, Santiago, Chile, live cam, en vivo, en directo"
-     }
-    ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1,
-    "buscar": "Tobalaba"
-   },
-   {
-    "nombre": "Tobalaba · Providencia",
-    "fuentes": [
-     {
-      "id": "vOPozNWDuow",
+      "id": "CeFQ33_otoo",
       "estado": "desconocido",
       "embebible": true,
       "titulo": ""
@@ -29,7 +14,23 @@
     ],
     "ok": false,
     "caida": false,
-    "dias_caida": 0
+    "dias_caida": 0,
+    "buscar": "Tobalaba"
+   },
+   {
+    "nombre": "Costanera Center · Providencia",
+    "fuentes": [
+     {
+      "id": "xkaeA0S_Vn8",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0,
+    "buscar": "Tobalaba"
    },
    {
     "nombre": "Monitoreo Sísmico · Santiago",
@@ -336,7 +337,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "GUalleco · Curepto",
+    "nombre": "Gualleco · Curepto",
     "fuentes": [
      {
       "id": "PJC4ihvi6vs",
@@ -521,15 +522,15 @@
     "nombre": "Plaza Baquedano · Santiago",
     "fuentes": [
      {
-      "id": "MSlsdeg_aXU",
-      "estado": "no_en_vivo",
+      "id": "j-Cl8ny7kSA",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Transmisión en vivo de Vicuña con Alameda"
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Playa · Mejillones",
@@ -770,10 +771,22 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Muelle UCN · Coquimbo",
+    "nombre": "Muelle 1 · Coquimbo",
     "fuentes": [
      {
       "hls": "https://ucncamcq.ucn.cl:8181/memfs/62e76aea-0f11-4c9f-ac40-3bb6da9ff5dd.m3u8",
+      "estado": "desconocido"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Muelle 2 · Coquimbo",
+    "fuentes": [
+     {
+      "hls": "https://ucncamcq.ucn.cl:8181/memfs/39eb3ca2-3e0c-49e8-a8b0-6b5e607be974.m3u8",
       "estado": "desconocido"
      }
     ],
@@ -925,5 +938,69 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "xI327v6R5w8",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "JxJ76MjyqSM",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Tobalaba, Apoquindo, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "WypSxs59_bk",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "2arQYhWGF4c",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "En1RoDVhTbc",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Farellones, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "8xjhs8ZBIZo",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "E9FK3QGdpqE",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "rBHhsZHAoCQ",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "canal": "@SCLSkylineLive",
+   "estado": "no_en_vivo"
+  },
+  {
+   "canal": "@ConceCam",
+   "estado": "no_en_vivo"
+  },
+  {
+   "canal": "@LaSerenaDrone",
+   "estado": "no_en_vivo"
+  },
+  {
+   "canal": "@Ledrium",
+   "estado": "no_en_vivo"
+  }
+ ]
 }
