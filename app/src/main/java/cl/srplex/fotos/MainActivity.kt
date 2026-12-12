@@ -721,10 +721,10 @@ class MainActivity : Activity() {
             grilla.fotoFoco = i
             val f = fotos[i]
             val a = api ?: return
-            Glide.with(this@MainActivity).load(conClave(a.grande(f.id))).fitCenter().into(imagen)
+            pedirGrande(a.grande(f.id)).into(imagen)
             // deja listas la anterior y la siguiente
             for (d in listOf(1, -1)) fotos.getOrNull(i + d)?.let {
-                Glide.with(this@MainActivity).load(conClave(a.grande(it.id))).preload()
+                pedirGrande(a.grande(it.id)).preload(anchoPantalla, altoPantalla)
             }
             val partes = mutableListOf(fechaBonita(f.fecha))
             if (f.lugar.isNotBlank()) partes += f.lugar
@@ -867,7 +867,8 @@ class MainActivity : Activity() {
             val a = api ?: return
             val f = fotos.getOrNull(i) ?: return
             fondo.mostrar(a.grande(f.id))
-            fotos.getOrNull(i + 1)?.let { Glide.with(this@MainActivity).load(conClave(a.grande(it.id))).preload() }
+            // deja listas (ya decodificadas, al tamaño de la pantalla) las dos que vienen
+            for (d in 1..2) fotos.getOrNull(i + d)?.let { pedirGrande(a.grande(it.id)).preload(anchoPantalla, altoPantalla) }
             info.text = listOf(fechaBonita(f.fecha), f.lugar).filter { it.isNotBlank() }.joinToString("   ·   ")
             if (azar && i >= fotos.size - 10) traerAzar {}
             handler.removeCallbacks(siguiente)
@@ -900,6 +901,7 @@ class MainActivity : Activity() {
     }
 
     /** Dos imágenes superpuestas: la nueva aparece con un fundido sobre la anterior. */
+    /** La nueva aparece con un fundido suave encima de la anterior. */
     inner class Fundido {
         private val a = ImageView(this@MainActivity).apply { scaleType = ImageView.ScaleType.FIT_CENTER }
         private val b = ImageView(this@MainActivity).apply { scaleType = ImageView.ScaleType.FIT_CENTER; alpha = 0f }
@@ -912,23 +914,40 @@ class MainActivity : Activity() {
 
         fun mostrar(url: String) {
             pedida = url
-            val destino = if (visible === a) b else a
-            Glide.with(this@MainActivity).load(conClave(url)).fitCenter()
-                .into(object : CustomTarget<Drawable>() {
-                    override fun onResourceReady(recurso: Drawable, t: Transition<in Drawable>?) {
-                        if (pedida != url) return
-                        destino.setImageDrawable(recurso)
-                        destino.bringToFront()
-                        destino.alpha = 0f
-                        destino.animate().alpha(1f).setDuration(1200).start()
-                        val viejo = visible
-                        visible = destino
-                        handler.postDelayed({ if (visible !== viejo) viejo.alpha = 0f }, 1300)
-                    }
-                    override fun onLoadCleared(p: Drawable?) {}
-                })
+            pedirGrande(url).into(object : CustomTarget<Drawable>(anchoPantalla, altoPantalla) {
+                override fun onResourceReady(recurso: Drawable, t: Transition<in Drawable>?) {
+                    if (pedida != url) return
+                    val viejo = visible
+                    val nuevo = if (viejo === a) b else a
+                    viejo.animate().cancel(); nuevo.animate().cancel()
+                    nuevo.setImageDrawable(recurso)
+                    // la nueva va encima (sin reordenar vistas, que hace saltar la pantalla) y aparece sobre la
+                    // anterior, que sigue entera debajo: no se ve negro a mitad del fundido
+                    nuevo.translationZ = 1f; viejo.translationZ = 0f
+                    viejo.alpha = 1f
+                    nuevo.alpha = 0f
+                    nuevo.animate().alpha(1f).setDuration(1500)
+                        .setInterpolator(android.view.animation.AccelerateDecelerateInterpolator())
+                        .withLayer()
+                        .withEndAction { if (visible === nuevo) { viejo.alpha = 0f; viejo.setImageDrawable(null) } }
+                        .start()
+                    visible = nuevo
+                }
+                override fun onLoadCleared(p: Drawable?) {}
+            })
         }
     }
+
+    private val anchoPantalla by lazy { resources.displayMetrics.widthPixels.coerceAtMost(1920) }
+    private val altoPantalla by lazy { resources.displayMetrics.heightPixels.coerceAtMost(1080) }
+
+    /**
+     * Pide una foto grande siempre igual (mismo tamaño y ajuste), para que la que se dejó lista
+     * antes se use al tiro desde la memoria, sin volver a decodificarla en el momento del cambio.
+     */
+    private fun pedirGrande(url: String) =
+        Glide.with(this).load(conClave(url)).override(anchoPantalla, altoPantalla).fitCenter()
+            .dontAnimate()
 
     // ================================================================ música (las radios de Chile en Vivo)
 
