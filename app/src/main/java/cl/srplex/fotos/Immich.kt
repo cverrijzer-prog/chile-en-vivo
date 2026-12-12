@@ -180,7 +180,18 @@ class Immich(val base: String, private val clave: String, private val token: Str
             }
             tipo?.let { filtro.put("type", it) }
             Triple(if (clave.startsWith("R|")) 0 else 1, g.titulo.lowercase(), g)
-        }.sortedWith(compareBy({ it.first }, { it.second })).map { it.third }
+        }.sortedWith(compareBy({ it.first }, { it.second })).map { it.third } + listOfNotNull(sinLugar(tipo))
+    }
+
+    /** Las fotos que Immich no pudo ubicar (sin GPS): van al final de Lugares. */
+    private fun sinLugar(tipo: String?): Grupo? {
+        val filtro = JSONObject().put("city", JSONObject.NULL)
+        tipo?.let { filtro.put("type", it) }
+        val sin = contar(filtro) ?: return null
+        // si esta versión de Immich no entiende "sin ciudad", contaría todo: en ese caso no se muestra
+        val todo = contar(JSONObject().apply { tipo?.let { put("type", it) } })
+        if (sin == 0 || (todo != null && sin >= todo)) return null
+        return Grupo("Sin lugar", "no se sabe dónde", null, filtro, cantidad = sin)
     }
 
     /** "Un día como hoy": fotos de esta misma fecha en años anteriores, del más reciente al más antiguo. */
