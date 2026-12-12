@@ -826,10 +826,8 @@ class Fundido {
       destino.style.zIndex = 2;
       viejo.style.zIndex = 1;
       destino.classList.add("ver");
+      viejo.classList.remove("ver");
       this.visible = destino;
-      setTimeout(() => {
-        if (this.visible !== viejo) viejo.classList.remove("ver");
-      }, 1600);
     };
     img.src = url;
     if (img.decode) img.decode().then(cambiar, cambiar);

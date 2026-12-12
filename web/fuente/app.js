@@ -530,11 +530,11 @@ class Fundido {
       if (this.pedida !== url) return;
       const viejo = this.visible;
       destino.src = url;
-      // la nueva aparece encima; la anterior sigue entera debajo (sin oscurecerse a mitad del cambio)
+      // cruce: la nueva aparece mientras la anterior se desvanece (una foto chica no deja la grande detrás)
       destino.style.zIndex = 2; viejo.style.zIndex = 1;
       destino.classList.add('ver');
+      viejo.classList.remove('ver');
       this.visible = destino;
-      setTimeout(() => { if (this.visible !== viejo) viejo.classList.remove('ver'); }, 1600);
     };
     img.src = url;
     if (img.decode) img.decode().then(cambiar, cambiar); else img.onload = cambiar;
