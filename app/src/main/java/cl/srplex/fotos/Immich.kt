@@ -13,7 +13,10 @@ data class Foto(
     /** Fecha de captura "aaaa-mm-ddThh:mm…" (hora local de la foto). */
     val fecha: String,
     /** "Ciudad, País" si tiene GPS. */
-    val lugar: String
+    val lugar: String,
+    /** Tamaño del archivo original en píxeles (0 si no se sabe). */
+    val ancho: Int = 0,
+    val alto: Int = 0
 ) {
     companion object {
         fun de(o: JSONObject): Foto {
@@ -21,7 +24,8 @@ data class Foto(
             val lugar = listOf(exif?.optString("city").orEmpty(), exif?.optString("country").orEmpty())
                 .filter { it.isNotBlank() && it != "null" }.joinToString(", ")
             val fecha = o.optString("localDateTime").ifBlank { o.optString("fileCreatedAt") }
-            return Foto(o.getString("id"), o.optString("type") == "VIDEO", fecha, lugar)
+            return Foto(o.getString("id"), o.optString("type") == "VIDEO", fecha, lugar,
+                exif?.optInt("exifImageWidth") ?: 0, exif?.optInt("exifImageHeight") ?: 0)
         }
     }
 }

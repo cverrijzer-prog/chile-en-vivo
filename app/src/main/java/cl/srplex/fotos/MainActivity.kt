@@ -790,6 +790,11 @@ class MainActivity : Activity() {
             val partes = mutableListOf(fechaBonita(f.fecha))
             if (f.lugar.isNotBlank()) partes += f.lugar
             partes += "${i + 1} de ${fotos.size}"
+            // igual que en los videos: la resolución del original, arriba a la derecha
+            if (!f.video && f.ancho > 0 && f.alto > 0) {
+                val mp = f.ancho.toLong() * f.alto / 1_000_000.0
+                mostrarAviso("📷 ${f.ancho}×${f.alto} · ${"%.0f".format(mp.coerceAtLeast(1.0))} MP · original", 3000)
+            }
             info.text = partes.joinToString("   ·   ") + if (f.video) "\n🎬 ◀ ▶ retroceder o adelantar · OK pausa · Atrás volver" else "\nOK: presentación desde aquí"
             info.alpha = 1f
             handler.removeCallbacks(ocultarInfo)
