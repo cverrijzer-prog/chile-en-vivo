@@ -506,6 +506,11 @@ class MainActivity : Activity() {
         private var cargando = false
         /** Foto (índice en [fotos]) donde quedó el control. */
         var fotoFoco = 0
+        /**
+         * La foto a la que hay que volver, guardada por el visor. Al reaparecer la grilla, Android pone el foco
+         * solo en la primera ficha que ve (y eso cambiaba fotoFoco a una anterior); esta no la toca nadie más.
+         */
+        var volverA: Int? = null
         override val vista: View = raiz
         private val columnas = 7
         private val alto = (resources.displayMetrics.widthPixels - dp(64)) / columnas * 3 / 4
@@ -688,6 +693,8 @@ class MainActivity : Activity() {
         }
 
         override fun alEntrar() {
+            volverA?.let { fotoFoco = it }
+            volverA = null
             ultimaVista?.let { id -> fotos.indexOfFirst { it.id == id }.takeIf { it >= 0 }?.let { fotoFoco = it } }
             ultimaVista = null
             enfocarPosicion(lista, filaDeFoto.getOrNull(fotoFoco) ?: 0)
@@ -772,6 +779,7 @@ class MainActivity : Activity() {
             if (fotos.isEmpty()) return
             i = i.coerceIn(0, fotos.size - 1)
             grilla.fotoFoco = i
+            grilla.volverA = i
             val f = fotos[i]
             val a = api ?: return
             pedirGrande(a.grande(f.id)).into(imagen)
