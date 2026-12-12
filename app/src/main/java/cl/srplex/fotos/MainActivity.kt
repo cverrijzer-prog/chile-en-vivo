@@ -840,6 +840,14 @@ class MainActivity : Activity() {
             handler.postDelayed(ocultarInfo, 3500)
             sonando = true
             verTiempo(5000)
+            // a los pocos segundos muestra la resolución real del video (para saber si el original es de buena calidad)
+            fun calidad(intento: Int) {
+                val v = video ?: return
+                val d = v.descripcion()
+                if (d != null) mostrarAviso("🎬 $d", 5000)
+                else if (intento < 8) handler.postDelayed({ if (video === v) calidad(intento + 1) }, 700)
+            }
+            handler.postDelayed({ calidad(0) }, 1500)
         }
 
         private fun detenerVideo() {
@@ -1185,7 +1193,8 @@ class MainActivity : Activity() {
     }
 
     private val libVlc by lazy {
-        LibVLC(this, arrayListOf("--no-stats", "--no-sub-autodetect-file", "--network-caching=1500", "--audio-time-stretch"))
+        LibVLC(this, arrayListOf("--no-stats", "--no-sub-autodetect-file", "--network-caching=1500", "--audio-time-stretch",
+            "--avcodec-skiploopfilter=0"))
     }
 
     /** Lo común entre los reproductores integrados. */
@@ -1197,6 +1206,8 @@ class MainActivity : Activity() {
         /** Dónde va y cuánto dura, en milisegundos (0 si todavía no se sabe). */
         fun posicion(): Long
         fun duracion(): Long
+        /** "3840×2160 · H.265" (null si todavía no se sabe). */
+        fun descripcion(): String?
     }
 
     inner class ReproduccionExo(private val p: ExoPlayer) : Reproduccion {
@@ -1205,6 +1216,7 @@ class MainActivity : Activity() {
         override fun liberar() { p.release() }
         override fun posicion() = maxOf(0L, p.currentPosition)
         override fun duracion() = p.duration.takeIf { it > 0 } ?: 0L
+        override fun descripcion() = p.videoFormat?.takeIf { it.width > 0 }?.let { "${it.width}×${it.height} · copia de Immich" }
     }
 
     inner class ReproduccionVlc(private val capa: VLCVideoLayout, url: String, alTerminar: () -> Unit) : Reproduccion {
@@ -1213,6 +1225,8 @@ class MainActivity : Activity() {
             p.attachViews(capa, null, false, false)
             val m = Media(libVlc, Uri.parse(url))
             m.setHWDecoderEnabled(true, false)
+            // sin esto, cuando VLC decodifica por software se salta el filtro que suaviza los bloques (se ve pixelado)
+            m.addOption(":avcodec-skiploopfilter=0")
             p.media = m
             m.release()
             p.volume = 100
@@ -1224,6 +1238,13 @@ class MainActivity : Activity() {
         override fun saltar(ms: Long) { p.time = maxOf(0, p.time + ms) }
         override fun posicion() = maxOf(0L, p.time)
         override fun duracion() = maxOf(0L, p.length)
+        override fun descripcion(): String? {
+            val t = runCatching { p.currentVideoTrack }.getOrNull() ?: return null
+            if (t.width <= 0) return null
+            val c = t.codec ?: ""
+            val codec = when { c.contains("265") || c.contains("hevc", true) -> "H.265"; c.contains("264") -> "H.264"; else -> c }
+            return "${t.width}×${t.height}" + (if (codec.isNotBlank()) " · $codec" else "") + " · original"
+        }
         override fun liberar() {
             p.setEventListener(null)
             runCatching { p.stop() }
