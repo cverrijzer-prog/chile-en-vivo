@@ -111,9 +111,9 @@
       "youtube": ["aayN5gdk1O0"] },
     { "nombre": "Avenida Chile · Llolleo", "region": "Región de Valparaiso",
       "youtube": ["U9YCYQe-VvE"] },
-    { "nombre": "Muelle UCN 1 · Coquimbo", "region": "Región de Coquimbo",
+    { "nombre": "Muelle 1 · Coquimbo", "region": "Región de Coquimbo",
       "hls": "https://ucncamcq.ucn.cl:8181/memfs/62e76aea-0f11-4c9f-ac40-3bb6da9ff5dd.m3u8" },
-    { "nombre": "Muelle UCN 2 · Coquimbo", "region": "Región de Coquimbo",
+    { "nombre": "Muelle 2 · Coquimbo", "region": "Región de Coquimbo",
       "hls": "https://ucncamcq.ucn.cl:8181/memfs/39eb3ca2-3e0c-49e8-a8b0-6b5e607be974.m3u8" }
   ],
   "radios": [
