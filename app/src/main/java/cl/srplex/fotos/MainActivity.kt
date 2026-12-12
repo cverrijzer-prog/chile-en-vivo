@@ -821,7 +821,8 @@ class MainActivity : Activity() {
                     val p = ExoPlayer.Builder(this@MainActivity)
                         .setMediaSourceFactory(DefaultMediaSourceFactory(this@MainActivity).setDataSourceFactory(fuente))
                         .build()
-                    p.setMediaItem(MediaItem.fromUri(Uri.parse(a.video(f.id))))
+                    // el archivo ORIGINAL (calidad completa), a través del servidorcito de la app
+                    p.setMediaItem(MediaItem.fromUri(Uri.parse(ProxyVideo.url(f.id))))
                     p.volume = 1f
                     p.prepare()
                     p.playWhenReady = true
@@ -1177,18 +1178,18 @@ class MainActivity : Activity() {
     // ---------------------------------------------------------------- reproductor de videos
 
     private val reproductores = listOf(
-        "vlc" to "VLC integrado (recomendado)",
-        "exo" to "Reproductor básico de Android",
+        "exo" to "Android (recomendado)",
+        "vlc" to "VLC integrado (para formatos raros)",
         "externo" to "Otra app (VLC, Kodi, MX Player…)"
     )
-    private fun reproductorElegido() = prefs.getString("reproductor", "vlc") ?: "vlc"
-    private fun nombreReproductor() = reproductores.firstOrNull { it.first == reproductorElegido() }?.second ?: "VLC integrado"
+    private fun reproductorElegido() = prefs.getString("reproductor2", "exo") ?: "exo"
+    private fun nombreReproductor() = reproductores.firstOrNull { it.first == reproductorElegido() }?.second ?: "Android"
 
     private fun elegirReproductor(listo: () -> Unit) {
         val actual = reproductores.indexOfFirst { it.first == reproductorElegido() }.coerceAtLeast(0)
         dialogo().setTitle("Reproductor de videos")
             .setSingleChoiceItems(reproductores.map { it.second }.toTypedArray(), actual) { d, i ->
-                prefs.edit().putString("reproductor", reproductores[i].first).apply(); d.dismiss(); listo()
+                prefs.edit().putString("reproductor2", reproductores[i].first).apply(); d.dismiss(); listo()
             }.setNegativeButton("Cancelar", null).show()
     }
 
@@ -1216,7 +1217,7 @@ class MainActivity : Activity() {
         override fun liberar() { p.release() }
         override fun posicion() = maxOf(0L, p.currentPosition)
         override fun duracion() = p.duration.takeIf { it > 0 } ?: 0L
-        override fun descripcion() = p.videoFormat?.takeIf { it.width > 0 }?.let { "${it.width}×${it.height} · copia de Immich" }
+        override fun descripcion() = p.videoFormat?.takeIf { it.width > 0 }?.let { "${it.width}×${it.height} · original" }
     }
 
     inner class ReproduccionVlc(private val capa: VLCVideoLayout, url: String, alTerminar: () -> Unit) : Reproduccion {
