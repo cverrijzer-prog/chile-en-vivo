@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-12 19:15",
+ "fecha": "2026-12-12 19:19",
  "listas": {
   "chile": [
    {
@@ -940,39 +940,39 @@
  },
  "candidatos": [
   {
-   "id": "xI327v6R5w8",
+   "id": "TObzj--t6L4",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "El Quisco  Playa En Vivo"
+  },
+  {
+   "id": "S-yZwnKlMsY",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "RhdmP5017VM",
    "estado": "desconocido",
-   "embebible": false,
+   "embebible": true,
    "titulo": ""
   },
   {
-   "id": "JxJ76MjyqSM",
-   "estado": "no_en_vivo",
+   "id": "pobB4JkToSo",
+   "estado": "desconocido",
    "embebible": true,
-   "titulo": "Ledrium - Tobalaba, Apoquindo, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+   "titulo": ""
   },
   {
-   "id": "WypSxs59_bk",
-   "estado": "no_en_vivo",
+   "id": "uyt8JsITTac",
+   "estado": "desconocido",
    "embebible": true,
-   "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+   "titulo": ""
   },
   {
    "id": "2arQYhWGF4c",
    "estado": "desconocido",
    "embebible": true,
    "titulo": ""
-  },
-  {
-   "id": "En1RoDVhTbc",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Farellones, Santiago, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "8xjhs8ZBIZo",
-   "estado": "no_existe",
-   "embebible": null
   },
   {
    "id": "E9FK3QGdpqE",
@@ -987,6 +987,12 @@
    "titulo": ""
   },
   {
+   "id": "xI327v6R5w8",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
    "canal": "@SCLSkylineLive",
    "estado": "no_en_vivo"
   },
@@ -996,10 +1002,6 @@
   },
   {
    "canal": "@LaSerenaDrone",
-   "estado": "no_en_vivo"
-  },
-  {
-   "canal": "@Ledrium",
    "estado": "no_en_vivo"
   }
  ]
