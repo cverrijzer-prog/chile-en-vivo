@@ -455,13 +455,19 @@ window.__cvMute = $silencio;
     private fun elegirCamara() {
         if (camaras.isEmpty()) { mostrarAviso("No hay cámaras en la lista"); return }
         val rojo = Color.rgb(255, 95, 95)
-        val nombres: Array<CharSequence> = camaras.map { c ->
+        val nombres: Array<CharSequence> = camaras.mapIndexed { i, c ->
+            val num = "${i + 1}"
             val texto = (if (c.region.isBlank()) c.nombre else c.nombre + "  ·  " + c.region)
-            if (estaSinSenal(c)) {
-                SpannableString("🔴 $texto  ·  sin señal").apply {
-                    setSpan(ForegroundColorSpan(rojo), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            val sin = estaSinSenal(c)
+            SpannableString("$num   $texto" + if (sin) "  ·  sin señal" else "").apply {
+                setSpan(android.text.style.StyleSpan(Typeface.BOLD), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(android.text.style.RelativeSizeSpan(1.25f), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                // el número (y el aviso) en rojo si no tuvo señal en esta pasada
+                if (sin) {
+                    setSpan(ForegroundColorSpan(rojo), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    setSpan(ForegroundColorSpan(rojo), length - "  ·  sin señal".length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
-            } else texto
+            }
         }.toTypedArray()
         val caidas = camaras.count { estaSinSenal(it) }
         dialogo()
@@ -706,6 +712,7 @@ window.__cvMute = $silencio;
         prefs.edit().putInt(claveUltima, activo.cam).apply()
         txtNombre.text = cam.nombre
         txtNumero.text = (activo.cam + 1).toString()
+        txtNumero.setTextColor(if (estaSinSenal(cam)) Color.rgb(255, 95, 95) else Color.WHITE)
         txtNumero.visibility = View.VISIBLE
         val fija = if (rotacionActiva) "" else "⏸ fija"
         txtRegion.text = listOf(cam.region, fija).filter { it.isNotBlank() }.joinToString("  ·  ")
@@ -845,6 +852,7 @@ window.__cvMute = $silencio;
         fallosSeguidos = 0
         camaras.getOrNull(slot.cam)?.let { sinSenal.remove(it.nombre) }
         if (slot === activo) {
+            if (::txtNumero.isInitialized) txtNumero.setTextColor(Color.WHITE)
             ocultarFondo()
             animarRotulo()
             if (System.currentTimeMillis() > avisoHasta) mostrarEstado(null)
@@ -862,7 +870,7 @@ window.__cvMute = $silencio;
     private fun camaraFallida(slot: Slot, motivo: String) {
         val cam = camaras.getOrNull(slot.cam) ?: return
         sinSenal[cam.nombre] = System.currentTimeMillis()
-        mostrarAviso("Se saltó «${cam.nombre}»: $motivo")
+        mostrarAviso("Se saltó la ${slot.cam + 1} · «${cam.nombre}»: $motivo")
         if (slot === reserva) {
             // Falló la que se estaba precargando: probamos con la que sigue, sin tocar la pantalla.
             precargar(slot.cam)
@@ -1217,10 +1225,9 @@ else nativo();
                 }
                 nombres
             }.getOrDefault(emptyList())
-            handler.post {
-                val ahora = System.currentTimeMillis()
-                caidas.forEach { if (it.isNotBlank() && !sinSenal.containsKey(it)) sinSenal[it] = ahora }
-            }
+            // Ya no se marcan en rojo al partir: el informe de GitHub a veces se equivoca (YouTube no le deja
+            // revisar). Cada cámara se prueba de verdad en la primera pasada y solo ahí queda en rojo si falla.
+            if (caidas.isNotEmpty()) android.util.Log.i("ChileEnVivo", "Informe diario: ${caidas.size} caídas (solo informativo)")
         }
     }
 
