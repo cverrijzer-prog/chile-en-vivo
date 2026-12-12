@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-12 19:19",
+ "fecha": "2026-12-12 19:24",
  "listas": {
   "chile": [
    {
@@ -793,6 +793,104 @@
     "ok": false,
     "caida": false,
     "dias_caida": 0
+   },
+   {
+    "nombre": "Skyline Oriente · Santiago",
+    "fuentes": [
+     {
+      "canal": "@SCLSkylineLive",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Centro · Concepción",
+    "fuentes": [
+     {
+      "canal": "@ConceCam",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Sector Oriente · Peñalolén",
+    "fuentes": [
+     {
+      "id": "2arQYhWGF4c",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Estadio Nacional · Ñuñoa",
+    "fuentes": [
+     {
+      "id": "rBHhsZHAoCQ",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     },
+     {
+      "id": "E9FK3QGdpqE",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Tobalaba y MUT · Providencia",
+    "fuentes": [
+     {
+      "id": "WypSxs59_bk",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+     },
+     {
+      "id": "JxJ76MjyqSM",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Ledrium - Tobalaba, Apoquindo, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Centro de Ski · Farellones",
+    "fuentes": [
+     {
+      "id": "En1RoDVhTbc",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Ledrium - Farellones, Santiago, Chile, Live cam, en vivo, en directo"
+     },
+     {
+      "id": "xI327v6R5w8",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
    }
   ],
   "mundo": [
@@ -940,68 +1038,11 @@
  },
  "candidatos": [
   {
-   "id": "TObzj--t6L4",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "El Quisco  Playa En Vivo"
-  },
-  {
-   "id": "S-yZwnKlMsY",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "RhdmP5017VM",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "pobB4JkToSo",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "uyt8JsITTac",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "2arQYhWGF4c",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "E9FK3QGdpqE",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "rBHhsZHAoCQ",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "xI327v6R5w8",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "canal": "@SCLSkylineLive",
+   "canal": "@verticePatagoniaTDP",
    "estado": "no_en_vivo"
   },
   {
-   "canal": "@ConceCam",
-   "estado": "no_en_vivo"
-  },
-  {
-   "canal": "@LaSerenaDrone",
+   "canal": "@patagoniawebcam",
    "estado": "no_en_vivo"
   }
  ]
