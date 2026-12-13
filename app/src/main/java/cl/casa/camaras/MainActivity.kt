@@ -705,6 +705,7 @@ class MainActivity : Activity() {
                     .setTitle("¿Salir de Sr. Plex Cámaras Casa?")
                     .setPositiveButton("Salir") { _, _ -> finish() }
                     .setNegativeButton("Seguir viendo", null)
+                    .setNeutralButton("☰ Menú") { _, _ -> abrirAjustes() }
                     .show()
                 return true
             }
