@@ -60,7 +60,7 @@
     { "nombre": "Parador · El Colorado", "region": "Región Metropolitana",
       "youtube": ["FWidaf7LWPY"], "calidad": "1080" },
     { "nombre": "Torre de Bomberos · San Fernando", "region": "Región de O'Higgins",
-      "youtube": ["F8NyLvCnlRs"], "calidad": "1080" },
+      "youtube": ["I0xMmp1pRrc"], "calidad": "1080" },
     { "nombre": "Huaquen · Curepto", "region": "Región del Maule",
       "youtube": ["nxE8W0zGaWE"], "calidad": "1080" },
     { "nombre": "San Pedro de la Paz · Concepción", "region": "Región del Bio-Bio",
@@ -123,8 +123,6 @@
       "hls": "https://ucncamcq.ucn.cl:8181/memfs/39eb3ca2-3e0c-49e8-a8b0-6b5e607be974.m3u8" },
     { "nombre": "Av. Providencia · Luis Thayer Ojeda", "region": "Región Metropolitana",
       "youtube": ["FLMdfMT6Z1M"], "calidad": "1080" },
-    { "nombre": "Islote Pájaros Niños · Algarrobo", "region": "Región de Valparaíso",
-      "web": "https://www.skylinewebcams.com/webcam/chile/valparaiso/algarrobo/islote-pajaros-ninos.html?w=5346" },
     { "nombre": "La Puntilla · Pichilemu", "region": "Región de O'Higgins",
       "hls": "https://cams.misolas.com/hls/107691/main_stream.m3u8" }
   ],
