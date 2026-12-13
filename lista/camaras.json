@@ -124,7 +124,9 @@
     { "nombre": "Av. Providencia · Luis Thayer Ojeda", "region": "Región Metropolitana",
       "youtube": ["FLMdfMT6Z1M"] },
     { "nombre": "Islote Pájaros Niños · Algarrobo", "region": "Región de Valparaíso",
-      "web": "https://www.skylinewebcams.com/webcam/chile/valparaiso/algarrobo/islote-pajaros-ninos.html?w=5346" }
+      "web": "https://www.skylinewebcams.com/webcam/chile/valparaiso/algarrobo/islote-pajaros-ninos.html?w=5346" },
+    { "nombre": "La Puntilla · Pichilemu", "region": "Región de O'Higgins",
+      "hls": "https://cams.misolas.com/hls/107691/main_stream.m3u8" }
   ],
   "radios": [
     {"nombre": "🎸 Radio Paradise · Mezcla (sin comerciales)", "url": "https://stream.radioparadise.com/aac-320"},
