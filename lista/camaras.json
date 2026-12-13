@@ -120,7 +120,9 @@
     { "nombre": "Muelle 2 · Coquimbo", "region": "Región de Coquimbo",
       "hls": "https://ucncamcq.ucn.cl:8181/memfs/39eb3ca2-3e0c-49e8-a8b0-6b5e607be974.m3u8" },
     { "nombre": "Av. Providencia · Los Leones", "region": "Región Metropolitana",
-      "youtube": ["FLMdfMT6Z1M"] }
+      "youtube": ["FLMdfMT6Z1M"] },
+    { "nombre": "Islote Pájaros Niños · Algarrobo", "region": "Región de Valparaíso",
+      "web": "https://www.skylinewebcams.com/webcam/chile/valparaiso/algarrobo/islote-pajaros-ninos.html?w=5346" }
   ],
   "radios": [
     {"nombre": "🎸 Radio Paradise · Mezcla (sin comerciales)", "url": "https://stream.radioparadise.com/aac-320"},
