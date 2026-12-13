@@ -40,8 +40,9 @@
   function dimensionar() {
     var caja = document.getElementById('caja');
     var W = window.innerWidth, H = window.innerHeight;
-    var h = { '1080': 1080, '720': 720, '480': 480 }[cfg().calidad];
-    if (!h) { caja.style.width = W + 'px'; caja.style.height = H + 'px'; caja.style.transform = 'none'; return; }
+    // Automática = la original de la cámara: el reproductor se dibuja como si fuera una pantalla 4K
+    // (y se achica a la pantalla), así YouTube ofrece hasta 2160p si la transmisión lo tiene.
+    var h = { '1080': 1080, '720': 720, '480': 480 }[cfg().calidad] || 2160;
     var dpr = window.devicePixelRatio || 1;
     var ch = h / dpr, cw = ch * W / H;
     caja.style.width = cw + 'px';
@@ -51,7 +52,7 @@
   window.addEventListener('resize', dimensionar);
 
   function calidadYT() {
-    return { '1080': 'hd1080', '720': 'hd720', '480': 'large' }[cfg().calidad] || 'default';
+    return { '1080': 'hd1080', '720': 'hd720', '480': 'large' }[cfg().calidad] || 'highres';
   }
 
   function build(opts) {
@@ -63,7 +64,7 @@
       autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3,
       modestbranding: 1, rel: 0, playsinline: 1, origin: location.origin
     };
-    if (cfg().calidad !== 'auto') { vars.vq = calidadYT(); }
+    vars.vq = calidadYT();
     if (cfg().mute) { vars.mute = 1; }
     var videoId = opts.video;
     if (opts.channel) { videoId = 'live_stream'; vars.channel = opts.channel; }
@@ -72,7 +73,7 @@
       events: {
         onReady: function (e) {
           if (cfg().mute) { e.target.mute(); } else { e.target.unMute(); e.target.setVolume(80); }
-          if (cfg().calidad !== 'auto') { try { e.target.setPlaybackQuality(calidadYT()); } catch (x) {} }
+          try { e.target.setPlaybackQuality(calidadYT()); } catch (x) {}
           // Solo si no partió sola (autoplay): una orden repetida hace que YouTube muestre su ícono de play/pausa.
           setTimeout(function () {
             try { var st = e.target.getPlayerState(); if (st !== 1 && st !== 3) e.target.playVideo(); } catch (x) {}

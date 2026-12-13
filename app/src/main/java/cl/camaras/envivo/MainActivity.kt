@@ -56,7 +56,7 @@ class MainActivity : Activity() {
         private val OPCIONES_SEGUNDOS = intArrayOf(5, 10, 15, 20, 30, 60)
         private val OPCIONES_CALIDAD = arrayOf("auto", "1080", "720", "480")
         private val NOMBRES_CALIDAD = arrayOf(
-            "Automática (la mejor posible)", "Alta · 1080p", "Media · 720p", "Baja · 480p (ahorra internet)"
+            "Máxima · la original de cada cámara (hasta 4K)", "Alta · 1080p", "Media · 720p", "Baja · 480p (ahorra internet)"
         )
 
         /** Radios por defecto, si la lista no trae ninguna. */
@@ -237,6 +237,9 @@ window.__cvMute = $silencio;
 
         // al abrir la app siempre se parte por la cámara 1 (al volver de "Mi casa" sí sigue donde iba)
         prefs.edit().putInt("ultima", 0).putInt("ultima_mundo", 0).apply()
+        // v1.85: todas las cámaras pasan a la calidad original (máxima). Una sola vez.
+        if (!prefs.getBoolean("calidad_maxima_v185", false))
+            prefs.edit().putString("calidad", "auto").putBoolean("calidad_maxima_v185", true).apply()
         aplicarLista(cargarListaLocal())
         aplicarMundo(cargarMundoLocal())
         if (camaras.isEmpty()) {
