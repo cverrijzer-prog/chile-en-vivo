@@ -125,7 +125,7 @@
       "youtube": ["FLMdfMT6Z1M"], "calidad": "1080" },
     { "nombre": "La Puntilla · Pichilemu", "region": "Región de O'Higgins",
       "hls": "https://cams.misolas.com/hls/107691/main_stream.m3u8" },
-    { "nombre": "Lago Villarrica", "region": "Región de La Araucanía",
+    { "nombre": "Lago Villarrica · Villarrica", "region": "Región de La Araucanía",
       "youtube": ["iwbRrjxWL1Y"], "calidad": "1080" },
     { "nombre": "Volcán Villarrica · Pucón", "region": "Región de La Araucanía",
       "youtube": ["1deoeLNJcac"], "calidad": "1080" }
