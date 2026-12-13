@@ -228,6 +228,8 @@ window.__cvMute = $silencio;
         construirInterfaz()
         pantallaCompleta()
 
+        // al abrir la app siempre se parte por la cámara 1 (al volver de "Mi casa" sí sigue donde iba)
+        prefs.edit().putInt("ultima", 0).putInt("ultima_mundo", 0).apply()
         aplicarLista(cargarListaLocal())
         aplicarMundo(cargarMundoLocal())
         if (camaras.isEmpty()) {
@@ -441,12 +443,17 @@ window.__cvMute = $silencio;
         )
         dialogo()
             .setTitle("Chile en Vivo")
-            // letra un poco más chica: cada opción ocupa menos y se ve todo el menú de una vez
-            .setItems(opciones.map { o ->
-                SpannableString(o.first).apply {
-                    setSpan(android.text.style.RelativeSizeSpan(0.8f), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                } as CharSequence
-            }.toTypedArray()) { _, cual -> opciones[cual].second() }
+            // filas más juntas (menos espacio entre opciones) para que el menú quepa en una sola pantalla
+            .setAdapter(object : android.widget.ArrayAdapter<String>(this, android.R.layout.select_dialog_item, opciones.map { it.first }) {
+                override fun getView(pos: Int, convertView: View?, parent: android.view.ViewGroup): View {
+                    val v = super.getView(pos, convertView, parent) as TextView
+                    v.minHeight = 0
+                    v.minimumHeight = 0
+                    v.setPadding(v.paddingLeft, dp(7f).toInt(), v.paddingRight, dp(7f).toInt())
+                    v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+                    return v
+                }
+            }) { _, cual -> opciones[cual].second() }
             .setNegativeButton("Cerrar", null)
             .setOnDismissListener { pantallaCompleta() }
             .show()
