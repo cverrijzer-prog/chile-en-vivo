@@ -124,7 +124,11 @@
     { "nombre": "Av. Providencia · Luis Thayer Ojeda", "region": "Región Metropolitana",
       "youtube": ["FLMdfMT6Z1M"], "calidad": "1080" },
     { "nombre": "La Puntilla · Pichilemu", "region": "Región de O'Higgins",
-      "hls": "https://cams.misolas.com/hls/107691/main_stream.m3u8" }
+      "hls": "https://cams.misolas.com/hls/107691/main_stream.m3u8" },
+    { "nombre": "Mirador Pillán · Lago", "region": "Región de La Araucanía",
+      "youtube": ["iwbRrjxWL1Y"], "calidad": "1080" },
+    { "nombre": "Mirador Pillán · Volcán Villarrica", "region": "Región de La Araucanía",
+      "youtube": ["1deoeLNJcac"], "calidad": "1080" }
   ],
   "radios": [
     {"nombre": "🎸 Radio Paradise · Mezcla (sin comerciales)", "url": "https://stream.radioparadise.com/aac-320"},
