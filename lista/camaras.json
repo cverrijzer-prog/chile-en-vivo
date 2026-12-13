@@ -122,7 +122,9 @@
     { "nombre": "Av. Providencia · Los Leones", "region": "Región Metropolitana",
       "youtube": ["FLMdfMT6Z1M"] },
     { "nombre": "Islote Pájaros Niños · Algarrobo", "region": "Región de Valparaíso",
-      "web": "https://www.skylinewebcams.com/es/webcam/chile/valparaiso/algarrobo/islote-pajaros-ninos.html" }
+      "web": "https://www.skylinewebcams.com/es/webcam/chile/valparaiso/algarrobo/islote-pajaros-ninos.html" },
+    { "nombre": "Costa · Algarrobo", "region": "Región de Valparaíso",
+      "web": "https://www.skylinewebcams.com/es/webcam/chile/valparaiso/algarrobo/algarrobo.html" }
   ],
   "radios": [
     {"nombre": "🎸 Radio Paradise · Mezcla (sin comerciales)", "url": "https://stream.radioparadise.com/aac-320"},
