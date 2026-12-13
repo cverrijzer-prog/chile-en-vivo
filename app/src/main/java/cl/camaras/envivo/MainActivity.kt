@@ -734,11 +734,12 @@ window.__cvMute = $silencio;
         actualizarRotulo()
     }
 
-    /** Traduce lo que informa el reproductor ("hd1080", "large", "h720"…) a "1080p", "480p", "4K". */
+    /** El tamaño real del video que se está viendo ("R1440x1080") → "1440×1080". */
     private fun ponerResolucion(slot: Slot, q: String) {
-        val alto = q.removePrefix("h").toIntOrNull()?.takeIf { q.startsWith("h") && it > 0 } ?: return
-        val r = when { alto >= 2000 -> "4K"; alto >= 1400 -> "1440p"; alto >= 1000 -> "1080p"; alto >= 700 -> "720p"
-            alto >= 470 -> "480p"; alto >= 350 -> "360p"; else -> "${alto}p" }
+        val m = Regex("^R(\\d+)x(\\d+)$").find(q) ?: return
+        val (w, h) = m.destructured
+        if (h.toInt() <= 0) return
+        val r = "$w×$h"
         if (slot.resolucion == r) return
         slot.resolucion = r
         if (slot === activo) actualizarRotulo()
@@ -1011,7 +1012,7 @@ window.__cvMute = $silencio;
                 override fun onRenderedFirstFrame() { if (g == gen) empezo() }
                 override fun onVideoSizeChanged(v: androidx.media3.common.VideoSize) {
                     encuadrar(v.width, v.height)
-                    if (v.height > 0) ponerResolucion(this@Slot, "h${v.height}")
+                    if (v.height > 0) ponerResolucion(this@Slot, "R${v.width}x${v.height}")
                 }
                 override fun onPlayerError(e: PlaybackException) {
                     if (g != gen) return
@@ -1055,9 +1056,10 @@ window.__cvMute = $silencio;
                 WebViewCompat.addDocumentStartJavaScript(web, """
                     (function(){ if (window.__cvResReal) return; window.__cvResReal = 1; var ult = 0;
                       setInterval(function(){ try {
-                        var vs = document.getElementsByTagName('video'), h = 0;
-                        for (var i = 0; i < vs.length; i++) if (!vs[i].paused && vs[i].videoHeight > h) h = vs[i].videoHeight;
-                        if (h > 0 && h !== ult && window.Android && Android.onCalidad) { ult = h; Android.onCalidad('h' + h); }
+                        var vs = document.getElementsByTagName('video'), h = 0, w = 0;
+                        for (var i = 0; i < vs.length; i++) if (!vs[i].paused && vs[i].videoHeight > h) { h = vs[i].videoHeight; w = vs[i].videoWidth; }
+                        var r = 'R' + w + 'x' + h;
+                        if (h > 0 && r !== ult && window.Android && Android.onCalidad) { ult = r; Android.onCalidad(r); }
                       } catch (e) {} }, 3000); })();
                 """.trimIndent(), setOf("*"))
             }
