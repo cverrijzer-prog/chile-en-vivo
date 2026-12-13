@@ -235,7 +235,8 @@ window.__cvMute = $silencio;
         } else {
             mostrarCamara(prefs.getInt(claveUltima, 0).coerceIn(0, camaras.size - 1))
         }
-        actualizarListaRemota()
+        // al abrir se avisa que se está revisando la lista en GitHub y cómo quedó
+        actualizarListaRemota(avisar = true)
         handler.postDelayed({ buscarActualizacion(manual = false) }, 8000)
         handler.postDelayed(guardian, 2000)
     }
@@ -1270,6 +1271,7 @@ else nativo();
 
     /** Descarga las listas publicadas en GitHub, para poder editarlas sin reinstalar la app. */
     private fun actualizarListaRemota(avisar: Boolean = false) {
+        if (avisar && BuildConfig.URL_LISTA.isNotBlank()) mostrarAviso("🔄 Actualizando lista de cámaras…")
         descargarLista(BuildConfig.URL_LISTA, "lista_remota", esMundo = false, avisar = avisar && !mundo)
         descargarLista(BuildConfig.URL_MUNDO, "lista_mundo_remota", esMundo = true, avisar = avisar && mundo)
         descargarInforme()
@@ -1320,16 +1322,21 @@ else nativo();
             val nueva = texto?.let { runCatching { ListaCamaras.parsear(it) }.getOrNull() }
             handler.post {
                 if (nueva == null || (!esMundo && nueva.camaras.isEmpty())) {
-                    if (avisar) mostrarAviso("No se pudo descargar la lista")
+                    if (avisar) mostrarAviso(
+                        if (camaras.isNotEmpty()) "⚠ No se pudo actualizar la lista. Se usa la guardada (${camaras.size} cámaras)"
+                        else "⚠ No se pudo descargar la lista de cámaras")
                     return@post
                 }
+                val cambio = prefs.getString(clave, null) != texto
                 prefs.edit().putString(clave, texto).apply()
                 val visible = esMundo == mundo
                 val estabaVacia = camaras.isEmpty()
                 val nombreActual = camaras.getOrNull(activo.cam)?.nombre
                 if (esMundo) aplicarMundo(nueva) else aplicarLista(nueva)
                 if (!visible) return@post
-                if (avisar) mostrarAviso("Lista actualizada: ${nueva.camaras.size} cámaras")
+                if (avisar) mostrarAviso(
+                    if (cambio) "✓ Lista de cámaras actualizada: ${nueva.camaras.size} cámaras"
+                    else "✓ Lista de cámaras al día: ${nueva.camaras.size} cámaras")
                 if (camaras.isEmpty()) return@post
                 val nuevoIndice = camaras.indexOfFirst { it.nombre == nombreActual }
                 if (estabaVacia || nuevoIndice < 0) {
