@@ -130,7 +130,11 @@
     { "nombre": "Volcán Villarrica · Pucón", "region": "Región de La Araucanía",
       "youtube": ["1deoeLNJcac"], "calidad": "1080" },
     { "nombre": "Corralco · Malalcahuello", "region": "Región de La Araucanía",
-      "web": "https://g3.ipcamlive.com/player/player.php?alias=hotel" }
+      "web": "https://g3.ipcamlive.com/player/player.php?alias=hotel" },
+    { "nombre": "Plaza Tata · Nevados de Chillán", "region": "Región de Ñuble",
+      "web": "https://g3.ipcamlive.com/player/player.php?alias=plazatata&autoplay=1&disabletimelapseplayer=1" },
+    { "nombre": "Acceso a Pistas · Nevados de Chillán", "region": "Región de Ñuble",
+      "web": "https://g0.ipcamlive.com/player/player.php?alias=cambikepark&autoplay=1&disabletimelapseplayer=1" }
   ],
   "radios": [
     {"nombre": "🎸 Radio Paradise · Mezcla (sin comerciales)", "url": "https://stream.radioparadise.com/aac-320"},
