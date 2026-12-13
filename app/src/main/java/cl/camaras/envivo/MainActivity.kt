@@ -1083,6 +1083,13 @@ window.__cvMute = $silencio;
             if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) runCatching {
                 WebViewCompat.addDocumentStartJavaScript(web, """
                     (function(){ if (window.__cvResReal) return; window.__cvResReal = 1; var ult = 0;
+                      // YouTube no entrega más calidad que el tamaño de la "pantalla" que ve, y la Shield
+                      // le dice 1920×1080. Se le muestra una pantalla 4K para que pueda dar 1440p o 2160p
+                      // (el tope real sigue siendo el tamaño del reproductor, que pone la app).
+                      try { var d = window.devicePixelRatio || 1, sw = 3840 / d, sh = 2160 / d;
+                        ['width','availWidth'].forEach(function(k){ Object.defineProperty(screen, k, { get: function(){ return sw; } }); });
+                        ['height','availHeight'].forEach(function(k){ Object.defineProperty(screen, k, { get: function(){ return sh; } }); });
+                      } catch (e) {}
                       setInterval(function(){ try {
                         var vs = document.getElementsByTagName('video'), h = 0, w = 0;
                         for (var i = 0; i < vs.length; i++) if (!vs[i].paused && vs[i].videoHeight > h) { h = vs[i].videoHeight; w = vs[i].videoWidth; }
