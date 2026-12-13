@@ -34,7 +34,7 @@ import kotlin.math.ceil
 import kotlin.math.sqrt
 
 /**
- * Sr. Plex Cámaras Casa: muestra las cámaras de un NVR Hikvision (RTSP) en Android TV.
+ * Sr. Plex Cámaras (casa y trabajo): muestra las cámaras de un NVR Hikvision (RTSP) en Android TV.
  * Los datos del NVR se guardan solo en esta TV.
  * - Mosaico con todas las cámaras en baja calidad (sub-stream, canal X02).
  * - OK abre una cámara a pantalla completa en alta calidad (canal X01); ◀ ▶ cambian de cámara.
@@ -146,7 +146,24 @@ class MainActivity : Activity() {
 
     // ---------------------------------------------------------------- conexión
 
-    private fun configurado() = !prefs.getString("local", "").isNullOrBlank() || !prefs.getString("remota", "").isNullOrBlank()
+    /** Sitio elegido: "casa" (claves de siempre) o "trabajo" (claves con prefijo t_). */
+    private fun sitio() = if (prefs.getString("sitio", "casa") == "trabajo") "trabajo" else "casa"
+    private fun k(clave: String) = if (sitio() == "trabajo") "t_$clave" else clave
+    private fun nombreSitio(s: String = sitio()) = if (s == "trabajo") "Cámaras trabajo" else "Cámaras casa"
+
+    private fun cambiarSitio(nuevo: String) {
+        if (nuevo == sitio()) return
+        prefs.edit().putString("sitio", nuevo).apply()
+        cerrarCompleto(reanudarMosaico = false)
+        descartarPrecargaGrande()
+        visores.forEach { it.detener() }
+        pagina = 0
+        destacada = 1
+        if (activo && configurado()) conectar()
+        else { generacion++; visores.forEach { grilla.removeView(it.marco) }; visores.clear() }
+    }
+
+    private fun configurado() = !prefs.getString(k("local"), "").isNullOrBlank() || !prefs.getString(k("remota"), "").isNullOrBlank()
 
     /** Separa "host:puerto" (el puerto es opcional). */
     private fun separar(texto: String, puertoPorDefecto: Int): Pair<String, Int>? {
@@ -170,17 +187,17 @@ class MainActivity : Activity() {
     /** Elige la dirección (casa o remota) y arma el mosaico. */
     private fun conectar() {
         val miGeneracion = ++generacion
-        val puertoBase = prefs.getInt("puerto", 554)
-        val local = separar(prefs.getString("local", "") ?: "", puertoBase)
-        val remota = separar(prefs.getString("remota", "") ?: "", puertoBase)
-        mostrarAviso("Conectando…", 0)
+        val puertoBase = prefs.getInt(k("puerto"), 554)
+        val local = separar(prefs.getString(k("local"), "") ?: "", puertoBase)
+        val remota = separar(prefs.getString(k("remota"), "") ?: "", puertoBase)
+        mostrarAviso("Conectando a ${nombreSitio().lowercase()}…", 0)
         construirMosaico()
         thread {
             val elegido: Pair<String, Int>?
             val texto: String
             when {
-                local != null && responde(local, 1500) -> { elegido = local; texto = "Conectado en casa" }
-                remota != null -> { elegido = remota; texto = "Conectado desde fuera" }
+                local != null && responde(local, 1500) -> { elegido = local; texto = "${nombreSitio()}: conectado en la red local" }
+                remota != null -> { elegido = remota; texto = "${nombreSitio()}: conectado desde fuera" }
                 else -> { elegido = local; texto = "El NVR no responde. Reintentando…" }
             }
             runOnUiThread {
@@ -194,18 +211,18 @@ class MainActivity : Activity() {
     }
 
     private fun urlCanal(camara: Int, alta: Boolean): String {
-        val usuario = prefs.getString("usuario", "") ?: ""
-        val clave = prefs.getString("clave", "") ?: ""
+        val usuario = prefs.getString(k("usuario"), "") ?: ""
+        val clave = prefs.getString(k("clave"), "") ?: ""
         val credenciales = if (usuario.isNotEmpty()) "${Uri.encode(usuario)}:${Uri.encode(clave)}@" else ""
         val h = host ?: ""
         val hostUrl = if (h.contains(':')) "[$h]" else h // IPv6
         return "rtsp://$credenciales$hostUrl:$puerto/Streaming/Channels/$camara${if (alta) "01" else "02"}"
     }
 
-    private fun cantidad() = prefs.getInt("cantidad", 7).coerceIn(1, 32)
+    private fun cantidad() = prefs.getInt(k("cantidad"), 7).coerceIn(1, 32)
 
     private fun nombre(camara: Int): String {
-        val nombres = (prefs.getString("nombres", "") ?: "").split(',').map { it.trim() }
+        val nombres = (prefs.getString(k("nombres"), "") ?: "").split(',').map { it.trim() }
         return nombres.getOrNull(camara - 1)?.takeIf { it.isNotEmpty() } ?: "Cámara $camara"
     }
 
@@ -702,7 +719,7 @@ class MainActivity : Activity() {
             if (esAtras && completo == null && event.repeatCount == 0) {
                 tragarSoltarAtras = true
                 dialogo()
-                    .setTitle("¿Salir de Sr. Plex Cámaras Casa?")
+                    .setTitle("¿Salir de Sr. Plex Cámaras?")
                     .setPositiveButton("Salir") { _, _ -> finish() }
                     .setNegativeButton("Seguir viendo", null)
                     .setNeutralButton("☰ Menú") { _, _ -> abrirAjustes() }
@@ -739,6 +756,29 @@ class MainActivity : Activity() {
             return e
         }
 
+        var dialogoAjustes: AlertDialog? = null
+        caja.addView(TextView(this).apply {
+            text = "📍 Viendo: ${nombreSitio()}   (OK para cambiar)"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setPadding(dp(8), dp(14), dp(8), dp(14))
+            isFocusable = true
+            isClickable = true
+            background = fondoOpcion()
+            setOnClickListener {
+                val sitios = arrayOf("casa", "trabajo")
+                dialogo().setTitle("¿Qué cámaras quieres ver?")
+                    .setSingleChoiceItems(sitios.map { nombreSitio(it) }.toTypedArray(), sitios.indexOf(sitio())) { d, i ->
+                        d.dismiss()
+                        dialogoAjustes?.dismiss()
+                        cambiarSitio(sitios[i])
+                        abrirAjustes() // muestra los datos del NVR elegido
+                    }
+                    .setNegativeButton("Cancelar", null)
+                    .show()
+            }
+        }, LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(8) })
+
         caja.addView(TextView(this).apply {
             text = "🎵 Sonido: ${nombreRadioActual()}   (OK para cambiar)"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
@@ -760,33 +800,33 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(8) })
 
         val texto = InputType.TYPE_CLASS_TEXT
-        val eLocal = campo("IP del NVR en la casa (ej. 192.168.1.64)", prefs.getString("local", "") ?: "",
+        val eLocal = campo("IP del NVR en su red local (ej. 192.168.1.64)", prefs.getString(k("local"), "") ?: "",
             texto or InputType.TYPE_TEXT_VARIATION_URI)
         val eRemota = campo("Dirección para ver desde fuera (IP de Tailscale o dominio DDNS; puede llevar :puerto)",
-            prefs.getString("remota", "") ?: "", texto or InputType.TYPE_TEXT_VARIATION_URI)
-        val ePuerto = campo("Puerto RTSP", prefs.getInt("puerto", 554).toString(), InputType.TYPE_CLASS_NUMBER)
-        val eUsuario = campo("Usuario del NVR", prefs.getString("usuario", "") ?: "", texto)
-        val eClave = campo("Clave del NVR", prefs.getString("clave", "") ?: "",
+            prefs.getString(k("remota"), "") ?: "", texto or InputType.TYPE_TEXT_VARIATION_URI)
+        val ePuerto = campo("Puerto RTSP", prefs.getInt(k("puerto"), 554).toString(), InputType.TYPE_CLASS_NUMBER)
+        val eUsuario = campo("Usuario del NVR", prefs.getString(k("usuario"), "") ?: "", texto)
+        val eClave = campo("Clave del NVR", prefs.getString(k("clave"), "") ?: "",
             texto or InputType.TYPE_TEXT_VARIATION_PASSWORD)
         val eCantidad = campo("Número de cámaras", cantidad().toString(), InputType.TYPE_CLASS_NUMBER)
         val eSegundos = campo("Segundos en cada cámara al rotar solas", segundosRotacion().toString(),
             InputType.TYPE_CLASS_NUMBER)
         val eNombres = campo("Nombres de las cámaras, en orden y separados por coma (opcional)",
-            prefs.getString("nombres", "") ?: "", texto)
+            prefs.getString(k("nombres"), "") ?: "", texto)
 
         val scroll = ScrollView(this).apply { addView(caja) }
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Ajustes de Sr. Plex Cámaras Casa")
+            .setTitle("Sr. Plex Cámaras · ${nombreSitio()}")
             .setView(scroll)
             .setPositiveButton("Guardar") { _, _ ->
                 prefs.edit()
-                    .putString("local", eLocal.text.toString().trim())
-                    .putString("remota", eRemota.text.toString().trim())
-                    .putInt("puerto", ePuerto.text.toString().toIntOrNull() ?: 554)
-                    .putString("usuario", eUsuario.text.toString().trim())
-                    .putString("clave", eClave.text.toString())
-                    .putInt("cantidad", (eCantidad.text.toString().toIntOrNull() ?: 7).coerceIn(1, 32))
-                    .putString("nombres", eNombres.text.toString())
+                    .putString(k("local"), eLocal.text.toString().trim())
+                    .putString(k("remota"), eRemota.text.toString().trim())
+                    .putInt(k("puerto"), ePuerto.text.toString().toIntOrNull() ?: 554)
+                    .putString(k("usuario"), eUsuario.text.toString().trim())
+                    .putString(k("clave"), eClave.text.toString())
+                    .putInt(k("cantidad"), (eCantidad.text.toString().toIntOrNull() ?: 7).coerceIn(1, 32))
+                    .putString(k("nombres"), eNombres.text.toString())
                     .putInt("segundos", (eSegundos.text.toString().toIntOrNull() ?: 15).coerceIn(5, 3600))
                     .apply()
                 cerrarCompleto(reanudarMosaico = false)
@@ -794,7 +834,7 @@ class MainActivity : Activity() {
             }
             .setNegativeButton("Cancelar", null)
             .setNeutralButton("Buscar actualización (tienes v1.${Actualizador.versionActual})") { _, _ -> buscarActualizacion(manual = true) }
-            .show()
+            .show().also { dialogoAjustes = it }
     }
 
     // ---------------------------------------------------------------- música
@@ -916,7 +956,7 @@ class MainActivity : Activity() {
         if (!Actualizador.puedeInstalar(this)) {
             dialogo()
                 .setTitle("Falta un permiso")
-                .setMessage("Android tiene que permitir que Sr. Plex Cámaras Casa instale actualizaciones. En la pantalla que se abrirá, activa el permiso, vuelve con Atrás y elige otra vez «Buscar actualización». Esto se hace una sola vez.")
+                .setMessage("Android tiene que permitir que Sr. Plex Cámaras instale actualizaciones. En la pantalla que se abrirá, activa el permiso, vuelve con Atrás y elige otra vez «Buscar actualización». Esto se hace una sola vez.")
                 .setPositiveButton("Abrir ajustes") { _, _ -> Actualizador.pedirPermiso(this) }
                 .setNegativeButton("Cancelar", null)
                 .show()
