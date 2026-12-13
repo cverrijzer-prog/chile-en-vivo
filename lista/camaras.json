@@ -121,7 +121,7 @@
       "hls": "https://ucncamcq.ucn.cl:8181/memfs/62e76aea-0f11-4c9f-ac40-3bb6da9ff5dd.m3u8" },
     { "nombre": "Muelle 2 · Coquimbo", "region": "Región de Coquimbo",
       "hls": "https://ucncamcq.ucn.cl:8181/memfs/39eb3ca2-3e0c-49e8-a8b0-6b5e607be974.m3u8" },
-    { "nombre": "Av. Providencia · Los Leones", "region": "Región Metropolitana",
+    { "nombre": "Av. Providencia · Luis Thayer Ojeda", "region": "Región Metropolitana",
       "youtube": ["FLMdfMT6Z1M"] },
     { "nombre": "Islote Pájaros Niños · Algarrobo", "region": "Región de Valparaíso",
       "web": "https://www.skylinewebcams.com/webcam/chile/valparaiso/algarrobo/islote-pajaros-ninos.html?w=5346" }
