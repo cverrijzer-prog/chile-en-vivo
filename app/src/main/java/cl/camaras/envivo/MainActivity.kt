@@ -734,8 +734,18 @@ window.__cvMute = $silencio;
         actualizarRotulo()
     }
 
-    /** El tamaño real del video que se está viendo ("R1440x1080") → "1440×1080". */
+    /**
+     * "R1440x1080" = el tamaño real del video que se está viendo → "1440×1080".
+     * "O1920x1080" u "O1080p" = la calidad más alta que ofrece la cámara (la original).
+     */
     private fun ponerResolucion(slot: Slot, q: String) {
+        if (q.startsWith("O")) {
+            val o = Regex("^O(\\d+)x(\\d+)$").find(q)?.destructured?.let { (w, h) -> "$w×$h" } ?: q.substring(1)
+            if (o.isBlank() || slot.original == o) return
+            slot.original = o
+            if (slot === activo) actualizarRotulo()
+            return
+        }
         val m = Regex("^R(\\d+)x(\\d+)$").find(q) ?: return
         val (w, h) = m.destructured
         if (h.toInt() <= 0) return
@@ -763,7 +773,12 @@ window.__cvMute = $silencio;
             // la resolución en vivo, entre paréntesis, en verde y negrita
             if (sb.isNotEmpty()) sb.append("  ")
             val ini = sb.length
-            sb.append("(${activo.resolucion})")
+            // y la original de la cámara, si es distinta de la que llega
+            val alto = { t: String -> Regex("(\\d+)p?$").find(t)?.groupValues?.get(1) }
+            val orig = activo.original
+            val texto = if (orig.isEmpty() || alto(orig) == alto(activo.resolucion)) activo.resolucion
+                        else "${activo.resolucion} · original $orig"
+            sb.append("($texto)")
             sb.setSpan(ForegroundColorSpan(VERDE), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
@@ -1014,6 +1029,15 @@ window.__cvMute = $silencio;
                     encuadrar(v.width, v.height)
                     if (v.height > 0) ponerResolucion(this@Slot, "R${v.width}x${v.height}")
                 }
+                override fun onTracksChanged(t: androidx.media3.common.Tracks) {
+                    // la variante más alta del m3u8 = la resolución original de la cámara
+                    var w = 0; var h = 0
+                    for (gr in t.groups) if (gr.type == androidx.media3.common.C.TRACK_TYPE_VIDEO) for (i in 0 until gr.length) {
+                        val f = gr.getTrackFormat(i)
+                        if (f.height > h) { h = f.height; w = f.width }
+                    }
+                    if (h > 0) ponerResolucion(this@Slot, "O${w}x${h}")
+                }
                 override fun onPlayerError(e: PlaybackException) {
                     if (g != gen) return
                     // una transmisión en vivo a veces se adelanta: se vuelve al borde en vivo y se reintenta una vez
@@ -1031,6 +1055,7 @@ window.__cvMute = $silencio;
         var silenciado = true
         /** Resolución a la que está transmitiendo ahora ("1080p", "720p"…); vacía si no se sabe. */
         var resolucion = ""
+        var original = ""
         private var fuente = 0
         private var gen = 0
         /** Página de YouTube que se abre como plan B si el reproductor incrustado falla. */
@@ -1101,6 +1126,7 @@ window.__cvMute = $silencio;
             modoWeb = false
             soltarExo()
             resolucion = ""
+            original = ""
             web.loadUrl("about:blank")
         }
 
@@ -1125,6 +1151,7 @@ window.__cvMute = $silencio;
             paginaAlternativa = null
             val g = ++gen
             resolucion = ""
+            original = ""
             if (f !is Fuente.Hls) soltarExo()
 
             when (f) {
