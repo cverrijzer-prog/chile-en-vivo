@@ -718,6 +718,20 @@ class MainActivity : Activity() {
             setPadding(dp(32), dp(16), dp(32), dp(24))
         }
         private val capaVlc = VLCVideoLayout(this@MainActivity).apply { visibility = View.GONE }
+        /** Resolución de la foto o video, arriba a la derecha, en verde y negrita. */
+        private val etiquetaRes = TextView(this@MainActivity).apply {
+            setTextColor(android.graphics.Color.rgb(40, 175, 85))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+            typeface = Typeface.DEFAULT_BOLD
+            setShadowLayer(6f, 0f, 1f, Color.BLACK)
+            setPadding(dp(12), dp(6), dp(12), dp(6))
+            background = GradientDrawable().apply { setColor(0x99000000.toInt()); cornerRadius = dp(8).toFloat() }
+            visibility = View.GONE
+        }
+        private fun ponerRes(texto: String?) {
+            etiquetaRes.text = texto.orEmpty()
+            etiquetaRes.visibility = if (texto.isNullOrBlank()) View.GONE else View.VISIBLE
+        }
         // línea de tiempo del video: minuto actual, barra y duración total
         private val tiempoActual = textoTiempo()
         private val tiempoTotal = textoTiempo()
@@ -769,6 +783,9 @@ class MainActivity : Activity() {
             raiz.addView(reproductor, FrameLayout.LayoutParams(MATCH, MATCH))
             raiz.addView(capaVlc, FrameLayout.LayoutParams(MATCH, MATCH))
             raiz.addView(panelTiempo, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM))
+            raiz.addView(etiquetaRes, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {
+                setMargins(dp(24), dp(20), dp(24), dp(20))
+            })
             raiz.addView(info, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM))
             raiz.isFocusable = true
             mostrar()
@@ -793,8 +810,8 @@ class MainActivity : Activity() {
             // igual que en los videos: la resolución del original, arriba a la derecha
             if (!f.video && f.ancho > 0 && f.alto > 0) {
                 val mp = f.ancho.toLong() * f.alto / 1_000_000.0
-                mostrarAviso("📷 ${f.ancho}×${f.alto} · ${"%.0f".format(mp.coerceAtLeast(1.0))} MP · original", 3000)
-            }
+                ponerRes("${f.ancho}×${f.alto} · ${"%.0f".format(mp.coerceAtLeast(1.0))} MP")
+            } else ponerRes(null)   // los videos la muestran apenas se sabe
             info.text = partes.joinToString("   ·   ") + if (f.video) "\n🎬 ◀ ▶ retroceder o adelantar · OK pausa · Atrás volver" else "\nOK: presentación desde aquí"
             info.alpha = 1f
             handler.removeCallbacks(ocultarInfo)
@@ -850,7 +867,7 @@ class MainActivity : Activity() {
             fun calidad(intento: Int) {
                 val v = video ?: return
                 val d = v.descripcion()
-                if (d != null) mostrarAviso("🎬 $d", 5000)
+                if (d != null) ponerRes(d.removeSuffix(" · original"))
                 else if (intento < 8) handler.postDelayed({ if (video === v) calidad(intento + 1) }, 700)
             }
             handler.postDelayed({ calidad(0) }, 1500)
