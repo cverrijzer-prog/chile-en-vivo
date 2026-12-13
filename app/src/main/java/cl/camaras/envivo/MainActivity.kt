@@ -736,11 +736,7 @@ window.__cvMute = $silencio;
 
     /** Traduce lo que informa el reproductor ("hd1080", "large", "h720"…) a "1080p", "480p", "4K". */
     private fun ponerResolucion(slot: Slot, q: String) {
-        val alto = when {
-            q.startsWith("h") && q.drop(1).toIntOrNull() != null -> q.drop(1).toInt()
-            else -> mapOf("highres" to 2160, "hd2160" to 2160, "hd1440" to 1440, "hd1080" to 1080, "hd720" to 720,
-                "large" to 480, "medium" to 360, "small" to 240, "tiny" to 144)[q] ?: return
-        }
+        val alto = q.removePrefix("h").toIntOrNull()?.takeIf { q.startsWith("h") && it > 0 } ?: return
         val r = when { alto >= 2000 -> "4K"; alto >= 1400 -> "1440p"; alto >= 1000 -> "1080p"; alto >= 700 -> "720p"
             alto >= 470 -> "480p"; alto >= 350 -> "360p"; else -> "${alto}p" }
         if (slot.resolucion == r) return
@@ -1052,6 +1048,19 @@ window.__cvMute = $silencio;
         }
 
         init {
+            // Resolución REAL: el alto del video que se está dibujando, leído dentro de cada página e
+            // incluso dentro del reproductor de YouTube (que va en un marco aparte). Lo que YouTube "dice"
+            // (getPlaybackQuality) es la calidad pedida, no la que llega, por eso no se usa.
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) runCatching {
+                WebViewCompat.addDocumentStartJavaScript(web, """
+                    (function(){ if (window.__cvResReal) return; window.__cvResReal = 1; var ult = 0;
+                      setInterval(function(){ try {
+                        var vs = document.getElementsByTagName('video'), h = 0;
+                        for (var i = 0; i < vs.length; i++) if (!vs[i].paused && vs[i].videoHeight > h) h = vs[i].videoHeight;
+                        if (h > 0 && h !== ult && window.Android && Android.onCalidad) { ult = h; Android.onCalidad('h' + h); }
+                      } catch (e) {} }, 3000); })();
+                """.trimIndent(), setOf("*"))
+            }
             web.setBackgroundColor(Color.BLACK)
             web.isFocusable = false
             web.isFocusableInTouchMode = false
@@ -1067,10 +1076,7 @@ window.__cvMute = $silencio;
             web.webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String) {
                     if (modoWeb && cam >= 0) {
-                        view.evaluateJavascript("window.__cvMute=$silenciado;window.__cvCalidad='${calidadDe(cam)}';window.__cvAjuste='$ajuste';" + JS_PANTALLA_COMPLETA +
-                            // la resolución real del video de la página, para el rótulo
-                            ";clearInterval(window.__cvRes);window.__cvRes=setInterval(function(){var v=document.querySelector('video');" +
-                            "if(v&&v.videoHeight&&window.Android)Android.onCalidad('h'+v.videoHeight);},4000);", null)
+                        view.evaluateJavascript("window.__cvMute=$silenciado;window.__cvCalidad='${calidadDe(cam)}';window.__cvAjuste='$ajuste';" + JS_PANTALLA_COMPLETA, null)
                     }
                 }
             }
