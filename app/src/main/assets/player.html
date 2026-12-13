@@ -66,7 +66,9 @@
           }, 1500);
         },
         onStateChange: function (e) { if (e.data === 1) { revisarContenido(); } else { report('onState', e.data); } },
-        onError: function (e) { report('onError', e.data); }
+        onError: function (e) { report('onError', e.data); },
+        // la resolución a la que YouTube está transmitiendo (hd1080, hd720…) para mostrarla en el rótulo
+        onPlaybackQualityChange: function (e) { report('onCalidad', e.data); }
       }
     });
   }
@@ -91,6 +93,10 @@
     try { if (cfg().mute) { player.mute(); } else { player.unMute(); player.setVolume(80); } } catch (x) {}
     report('onState', 1);
   }
+
+  setInterval(function () {
+    try { if (player && player.getPlaybackQuality) { var q = player.getPlaybackQuality(); if (q && q !== 'unknown') report('onCalidad', q); } } catch (x) {}
+  }, 5000);
 
   function play(opts) {
     if (apiReady) { build(opts); } else { pending = opts; }

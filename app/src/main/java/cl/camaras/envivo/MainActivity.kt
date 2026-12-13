@@ -734,16 +734,44 @@ window.__cvMute = $silencio;
         actualizarRotulo()
     }
 
+    /** Traduce lo que informa el reproductor ("hd1080", "large", "h720"…) a "1080p", "480p", "4K". */
+    private fun ponerResolucion(slot: Slot, q: String) {
+        val alto = when {
+            q.startsWith("h") && q.drop(1).toIntOrNull() != null -> q.drop(1).toInt()
+            else -> mapOf("highres" to 2160, "hd2160" to 2160, "hd1440" to 1440, "hd1080" to 1080, "hd720" to 720,
+                "large" to 480, "medium" to 360, "small" to 240, "tiny" to 144)[q] ?: return
+        }
+        val r = when { alto >= 2000 -> "4K"; alto >= 1400 -> "1440p"; alto >= 1000 -> "1080p"; alto >= 700 -> "720p"
+            alto >= 470 -> "480p"; alto >= 350 -> "360p"; else -> "${alto}p" }
+        if (slot.resolucion == r) return
+        slot.resolucion = r
+        if (slot === activo) actualizarRotulo()
+    }
+
+    private val VERDE = Color.rgb(90, 220, 120)
+    private val ROJO = Color.rgb(255, 95, 95)
+
     private fun actualizarRotulo() {
         val cam = camaras.getOrNull(activo.cam) ?: return
         prefs.edit().putInt(claveUltima, activo.cam).apply()
         txtNombre.text = cam.nombre
         txtNumero.text = (activo.cam + 1).toString()
-        txtNumero.setTextColor(if (estaSinSenal(cam)) Color.rgb(255, 95, 95) else Color.WHITE)
+        // verde: transmitiendo · rojo: sin señal · blanco: conectando
+        txtNumero.setTextColor(when { estaSinSenal(cam) -> ROJO; activo.listo -> VERDE; else -> Color.WHITE })
         txtNumero.visibility = View.VISIBLE
         val fija = if (rotacionActiva) "" else "⏸ fija"
-        txtRegion.text = listOf(cam.region, fija).filter { it.isNotBlank() }.joinToString("  ·  ")
-        txtRegion.visibility = if (txtRegion.text.isBlank()) View.GONE else View.VISIBLE
+        val base = listOf(cam.region, fija).filter { it.isNotBlank() }.joinToString("  ·  ")
+        val sb = android.text.SpannableStringBuilder(base)
+        if (activo.resolucion.isNotEmpty()) {
+            // la resolución en vivo, entre paréntesis, en verde y negrita
+            if (sb.isNotEmpty()) sb.append("  ")
+            val ini = sb.length
+            sb.append("(${activo.resolucion})")
+            sb.setSpan(ForegroundColorSpan(VERDE), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        txtRegion.text = sb
+        txtRegion.visibility = if (sb.isEmpty()) View.GONE else View.VISIBLE
     }
 
     private fun programarRotacion() {
@@ -879,7 +907,7 @@ window.__cvMute = $silencio;
         fallosSeguidos = 0
         camaras.getOrNull(slot.cam)?.let { sinSenal.remove(it.nombre) }
         if (slot === activo) {
-            if (::txtNumero.isInitialized) txtNumero.setTextColor(Color.WHITE)
+            if (::txtNumero.isInitialized) txtNumero.setTextColor(VERDE)
             ocultarFondo()
             animarRotulo()
             if (System.currentTimeMillis() > avisoHasta) mostrarEstado(null)
@@ -985,7 +1013,10 @@ window.__cvMute = $silencio;
             p.setMediaItem(MediaItem.Builder().setUri(url).setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8).build())
             p.addListener(object : Player.Listener {
                 override fun onRenderedFirstFrame() { if (g == gen) empezo() }
-                override fun onVideoSizeChanged(v: androidx.media3.common.VideoSize) { encuadrar(v.width, v.height) }
+                override fun onVideoSizeChanged(v: androidx.media3.common.VideoSize) {
+                    encuadrar(v.width, v.height)
+                    if (v.height > 0) ponerResolucion(this@Slot, "h${v.height}")
+                }
                 override fun onPlayerError(e: PlaybackException) {
                     if (g != gen) return
                     // una transmisión en vivo a veces se adelanta: se vuelve al borde en vivo y se reintenta una vez
@@ -1001,6 +1032,8 @@ window.__cvMute = $silencio;
         var cam = -1
         var listo = false
         var silenciado = true
+        /** Resolución a la que está transmitiendo ahora ("1080p", "720p"…); vacía si no se sabe. */
+        var resolucion = ""
         private var fuente = 0
         private var gen = 0
         /** Página de YouTube que se abre como plan B si el reproductor incrustado falla. */
@@ -1034,7 +1067,10 @@ window.__cvMute = $silencio;
             web.webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String) {
                     if (modoWeb && cam >= 0) {
-                        view.evaluateJavascript("window.__cvMute=$silenciado;window.__cvCalidad='${calidadDe(cam)}';window.__cvAjuste='$ajuste';" + JS_PANTALLA_COMPLETA, null)
+                        view.evaluateJavascript("window.__cvMute=$silenciado;window.__cvCalidad='${calidadDe(cam)}';window.__cvAjuste='$ajuste';" + JS_PANTALLA_COMPLETA +
+                            // la resolución real del video de la página, para el rótulo
+                            ";clearInterval(window.__cvRes);window.__cvRes=setInterval(function(){var v=document.querySelector('video');" +
+                            "if(v&&v.videoHeight&&window.Android)Android.onCalidad('h'+v.videoHeight);},4000);", null)
                     }
                 }
             }
@@ -1056,6 +1092,7 @@ window.__cvMute = $silencio;
             listo = false
             modoWeb = false
             soltarExo()
+            resolucion = ""
             web.loadUrl("about:blank")
         }
 
@@ -1079,6 +1116,7 @@ window.__cvMute = $silencio;
             probandoPagina = false
             paginaAlternativa = null
             val g = ++gen
+            resolucion = ""
             if (f !is Fuente.Hls) soltarExo()
 
             when (f) {
@@ -1200,6 +1238,9 @@ else nativo();
                 }
             }
         }
+
+        @JavascriptInterface
+        fun onCalidad(q: String) { handler.post { ponerResolucion(slot, q) } }
 
         /** Hay un anuncio: no hacemos nada, la cámara se marca lista cuando empiece la transmisión. */
         @JavascriptInterface
