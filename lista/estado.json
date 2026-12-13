@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-12 19:27",
+ "fecha": "2026-12-13 08:11",
  "listas": {
   "chile": [
    {
@@ -20,6 +20,12 @@
    {
     "nombre": "Costanera Center · Providencia",
     "fuentes": [
+     {
+      "id": "xkaeA0S_Vn8",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     },
      {
       "id": "xkaeA0S_Vn8",
       "estado": "desconocido",
@@ -65,6 +71,34 @@
     "fuentes": [
      {
       "id": "bgmR3W4eXic",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Peñalolen Norte · Santiago",
+    "fuentes": [
+     {
+      "id": "n4wZH9SSwKM",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Peñalolen Sur · Santiago",
+    "fuentes": [
+     {
+      "id": "l8rgDxMJnQY",
       "estado": "desconocido",
       "embebible": true,
       "titulo": ""
@@ -132,29 +166,29 @@
     "nombre": "Avenida Perú · Viña del Mar",
     "fuentes": [
      {
-      "id": "pcuIPu9Bf-4",
-      "estado": "no_en_vivo",
+      "id": "e-odqwX3m90",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Marejadas UV || Av. Perú || Viña del Mar || Chile en vivo"
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Playa Acapulco · Viña del Mar",
     "fuentes": [
      {
-      "id": "BZ2dYK_RxiY",
-      "estado": "no_en_vivo",
+      "id": "oQw-iYstJ_U",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Marejadas UV || Playa Acapulco || Viña del Mar || Chile en vivo"
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Desembocadura Rió Maipo · San Antonio",
@@ -202,21 +236,27 @@
     "nombre": "Las Torpederas · Valparaíso",
     "fuentes": [
      {
-      "id": "dq65S75-ppM",
-      "estado": "no_en_vivo",
+      "id": "1PgVUorgg_4",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Marejadas UV || Playa Las Torpederas || Valparaíso || chile en vivo"
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Estrecho de Magallanes · Punta Arenas",
     "fuentes": [
      {
-      "id": "oPGuB1SX4OE",
+      "id": "d1RoCHLR1_o",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "12/12/2026 - 1/2 - 🔴 LIVE Punta Arenas Chile | Estrecho de Magallanes | Patagonia Live Cam 24/7"
+     },
+     {
+      "id": "qUA8dVlV3Ek",
       "estado": "desconocido",
       "embebible": true,
       "titulo": ""
@@ -234,11 +274,17 @@
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "Linares Chile, Region de Maule"
+     },
+     {
+      "id": "zgHuh8TKgB4",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Cerro Carlos Condell · Curicó",
@@ -271,18 +317,30 @@
     "fuentes": [
      {
       "id": "TObzj--t6L4",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "El Quisco  Playa En Vivo"
+     },
+     {
+      "id": "TObzj--t6L4",
+      "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "El Quisco  Playa En Vivo"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Country Club · Talca",
     "fuentes": [
+     {
+      "id": "_XuPs-R6IE4",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
+     },
      {
       "id": "_XuPs-R6IE4",
       "estado": "desconocido",
@@ -369,8 +427,22 @@
     "fuentes": [
      {
       "id": "F8NyLvCnlRs",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
+      "titulo": "San Fernando de Chile EN VIVO Señal 24/7"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Huaquen · Curepto",
+    "fuentes": [
+     {
+      "id": "nxE8W0zGaWE",
+      "estado": "desconocido",
+      "embebible": false,
       "titulo": ""
      }
     ],
@@ -414,11 +486,21 @@
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "🔴#EpicentroCam | CÁMARA EN VIVO DESDE VIÑA DEL MAR"
+     },
+     {
+      "id": "WygctSGJDQ",
+      "estado": "no_existe"
+     },
+     {
+      "id": "-WygctSGJDQ",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Hotel Puerta del Sol · Valle Nevado",
@@ -439,12 +521,12 @@
     "fuentes": [
      {
       "id": "145NS0R_Pxk",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Plaza de Armas, Vallenar"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -456,11 +538,23 @@
       "estado": "no_en_vivo",
       "embebible": false,
       "titulo": "🔴 LIVE | Curepto, Maule Region, Chile 🇨🇱 | 24/7 Panoramic Live Camera | Real-Time Views"
+     },
+     {
+      "id": "9PXWbKh2Ig0",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
+     },
+     {
+      "id": "9PXWbKh2Ig0",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Playa · Pichilemu",
@@ -470,25 +564,37 @@
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "Marejadas UV || Pichilemu || Chile en vivo"
+     },
+     {
+      "id": "wjJZComkQkU",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Vista Caleta · El Quisco",
     "fuentes": [
      {
       "id": "v4GRrUus3cs",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Caleta de pescadores  El Quisco En Vivo"
+     },
+     {
+      "id": "v4GRrUus3cs",
+      "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "Caleta de pescadores  El Quisco En Vivo"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Observatorio Alma · Llano de Chajnantor",
@@ -536,29 +642,35 @@
     "nombre": "Playa · Mejillones",
     "fuentes": [
      {
-      "id": "CcbPOnfTaAg",
-      "estado": "no_en_vivo",
+      "id": "sY-JbCjYKxk",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Marejadas UV || Mejillones || Chile en vivo"
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
-    "nombre": "Reñaca · Viña deñ Mar",
+    "nombre": "Reñaca · Viña del Mar",
     "fuentes": [
      {
-      "id": "Km1J2_q87jE",
-      "estado": "no_en_vivo",
+      "id": "hnDLmPivo2k",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Marejadas UV || Reñaca || Viña del Mar || Chile en vivo"
+      "titulo": ""
+     },
+     {
+      "id": "rmyvNIPSYXE",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "El Faro · La Serena",
@@ -572,7 +684,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "La Gondola · Valle Nevado",
@@ -635,14 +747,14 @@
     "fuentes": [
      {
       "id": "VW4dY54uFYs",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Cámara en #Coquimbo Chile | Quinta Compañía de Bomberos de Coquimbo"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Placa Comercial · La Parva",
@@ -704,15 +816,15 @@
     "nombre": "Anakena · Rapa-Nui",
     "fuentes": [
      {
-      "id": "Hen0ifw8ucQ",
-      "estado": "no_en_vivo",
+      "id": "Ba-cCVoMkXo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Marejadas UV || Rapa Nui || Chile en vivo"
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Costanera Center · Providencia",
@@ -726,7 +838,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Cima Tortolas · La Parva",
@@ -788,104 +900,6 @@
      {
       "hls": "https://ucncamcq.ucn.cl:8181/memfs/39eb3ca2-3e0c-49e8-a8b0-6b5e607be974.m3u8",
       "estado": "desconocido"
-     }
-    ],
-    "ok": false,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Skyline Oriente · Santiago",
-    "fuentes": [
-     {
-      "canal": "@SCLSkylineLive",
-      "estado": "no_en_vivo"
-     }
-    ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
-   },
-   {
-    "nombre": "Centro · Concepción",
-    "fuentes": [
-     {
-      "canal": "@ConceCam",
-      "estado": "no_en_vivo"
-     }
-    ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
-   },
-   {
-    "nombre": "Sector Oriente · Peñalolén",
-    "fuentes": [
-     {
-      "id": "2arQYhWGF4c",
-      "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
-     }
-    ],
-    "ok": false,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Estadio Nacional · Ñuñoa",
-    "fuentes": [
-     {
-      "id": "rBHhsZHAoCQ",
-      "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
-     },
-     {
-      "id": "E9FK3QGdpqE",
-      "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
-     }
-    ],
-    "ok": false,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Tobalaba y MUT · Providencia",
-    "fuentes": [
-     {
-      "id": "WypSxs59_bk",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
-     },
-     {
-      "id": "JxJ76MjyqSM",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Ledrium - Tobalaba, Apoquindo, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
-     }
-    ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
-   },
-   {
-    "nombre": "Centro de Ski · Farellones",
-    "fuentes": [
-     {
-      "id": "En1RoDVhTbc",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Ledrium - Farellones, Santiago, Chile, Live cam, en vivo, en directo"
-     },
-     {
-      "id": "xI327v6R5w8",
-      "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
      }
     ],
     "ok": false,
@@ -1036,18 +1050,5 @@
    }
   ]
  },
- "candidatos": [
-  {
-   "canal": "@LofiGirl",
-   "estado": "no_en_vivo"
-  },
-  {
-   "canal": "@verticePatagoniaTDP",
-   "estado": "no_en_vivo"
-  },
-  {
-   "canal": "@patagoniawebcam",
-   "estado": "no_en_vivo"
-  }
- ]
+ "candidatos": []
 }
