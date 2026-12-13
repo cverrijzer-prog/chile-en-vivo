@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-13 08:11",
+ "fecha": "2026-12-13 09:00",
  "listas": {
   "chile": [
    {
@@ -1050,5 +1050,60 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "3WEPv6Cg_vk",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "b9ngj8RhwTQ",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena"
+  },
+  {
+   "id": "LPp8giPK3dE",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "vWcQzkhnXNM",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "UpHOS_enhjI",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
+  },
+  {
+   "id": "Y7m3rAzL5vs",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "8tcPMe8mn34",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
+  },
+  {
+   "id": "aTelVb88hLc",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
+  },
+  {
+   "id": "-WygctSGJDQ",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  }
+ ]
 }
