@@ -441,7 +441,12 @@ window.__cvMute = $silencio;
         )
         dialogo()
             .setTitle("Chile en Vivo")
-            .setItems(opciones.map { it.first }.toTypedArray()) { _, cual -> opciones[cual].second() }
+            // letra un poco más chica: cada opción ocupa menos y se ve todo el menú de una vez
+            .setItems(opciones.map { o ->
+                SpannableString(o.first).apply {
+                    setSpan(android.text.style.RelativeSizeSpan(0.8f), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                } as CharSequence
+            }.toTypedArray()) { _, cual -> opciones[cual].second() }
             .setNegativeButton("Cerrar", null)
             .setOnDismissListener { pantallaCompleta() }
             .show()
