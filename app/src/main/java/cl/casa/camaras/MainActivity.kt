@@ -738,19 +738,20 @@ class MainActivity : Activity() {
     private fun abrirAjustes() {
         val caja = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(24), dp(8), dp(24), dp(8))
+            setPadding(dp(24), dp(4), dp(24), dp(4))
         }
 
         fun campo(titulo: String, valor: String, tipo: Int): EditText {
             caja.addView(TextView(this).apply {
                 text = titulo
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-                setPadding(0, dp(10), 0, 0)
+                setPadding(0, dp(5), 0, 0)
             })
             val e = EditText(this).apply {
                 setText(valor)
                 inputType = tipo
                 isSingleLine = true
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); minHeight = 0; minimumHeight = 0; setPadding(paddingLeft, dp(4), paddingRight, dp(6))
             }
             caja.addView(e, LinearLayout.LayoutParams(MATCH, WRAP))
             return e
@@ -761,7 +762,7 @@ class MainActivity : Activity() {
             text = "📍 Viendo: ${nombreSitio()}   (OK para cambiar)"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setPadding(dp(8), dp(14), dp(8), dp(14))
+            setPadding(dp(8), dp(7), dp(8), dp(7)); minHeight = 0; minimumHeight = 0
             isFocusable = true
             isClickable = true
             background = fondoOpcion()
@@ -777,12 +778,12 @@ class MainActivity : Activity() {
                     .setNegativeButton("Cancelar", null)
                     .show()
             }
-        }, LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(8) })
+        }, LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(4) })
 
         caja.addView(TextView(this).apply {
             text = "🎵 Sonido: ${nombreRadioActual()}   (OK para cambiar)"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            setPadding(dp(8), dp(14), dp(8), dp(14))
+            setPadding(dp(8), dp(7), dp(8), dp(7)); minHeight = 0; minimumHeight = 0
             isFocusable = true
             isClickable = true
             background = fondoOpcion()
@@ -792,12 +793,12 @@ class MainActivity : Activity() {
         caja.addView(TextView(this).apply {
             text = "▦ Mosaico: ${nombreVista()}   (OK para cambiar)"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            setPadding(dp(8), dp(14), dp(8), dp(14))
+            setPadding(dp(8), dp(7), dp(8), dp(7)); minHeight = 0; minimumHeight = 0
             isFocusable = true
             isClickable = true
             background = fondoOpcion()
             setOnClickListener { v -> elegirVista { (v as TextView).text = "▦ Mosaico: ${nombreVista()}   (OK para cambiar)" } }
-        }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(8) })
+        }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(4) })
 
         val texto = InputType.TYPE_CLASS_TEXT
         val eLocal = campo("IP del NVR en su red local (ej. 192.168.1.64)", prefs.getString(k("local"), "") ?: "",
