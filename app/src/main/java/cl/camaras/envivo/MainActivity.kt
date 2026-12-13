@@ -211,6 +211,13 @@ window.__cvMute = $silencio;
         set(v) { prefs.edit().putString("calidad", v).apply() }
 
     /** "cover" = llenar la pantalla (recorta bordes), "contain" = imagen completa con bordes negros. */
+    /** La calidad para una cámara: la de Ajustes, salvo que la cámara tenga un tope más bajo en la lista. */
+    private fun calidadDe(indice: Int): String {
+        val propia = camaras.getOrNull(indice)?.calidad.orEmpty()
+        if (propia.isEmpty()) return calidad
+        return if (calidad == "auto" || propia.toInt() < calidad.toInt()) propia else calidad
+    }
+
     private var ajuste: String
         get() = prefs.getString("ajuste", "cover") ?: "cover"
         set(v) { prefs.edit().putString("ajuste", v).apply() }
@@ -1027,7 +1034,7 @@ window.__cvMute = $silencio;
             web.webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String) {
                     if (modoWeb && cam >= 0) {
-                        view.evaluateJavascript("window.__cvMute=$silenciado;window.__cvCalidad='$calidad';window.__cvAjuste='$ajuste';" + JS_PANTALLA_COMPLETA, null)
+                        view.evaluateJavascript("window.__cvMute=$silenciado;window.__cvCalidad='${calidadDe(cam)}';window.__cvAjuste='$ajuste';" + JS_PANTALLA_COMPLETA, null)
                     }
                 }
             }
@@ -1145,7 +1152,7 @@ else nativo();
             modoWeb = false
             prepararSilencio()
             web.settings.userAgentString = WebSettings.getDefaultUserAgent(this@MainActivity)
-            val config = "<script>window.CFG={mute:$silenciado,calidad:'$calidad',ajuste:'$ajuste'};</script>"
+            val config = "<script>window.CFG={mute:$silenciado,calidad:'${calidadDe(cam)}',ajuste:'$ajuste'};</script>"
             val html = plantillaReproductor
                 .replace("<head>", "<head>$config")
                 .replace("</body>", "<script>$llamada;</script></body>")

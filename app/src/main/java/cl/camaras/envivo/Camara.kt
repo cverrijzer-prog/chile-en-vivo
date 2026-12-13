@@ -20,7 +20,8 @@ sealed class Fuente {
     data class Hls(val url: String) : Fuente()
 }
 
-data class Camara(val nombre: String, val region: String, val fuentes: List<Fuente>)
+/** [calidad]: tope de calidad solo para esta cámara ("1080", "720", "480"), para las que se traban. */
+data class Camara(val nombre: String, val region: String, val fuentes: List<Fuente>, val calidad: String = "")
 
 data class Radio(val nombre: String, val url: String)
 
@@ -82,7 +83,8 @@ object ListaCamaras {
                 camaras += Camara(
                     nombre = o.optString("nombre", "Cámara ${i + 1}"),
                     region = o.optString("region", ""),
-                    fuentes = fuentes
+                    fuentes = fuentes,
+                    calidad = o.optString("calidad", "").takeIf { it in listOf("1080", "720", "480") } ?: ""
                 )
             }
         }
