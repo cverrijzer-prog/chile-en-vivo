@@ -88,7 +88,7 @@
     { "nombre": "Reñaca · Viña del Mar", "region": "Región de Valparaiso",
       "youtube": ["hnDLmPivo2k", "rmyvNIPSYXE"] },
     { "nombre": "El Faro · La Serena", "region": "Región de Coquimbo",
-      "youtube": ["W0saA8N-cso"] },
+      "youtube": ["pcvb3QizeYA", "W0saA8N-cso"], "youtube_canal": "@LaSerenaDrone" },
     { "nombre": "La Gondola · Valle Nevado", "region": "Región Metropolitana",
       "youtube": ["nFhaQUonFJE"] },
     { "nombre": "Puerto · San Antonio", "region": "Región de Valparaiso",
@@ -120,9 +120,7 @@
     { "nombre": "Muelle 1 · Coquimbo", "region": "Región de Coquimbo",
       "hls": "https://ucncamcq.ucn.cl:8181/memfs/62e76aea-0f11-4c9f-ac40-3bb6da9ff5dd.m3u8" },
     { "nombre": "Muelle 2 · Coquimbo", "region": "Región de Coquimbo",
-      "hls": "https://ucncamcq.ucn.cl:8181/memfs/39eb3ca2-3e0c-49e8-a8b0-6b5e607be974.m3u8" },
-    { "nombre": "Faro · La Serena", "region": "Región de Coquimbo",
-      "youtube": ["pcvb3QizeYA"], "youtube_canal": "@LaSerenaDrone" }
+      "hls": "https://ucncamcq.ucn.cl:8181/memfs/39eb3ca2-3e0c-49e8-a8b0-6b5e607be974.m3u8" }
   ],
   "radios": [
     {"nombre": "🎸 Radio Paradise · Mezcla (sin comerciales)", "url": "https://stream.radioparadise.com/aac-320"},
