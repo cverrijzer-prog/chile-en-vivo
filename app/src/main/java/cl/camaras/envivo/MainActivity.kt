@@ -745,7 +745,7 @@ window.__cvMute = $silencio;
         if (slot === activo) actualizarRotulo()
     }
 
-    private val VERDE = Color.rgb(90, 220, 120)
+    private val VERDE = Color.rgb(40, 175, 85)
     private val ROJO = Color.rgb(255, 95, 95)
 
     private fun actualizarRotulo() {
