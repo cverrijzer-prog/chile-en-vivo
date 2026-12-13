@@ -1090,6 +1090,13 @@ window.__cvMute = $silencio;
                         ['width','availWidth'].forEach(function(k){ Object.defineProperty(screen, k, { get: function(){ return sw; } }); });
                         ['height','availHeight'].forEach(function(k){ Object.defineProperty(screen, k, { get: function(){ return sh; } }); });
                       } catch (e) {}
+                      // Si la Shield dice que un video 4K "no va fluido", YouTube no lo ofrece. Se le responde
+                      // que sí cuando el formato está soportado (la Shield decodifica 4K por hardware).
+                      try { var mc = navigator.mediaCapabilities;
+                        if (mc && mc.decodingInfo) { var orig = mc.decodingInfo.bind(mc);
+                          mc.decodingInfo = function (c) { return orig(c).then(function (r) {
+                            return (r && r.supported) ? { supported: true, smooth: true, powerEfficient: true, keySystemAccess: r.keySystemAccess || null } : r; }); }; }
+                      } catch (e) {}
                       setInterval(function(){ try {
                         var vs = document.getElementsByTagName('video'), h = 0, w = 0;
                         for (var i = 0; i < vs.length; i++) if (!vs[i].paused && vs[i].videoHeight > h) { h = vs[i].videoHeight; w = vs[i].videoWidth; }
@@ -1234,7 +1241,8 @@ else nativo();
         private fun cargarReproductor(llamada: String) {
             modoWeb = false
             prepararSilencio()
-            web.settings.userAgentString = WebSettings.getDefaultUserAgent(this@MainActivity)
+            // Como computador: al navegador de Android (celular) YouTube no le ofrece más de 1080p.
+            web.settings.userAgentString = UA_ESCRITORIO
             val config = "<script>window.CFG={mute:$silenciado,calidad:'${calidadDe(cam)}',ajuste:'$ajuste'};</script>"
             val html = plantillaReproductor
                 .replace("<head>", "<head>$config")
