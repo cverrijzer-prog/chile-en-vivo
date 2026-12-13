@@ -838,11 +838,35 @@ class MainActivity : Activity() {
                     p.volume = 1f
                     p.prepare()
                     p.playWhenReady = true
+                    var hayImagen = false
+                    val esteVideo = f.id
+                    // Si el reproductor de Android no sabe mostrar la imagen de este video (formatos antiguos o
+                    // raros: solo se escucharía), se pasa solo a VLC, que abre casi todo.
+                    fun aVlc(motivo: String) {
+                        if (video !is ReproduccionExo || fotos.getOrNull(i)?.id != esteVideo) return
+                        val pos = p.currentPosition
+                        video?.liberar(); video = null
+                        reproductor.player = null
+                        reproductor.visibility = View.GONE
+                        capaVlc.visibility = View.VISIBLE
+                        val v = ReproduccionVlc(capaVlc, ProxyVideo.url(esteVideo)) { runOnUiThread { detenerVideo() } }
+                        if (pos > 1000) handler.postDelayed({ if (video === v) v.saltar(pos) }, 800)
+                        video = v
+                        mostrarAviso("Este video se abrió con VLC ($motivo)", 3000)
+                    }
                     p.addListener(object : Player.Listener {
                         override fun onPlaybackStateChanged(estado: Int) {
                             if (estado == Player.STATE_ENDED) detenerVideo()
                         }
+                        override fun onRenderedFirstFrame() { hayImagen = true }
+                        override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
+                            val grupos = tracks.groups.filter { it.type == androidx.media3.common.C.TRACK_TYPE_VIDEO }
+                            if (grupos.isNotEmpty() && grupos.none { it.isSupported }) aVlc("formato de imagen no compatible")
+                        }
+                        override fun onPlayerError(error: androidx.media3.common.PlaybackException) { aVlc("error del reproductor") }
                     })
+                    // si a los 5 s suena pero no se ha visto ninguna imagen, también se pasa a VLC
+                    handler.postDelayed({ if (!hayImagen && p.isPlaying) aVlc("no mostraba imagen") }, 5000)
                     reproductor.player = p
                     reproductor.visibility = View.VISIBLE
                     video = ReproduccionExo(p)
