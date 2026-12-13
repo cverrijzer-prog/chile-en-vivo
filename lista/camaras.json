@@ -76,7 +76,7 @@
     { "nombre": "Plaza de Armas · Curepto", "region": "Región del Maule",
       "youtube": ["9PXWbKh2Ig0"], "calidad": "1080" },
     { "nombre": "Playa · Pichilemu", "region": "Región de O'Higgins",
-      "youtube": ["NxvwIihDsXo", "wjJZComkQkU"], "calidad": "1080" },
+      "youtube": ["wjJZComkQkU"], "calidad": "1080" },
     { "nombre": "Vista Caleta · El Quisco", "region": "Región de Valparaíso",
       "youtube": ["MK6QY4DAkJk"], "calidad": "1080" },
     { "nombre": "Observatorio Alma · Llano de Chajnantor", "region": "Región de Atacama",
