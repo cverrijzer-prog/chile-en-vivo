@@ -719,6 +719,7 @@ class MainActivity : Activity() {
         }
         private val capaVlc = VLCVideoLayout(this@MainActivity).apply { visibility = View.GONE }
         private val etiquetaRes = crearEtiquetaRes()
+        private val etiquetaLugar = crearEtiquetaLugar()
         private fun ponerRes(texto: String?) = mostrarRes(etiquetaRes, texto)
         // línea de tiempo del video: minuto actual, barra y duración total
         private val tiempoActual = textoTiempo()
@@ -774,6 +775,9 @@ class MainActivity : Activity() {
             raiz.addView(etiquetaRes, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {
                 setMargins(dp(24), dp(20), dp(24), dp(20))
             })
+            raiz.addView(etiquetaLugar, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.START).apply {
+                setMargins(dp(24), dp(20), dp(24), dp(20))
+            })
             raiz.addView(info, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM))
             raiz.isFocusable = true
             mostrar()
@@ -797,6 +801,7 @@ class MainActivity : Activity() {
             partes += "${i + 1} de ${fotos.size}"
             // igual que en los videos: la resolución del original, arriba a la derecha
             ponerRes(textoRes(f))   // los videos la muestran apenas se sabe
+            mostrarRes(etiquetaLugar, f.lugar.takeIf { it.isNotBlank() }?.let { "📍 $it" })
             info.text = partes.joinToString("   ·   ") + if (f.video) "\n🎬 ◀ ▶ retroceder o adelantar · OK pausa · Atrás volver" else "\nOK: presentación desde aquí"
             info.alpha = 1f
             handler.removeCallbacks(ocultarInfo)
@@ -928,6 +933,7 @@ class MainActivity : Activity() {
         private val fondo = Fundido()
         private val raiz = FrameLayout(this@MainActivity).apply { setBackgroundColor(Color.BLACK) }
         private val etiquetaPres = crearEtiquetaRes()
+        private val lugarPres = crearEtiquetaLugar()
         private val info = TextView(this@MainActivity).apply {
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
@@ -947,6 +953,9 @@ class MainActivity : Activity() {
             raiz.addView(fondo.vista, FrameLayout.LayoutParams(MATCH, MATCH))
             raiz.addView(info, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM))
             raiz.addView(etiquetaPres, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {
+                setMargins(dp(24), dp(20), dp(24), dp(20))
+            })
+            raiz.addView(lugarPres, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.START).apply {
                 setMargins(dp(24), dp(20), dp(24), dp(20))
             })
             raiz.isFocusable = true
@@ -981,6 +990,7 @@ class MainActivity : Activity() {
             val f = fotos.getOrNull(i) ?: return
             if (!azar) ultimaVista = f.id
             mostrarRes(etiquetaPres, textoRes(f))
+            mostrarRes(lugarPres, f.lugar.takeIf { it.isNotBlank() }?.let { "📍 $it" })
             fondo.mostrar(a.nitida(f))
             // deja listas (ya decodificadas, al tamaño de la pantalla) las dos que vienen
             for (d in 1..2) fotos.getOrNull(i + d)?.let { pedirGrande(a.nitida(it)).preload(anchoPantalla, altoPantalla) }
@@ -1425,6 +1435,9 @@ class MainActivity : Activity() {
         background = GradientDrawable().apply { setColor(0x99000000.toInt()); cornerRadius = dp(8).toFloat() }
         visibility = View.GONE
     }
+
+    /** El lugar de la foto, arriba a la izquierda (visor y presentación). */
+    private fun crearEtiquetaLugar() = crearEtiquetaRes().apply { setTextColor(Color.WHITE) }
 
     private fun mostrarRes(t: TextView, texto: String?) {
         t.text = texto.orEmpty()
