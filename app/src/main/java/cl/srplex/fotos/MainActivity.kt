@@ -1157,13 +1157,14 @@ class MainActivity : Activity() {
     private fun abrirAjustes(primeraVez: Boolean) {
         val caja = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(24), dp(8), dp(24), dp(8))
+            setPadding(dp(24), dp(4), dp(24), dp(4))
         }
         fun campo(titulo: String, valor: String, pista: String, tipo: Int = InputType.TYPE_CLASS_TEXT): EditText {
             caja.addView(TextView(this).apply {
-                text = titulo; setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f); setPadding(0, dp(10), 0, 0)
+                text = titulo; setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f); setPadding(0, dp(5), 0, 0)
             })
-            val e = EditText(this).apply { setText(valor); hint = pista; inputType = tipo; isSingleLine = true }
+            val e = EditText(this).apply { setText(valor); hint = pista; inputType = tipo; isSingleLine = true
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); minHeight = 0; minimumHeight = 0; setPadding(paddingLeft, dp(4), paddingRight, dp(6)) }
             caja.addView(e, LinearLayout.LayoutParams(MATCH, WRAP))
             return e
         }
@@ -1171,11 +1172,11 @@ class MainActivity : Activity() {
             caja.addView(TextView(this).apply {
                 text = texto()
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-                setPadding(dp(8), dp(14), dp(8), dp(14))
+                setPadding(dp(8), dp(7), dp(8), dp(7)); minHeight = 0; minimumHeight = 0
                 isFocusable = true; isClickable = true
                 background = fondoOpcion()
                 setOnClickListener { v -> accion(v as TextView) }
-            }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(8) })
+            }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(4) })
         }
         opcion({ "🎵 Música de la presentación: ${nombreRadio()}" }) { v -> elegirRadio { v.text = "🎵 Música de la presentación: ${nombreRadio()}" } }
         opcion({ "⏱ Cada foto dura: ${segundos()} segundos" }) { v -> elegirSegundos { v.text = "⏱ Cada foto dura: ${segundos()} segundos" } }
@@ -1190,7 +1191,7 @@ class MainActivity : Activity() {
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)
         caja.addView(TextView(this).apply {
             text = "La contraseña se usa solo para entrar; no queda guardada. Tip: desde la app Google TV del iPhone puedes escribir con el teclado del teléfono."
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); setPadding(0, dp(10), 0, 0)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); setPadding(0, dp(5), 0, 0)
         })
         val d = dialogo()
             .setTitle(if (primeraVez) "Configurar Sr. Plex Fotos" else "Ajustes de Sr. Plex Fotos")
