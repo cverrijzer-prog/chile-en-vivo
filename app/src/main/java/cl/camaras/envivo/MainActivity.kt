@@ -253,7 +253,7 @@ window.__cvMute = $silencio;
         handler.removeCallbacks(rotar)
         cambioPendiente = false
         transicion++
-        activo.web.animate().cancel()
+        activo.vista.animate().cancel()
         activo.detener()
         reserva.detener()
         super.onStop()
@@ -277,7 +277,7 @@ window.__cvMute = $silencio;
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
-        activo.web.destroy(); reserva.web.destroy()
+        activo.destruir(); reserva.destruir()
         super.onDestroy()
     }
 
@@ -290,9 +290,9 @@ window.__cvMute = $silencio;
         raiz = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
         reserva = Slot()
         activo = Slot()
-        reserva.web.alpha = 0f
-        raiz.addView(reserva.web, FrameLayout.LayoutParams(-1, -1))
-        raiz.addView(activo.web, FrameLayout.LayoutParams(-1, -1))
+        reserva.vista.alpha = 0f
+        raiz.addView(reserva.vista, FrameLayout.LayoutParams(-1, -1))
+        raiz.addView(activo.vista, FrameLayout.LayoutParams(-1, -1))
         imgFondo = ImageView(this).apply {
             setImageResource(R.drawable.fondo)
             scaleType = ImageView.ScaleType.CENTER_CROP
@@ -682,9 +682,9 @@ window.__cvMute = $silencio;
         reserva.detener()
         activo.silenciado = urlRadio.isNotEmpty()
         transicion++
-        activo.web.animate().cancel()
-        activo.web.alpha = 1f
-        reserva.web.alpha = 0f
+        activo.vista.animate().cancel()
+        activo.vista.alpha = 1f
+        reserva.vista.alpha = 0f
         imgFondo.bringToFront()
         rotulo.bringToFront()
         txtEstado.bringToFront()
@@ -798,9 +798,9 @@ window.__cvMute = $silencio;
         reserva = viejo
         val miTransicion = ++transicion
         viejo.silenciar(true)
-        activo.web.animate().cancel()
-        activo.web.alpha = 0f
-        activo.web.bringToFront()
+        activo.vista.animate().cancel()
+        activo.vista.alpha = 0f
+        activo.vista.bringToFront()
         rotulo.bringToFront()
         txtEstado.bringToFront()
         activo.silenciar(urlRadio.isNotEmpty())
@@ -809,13 +809,13 @@ window.__cvMute = $silencio;
         animarRotulo()
         if (System.currentTimeMillis() > avisoHasta) mostrarEstado(null)
         programarRotacion()
-        activo.web.animate().alpha(1f).setDuration(DURACION_FUNDIDO).start()
+        activo.vista.animate().alpha(1f).setDuration(DURACION_FUNDIDO).start()
         // La cámara anterior se suelta cuando la nueva ya apareció encima. Se usa un temporizador
         // (y no el final de la animación, que Android puede cancelar) para que la precarga siempre siga.
         handler.postDelayed({
             if (miTransicion != transicion || reserva !== viejo) return@postDelayed
-            activo.web.alpha = 1f
-            viejo.web.alpha = 0f
+            activo.vista.alpha = 1f
+            viejo.vista.alpha = 0f
             viejo.detener()
             precargar()
         }, DURACION_FUNDIDO + 100)
@@ -915,6 +915,69 @@ window.__cvMute = $silencio;
     @SuppressLint("SetJavaScriptEnabled")
     inner class Slot {
         val web: WebView = WebView(this@MainActivity)
+        /**
+         * Transmisiones directas (.m3u8) van con el reproductor nativo de Android (ExoPlayer), más fluido y
+         * con mejor calidad que dentro del navegador. Se dibuja en una TextureView para que funcione el fundido.
+         */
+        private val textura = android.view.TextureView(this@MainActivity).apply { visibility = View.GONE }
+        private var exo: ExoPlayer? = null
+        /** Lo que se ve de este reproductor (navegador o video nativo): esto es lo que se funde al cambiar. */
+        val vista = FrameLayout(this@MainActivity).apply {
+            setBackgroundColor(Color.BLACK)
+            addView(web, FrameLayout.LayoutParams(-1, -1))
+            addView(textura, FrameLayout.LayoutParams(-1, -1))
+        }
+
+        fun destruir() { soltarExo(); web.destroy() }
+
+        private fun soltarExo() {
+            exo?.release()
+            exo = null
+            textura.visibility = View.GONE
+            web.visibility = View.VISIBLE
+        }
+
+        /** Ajusta el video nativo a la pantalla: llenar (recorta) o completo (con bordes), según Ajustes. */
+        private fun encuadrar(ancho: Int, alto: Int) {
+            val vw = textura.width.toFloat(); val vh = textura.height.toFloat()
+            if (ancho <= 0 || alto <= 0 || vw <= 0 || vh <= 0) return
+            val rv = ancho.toFloat() / alto; val rp = vw / vh
+            val m = android.graphics.Matrix()
+            val llenar = ajuste != "contain"
+            val (sx, sy) = if ((rv > rp) == llenar) (rv / rp) to 1f else 1f to (rp / rv)
+            m.setScale(sx, sy, vw / 2, vh / 2)
+            textura.setTransform(m)
+        }
+
+        @OptIn(UnstableApi::class)
+        private fun cargarHlsNativo(url: String, g: Int) {
+            soltarExo()
+            web.loadUrl("about:blank")
+            web.visibility = View.INVISIBLE
+            textura.visibility = View.VISIBLE
+            val selector = androidx.media3.exoplayer.trackselection.DefaultTrackSelector(this@MainActivity).apply {
+                // la mejor calidad que ofrezca la cámara
+                setParameters(buildUponParameters().setForceHighestSupportedBitrate(true))
+            }
+            val p = ExoPlayer.Builder(this@MainActivity).setTrackSelector(selector).build()
+            p.setVideoTextureView(textura)
+            p.volume = if (silenciado) 0f else 1f
+            p.setMediaItem(MediaItem.Builder().setUri(url).setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8).build())
+            p.addListener(object : Player.Listener {
+                override fun onRenderedFirstFrame() { if (g == gen) empezo() }
+                override fun onVideoSizeChanged(v: androidx.media3.common.VideoSize) { encuadrar(v.width, v.height) }
+                override fun onPlayerError(e: PlaybackException) {
+                    if (g != gen) return
+                    // una transmisión en vivo a veces se adelanta: se vuelve al borde en vivo y se reintenta una vez
+                    if (e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) { p.seekToDefaultPosition(); p.prepare(); return }
+                    fallo("la transmisión no responde")
+                }
+            })
+            textura.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> p.videoSize.let { encuadrar(it.width, it.height) } }
+            p.prepare()
+            p.playWhenReady = true
+            exo = p
+        }
         var cam = -1
         var listo = false
         var silenciado = true
@@ -972,6 +1035,7 @@ window.__cvMute = $silencio;
             cam = -1
             listo = false
             modoWeb = false
+            soltarExo()
             web.loadUrl("about:blank")
         }
 
@@ -980,6 +1044,7 @@ window.__cvMute = $silencio;
             // centro) unos segundos. Si la cámara ya está en el estado pedido, no se le dice nada.
             if (!forzar && s == silenciado) return
             silenciado = s
+            exo?.volume = if (s) 0f else 1f
             prepararSilencio()
             web.evaluateJavascript(
                 "if (window.setMute) setMute($s); window.__cvMute=$s;" +
@@ -994,6 +1059,7 @@ window.__cvMute = $silencio;
             probandoPagina = false
             paginaAlternativa = null
             val g = ++gen
+            if (f !is Fuente.Hls) soltarExo()
 
             when (f) {
                 is Fuente.VideoYouTube -> {
@@ -1017,7 +1083,7 @@ window.__cvMute = $silencio;
                     }
                 }
                 is Fuente.Web -> cargarWeb(f.url)
-                is Fuente.Hls -> cargarHls(f.url)
+                is Fuente.Hls -> cargarHlsNativo(f.url, g)
             }
             vigilar(g)
         }
