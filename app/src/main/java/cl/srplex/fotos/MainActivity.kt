@@ -718,20 +718,8 @@ class MainActivity : Activity() {
             setPadding(dp(32), dp(16), dp(32), dp(24))
         }
         private val capaVlc = VLCVideoLayout(this@MainActivity).apply { visibility = View.GONE }
-        /** Resolución de la foto o video, arriba a la derecha, en verde y negrita. */
-        private val etiquetaRes = TextView(this@MainActivity).apply {
-            setTextColor(android.graphics.Color.rgb(40, 175, 85))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
-            typeface = Typeface.DEFAULT_BOLD
-            setShadowLayer(6f, 0f, 1f, Color.BLACK)
-            setPadding(dp(12), dp(6), dp(12), dp(6))
-            background = GradientDrawable().apply { setColor(0x99000000.toInt()); cornerRadius = dp(8).toFloat() }
-            visibility = View.GONE
-        }
-        private fun ponerRes(texto: String?) {
-            etiquetaRes.text = texto.orEmpty()
-            etiquetaRes.visibility = if (texto.isNullOrBlank()) View.GONE else View.VISIBLE
-        }
+        private val etiquetaRes = crearEtiquetaRes()
+        private fun ponerRes(texto: String?) = mostrarRes(etiquetaRes, texto)
         // línea de tiempo del video: minuto actual, barra y duración total
         private val tiempoActual = textoTiempo()
         private val tiempoTotal = textoTiempo()
@@ -808,10 +796,7 @@ class MainActivity : Activity() {
             if (f.lugar.isNotBlank()) partes += f.lugar
             partes += "${i + 1} de ${fotos.size}"
             // igual que en los videos: la resolución del original, arriba a la derecha
-            if (!f.video && f.ancho > 0 && f.alto > 0) {
-                val mp = f.ancho.toLong() * f.alto / 1_000_000.0
-                ponerRes("${f.ancho}×${f.alto} · ${"%.0f".format(mp.coerceAtLeast(1.0))} MP")
-            } else ponerRes(null)   // los videos la muestran apenas se sabe
+            ponerRes(textoRes(f))   // los videos la muestran apenas se sabe
             info.text = partes.joinToString("   ·   ") + if (f.video) "\n🎬 ◀ ▶ retroceder o adelantar · OK pausa · Atrás volver" else "\nOK: presentación desde aquí"
             info.alpha = 1f
             handler.removeCallbacks(ocultarInfo)
@@ -942,6 +927,7 @@ class MainActivity : Activity() {
         private var i: Int
         private val fondo = Fundido()
         private val raiz = FrameLayout(this@MainActivity).apply { setBackgroundColor(Color.BLACK) }
+        private val etiquetaPres = crearEtiquetaRes()
         private val info = TextView(this@MainActivity).apply {
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
@@ -960,6 +946,9 @@ class MainActivity : Activity() {
             i = if (inicial != null) fotos.indexOfFirst { it.id == inicial.id }.coerceAtLeast(0) else 0
             raiz.addView(fondo.vista, FrameLayout.LayoutParams(MATCH, MATCH))
             raiz.addView(info, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM))
+            raiz.addView(etiquetaPres, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {
+                setMargins(dp(24), dp(20), dp(24), dp(20))
+            })
             raiz.isFocusable = true
         }
 
@@ -991,6 +980,7 @@ class MainActivity : Activity() {
             val a = api ?: return
             val f = fotos.getOrNull(i) ?: return
             if (!azar) ultimaVista = f.id
+            mostrarRes(etiquetaPres, textoRes(f))
             fondo.mostrar(a.nitida(f))
             // deja listas (ya decodificadas, al tamaño de la pantalla) las dos que vienen
             for (d in 1..2) fotos.getOrNull(i + d)?.let { pedirGrande(a.nitida(it)).preload(anchoPantalla, altoPantalla) }
@@ -1423,6 +1413,28 @@ class MainActivity : Activity() {
     private fun reloj(ms: Long): String {
         val t = ms / 1000; val h = t / 3600; val m = (t % 3600) / 60; val s = t % 60
         return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
+    }
+
+    /** Resolución de la foto o video, arriba a la derecha, en verde y negrita (visor y presentación). */
+    private fun crearEtiquetaRes() = TextView(this).apply {
+        setTextColor(Color.rgb(40, 175, 85))
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+        typeface = Typeface.DEFAULT_BOLD
+        setShadowLayer(6f, 0f, 1f, Color.BLACK)
+        setPadding(dp(12), dp(6), dp(12), dp(6))
+        background = GradientDrawable().apply { setColor(0x99000000.toInt()); cornerRadius = dp(8).toFloat() }
+        visibility = View.GONE
+    }
+
+    private fun mostrarRes(t: TextView, texto: String?) {
+        t.text = texto.orEmpty()
+        t.visibility = if (texto.isNullOrBlank()) View.GONE else View.VISIBLE
+    }
+
+    private fun textoRes(f: Foto): String? {
+        if (f.video || f.ancho <= 0 || f.alto <= 0) return null
+        val mp = f.ancho.toLong() * f.alto / 1_000_000.0
+        return "${f.ancho}×${f.alto} · ${"%.0f".format(mp.coerceAtLeast(1.0))} MP"
     }
 
     private fun miles(n: Int) = String.format(java.util.Locale("es", "CL"), "%,d", n)
