@@ -129,12 +129,8 @@
       "youtube": ["iwbRrjxWL1Y"], "calidad": "1080" },
     { "nombre": "Volcán Villarrica · Pucón", "region": "Región de La Araucanía",
       "youtube": ["1deoeLNJcac"], "calidad": "1080" },
-    { "nombre": "Corralco 1 · Malalcahuello", "region": "Región de La Araucanía",
-      "web": "https://g3.ipcamlive.com/player/player.php?alias=hotel" },
-    { "nombre": "Corralco 2 · Malalcahuello", "region": "Región de La Araucanía",
-      "web": "https://g3.ipcamlive.com/player/player.php?alias=zcbski" },
-    { "nombre": "Corralco · Vista desde el hotel", "region": "Región de La Araucanía",
-      "web": "https://g3.ipcamlive.com/player/player.php?alias=vista1600" }
+    { "nombre": "Corralco · Vista desde Hotel", "region": "Región de La Araucanía",
+      "web": "https://g3.ipcamlive.com/player/player.php?alias=hotel" }
   ],
   "radios": [
     {"nombre": "🎸 Radio Paradise · Mezcla (sin comerciales)", "url": "https://stream.radioparadise.com/aac-320"},
