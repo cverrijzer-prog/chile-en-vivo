@@ -811,7 +811,7 @@ window.__cvMute = $silencio;
     /**
      * La siguiente cámara no se precarga apenas parte la actual: los primeros segundos la cámara nueva
      * sube su calidad (1440p/4K) y dos videos grandes a la vez la hacen trabarse. Se espera hasta
-     * ~15 s antes del cambio (con rotaciones cortas, a los 5 s). Además se precarga liviana (720p) y
+     * ~15 s antes del cambio (con rotaciones cortas, a los 5 s). Además se precarga liviana (1080p) y
      * sube a la calidad máxima recién al mostrarse.
      */
     private val precargaDiferida = Runnable { if (rotacionActiva && reserva.cam < 0) precargar() }
@@ -819,7 +819,7 @@ window.__cvMute = $silencio;
     private fun programarPrecarga() {
         handler.removeCallbacks(precargaDiferida)
         if (!rotacionActiva) { reserva.detener(); return }
-        // con rotaciones cortas se precarga a los 5 s (liviana, en 720p, así no traba a la visible)
+        // con rotaciones cortas se precarga a los 5 s (liviana, en 1080p, así no traba a la visible)
         handler.postDelayed(precargaDiferida, (segundosRotacion * 1000L - 15_000L).coerceAtLeast(5_000L))
     }
 
@@ -1036,7 +1036,7 @@ window.__cvMute = $silencio;
             textura.visibility = View.VISIBLE
             val selector = androidx.media3.exoplayer.trackselection.DefaultTrackSelector(this@MainActivity).apply {
                 // la mejor calidad que ofrezca la cámara
-                setParameters(if (liviana) buildUponParameters().setMaxVideoSize(1280, 720)
+                setParameters(if (liviana) buildUponParameters().setMaxVideoSize(1920, 1080)
                               else buildUponParameters().setForceHighestSupportedBitrate(true))
             }
             selectorExo = selector
@@ -1124,7 +1124,9 @@ window.__cvMute = $silencio;
                           var mp = document.getElementById('movie_player'); if (!deseo || !mp || !mp.getAvailableQualityLevels) return;
                           var lv = mp.getAvailableQualityLevels(), tope = ORDEN.indexOf(deseo), q = null;
                           for (var i = 0; i < lv.length; i++) { var r = ORDEN.indexOf(lv[i]); if (r >= 0 && r <= tope) { q = lv[i]; break; } }
-                          if (q && mp.setPlaybackQualityRange) mp.setPlaybackQualityRange(q, q);
+                          // solo un TECHO (desde la más baja hasta q): YouTube sube o baja solo, sin botar lo cargado.
+                          var piso = lv.length ? lv[lv.length - 1] : q; if (piso === 'auto') piso = lv[lv.length - 2] || q;
+                          if (q && mp.setPlaybackQualityRange) mp.setPlaybackQualityRange(piso, q);
                         } catch (e) {} };
                         window.addEventListener('message', function (e) { try {
                           var d = typeof e.data === 'string' && e.data.indexOf('cvCalidad:') === 0 ? e.data.substring(10) : null;
@@ -1180,7 +1182,7 @@ window.__cvMute = $silencio;
         /** Cuándo empezó a cargar la cámara actual de este reproductor. */
         var inicioCarga = 0L
 
-        /** Precarga oculta: se carga en 720p para no competir con la cámara visible (se sube al mostrarla). */
+        /** Precarga oculta: se carga en 1080p para no competir con la cámara visible (se sube al mostrarla). */
         var liviana = false
         private var selectorExo: androidx.media3.exoplayer.trackselection.DefaultTrackSelector? = null
 
@@ -1325,7 +1327,7 @@ else nativo();
             // Como computador: al navegador de Android (celular) YouTube no le ofrece más de 1080p.
             web.settings.userAgentString = UA_ESCRITORIO
             comoWindows()
-            val config = "<script>window.CFG={mute:$silenciado,calidad:'${if (liviana) "720" else calidadDe(cam)}',ajuste:'$ajuste'};</script>"
+            val config = "<script>window.CFG={mute:$silenciado,calidad:'${if (liviana && calidadDe(cam) != "720" && calidadDe(cam) != "480") "1080" else calidadDe(cam)}',ajuste:'$ajuste'};</script>"
             val html = plantillaReproductor
                 .replace("<head>", "<head>$config")
                 .replace("</body>", "<script>$llamada;</script></body>")
