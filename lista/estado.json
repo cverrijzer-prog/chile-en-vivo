@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-14 15:36",
+ "fecha": "2026-12-14 15:43",
  "listas": {
   "chile": [
    {
@@ -1399,12 +1399,14 @@
     "fuentes": [
      {
       "id": "_ZXMjk5K0_s",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "🌴 Eagle Beach | Costa Linda Beach Resort | Aruba | LIVE Cam",
+      "alto": 1440,
+      "inicio": "2025-11-27T14:56:27+00:00"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -1960,12 +1962,6 @@
    "titulo": ""
   },
   {
-   "id": "C_Sp0td_xjU",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "EN VIVO | Panamá Te Veo"
-  },
-  {
    "id": "9PQN-PNlLBY",
    "estado": "desconocido",
    "embebible": true,
@@ -1996,22 +1992,10 @@
    "titulo": ""
   },
   {
-   "id": "uV3wWHSvkfs",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "En vivo Panorámica del Zócalo de la Ciudad de México"
-  },
-  {
    "id": "vh8poQO5vl4",
    "estado": "desconocido",
    "embebible": true,
    "titulo": ""
-  },
-  {
-   "id": "Oqtehyd2pxs",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Zócalo de la CDMX en vivo desde el Gran Hotel Ciudad de México"
   },
   {
    "id": "dEteAbgIhII",
@@ -2020,21 +2004,10 @@
    "titulo": ""
   },
   {
-   "id": "-B9fHk-TpN0",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
    "id": "VilKKuPp_5U",
    "estado": "desconocido",
    "embebible": true,
    "titulo": ""
-  },
-  {
-   "id": "0DcrmdWmCrc",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "🔴 LIVE: Yellowstone National Park Webcam 24/7 | Old Faithful Geyser Winter Snow Cam 2026"
   },
   {
    "id": "mKhIqz-UMuA",
@@ -2049,36 +2022,6 @@
    "titulo": ""
   },
   {
-   "id": "rV0QpaPYzl8",
-   "estado": "no_en_vivo",
-   "embebible": false,
-   "titulo": "BRANDENBURG GATE LIVE CAM - Berlin | Germany | earthTV®"
-  },
-  {
-   "id": "IRqboacDNFg",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "1EiC9bvVGnk",
-   "estado": "no_en_vivo",
-   "embebible": false,
-   "titulo": "Jackson Hole Town Square Live Webcam | Jackson, Wyoming | SeeJH.ai"
-  },
-  {
-   "id": "DoUOrTJbIu4",
-   "estado": "no_en_vivo",
-   "embebible": false,
-   "titulo": "Live from Jackson’s Famous Town Square – Don’t Miss This View - SeeJH.ai"
-  },
-  {
-   "id": "Zj0pXlq2-jI",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
    "id": "54_skPGLNhA",
    "estado": "desconocido",
    "embebible": true,
@@ -2089,11 +2032,6 @@
    "estado": "desconocido",
    "embebible": true,
    "titulo": ""
-  },
-  {
-   "id": "YyQzNHsNerQ",
-   "estado": "no_existe",
-   "embebible": null
   },
   {
    "id": "lttgEjq6Df0",
