@@ -1177,10 +1177,21 @@ window.__cvMute = $silencio;
                       } catch (e) {}
                       // Si la Shield dice que un video 4K "no va fluido", YouTube no lo ofrece. Se le responde
                       // que sí cuando el formato está soportado (la Shield decodifica 4K por hardware).
+                      // AV1: la Shield NO lo decodifica por hardware (lo hace el procesador y se traba). Se le dice
+                      // a YouTube que no existe, así usa VP9/H264, que la Shield decodifica por hardware.
+                      var esAv1 = function (t) { return /av01|av1/i.test(String(t || '')); };
+                      try { if (window.MediaSource && MediaSource.isTypeSupported) { var its = MediaSource.isTypeSupported.bind(MediaSource);
+                          MediaSource.isTypeSupported = function (t) { return esAv1(t) ? false : its(t); }; }
+                        var cpt = HTMLMediaElement.prototype.canPlayType;
+                        HTMLMediaElement.prototype.canPlayType = function (t) { return esAv1(t) ? '' : cpt.call(this, t); };
+                      } catch (e) {}
                       try { var mc = navigator.mediaCapabilities;
                         if (mc && mc.decodingInfo) { var orig = mc.decodingInfo.bind(mc);
-                          mc.decodingInfo = function (c) { return orig(c).then(function (r) {
-                            return (r && r.supported) ? { supported: true, smooth: true, powerEfficient: true, keySystemAccess: r.keySystemAccess || null } : r; }); }; }
+                          mc.decodingInfo = function (c) {
+                            var ct = c && c.video && c.video.contentType;
+                            if (esAv1(ct)) return Promise.resolve({ supported: false, smooth: false, powerEfficient: false });
+                            return orig(c).then(function (r) {
+                              return (r && r.supported) ? { supported: true, smooth: true, powerEfficient: true, keySystemAccess: r.keySystemAccess || null } : r; }); }; }
                       } catch (e) {}
                       setInterval(function(){ try {
                         var vs = document.getElementsByTagName('video'), h = 0, w = 0;
