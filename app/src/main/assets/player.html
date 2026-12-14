@@ -53,7 +53,12 @@
   }
   window.addEventListener('resize', dimensionar);
   /* La app precarga la siguiente cámara liviana (720p) y al mostrarla le sube la calidad. */
-  window.cvCalidad = function (c) { if (window.CFG) { window.CFG.calidad = c; } dimensionar(); };
+  window.cvCalidad = function (c) { if (window.CFG) { window.CFG.calidad = c; } dimensionar(); topeCalidad(); };
+  /* Le avisa al reproductor de YouTube (dentro de su marco) el tope de calidad elegido en la app. */
+  function topeCalidad() {
+    try { var f = player && player.getIframe && player.getIframe();
+      if (f && f.contentWindow) f.contentWindow.postMessage('cvCalidad:' + calidadYT(), '*'); } catch (e) {}
+  }
 
   function calidadYT() {
     return { '1080': 'hd1080', '720': 'hd720', '480': 'large' }[cfg().calidad] || 'highres';
@@ -78,6 +83,7 @@
         onReady: function (e) {
           if (cfg().mute) { e.target.mute(); } else { e.target.unMute(); e.target.setVolume(80); }
           try { e.target.setPlaybackQuality(calidadYT()); } catch (x) {}
+          topeCalidad(); setTimeout(topeCalidad, 3000);
           // Solo si no partió sola (autoplay): una orden repetida hace que YouTube muestre su ícono de play/pausa.
           setTimeout(function () {
             try { var st = e.target.getPlayerState(); if (st !== 1 && st !== 3) e.target.playVideo(); } catch (x) {}

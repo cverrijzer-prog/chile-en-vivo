@@ -811,7 +811,7 @@ window.__cvMute = $silencio;
     /**
      * La siguiente cámara no se precarga apenas parte la actual: los primeros segundos la cámara nueva
      * sube su calidad (1440p/4K) y dos videos grandes a la vez la hacen trabarse. Se espera hasta
-     * ~15 s antes del cambio (con rotaciones cortas, a los 3 s). Además se precarga liviana (720p) y
+     * ~15 s antes del cambio (con rotaciones cortas, a los 5 s). Además se precarga liviana (720p) y
      * sube a la calidad máxima recién al mostrarse.
      */
     private val precargaDiferida = Runnable { if (rotacionActiva && reserva.cam < 0) precargar() }
@@ -819,8 +819,8 @@ window.__cvMute = $silencio;
     private fun programarPrecarga() {
         handler.removeCallbacks(precargaDiferida)
         if (!rotacionActiva) { reserva.detener(); return }
-        // con rotaciones cortas se precarga a los 3 s (liviana, en 720p, así no traba a la visible)
-        handler.postDelayed(precargaDiferida, (segundosRotacion * 1000L - 15_000L).coerceAtLeast(3_000L))
+        // con rotaciones cortas se precarga a los 5 s (liviana, en 720p, así no traba a la visible)
+        handler.postDelayed(precargaDiferida, (segundosRotacion * 1000L - 15_000L).coerceAtLeast(5_000L))
     }
 
     /** Empieza a cargar, oculta y en silencio, la cámara que viene después de la visible. */
@@ -1116,6 +1116,21 @@ window.__cvMute = $silencio;
                         ls.setItem('yt-player-quality', JSON.stringify({ data: JSON.stringify({ quality: 4320, previousQuality: 4320 }),
                           expiration: ahora + 31536000000, creation: ahora }));
                       } catch (e) {}
+                      // Tope de calidad que manda la app (Máxima / 1080 / 720 / 480): se aplica dentro del
+                      // reproductor de YouTube con su función interna, la única que hoy respeta un tope.
+                      if (location.hostname.indexOf('youtube') >= 0) {
+                        var ORDEN = ['tiny','small','medium','large','hd720','hd1080','hd1440','hd2160','hd2880','highres'], deseo = null;
+                        var aplicar = function () { try {
+                          var mp = document.getElementById('movie_player'); if (!deseo || !mp || !mp.getAvailableQualityLevels) return;
+                          var lv = mp.getAvailableQualityLevels(), tope = ORDEN.indexOf(deseo), q = null;
+                          for (var i = 0; i < lv.length; i++) { var r = ORDEN.indexOf(lv[i]); if (r >= 0 && r <= tope) { q = lv[i]; break; } }
+                          if (q && mp.setPlaybackQualityRange) mp.setPlaybackQualityRange(q, q);
+                        } catch (e) {} };
+                        window.addEventListener('message', function (e) { try {
+                          var d = typeof e.data === 'string' && e.data.indexOf('cvCalidad:') === 0 ? e.data.substring(10) : null;
+                          if (!d) return; deseo = d; aplicar(); var n = 0, t = setInterval(function () { aplicar(); if (++n > 8) clearInterval(t); }, 1500);
+                        } catch (x) {} });
+                      }
                       // Android web → YouTube usa su reproductor "móvil" (tope 1080p). Se presenta como Windows.
                       try { var ua = { brands: [{ brand: 'Chromium', version: '124' }, { brand: 'Google Chrome', version: '124' }], mobile: false, platform: 'Windows',
                           getHighEntropyValues: function () { return Promise.resolve({ brands: ua.brands, mobile: false, platform: 'Windows', platformVersion: '15.0.0',
