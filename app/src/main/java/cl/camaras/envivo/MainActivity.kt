@@ -1117,18 +1117,27 @@ window.__cvMute = $silencio;
                       // Tope de calidad que manda la app (Máxima / 1080 / 720 / 480): se aplica dentro del
                       // reproductor de YouTube con su función interna, la única que hoy respeta un tope.
                       if (location.hostname.indexOf('youtube') >= 0) {
-                        var ORDEN = ['tiny','small','medium','large','hd720','hd1080','hd1440','hd2160','hd2880','highres'], deseo = null;
+                        var ORDEN = ['tiny','small','medium','large','hd720','hd1080','hd1440','hd2160','hd2880','highres'], deseo = null, aplicado = null;
+                        // Sin el ícono de pausa/play ni el botón grande de YouTube (aparecen con cualquier orden).
+                        (function ponerCss() { try {
+                          if (!document.head) { setTimeout(ponerCss, 50); return; }
+                          var st = document.createElement('style');
+                          st.textContent = '.ytp-bezel,.ytp-bezel-text-wrapper,.ytp-large-play-button,.ytp-pause-overlay,.ytp-chrome-top,.ytp-chrome-bottom,.ytp-gradient-top,.ytp-gradient-bottom,.ytp-watermark{display:none!important;opacity:0!important}';
+                          document.head.appendChild(st);
+                        } catch (e) {} })();
                         var aplicar = function () { try {
                           var mp = document.getElementById('movie_player'); if (!deseo || !mp || !mp.getAvailableQualityLevels) return;
                           var lv = mp.getAvailableQualityLevels(), tope = ORDEN.indexOf(deseo), q = null;
                           for (var i = 0; i < lv.length; i++) { var r = ORDEN.indexOf(lv[i]); if (r >= 0 && r <= tope) { q = lv[i]; break; } }
                           // solo un TECHO (desde la más baja hasta q): YouTube sube o baja solo, sin botar lo cargado.
                           var piso = lv.length ? lv[lv.length - 1] : q; if (piso === 'auto') piso = lv[lv.length - 2] || q;
-                          if (q && mp.setPlaybackQualityRange) mp.setPlaybackQualityRange(piso, q);
+                          // una sola orden por cambio de tope: repetirla hace aparecer los controles de YouTube
+                          if (q && q !== aplicado && mp.setPlaybackQualityRange) { aplicado = q; mp.setPlaybackQualityRange(piso, q); }
                         } catch (e) {} };
                         window.addEventListener('message', function (e) { try {
                           var d = typeof e.data === 'string' && e.data.indexOf('cvCalidad:') === 0 ? e.data.substring(10) : null;
-                          if (!d) return; deseo = d; aplicar(); var n = 0, t = setInterval(function () { aplicar(); if (++n > 8) clearInterval(t); }, 1500);
+                          if (!d || d === deseo) return; deseo = d; aplicado = null; aplicar();
+                          var n = 0, t = setInterval(function () { if (aplicado || ++n > 8) { clearInterval(t); return; } aplicar(); }, 1500);
                         } catch (x) {} });
                       }
                       // Android web → YouTube usa su reproductor "móvil" (tope 1080p). Se presenta como Windows.

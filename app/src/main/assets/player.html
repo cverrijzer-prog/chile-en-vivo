@@ -82,7 +82,6 @@
       events: {
         onReady: function (e) {
           if (cfg().mute) { e.target.mute(); } else { e.target.unMute(); e.target.setVolume(80); }
-          try { e.target.setPlaybackQuality(calidadYT()); } catch (x) {}
           topeCalidad(); setTimeout(topeCalidad, 3000);
           // Solo si no partió sola (autoplay): una orden repetida hace que YouTube muestre su ícono de play/pausa.
           setTimeout(function () {
