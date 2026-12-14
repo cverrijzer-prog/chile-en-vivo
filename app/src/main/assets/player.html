@@ -44,7 +44,9 @@
     // (y se achica a la pantalla), así YouTube ofrece hasta 2160p si la transmisión lo tiene.
     var h = { '1080': 1080, '720': 720, '480': 480 }[cfg().calidad] || 2160;
     var dpr = window.devicePixelRatio || 1;
-    var ch = h / dpr, cw = ch * W / H;
+    // En Máxima, YouTube elige la calidad por el tamaño del reproductor SIN contar la densidad de la
+    // pantalla (la Shield dice 1920×1080 aunque tenga dpr 2): se dibuja de 3840×2160 y se achica.
+    var ch = cfg().calidad === 'auto' || !cfg().calidad ? 2160 : h / dpr, cw = ch * W / H;
     caja.style.width = cw + 'px';
     caja.style.height = ch + 'px';
     caja.style.transform = 'scale(' + (W / cw) + ')';

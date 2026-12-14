@@ -1087,7 +1087,7 @@ window.__cvMute = $silencio;
                       // YouTube no entrega más calidad que el tamaño de la "pantalla" que ve, y la Shield
                       // le dice 1920×1080. Se le muestra una pantalla 4K para que pueda dar 1440p o 2160p
                       // (el tope real sigue siendo el tamaño del reproductor, que pone la app).
-                      try { var d = window.devicePixelRatio || 1, sw = 3840 / d, sh = 2160 / d;
+                      try { var sw = 3840, sh = 2160;
                         ['width','availWidth'].forEach(function(k){ Object.defineProperty(screen, k, { get: function(){ return sw; } }); });
                         ['height','availHeight'].forEach(function(k){ Object.defineProperty(screen, k, { get: function(){ return sh; } }); });
                       } catch (e) {}
