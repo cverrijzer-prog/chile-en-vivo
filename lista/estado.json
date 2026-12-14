@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-13 09:00",
+ "fecha": "2026-12-14 08:48",
  "listas": {
   "chile": [
    {
@@ -20,12 +20,6 @@
    {
     "nombre": "Costanera Center · Providencia",
     "fuentes": [
-     {
-      "id": "xkaeA0S_Vn8",
-      "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
-     },
      {
       "id": "xkaeA0S_Vn8",
       "estado": "desconocido",
@@ -219,7 +213,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Avenida Álvarez · Viña del Mar",
+    "nombre": "Avenida Álvarez ·  del Mar",
     "fuentes": [
      {
       "id": "dyyXuhUD2C8",
@@ -250,33 +244,21 @@
     "nombre": "Estrecho de Magallanes · Punta Arenas",
     "fuentes": [
      {
-      "id": "d1RoCHLR1_o",
+      "id": "Mm_JJaF5fcs",
       "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "12/12/2026 - 1/2 - 🔴 LIVE Punta Arenas Chile | Estrecho de Magallanes | Patagonia Live Cam 24/7"
-     },
-     {
-      "id": "qUA8dVlV3Ek",
-      "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "titulo": "13/12/2026 - 1/2 - 🔴 LIVE Punta Arenas Chile | Estrecho de Magallanes | Patagonia Live Cam 24/7"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Torre Catedral · Linares",
     "fuentes": [
      {
-      "id": "Bqk0gd8anmY",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Linares Chile, Region de Maule"
-     },
-     {
-      "id": "zgHuh8TKgB4",
+      "id": "0cphIAjiRJA",
       "estado": "desconocido",
       "embebible": true,
       "titulo": ""
@@ -316,31 +298,19 @@
     "nombre": "Vista Playa · El Quisco",
     "fuentes": [
      {
-      "id": "TObzj--t6L4",
-      "estado": "no_en_vivo",
+      "id": "GtLPp39wiuA",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "El Quisco  Playa En Vivo"
-     },
-     {
-      "id": "TObzj--t6L4",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "El Quisco  Playa En Vivo"
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Country Club · Talca",
     "fuentes": [
-     {
-      "id": "_XuPs-R6IE4",
-      "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
-     },
      {
       "id": "_XuPs-R6IE4",
       "estado": "desconocido",
@@ -399,6 +369,20 @@
     "fuentes": [
      {
       "id": "PJC4ihvi6vs",
+      "estado": "no_en_vivo",
+      "embebible": false,
+      "titulo": "🌎 LIVE 24/7 | Gualleco, Curepto – Panoramic Camera from Chile 🇨🇱"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Vista Panorámica · Talca",
+    "fuentes": [
+     {
+      "id": "d54kwYg3zqM",
       "estado": "desconocido",
       "embebible": false,
       "titulo": ""
@@ -426,15 +410,15 @@
     "nombre": "Torre de Bomberos · San Fernando",
     "fuentes": [
      {
-      "id": "F8NyLvCnlRs",
-      "estado": "no_en_vivo",
+      "id": "I0xMmp1pRrc",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "San Fernando de Chile EN VIVO Señal 24/7"
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Huaquen · Curepto",
@@ -482,16 +466,6 @@
     "nombre": "Viña del Mar · Centro",
     "fuentes": [
      {
-      "id": "gJ2PGPOcckE",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "🔴#EpicentroCam | CÁMARA EN VIVO DESDE VIÑA DEL MAR"
-     },
-     {
-      "id": "WygctSGJDQ",
-      "estado": "no_existe"
-     },
-     {
       "id": "-WygctSGJDQ",
       "estado": "desconocido",
       "embebible": true,
@@ -521,30 +495,18 @@
     "fuentes": [
      {
       "id": "145NS0R_Pxk",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Plaza de Armas, Vallenar"
+      "titulo": ""
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
    {
     "nombre": "Plaza de Armas · Curepto",
     "fuentes": [
-     {
-      "id": "6L9J86CNpn8",
-      "estado": "no_en_vivo",
-      "embebible": false,
-      "titulo": "🔴 LIVE | Curepto, Maule Region, Chile 🇨🇱 | 24/7 Panoramic Live Camera | Real-Time Views"
-     },
-     {
-      "id": "9PXWbKh2Ig0",
-      "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
-     },
      {
       "id": "9PXWbKh2Ig0",
       "estado": "desconocido",
@@ -560,12 +522,6 @@
     "nombre": "Playa · Pichilemu",
     "fuentes": [
      {
-      "id": "NxvwIihDsXo",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Marejadas UV || Pichilemu || Chile en vivo"
-     },
-     {
       "id": "wjJZComkQkU",
       "estado": "desconocido",
       "embebible": true,
@@ -580,21 +536,15 @@
     "nombre": "Vista Caleta · El Quisco",
     "fuentes": [
      {
-      "id": "v4GRrUus3cs",
-      "estado": "no_en_vivo",
+      "id": "MK6QY4DAkJk",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Caleta de pescadores  El Quisco En Vivo"
-     },
-     {
-      "id": "v4GRrUus3cs",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Caleta de pescadores  El Quisco En Vivo"
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Observatorio Alma · Llano de Chajnantor",
@@ -676,15 +626,25 @@
     "nombre": "El Faro · La Serena",
     "fuentes": [
      {
+      "id": "pcvb3QizeYA",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     },
+     {
       "id": "W0saA8N-cso",
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena"
+     },
+     {
+      "canal": "@LaSerenaDrone",
+      "estado": "no_en_vivo"
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "La Gondola · Valle Nevado",
@@ -754,7 +714,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Placa Comercial · La Parva",
@@ -827,20 +787,6 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Costanera Center · Providencia",
-    "fuentes": [
-     {
-      "id": "Oxd6raAA-Ag",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
-     }
-    ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 2
-   },
-   {
     "nombre": "Cima Tortolas · La Parva",
     "fuentes": [
      {
@@ -905,11 +851,101 @@
     "ok": false,
     "caida": false,
     "dias_caida": 0
+   },
+   {
+    "nombre": "Av. Providencia · Luis Thayer Ojeda",
+    "fuentes": [
+     {
+      "id": "FLMdfMT6Z1M",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "La Puntilla · Pichilemu",
+    "fuentes": [
+     {
+      "hls": "https://cams.misolas.com/hls/107691/main_stream.m3u8",
+      "estado": "desconocido"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Lago Villarrica · Villarrica",
+    "fuentes": [
+     {
+      "id": "iwbRrjxWL1Y",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Volcán Villarrica · Pucón",
+    "fuentes": [
+     {
+      "id": "1deoeLNJcac",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Corralco · Malalcahuello",
+    "fuentes": [
+     {
+      "web": "https://g3.ipcamlive.com/player/player.php?alias=hotel",
+      "estado": "desconocido"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Nevados de Chillán · Chillán",
+    "fuentes": [
+     {
+      "web": "https://g3.ipcamlive.com/player/player.php?alias=plazatata&autoplay=1&disabletimelapseplayer=1",
+      "estado": "desconocido"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Acceso Nevados de Chillán · Chillán",
+    "fuentes": [
+     {
+      "web": "https://g0.ipcamlive.com/player/player.php?alias=cambikepark&autoplay=1&disabletimelapseplayer=1",
+      "estado": "desconocido"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
    }
   ],
   "mundo": [
    {
-    "nombre": "Usa · Hawai",
+    "nombre": "Hawái · Estados Unidos",
     "fuentes": [
      {
       "id": "OVcVOJYXUsc",
@@ -923,7 +959,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Namibia · Desierto",
+    "nombre": "Desierto de Namibia · Namibia",
     "fuentes": [
      {
       "id": "ydYDqZQpim8",
@@ -937,7 +973,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Argentina · Bariloche",
+    "nombre": "Bariloche · Argentina",
     "fuentes": [
      {
       "id": "ZXioePuiFIw",
@@ -951,10 +987,10 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Argentina · El Chalten",
+    "nombre": "El Bolsón · Argentina",
     "fuentes": [
      {
-      "id": "TUyI06tnhYc",
+      "id": "UwS7_eZsnqo",
       "estado": "desconocido",
       "embebible": true,
       "titulo": ""
@@ -965,7 +1001,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Islas Virgenes Britanicas · Playa",
+    "nombre": "Playa · Islas Vírgenes Británicas",
     "fuentes": [
      {
       "id": "V_I168MM-ik",
@@ -979,7 +1015,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Irlanda · Dublin",
+    "nombre": "Dublín · Irlanda",
     "fuentes": [
      {
       "id": "3nyPER2kzqk",
@@ -993,7 +1029,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "North Island Seychelles · Playa",
+    "nombre": "Playa North Island · Seychelles",
     "fuentes": [
      {
       "id": "Thtj8Ht7Z_c",
@@ -1007,7 +1043,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Italia · Vaticano",
+    "nombre": "Basílica de San Pedro · Vaticano",
     "fuentes": [
      {
       "id": "5lfWxoaPGRg",
@@ -1021,7 +1057,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Curazao · Acuario",
+    "nombre": "Acuario · Curazao",
     "fuentes": [
      {
       "id": "P9gFih_9T6k",
@@ -1035,7 +1071,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "México · Cancun",
+    "nombre": "Cancún · México",
     "fuentes": [
      {
       "id": "fQJRrJkDKo8",
@@ -1047,63 +1083,828 @@
     "ok": false,
     "caida": false,
     "dias_caida": 0
+   },
+   {
+    "nombre": "Telescopio James Webb · Universo",
+    "fuentes": [
+     {
+      "id": "EzZHE6jiGMo",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "La Tierra en 4K · Estación Espacial ISS",
+    "fuentes": [
+     {
+      "id": "fO9e9jnhYK8",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     },
+     {
+      "canal": "@Sen",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Transmisión NASA · Estación Espacial ISS",
+    "fuentes": [
+     {
+      "canal": "@NASA",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "La Tierra desde el Meteosat-12 · Satélite",
+    "fuentes": [
+     {
+      "canal": "@EUMETSAT",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Starbase SpaceX, Texas · Estados Unidos",
+    "fuentes": [
+     {
+      "canal": "@NASASpaceflight",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Cabo Cañaveral, Florida · Estados Unidos",
+    "fuentes": [
+     {
+      "canal": "@NASASpaceflight",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Cruce de Shibuya, Tokio · Japón",
+    "fuentes": [
+     {
+      "id": "dfVK7ld38Ys",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     },
+     {
+      "id": "Hc0s7dr0iUc",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
+     },
+     {
+      "canal": "@ANNnewsCH",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Monte Fuji · Japón",
+    "fuentes": [
+     {
+      "id": "e5fTf-gywY0",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "【LIVE】富士山・日本平ライブカメラ Mt.Fuji, JAPAN | SBS NEWS6"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Torre Eiffel, París · Francia",
+    "fuentes": [
+     {
+      "id": "YkKGantlWH0",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
+     },
+     {
+      "canal": "@Webcam-Paris-Eiffel-Tower",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Gran Canal, Venecia · Italia",
+    "fuentes": [
+     {
+      "id": "nviU2HYj-Jc",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     },
+     {
+      "id": "zKGzYuT5tg0",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     },
+     {
+      "id": "aaJT8y3zfWs",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Monte Mario, Roma · Italia",
+    "fuentes": [
+     {
+      "canal": "@Webcam-Italia",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Santorini · Grecia",
+    "fuentes": [
+     {
+      "id": "LxXohdU38PE",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Puerta del Sol, Madrid · España",
+    "fuentes": [
+     {
+      "id": "b6j7y_GuZVI",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Tower Bridge, Londres · Inglaterra",
+    "fuentes": [
+     {
+      "id": "KIl5xCRRff8",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     },
+     {
+      "canal": "@LiveLondonCamera-UK",
+      "estado": "desconocido"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Auroras boreales, Tromsø · Noruega",
+    "fuentes": [
+     {
+      "id": "jnOzc1or-oE",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Times Square, Nueva York · Estados Unidos",
+    "fuentes": [
+     {
+      "id": "JQ_jwk_7OVE",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "EarthCam Live:  Times Square North 4K"
+     },
+     {
+      "id": "z-jYdOIKcTQ",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "EarthCam Live:  Times Square Crossroads (New York City, NY)"
+     },
+     {
+      "id": "rnXIjl_Rzy4",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "EarthCam Live:  Times Square in 4K"
+     },
+     {
+      "canal": "@EarthCam",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Eagle Beach · Aruba",
+    "fuentes": [
+     {
+      "id": "_ZXMjk5K0_s",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Mambo Beach · Curazao",
+    "fuentes": [
+     {
+      "id": "IAkRcsPDO8w",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Sea Aquarium Beach · Curazao",
+    "fuentes": [
+     {
+      "id": "-oiR7FxcwYU",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Maho Beach · Sint Maarten",
+    "fuentes": [
+     {
+      "canal": "@SHOWMECaribbean",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Ocho Ríos · Jamaica",
+    "fuentes": [
+     {
+      "canal": "UCfS5_X4LiZJV5vq6z7itypA",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Ponta Negra, Natal · Brasil",
+    "fuentes": [
+     {
+      "id": "5uY_xKu7RsI",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "PRAIA DE PONTA NEGRA AO VIVO! NATAL-RN / BRASIL - LIVE CAM NATAL"
+     },
+     {
+      "id": "bcHzU8VQqGI",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Live Cam Natal - Ponta Negra Ao vivo"
+     },
+     {
+      "canal": "@LiveCamNatal",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Camp Nou, Barcelona · España",
+    "fuentes": [
+     {
+      "id": "RddrCtio25c",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     },
+     {
+      "id": "QvBiyf0q-6M",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     },
+     {
+      "id": "UGv8AWDVu0Y",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     },
+     {
+      "id": "LmnEO9knt-w",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Circo Máximo, Roma · Italia",
+    "fuentes": [
+     {
+      "canal": "@CircoMassimoLiveCam",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Plaza Dam, Ámsterdam · Holanda",
+    "fuentes": [
+     {
+      "id": "Gd9d4q6WvUY",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Damrak, Ámsterdam · Holanda",
+    "fuentes": [
+     {
+      "id": "11BSTxtqJ1g",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Marienplatz, Múnich · Alemania",
+    "fuentes": [
+     {
+      "id": "VAS9A0LRGHA",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Torre de Tokio · Japón",
+    "fuentes": [
+     {
+      "canal": "@TOKYOTOWER333",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Bahía Victoria, Hong Kong · China",
+    "fuentes": [
+     {
+      "id": "r1VOcQ1xUN0",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     },
+     {
+      "id": "bNOWG3jcOlQ",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     },
+     {
+      "id": "967IhnPdG_8",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "🔴【LIVE】Hong Kong&#39;s ONLY 24/7 LIVE webcam from The Peak overlooking Victoria Harbour 香港 24/7 太平山即時直播"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Playas de Phuket · Tailandia",
+    "fuentes": [
+     {
+      "canal": "@phuketlivecam724",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Koh Samui · Tailandia",
+    "fuentes": [
+     {
+      "canal": "@TheRealSamuiWebcam",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Calles de Koh Samui · Tailandia",
+    "fuentes": [
+     {
+      "canal": "@SOT",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Copacabana, Río de Janeiro · Brasil",
+    "fuentes": [
+     {
+      "id": "6QoLEltTzIM",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "EarthCam Live: Rio de Janeiro"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Playa Waikiki, Honolulu · Estados Unidos",
+    "fuentes": [
+     {
+      "id": "iIERsg9nAT0",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     },
+     {
+      "id": "z_Dn0wGfGSU",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "EarthCam Live:  Waikiki Beach (Honolulu, Hawaii)"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Las Vegas Strip · Estados Unidos",
+    "fuentes": [
+     {
+      "id": "Y-dnxuExye0",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Cataratas del Niágara · Canadá",
+    "fuentes": [
+     {
+      "id": "vHKN-YjvKY0",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "EarthCam Live:  Niagara Falls"
+     },
+     {
+      "canal": "@EarthCam",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Ópera de Sídney · Australia",
+    "fuentes": [
+     {
+      "id": "5uZa3-RMFos",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     },
+     {
+      "id": "jshwkG1ZpP8",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
+     },
+     {
+      "canal": "@webcamsydney",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Puente de la Bahía de Sídney · Australia",
+    "fuentes": [
+     {
+      "canal": "@sydneylivecamera",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Montaña de la Mesa, Ciudad del Cabo · Sudáfrica",
+    "fuentes": [
+     {
+      "id": "8Pmo8orbQig",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "LIVE Table Mountain &amp; Bloubergstrand Beach Camera | 24/7 Cape Town South Africa Live Stream"
+     },
+     {
+      "canal": "@flooringcoza",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Playa Bloubergstrand, Ciudad del Cabo · Sudáfrica",
+    "fuentes": [
+     {
+      "canal": "@TableMountainLiveStream",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Plaza de la Ciudad Vieja, Praga · República Checa",
+    "fuentes": [
+     {
+      "id": "EeKSE1rimOo",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Cataratas del Iguazú · Argentina",
+    "fuentes": [
+     {
+      "canal": "@parquenacionaliguazuoficial",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Obelisco, Buenos Aires · Argentina",
+    "fuentes": [
+     {
+      "id": "2nq8_KG003M",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Live Camera Buenos Aires, Argentina/Obelisco - Tango"
+     },
+     {
+      "id": "4wu0KIsGPV4",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Buenos Aires, Argentina en Vivo"
+     },
+     {
+      "id": "_JQqNa_8mxY",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Live Camera Buenos Aires, Argentina- Obelisco en vivo-",
+      "canal": "@BuenosAiresPanorama"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Río Paraná, Rosario · Argentina",
+    "fuentes": [
+     {
+      "id": "QAwyIH_pQuU",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Rosario en Vivo 24/7 | Vista al Río Paraná | Música Tranqui | Clima Actual",
+      "canal": "@RosarioEnVivo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "El Calafate · Argentina",
+    "fuentes": [
+     {
+      "id": "95qfqkGEX-M",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     },
+     {
+      "id": "MeLVd0P0ik8",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Playa Mansa, Punta del Este · Uruguay",
+    "fuentes": [
+     {
+      "id": "z-BC4fcPENg",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Bahía de Cartagena · Colombia",
+    "fuentes": [
+     {
+      "id": "pGfeCgCs6Q4",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
+     },
+     {
+      "canal": "@CartagenaLiveCam",
+      "estado": "no_en_vivo"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Love Beach, Nassau · Bahamas",
+    "fuentes": [
+     {
+      "id": "8f0ueWCKi28",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     },
+     {
+      "id": "PxQBjcl-25I",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Governor's Harbour, Eleuthera · Bahamas",
+    "fuentes": [
+     {
+      "id": "JOa8wdefrqM",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Bahamas Live Webcam - Governor&#39;s Harbour 🌴☀️"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Barra da Lagoa, Florianópolis · Brasil",
+    "fuentes": [
+     {
+      "id": "BuaUxHlGGXA",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Câmera ao Vivo Florianópolis - Barra da lagoa"
+     },
+     {
+      "id": "6Z72ptU1NyY",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Mix de câmeras de Florianópolis"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    }
   ]
  },
- "candidatos": [
-  {
-   "id": "3WEPv6Cg_vk",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "b9ngj8RhwTQ",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena"
-  },
-  {
-   "id": "LPp8giPK3dE",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "vWcQzkhnXNM",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "UpHOS_enhjI",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
-  },
-  {
-   "id": "Y7m3rAzL5vs",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "8tcPMe8mn34",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
-  },
-  {
-   "id": "aTelVb88hLc",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
-  },
-  {
-   "id": "-WygctSGJDQ",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  }
- ]
+ "candidatos": []
 }
