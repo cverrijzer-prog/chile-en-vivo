@@ -83,7 +83,23 @@ def revisar_video(vid):
         estado = "desconocido"
     if '"playableInEmbed":false' in html:
         embebible = False
-    return {"id": vid, "estado": estado, "embebible": embebible, "titulo": titulo}
+    r = {"id": vid, "estado": estado, "embebible": embebible, "titulo": titulo}
+    if estado == "en_vivo":
+        alto = altura_maxima(html)
+        if alto:
+            r["alto"] = alto
+    return r
+
+
+def altura_maxima(html):
+    """Resolución máxima (alto en píxeles) que ofrece la transmisión."""
+    altos = [int(x) for x in re.findall(r'"qualityLabel":"(\d{3,4})p', html)]
+    m = re.search(r'"hlsManifestUrl":"([^"]+)"', html)
+    if m:
+        cod, txt, _ = pedir(m.group(1).replace("\\u0026", "&"))
+        if cod == 200:
+            altos += [int(h) for h in re.findall(r"RESOLUTION=\d+x(\d+)", txt)]
+    return max(altos) if altos else None
 
 
 def revisar_canal(canal):
@@ -165,4 +181,4 @@ for nl, filas in resultado["listas"].items():
         print("   caída:", n)
 if resultado["candidatos"]:
     for c in resultado["candidatos"]:
-        print("candidato:", c.get("canal", ""), c.get("id", ""), c["estado"], "embebible" if c.get("embebible") else "", c.get("titulo", ""))
+        print("candidato:", c.get("canal", ""), c.get("id", ""), c["estado"], c.get("alto", ""), "embebible" if c.get("embebible") else "", c.get("titulo", ""))
