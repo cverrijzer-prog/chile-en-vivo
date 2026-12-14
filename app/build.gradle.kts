@@ -65,5 +65,4 @@ dependencies {
     implementation("androidx.annotation:annotation-experimental:1.4.1")
     implementation("androidx.core:core:1.13.1")
     implementation("androidx.webkit:webkit:1.12.1")
-    implementation("org.videolan.android:libvlc-all:3.5.1")
 }

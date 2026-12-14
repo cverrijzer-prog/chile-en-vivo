@@ -240,8 +240,11 @@ window.__cvMute = $silencio;
         construirInterfaz()
         pantallaCompleta()
 
-        // al abrir la app siempre se parte por la cámara 1 (al volver de "Mi casa" sí sigue donde iba)
+        // al abrir la app siempre se parte por la cámara 1 (al volver a la app sigue donde iba)
         prefs.edit().putInt("ultima", 0).putInt("ultima_mundo", 0).apply()
+        // "Mi casa" ya no está en esta app (quedó solo en Sr. Plex Cámaras): se borran sus datos guardados
+        // (IP, usuario y clave del NVR) para que no queden repetidos aquí.
+        runCatching { getSharedPreferences("casa", MODE_PRIVATE).edit().clear().apply() }
         // v1.85: todas las cámaras pasan a la calidad original (máxima). Una sola vez.
         if (!prefs.getBoolean("calidad_maxima_v185", false))
             prefs.edit().putString("calidad", "auto").putBoolean("calidad_maxima_v185", true).apply()
@@ -267,7 +270,7 @@ window.__cvMute = $silencio;
 
     override fun onStop() {
         RadioApp.salir()
-        // Se detienen las cámaras (por ejemplo, al entrar a "Mi casa") para no gastar internet ni sonar de fondo.
+        // Se detienen las cámaras (por ejemplo, al salir de la app) para no gastar internet ni sonar de fondo.
         handler.removeCallbacks(rotar)
         cambioPendiente = false
         transicion++
@@ -426,7 +429,6 @@ window.__cvMute = $silencio;
             KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_NEXT -> siguienteCamara()
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_PREVIOUS -> camaraAnterior()
             KeyEvent.KEYCODE_DPAD_UP -> cambiarModo()
-            KeyEvent.KEYCODE_DPAD_DOWN -> abrirCasa()
             else -> abrirAjustes()
         }
         return true
@@ -447,7 +449,6 @@ window.__cvMute = $silencio;
         val nombreRadio = radios.firstOrNull { it.url == urlRadio }?.nombre ?: "Apagada"
         val opciones = listOf<Pair<String, () -> Unit>>(
             (if (mundo) "🇨🇱 Volver a cámaras de Chile · también con ▲" else "🌍 Cámaras del mundo (${camarasMundo.size}) · también con ▲") to { cambiarModo() },
-            "🏠 Mi casa (cámaras del NVR) · también con ▼" to { abrirCasa() },
             ((if (mundo) "🌍 Cámaras del mundo: ver lista (" else "🇨🇱 Cámaras Chile (") + camaras.size +
                 camaras.count { estaSinSenal(it) }.let { if (it > 0) " · 🔴 $it sin señal" else "" } + ")") to { elegirCamara() },
             (if (rotacionActiva) "⏸ Dejar fija la cámara actual" else "▶ Rotar las cámaras (ahora está fija)") to
@@ -475,11 +476,6 @@ window.__cvMute = $silencio;
             .setNegativeButton("Cerrar", null)
             .setOnDismissListener { pantallaCompleta() }
             .show()
-    }
-
-    /** Cambia al modo "Mi casa"; con Atrás se vuelve a los paisajes. */
-    private fun abrirCasa() {
-        startActivity(android.content.Intent(this, CasaActivity::class.java))
     }
 
     /** Lista de todas las cámaras: al elegir una se muestra al tiro y la rotación sigue desde ahí. */

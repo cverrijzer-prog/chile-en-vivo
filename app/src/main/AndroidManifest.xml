@@ -26,12 +26,6 @@
             </intent-filter>
         </activity>
 
-        <activity
-            android:name=".CasaActivity"
-            android:exported="false"
-            android:screenOrientation="landscape"
-            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode" />
-
         <receiver
             android:name=".ResultadoInstalacion"
             android:exported="false" />

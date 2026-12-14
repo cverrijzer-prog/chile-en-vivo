@@ -13,7 +13,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 
 /**
- * La música es de toda la app: sigue sonando al pasar entre Chile, el mundo y Mi casa,
+ * La música es de toda la app: sigue sonando al pasar entre Chile y el mundo,
  * y se apaga solo cuando se sale de la app.
  */
 object RadioApp {
