@@ -80,7 +80,11 @@ class MainActivity : Activity() {
     'body *{visibility:hidden!important}' +
     'video.__cvsel{visibility:visible!important;position:fixed!important;top:0!important;left:0!important;' +
     'width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;' +
-    'z-index:2147483647!important;background:#000!important;object-fit:' + (window.__cvAjuste === 'contain' ? 'contain' : 'cover') + '!important;transform:none!important}';
+    'z-index:2147483647!important;background:#000!important;object-fit:' + (window.__cvAjuste === 'contain' ? 'contain' : 'cover') + '!important;transform:none!important}' +
+    // los controles propios del video (círculo de play/carga, barra) que algunas páginas dejan encendidos
+    'video::-webkit-media-controls,video::-webkit-media-controls-enclosure,video::-webkit-media-controls-panel,' +
+    'video::-webkit-media-controls-overlay-play-button,video::-webkit-media-controls-start-playback-button,' +
+    'video::-webkit-media-controls-overlay-enclosure{display:none!important;opacity:0!important;-webkit-appearance:none!important}';
   (document.head || document.documentElement).appendChild(css);
   var ultimo = -1, avances = 0, avisado = false, ticks = 0;
   setInterval(function(){
@@ -92,6 +96,7 @@ class MainActivity : Activity() {
       if (a > area) { area = a; mejor = v; }
     }
     if (!mejor) return;
+    if (mejor.controls) { mejor.controls = false; mejor.removeAttribute('controls'); }
     if (!mejor.classList.contains('__cvsel')) {
       for (var j = 0; j < vids.length; j++) vids[j].classList.remove('__cvsel');
       mejor.classList.add('__cvsel');
@@ -1141,7 +1146,7 @@ window.__cvMute = $silencio;
                         (function ponerCss() { try {
                           if (!document.head) { setTimeout(ponerCss, 50); return; }
                           var st = document.createElement('style');
-                          st.textContent = '#movie_player>:not(.html5-video-container),.ytp-bezel,.ytp-bezel-text-wrapper,.ytp-large-play-button,.ytp-pause-overlay,.ytp-chrome-top,.ytp-chrome-bottom,.ytp-gradient-top,.ytp-gradient-bottom,.ytp-watermark,.ytp-spinner{display:none!important;opacity:0!important}';
+                          st.textContent = 'video::-webkit-media-controls,video::-webkit-media-controls-overlay-play-button,video::-webkit-media-controls-start-playback-button,#movie_player>:not(.html5-video-container),.ytp-bezel,.ytp-bezel-text-wrapper,.ytp-large-play-button,.ytp-pause-overlay,.ytp-chrome-top,.ytp-chrome-bottom,.ytp-gradient-top,.ytp-gradient-bottom,.ytp-watermark,.ytp-spinner{display:none!important;opacity:0!important}';
                           document.head.appendChild(st);
                         } catch (e) {} })();
                         var aplicar = function () { try {
