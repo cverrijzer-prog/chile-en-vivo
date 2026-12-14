@@ -742,6 +742,7 @@ window.__cvMute = $silencio;
      * "O1920x1080" u "O1080p" = la calidad más alta que ofrece la cámara (la original).
      */
     private fun ponerResolucion(slot: Slot, q: String) {
+        if (q.startsWith("D")) { if (slot === activo) mostrarAviso("🔎 " + q.substring(1), 20_000); return }
         if (q.startsWith("O")) {
             val o = Regex("^O(\\d+)x(\\d+)$").find(q)?.destructured?.let { (w, h) -> "$w×$h" } ?: q.substring(1)
             if (o.isBlank() || slot.original == o) return
@@ -1097,6 +1098,16 @@ window.__cvMute = $silencio;
                           mc.decodingInfo = function (c) { return orig(c).then(function (r) {
                             return (r && r.supported) ? { supported: true, smooth: true, powerEfficient: true, keySystemAccess: r.keySystemAccess || null } : r; }); }; }
                       } catch (e) {}
+                      // Diagnóstico 4K (una vez, desde dentro del reproductor de YouTube): qué ve YouTube.
+                      if (location.hostname.indexOf('youtube') >= 0) setTimeout(function(){ try {
+                        var ms = window.MediaSource, t = function(c){ try { return ms && ms.isTypeSupported(c) ? 'sí' : 'no'; } catch(e) { return '?'; } };
+                        var cv = (navigator.userAgent.match(/Chrome\/(\d+)/) || [])[1] || '?';
+                        Android.onCalidad('D' + 'pantalla ' + screen.width + '×' + screen.height + ' · ventana ' + innerWidth + '×' + innerHeight +
+                          ' · dpr ' + devicePixelRatio + ' · VP9 4K ' + t('video/webm; codecs="vp09.00.51.08"; width=3840; height=2160') +
+                          ' · VP9 1440 ' + t('video/webm; codecs="vp09.00.50.08"; width=2560; height=1440') +
+                          ' · AV1 4K ' + t('video/mp4; codecs="av01.0.12M.08"; width=3840; height=2160') +
+                          ' · H264 4K ' + t('video/mp4; codecs="avc1.640033"; width=3840; height=2160') + ' · Chrome ' + cv);
+                      } catch (e) {} }, 8000);
                       setInterval(function(){ try {
                         var vs = document.getElementsByTagName('video'), h = 0, w = 0;
                         for (var i = 0; i < vs.length; i++) if (!vs[i].paused && vs[i].videoHeight > h) { h = vs[i].videoHeight; w = vs[i].videoWidth; }
