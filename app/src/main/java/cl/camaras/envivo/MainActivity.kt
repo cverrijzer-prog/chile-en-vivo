@@ -1091,6 +1091,16 @@ window.__cvMute = $silencio;
                         ['width','availWidth'].forEach(function(k){ Object.defineProperty(screen, k, { get: function(){ return sw; } }); });
                         ['height','availHeight'].forEach(function(k){ Object.defineProperty(screen, k, { get: function(){ return sh; } }); });
                       } catch (e) {}
+                      // Android web → YouTube usa su reproductor "móvil" (tope 1080p). Se presenta como Windows.
+                      try { var ua = { brands: [{ brand: 'Chromium', version: '124' }, { brand: 'Google Chrome', version: '124' }], mobile: false, platform: 'Windows',
+                          getHighEntropyValues: function () { return Promise.resolve({ brands: ua.brands, mobile: false, platform: 'Windows', platformVersion: '15.0.0',
+                            architecture: 'x86', bitness: '64', model: '', uaFullVersion: '124.0.0.0',
+                            fullVersionList: [{ brand: 'Chromium', version: '124.0.0.0' }, { brand: 'Google Chrome', version: '124.0.0.0' }] }); },
+                          toJSON: function () { return { brands: ua.brands, mobile: false, platform: 'Windows' }; } };
+                        Object.defineProperty(navigator, 'userAgentData', { get: function () { return ua; } });
+                        Object.defineProperty(navigator, 'platform', { get: function () { return 'Win32'; } });
+                        Object.defineProperty(navigator, 'maxTouchPoints', { get: function () { return 0; } });
+                      } catch (e) {}
                       // Si la Shield dice que un video 4K "no va fluido", YouTube no lo ofrece. Se le responde
                       // que sí cuando el formato está soportado (la Shield decodifica 4K por hardware).
                       try { var mc = navigator.mediaCapabilities;
@@ -1106,7 +1116,7 @@ window.__cvMute = $silencio;
                           ' · dpr ' + devicePixelRatio + ' · VP9 4K ' + t('video/webm; codecs="vp09.00.51.08"; width=3840; height=2160') +
                           ' · VP9 1440 ' + t('video/webm; codecs="vp09.00.50.08"; width=2560; height=1440') +
                           ' · AV1 4K ' + t('video/mp4; codecs="av01.0.12M.08"; width=3840; height=2160') +
-                          ' · H264 4K ' + t('video/mp4; codecs="avc1.640033"; width=3840; height=2160') + ' · Chrome ' + cv);
+                          ' · H264 4K ' + t('video/mp4; codecs="avc1.640033"; width=3840; height=2160') + ' · Chrome ' + cv + ' · ' + (navigator.userAgentData ? navigator.userAgentData.platform : navigator.platform));
                       } catch (e) {} }, 8000);
                       setInterval(function(){ try {
                         var vs = document.getElementsByTagName('video'), h = 0, w = 0;
@@ -1249,11 +1259,29 @@ else nativo();
             web.loadDataWithBaseURL(base, html, "text/html", "utf-8", null)
         }
 
+        /** También en las "pistas" que el navegador manda a los servidores (Sec-CH-UA-Platform). */
+        private fun comoWindows() {
+            if (!WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)) return
+            runCatching {
+                val marcas = listOf("Chromium", "Google Chrome").map {
+                    androidx.webkit.UserAgentMetadata.BrandVersion.Builder()
+                        .setBrand(it).setMajorVersion("124").setFullVersion("124.0.0.0").build()
+                }
+                androidx.webkit.WebSettingsCompat.setUserAgentMetadata(web.settings,
+                    androidx.webkit.UserAgentMetadata.Builder()
+                        .setBrandVersionList(marcas).setFullVersion("124.0.0.0")
+                        .setPlatform("Windows").setPlatformVersion("15.0.0")
+                        .setArchitecture("x86").setBitness(64).setMobile(false).setModel("")
+                        .build())
+            }
+        }
+
         private fun cargarReproductor(llamada: String) {
             modoWeb = false
             prepararSilencio()
             // Como computador: al navegador de Android (celular) YouTube no le ofrece más de 1080p.
             web.settings.userAgentString = UA_ESCRITORIO
+            comoWindows()
             val config = "<script>window.CFG={mute:$silenciado,calidad:'${calidadDe(cam)}',ajuste:'$ajuste'};</script>"
             val html = plantillaReproductor
                 .replace("<head>", "<head>$config")
