@@ -1,0 +1,23 @@
+name: Miniaturas de cámaras (revisión manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  miniaturas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Revisar cámaras y bajar la imagen actual de cada transmisión
+        env:
+          MINIATURAS: "1"
+        run: python3 .github/scripts/verificar_camaras.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: revision
+          path: |
+            miniaturas/
+            lista/estado.json

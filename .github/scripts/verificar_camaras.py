@@ -11,7 +11,7 @@ Además, "embebible": false indica que el dueño no permite verla fuera de YouTu
 
 También revisa los IDs de lista/candidatos.json (si existe), para probar reemplazos antes de usarlos.
 """
-import json, re, time, urllib.request, urllib.error, datetime
+import json, os, re, time, urllib.request, urllib.error, datetime
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 HEAD = {"User-Agent": UA, "Accept-Language": "es-CL,es;q=0.9", "Cookie": "CONSENT=YES+1; SOCS=CAI"}
@@ -88,6 +88,19 @@ def revisar_video(vid):
         alto = altura_maxima(html)
         if alto:
             r["alto"] = alto
+        m = re.search(r'"startTimestamp":"([^"]+)"', html)
+        if m:
+            r["inicio"] = m.group(1)
+        if os.environ.get("MINIATURAS"):
+            os.makedirs("miniaturas", exist_ok=True)
+            for nombre in ("maxresdefault_live.jpg", "hqdefault_live.jpg"):
+                req = urllib.request.Request(f"https://i.ytimg.com/vi/{vid}/{nombre}", headers={"User-Agent": UA})
+                try:
+                    with urllib.request.urlopen(req, timeout=20) as f:
+                        open(f"miniaturas/{vid}.jpg", "wb").write(f.read())
+                    break
+                except Exception:
+                    pass
     return r
 
 
