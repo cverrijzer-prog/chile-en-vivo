@@ -1,10 +1,12 @@
 name: Miniaturas de cámaras (revisión manual)
 
+# Revisa las cámaras y guarda la imagen actual de cada transmisión en la rama "revision"
+# (solo para revisar a mano; no toca main).
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   miniaturas:
@@ -15,9 +17,11 @@ jobs:
         env:
           MINIATURAS: "1"
         run: python3 .github/scripts/verificar_camaras.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: revision
-          path: |
-            miniaturas/
-            lista/estado.json
+      - name: Guardar en la rama revision
+        run: |
+          mkdir /tmp/out && cp -r miniaturas lista/estado.json /tmp/out/
+          cd /tmp/out && git init -q -b revision
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Revisión de cámaras"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" revision
