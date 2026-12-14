@@ -1082,6 +1082,24 @@ window.__cvMute = $silencio;
         private var probandoPagina = false
         private var modoWeb = false
         private var scriptSilencio: ScriptHandler? = null
+        private var scriptCalidad: ScriptHandler? = null
+
+        /**
+         * Tope de calidad para YouTube: la "calidad preferida" que YouTube guarda y respeta al partir.
+         * Se deja instalada antes de cada carga (Máxima = 4320, o 1080/720/480; la precarga, 1080).
+         */
+        private fun prepararCalidad(c: String) {
+            if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
+            val q = when (c) { "1080" -> 1080; "720" -> 720; "480" -> 480; else -> 4320 }
+            runCatching {
+                scriptCalidad?.remove()
+                scriptCalidad = WebViewCompat.addDocumentStartJavaScript(web, """
+                    if (location.hostname.indexOf('youtube') >= 0) try { var a = Date.now();
+                      localStorage.setItem('yt-player-quality', JSON.stringify({ data: JSON.stringify({ quality: $q, previousQuality: $q }),
+                        expiration: a + 31536000000, creation: a })); } catch (e) {}
+                """.trimIndent(), setOf("*"))
+            }
+        }
 
         /** Deja instalado el silencio (o sonido) para las próximas páginas que cargue este reproductor. */
         private fun prepararSilencio() {
@@ -1118,11 +1136,12 @@ window.__cvMute = $silencio;
                       // reproductor de YouTube con su función interna, la única que hoy respeta un tope.
                       if (location.hostname.indexOf('youtube') >= 0) {
                         var ORDEN = ['tiny','small','medium','large','hd720','hd1080','hd1440','hd2160','hd2880','highres'], deseo = null, aplicado = null;
-                        // Sin el ícono de pausa/play ni el botón grande de YouTube (aparecen con cualquier orden).
+                        // Solo el video: fuera todo lo que YouTube dibuja encima (ícono de pausa/play, botón grande,
+                        // círculo de carga, "Más videos", barras), venga de donde venga.
                         (function ponerCss() { try {
                           if (!document.head) { setTimeout(ponerCss, 50); return; }
                           var st = document.createElement('style');
-                          st.textContent = '.ytp-bezel,.ytp-bezel-text-wrapper,.ytp-large-play-button,.ytp-pause-overlay,.ytp-chrome-top,.ytp-chrome-bottom,.ytp-gradient-top,.ytp-gradient-bottom,.ytp-watermark{display:none!important;opacity:0!important}';
+                          st.textContent = '#movie_player>:not(.html5-video-container),.ytp-bezel,.ytp-bezel-text-wrapper,.ytp-large-play-button,.ytp-pause-overlay,.ytp-chrome-top,.ytp-chrome-bottom,.ytp-gradient-top,.ytp-gradient-bottom,.ytp-watermark,.ytp-spinner{display:none!important;opacity:0!important}';
                           document.head.appendChild(st);
                         } catch (e) {} })();
                         var aplicar = function () { try {
@@ -1334,6 +1353,8 @@ else nativo();
             // Como computador: al navegador de Android (celular) YouTube no le ofrece más de 1080p.
             web.settings.userAgentString = UA_ESCRITORIO
             comoWindows()
+            val tope = if (liviana && calidadDe(cam) != "720" && calidadDe(cam) != "480") "1080" else calidadDe(cam)
+            prepararCalidad(tope)
             val config = "<script>window.CFG={mute:$silenciado,calidad:'${if (liviana && calidadDe(cam) != "720" && calidadDe(cam) != "480") "1080" else calidadDe(cam)}',ajuste:'$ajuste'};</script>"
             val html = plantillaReproductor
                 .replace("<head>", "<head>$config")
