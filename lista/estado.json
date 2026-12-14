@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-14 09:00",
+ "fecha": "2026-12-14 15:36",
  "listas": {
   "chile": [
    {
@@ -22,12 +22,13 @@
     "fuentes": [
      {
       "id": "xkaeA0S_Vn8",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo",
+      "inicio": "2026-12-12T16:57:39+00:00"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0,
     "buscar": "Tobalaba"
@@ -51,12 +52,13 @@
     "fuentes": [
      {
       "id": "sYKt3OzAAb0",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Herradura N-E · Webcam en vivo Coquimbo – Bahía y clima 24/7",
+      "inicio": "2026-11-26T23:43:40+00:00"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -133,12 +135,13 @@
     "fuentes": [
      {
       "id": "lNiNKqLAgkw",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Avenida Barros Luco En Vivo",
+      "inicio": "2026-11-27T10:38:30+00:00"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -857,12 +860,13 @@
     "fuentes": [
      {
       "id": "FLMdfMT6Z1M",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Ledrium - Luis Thayer Ojeda, Los Leones, Santiago, Chile, Live cam, en vivo, en directo",
+      "inicio": "2026-12-12T16:57:40+00:00"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -1019,6 +1023,20 @@
     "fuentes": [
      {
       "id": "UwS7_eZsnqo",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Porto do Galinhas · Brasil",
+    "fuentes": [
+     {
+      "id": "Nf2l84pYsCw",
       "estado": "desconocido",
       "embebible": true,
       "titulo": ""
@@ -1936,25 +1954,149 @@
  },
  "candidatos": [
   {
-   "id": "HgBE7pmboHo",
+   "id": "bzfCbXAjk4s",
    "estado": "desconocido",
    "embebible": true,
    "titulo": ""
   },
   {
-   "id": "_CxgXMmLx5s",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "QSKD-iC9lpQ",
+   "id": "C_Sp0td_xjU",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Muelle Coquimbo Chile"
+   "titulo": "EN VIVO | Panamá Te Veo"
   },
   {
-   "id": "6rr-CL3BfYc",
+   "id": "9PQN-PNlLBY",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "Jr3FUP9olmE",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "qc3I1LrjvPc",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "RWZ55Q8eiEM",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "Kd9JjX_621U",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "uV3wWHSvkfs",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "En vivo Panorámica del Zócalo de la Ciudad de México"
+  },
+  {
+   "id": "vh8poQO5vl4",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "Oqtehyd2pxs",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Zócalo de la CDMX en vivo desde el Gran Hotel Ciudad de México"
+  },
+  {
+   "id": "dEteAbgIhII",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "-B9fHk-TpN0",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "VilKKuPp_5U",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "0DcrmdWmCrc",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "🔴 LIVE: Yellowstone National Park Webcam 24/7 | Old Faithful Geyser Winter Snow Cam 2026"
+  },
+  {
+   "id": "mKhIqz-UMuA",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "UwdghOblns0",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "rV0QpaPYzl8",
+   "estado": "no_en_vivo",
+   "embebible": false,
+   "titulo": "BRANDENBURG GATE LIVE CAM - Berlin | Germany | earthTV®"
+  },
+  {
+   "id": "IRqboacDNFg",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "1EiC9bvVGnk",
+   "estado": "no_en_vivo",
+   "embebible": false,
+   "titulo": "Jackson Hole Town Square Live Webcam | Jackson, Wyoming | SeeJH.ai"
+  },
+  {
+   "id": "DoUOrTJbIu4",
+   "estado": "no_en_vivo",
+   "embebible": false,
+   "titulo": "Live from Jackson’s Famous Town Square – Don’t Miss This View - SeeJH.ai"
+  },
+  {
+   "id": "Zj0pXlq2-jI",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "54_skPGLNhA",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "8KEV5CqZPVc",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "YyQzNHsNerQ",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "lttgEjq6Df0",
    "estado": "desconocido",
    "embebible": true,
    "titulo": ""
