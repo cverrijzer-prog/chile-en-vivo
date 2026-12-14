@@ -808,6 +808,19 @@ window.__cvMute = $silencio;
         }
     }
 
+    /**
+     * La siguiente cámara no se precarga apenas parte la actual: los primeros segundos la cámara nueva
+     * sube su calidad (1440p/4K) y dos videos grandes a la vez la hacen trabarse. Se espera hasta
+     * ~15 s antes del cambio (y al menos 8 s), que alcanza para que la siguiente esté lista.
+     */
+    private val precargaDiferida = Runnable { if (rotacionActiva && reserva.cam < 0) precargar() }
+
+    private fun programarPrecarga() {
+        handler.removeCallbacks(precargaDiferida)
+        if (!rotacionActiva) { reserva.detener(); return }
+        handler.postDelayed(precargaDiferida, (segundosRotacion * 1000L - 15_000L).coerceAtLeast(8_000L))
+    }
+
     /** Empieza a cargar, oculta y en silencio, la cámara que viene después de la visible. */
     private fun precargar(desde: Int = activo.cam) {
         if (!rotacionActiva) { reserva.detener(); return } // cámara fija: no hace falta precargar
@@ -880,7 +893,7 @@ window.__cvMute = $silencio;
             activo.vista.alpha = 1f
             viejo.vista.alpha = 0f
             viejo.detener()
-            precargar()
+            programarPrecarga()
         }, DURACION_FUNDIDO + 100)
     }
 
@@ -927,7 +940,7 @@ window.__cvMute = $silencio;
             animarRotulo()
             if (System.currentTimeMillis() > avisoHasta) mostrarEstado(null)
             programarRotacion()
-            precargar()
+            programarPrecarga()
         } else if (cambioPendiente) {
             // Recién partió: dejamos pasar el ícono de YouTube antes de mostrarla.
             val t = transicion
