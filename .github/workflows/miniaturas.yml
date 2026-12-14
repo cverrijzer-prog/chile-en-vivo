@@ -14,12 +14,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Revisar cámaras y bajar la imagen actual de cada transmisión
-        env:
-          MINIATURAS: "1"
-        run: python3 .github/scripts/verificar_camaras.py
+        run: python3 .github/scripts/miniaturas_mundo.py
       - name: Guardar en la rama revision
         run: |
-          mkdir /tmp/out && cp -r miniaturas lista/estado.json /tmp/out/
+          mkdir /tmp/out && cp -r salida/* /tmp/out/
           cd /tmp/out && git init -q -b revision
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
