@@ -1091,6 +1091,14 @@ window.__cvMute = $silencio;
                         ['width','availWidth'].forEach(function(k){ Object.defineProperty(screen, k, { get: function(){ return sw; } }); });
                         ['height','availHeight'].forEach(function(k){ Object.defineProperty(screen, k, { get: function(){ return sh; } }); });
                       } catch (e) {}
+                      // YouTube recuerda (en su propio almacenamiento) la calidad elegida antes (1080, del tope
+                      // antiguo) y un "tope por rendimiento" si alguna vez se trabó. Se borran y se pide la máxima.
+                      if (location.hostname.indexOf('youtube') >= 0) try {
+                        var ls = window.localStorage, ahora = Date.now();
+                        for (var i = ls.length - 1; i >= 0; i--) { var k = ls.key(i); if (k && k.indexOf('yt-player-performance-cap') === 0) ls.removeItem(k); }
+                        ls.setItem('yt-player-quality', JSON.stringify({ data: JSON.stringify({ quality: 4320, previousQuality: 4320 }),
+                          expiration: ahora + 31536000000, creation: ahora }));
+                      } catch (e) {}
                       // Android web → YouTube usa su reproductor "móvil" (tope 1080p). Se presenta como Windows.
                       try { var ua = { brands: [{ brand: 'Chromium', version: '124' }, { brand: 'Google Chrome', version: '124' }], mobile: false, platform: 'Windows',
                           getHighEntropyValues: function () { return Promise.resolve({ brands: ua.brands, mobile: false, platform: 'Windows', platformVersion: '15.0.0',
@@ -1116,7 +1124,7 @@ window.__cvMute = $silencio;
                           ' · dpr ' + devicePixelRatio + ' · VP9 4K ' + t('video/webm; codecs="vp09.00.51.08"; width=3840; height=2160') +
                           ' · VP9 1440 ' + t('video/webm; codecs="vp09.00.50.08"; width=2560; height=1440') +
                           ' · AV1 4K ' + t('video/mp4; codecs="av01.0.12M.08"; width=3840; height=2160') +
-                          ' · H264 4K ' + t('video/mp4; codecs="avc1.640033"; width=3840; height=2160') + ' · Chrome ' + cv + ' · ' + (navigator.userAgentData ? navigator.userAgentData.platform : navigator.platform));
+                          ' · H264 4K ' + t('video/mp4; codecs="avc1.640033"; width=3840; height=2160') + ' · Chrome ' + cv + ' · tope ' + (function(){ try { var n = 0; for (var i = 0; i < localStorage.length; i++) if (localStorage.key(i).indexOf('yt-player-performance-cap') === 0) n++; return n ? 'sí' : 'no'; } catch (e) { return '?'; } })() + ' · ' + (navigator.userAgentData ? navigator.userAgentData.platform : navigator.platform));
                       } catch (e) {} }, 8000);
                       setInterval(function(){ try {
                         var vs = document.getElementsByTagName('video'), h = 0, w = 0;
