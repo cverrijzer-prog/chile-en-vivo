@@ -809,18 +809,16 @@ window.__cvMute = $silencio;
     }
 
     /**
-     * La siguiente cámara no se precarga apenas parte la actual: los primeros segundos la cámara nueva
-     * sube su calidad (1440p/4K) y dos videos grandes a la vez la hacen trabarse. Se espera hasta
-     * ~15 s antes del cambio (con rotaciones cortas, a los 5 s). Además se precarga liviana (1080p) y
-     * sube a la calidad máxima recién al mostrarse.
+     * Mientras se ve una cámara, la siguiente se carga oculta durante todo ese tiempo, en 1080p (liviana)
+     * para no trabar a la visible; al mostrarse se le levanta el techo de calidad y sube sola a la máxima.
      */
     private val precargaDiferida = Runnable { if (rotacionActiva && reserva.cam < 0) precargar() }
 
     private fun programarPrecarga() {
         handler.removeCallbacks(precargaDiferida)
         if (!rotacionActiva) { reserva.detener(); return }
-        // con rotaciones cortas se precarga a los 5 s (liviana, en 1080p, así no traba a la visible)
-        handler.postDelayed(precargaDiferida, (segundosRotacion * 1000L - 15_000L).coerceAtLeast(5_000L))
+        // se precarga apenas parte la visible (liviana, en 1080p): tiene todo el tiempo de la rotación para quedar lista
+        handler.postDelayed(precargaDiferida, 1_000L)
     }
 
     /** Empieza a cargar, oculta y en silencio, la cámara que viene después de la visible. */
