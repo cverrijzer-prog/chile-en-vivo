@@ -814,15 +814,15 @@ window.__cvMute = $silencio;
     }
 
     /**
-     * Mientras se ve una cámara, la siguiente se carga oculta durante todo ese tiempo, en 1080p (liviana)
-     * para no trabar a la visible; al mostrarse se le levanta el techo de calidad y sube sola a la máxima.
+     * Mientras se ve una cámara, la siguiente se carga oculta durante todo ese tiempo, ya en la calidad
+     * elegida en Ajustes (así aparece directamente en su resolución original).
      */
     private val precargaDiferida = Runnable { if (rotacionActiva && reserva.cam < 0) precargar() }
 
     private fun programarPrecarga() {
         handler.removeCallbacks(precargaDiferida)
         if (!rotacionActiva) { reserva.detener(); return }
-        // se precarga apenas parte la visible (liviana, en 1080p): tiene todo el tiempo de la rotación para quedar lista
+        // se precarga apenas parte la visible: tiene todo el tiempo de la rotación para quedar lista
         handler.postDelayed(precargaDiferida, 1_000L)
     }
 
@@ -833,7 +833,8 @@ window.__cvMute = $silencio;
         val sig = siguiente(desde)
         if (sig == activo.cam) { reserva.detener(); return } // dimos la vuelta completa
         reserva.silenciado = true
-        reserva.cargar(sig, liviana = true)
+        // se precarga directamente en la calidad elegida (máxima): pocas cámaras pasan de 1080
+        reserva.cargar(sig)
     }
 
     /** Momento del último cambio de cámara visible (lo usa el guardián). */
