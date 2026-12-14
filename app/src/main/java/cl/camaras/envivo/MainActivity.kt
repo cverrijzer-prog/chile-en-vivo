@@ -336,6 +336,9 @@ window.__cvMute = $silencio;
         txtRegion = TextView(this).apply {
             setTextColor(Color.argb(220, 255, 255, 255))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            // una sola línea, siempre completa: el cuadro se ensancha cuando se agrega la original
+            maxLines = 1
+            setHorizontallyScrolling(false)
             setShadowLayer(4f, 0f, 1f, Color.BLACK)
         }
         // el número ocupa el alto de las dos líneas (nombre y región), en negrita
@@ -791,6 +794,8 @@ window.__cvMute = $silencio;
             sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         txtRegion.text = sb
+        txtRegion.requestLayout()
+        rotulo.requestLayout()
         txtRegion.visibility = if (sb.isEmpty()) View.GONE else View.VISIBLE
     }
 
