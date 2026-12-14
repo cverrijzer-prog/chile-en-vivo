@@ -811,14 +811,16 @@ window.__cvMute = $silencio;
     /**
      * La siguiente cámara no se precarga apenas parte la actual: los primeros segundos la cámara nueva
      * sube su calidad (1440p/4K) y dos videos grandes a la vez la hacen trabarse. Se espera hasta
-     * ~15 s antes del cambio (y al menos 8 s), que alcanza para que la siguiente esté lista.
+     * ~15 s antes del cambio (con rotaciones cortas, a los 3 s). Además se precarga liviana (720p) y
+     * sube a la calidad máxima recién al mostrarse.
      */
     private val precargaDiferida = Runnable { if (rotacionActiva && reserva.cam < 0) precargar() }
 
     private fun programarPrecarga() {
         handler.removeCallbacks(precargaDiferida)
         if (!rotacionActiva) { reserva.detener(); return }
-        handler.postDelayed(precargaDiferida, (segundosRotacion * 1000L - 15_000L).coerceAtLeast(8_000L))
+        // con rotaciones cortas se precarga a los 3 s (liviana, en 720p, así no traba a la visible)
+        handler.postDelayed(precargaDiferida, (segundosRotacion * 1000L - 15_000L).coerceAtLeast(3_000L))
     }
 
     /** Empieza a cargar, oculta y en silencio, la cámara que viene después de la visible. */
@@ -828,7 +830,7 @@ window.__cvMute = $silencio;
         val sig = siguiente(desde)
         if (sig == activo.cam) { reserva.detener(); return } // dimos la vuelta completa
         reserva.silenciado = true
-        reserva.cargar(sig)
+        reserva.cargar(sig, liviana = true)
     }
 
     /** Momento del último cambio de cámara visible (lo usa el guardián). */
@@ -880,6 +882,7 @@ window.__cvMute = $silencio;
         rotulo.bringToFront()
         txtEstado.bringToFront()
         activo.silenciar(urlRadio.isNotEmpty())
+        activo.subirCalidad()
         imgFondo.visibility = View.GONE
         actualizarRotulo()
         animarRotulo()
@@ -1033,8 +1036,10 @@ window.__cvMute = $silencio;
             textura.visibility = View.VISIBLE
             val selector = androidx.media3.exoplayer.trackselection.DefaultTrackSelector(this@MainActivity).apply {
                 // la mejor calidad que ofrezca la cámara
-                setParameters(buildUponParameters().setForceHighestSupportedBitrate(true))
+                setParameters(if (liviana) buildUponParameters().setMaxVideoSize(1280, 720)
+                              else buildUponParameters().setForceHighestSupportedBitrate(true))
             }
+            selectorExo = selector
             val p = ExoPlayer.Builder(this@MainActivity).setTrackSelector(selector).build()
             p.setVideoTextureView(textura)
             p.volume = if (silenciado) 0f else 1f
@@ -1160,7 +1165,20 @@ window.__cvMute = $silencio;
         /** Cuándo empezó a cargar la cámara actual de este reproductor. */
         var inicioCarga = 0L
 
-        fun cargar(indice: Int) {
+        /** Precarga oculta: se carga en 720p para no competir con la cámara visible (se sube al mostrarla). */
+        var liviana = false
+        private var selectorExo: androidx.media3.exoplayer.trackselection.DefaultTrackSelector? = null
+
+        /** Pasa de la calidad liviana de la precarga a la calidad máxima, sin recargar. */
+        fun subirCalidad() {
+            if (!liviana) return
+            liviana = false
+            web.evaluateJavascript("window.cvCalidad && cvCalidad('${calidadDe(cam)}');", null)
+            selectorExo?.let { it.setParameters(it.buildUponParameters().clearVideoSizeConstraints().setForceHighestSupportedBitrate(true)) }
+        }
+
+        fun cargar(indice: Int, liviana: Boolean = false) {
+            this.liviana = liviana
             cam = indice
             fuente = 0
             inicioCarga = System.currentTimeMillis()
@@ -1292,7 +1310,7 @@ else nativo();
             // Como computador: al navegador de Android (celular) YouTube no le ofrece más de 1080p.
             web.settings.userAgentString = UA_ESCRITORIO
             comoWindows()
-            val config = "<script>window.CFG={mute:$silenciado,calidad:'${calidadDe(cam)}',ajuste:'$ajuste'};</script>"
+            val config = "<script>window.CFG={mute:$silenciado,calidad:'${if (liviana) "720" else calidadDe(cam)}',ajuste:'$ajuste'};</script>"
             val html = plantillaReproductor
                 .replace("<head>", "<head>$config")
                 .replace("</body>", "<script>$llamada;</script></body>")

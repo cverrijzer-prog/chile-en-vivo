@@ -52,6 +52,8 @@
     caja.style.transform = 'scale(' + (W / cw) + ')';
   }
   window.addEventListener('resize', dimensionar);
+  /* La app precarga la siguiente cámara liviana (720p) y al mostrarla le sube la calidad. */
+  window.cvCalidad = function (c) { if (window.CFG) { window.CFG.calidad = c; } dimensionar(); };
 
   function calidadYT() {
     return { '1080': 'hd1080', '720': 'hd720', '480': 'large' }[cfg().calidad] || 'highres';
