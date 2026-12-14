@@ -390,11 +390,11 @@ window.__cvMute = $silencio;
     }
 
     /** Mensaje temporal (por ejemplo, por qué se saltó una cámara). */
-    private fun mostrarAviso(texto: String) {
-        avisoHasta = System.currentTimeMillis() + 7000
+    private fun mostrarAviso(texto: String, ms: Long = 7000) {
+        avisoHasta = System.currentTimeMillis() + ms
         mostrarEstado(texto)
         handler.removeCallbacks(limpiarAviso)
-        handler.postDelayed(limpiarAviso, 7000)
+        handler.postDelayed(limpiarAviso, ms)
     }
 
     private val limpiarAviso = Runnable { mostrarEstado(if (activo.listo) null else "Conectando…") }
