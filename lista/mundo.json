@@ -22,6 +22,16 @@
     { "nombre": "México · Cancun", "region": "América",
       "youtube": ["fQJRrJkDKo8"] },
     { "nombre": "Telescopio James Webb · Universo", "region": "Planeta Tierra",
-      "youtube": ["EzZHE6jiGMo"] }
+      "youtube": ["EzZHE6jiGMo"] },
+    { "nombre": "Estación Espacial ISS · Tierra en 4K", "region": "Espacio",
+      "youtube": ["fO9e9jnhYK8"], "youtube_canal": "@Sen" },
+    { "nombre": "Estación Espacial ISS · NASA", "region": "Espacio",
+      "youtube_canal": "@NASA", "titulo": "Space Station" },
+    { "nombre": "Satélite Meteosat-12 · Tierra", "region": "Espacio",
+      "youtube_canal": "@EUMETSAT", "titulo": "Earth view" },
+    { "nombre": "Starbase · Texas", "region": "América",
+      "youtube_canal": "@NASASpaceflight", "titulo": "Starbase" },
+    { "nombre": "Cabo Cañaveral · Florida", "region": "América",
+      "youtube_canal": "@NASASpaceflight", "titulo": "Space Coast" }
   ]
 }
