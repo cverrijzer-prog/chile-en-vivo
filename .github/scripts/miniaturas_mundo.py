@@ -10,15 +10,16 @@ def pedir(url):
     except Exception:
         return 0, b"", ""
 out = []
-for c in json.load(open("lista/mundo.json"))["camaras"]:
-    for v in c.get("youtube", []) or []:
-        r = {"nombre": c["nombre"], "id": v}
-        cod, txt, _ = pedir(f"https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v={v}")
-        r["oembed"] = cod
-        if cod == 200: r["titulo"] = json.loads(txt).get("title", "")
-        for n in ("maxresdefault_live.jpg", "hqdefault_live.jpg"):
-            cod, img, lm = pedir(f"https://i.ytimg.com/vi/{v}/{n}")
-            if cod == 200 and img:
-                open(f"salida/img/{v}.jpg", "wb").write(img); r["img"] = n; r["modificada"] = lm; break
-        out.append(r); print(r, flush=True); time.sleep(0.5)
+for lista in ("lista/camaras.json", "lista/mundo.json"):
+  for c in json.load(open(lista))["camaras"]:
+      for v in c.get("youtube", []) or []:
+          r = {"lista": lista, "nombre": c["nombre"], "id": v}
+          cod, txt, _ = pedir(f"https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v={v}")
+          r["oembed"] = cod
+          if cod == 200: r["titulo"] = json.loads(txt).get("title", "")
+          for n in ("maxresdefault_live.jpg", "hqdefault_live.jpg"):
+              cod, img, lm = pedir(f"https://i.ytimg.com/vi/{v}/{n}")
+              if cod == 200 and img:
+                  open(f"salida/img/{v}.jpg", "wb").write(img); r["img"] = n; r["modificada"] = lm; break
+          out.append(r); print(r, flush=True); time.sleep(0.5)
 json.dump(out, open("salida/revision.json", "w"), ensure_ascii=False, indent=1)
