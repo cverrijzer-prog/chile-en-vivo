@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-14 15:43",
+ "fecha": "2026-12-15 08:31",
  "listas": {
   "chile": [
    {
@@ -22,15 +22,14 @@
     "fuentes": [
      {
       "id": "xkaeA0S_Vn8",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo",
-      "inicio": "2026-12-12T16:57:39+00:00"
+      "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0,
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1,
     "buscar": "Tobalaba"
    },
    {
@@ -52,15 +51,14 @@
     "fuentes": [
      {
       "id": "sYKt3OzAAb0",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "Herradura N-E · Webcam en vivo Coquimbo – Bahía y clima 24/7",
-      "inicio": "2026-11-26T23:43:40+00:00"
+      "titulo": "Herradura N-E · Webcam en vivo Coquimbo – Bahía y clima 24/7"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Monitoreo Sísmico 2 · Santiago",
@@ -135,15 +133,14 @@
     "fuentes": [
      {
       "id": "lNiNKqLAgkw",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "Avenida Barros Luco En Vivo",
-      "inicio": "2026-11-27T10:38:30+00:00"
+      "titulo": "Avenida Barros Luco En Vivo"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Playa Grande · Cartagena",
@@ -220,14 +217,14 @@
     "fuentes": [
      {
       "id": "dyyXuhUD2C8",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": false,
-      "titulo": ""
+      "titulo": "Viña del Mar EN VIVO 🇨🇱 Cámara urbana | Chile Live Webcam"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Las Torpederas · Valparaíso",
@@ -255,7 +252,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Torre Catedral · Linares",
@@ -276,12 +273,13 @@
     "fuentes": [
      {
       "id": "EGxV5imcRdQ",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Cámara en vivo desde el Cerro Carlos Condell, Curicó, región del Maule, Chile.",
+      "inicio": "2026-12-11T02:05:21+00:00"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -379,7 +377,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Vista Panorámica · Talca",
@@ -630,9 +628,9 @@
     "fuentes": [
      {
       "id": "pcvb3QizeYA",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena"
      },
      {
       "id": "W0saA8N-cso",
@@ -646,8 +644,8 @@
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "La Gondola · Valle Nevado",
@@ -717,7 +715,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 2
+    "dias_caida": 3
    },
    {
     "nombre": "Placa Comercial · La Parva",
@@ -860,15 +858,14 @@
     "fuentes": [
      {
       "id": "FLMdfMT6Z1M",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "Ledrium - Luis Thayer Ojeda, Los Leones, Santiago, Chile, Live cam, en vivo, en directo",
-      "inicio": "2026-12-12T16:57:40+00:00"
+      "titulo": "Ledrium - Luis Thayer Ojeda, Los Leones, Santiago, Chile, Live cam, en vivo, en directo"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "La Puntilla · Pichilemu",
@@ -1172,7 +1169,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "La Tierra desde el Meteosat-12 · Satélite",
@@ -1184,7 +1181,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Starbase SpaceX, Texas · Estados Unidos",
@@ -1196,7 +1193,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Cabo Cañaveral, Florida · Estados Unidos",
@@ -1208,7 +1205,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Cruce de Shibuya, Tokio · Japón",
@@ -1246,7 +1243,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Torre Eiffel, París · Francia",
@@ -1302,7 +1299,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Santorini · Grecia",
@@ -1392,21 +1389,19 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Eagle Beach · Aruba",
     "fuentes": [
      {
       "id": "_ZXMjk5K0_s",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "🌴 Eagle Beach | Costa Linda Beach Resort | Aruba | LIVE Cam",
-      "alto": 1440,
-      "inicio": "2025-11-27T14:56:27+00:00"
+      "titulo": ""
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1448,7 +1443,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Ocho Ríos · Jamaica",
@@ -1460,7 +1455,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Ponta Negra, Natal · Brasil",
@@ -1484,7 +1479,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Camp Nou, Barcelona · España",
@@ -1528,7 +1523,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Plaza Dam, Ámsterdam · Holanda",
@@ -1582,7 +1577,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Bahía Victoria, Hong Kong · China",
@@ -1620,7 +1615,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Koh Samui · Tailandia",
@@ -1632,7 +1627,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Calles de Koh Samui · Tailandia",
@@ -1644,7 +1639,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Copacabana, Río de Janeiro · Brasil",
@@ -1658,7 +1653,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Playa Waikiki, Honolulu · Estados Unidos",
@@ -1710,7 +1705,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Ópera de Sídney · Australia",
@@ -1746,7 +1741,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Montaña de la Mesa, Ciudad del Cabo · Sudáfrica",
@@ -1764,7 +1759,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Playa Bloubergstrand, Ciudad del Cabo · Sudáfrica",
@@ -1776,7 +1771,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Plaza de la Ciudad Vieja, Praga · República Checa",
@@ -1802,7 +1797,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Obelisco, Buenos Aires · Argentina",
@@ -1829,7 +1824,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Río Paraná, Rosario · Argentina",
@@ -1844,7 +1839,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "El Calafate · Argentina",
@@ -1930,7 +1925,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Barra da Lagoa, Florianópolis · Brasil",
@@ -1950,94 +1945,9 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    }
   ]
  },
- "candidatos": [
-  {
-   "id": "bzfCbXAjk4s",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "9PQN-PNlLBY",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "Jr3FUP9olmE",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "qc3I1LrjvPc",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "RWZ55Q8eiEM",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "Kd9JjX_621U",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "vh8poQO5vl4",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "dEteAbgIhII",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "VilKKuPp_5U",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "mKhIqz-UMuA",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "UwdghOblns0",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "54_skPGLNhA",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "8KEV5CqZPVc",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "lttgEjq6Df0",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  }
- ]
+ "candidatos": []
 }
