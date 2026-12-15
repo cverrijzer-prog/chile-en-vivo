@@ -159,6 +159,8 @@
     {"nombre": "🕰️ Rádio Lembrança · clásicos de los 70 y 80 (Brasil)", "url": "https://stm5.painelcast.com:7580/stream"},
     {"nombre": "💛 Saudade FM · románticas y clásicos (Brasil)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SAUDADE_FMAAC.aac"},
     {"nombre": "🇧🇷 Nova Brasil · música brasileña (MPB)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/NOVABRASIL_BSBAAC_SC"},
+    {"nombre": "🇮🇹 Lattemiele · baladas y clásicos italianos", "url": "https://sr15.inmystream.it:8000/stream"},
+    {"nombre": "🇮🇹 Radio Italia Anni 60 · canciones italianas de los 60 y 70", "url": "https://str01.fluidstream.net/anni60.mp3"},
     {"nombre": "🎶 Alpha MPB · música popular brasileña", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ALPHAMPBAAC.aac"}
   ]
 }
