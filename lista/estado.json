@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-15 08:31",
+ "fecha": "2026-12-15 09:00",
  "listas": {
   "chile": [
    {
@@ -8,8 +8,7 @@
      {
       "id": "CeFQ33_otoo",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -22,14 +21,13 @@
     "fuentes": [
      {
       "id": "xkaeA0S_Vn8",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
+      "estado": "desconocido",
+      "embebible": true
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1,
+    "caida": false,
+    "dias_caida": 0,
     "buscar": "Tobalaba"
    },
    {
@@ -38,8 +36,7 @@
      {
       "id": "hls6fsRT7AE",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -51,14 +48,13 @@
     "fuentes": [
      {
       "id": "sYKt3OzAAb0",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Herradura N-E · Webcam en vivo Coquimbo – Bahía y clima 24/7"
+      "estado": "desconocido",
+      "embebible": true
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Monitoreo Sísmico 2 · Santiago",
@@ -66,8 +62,7 @@
      {
       "id": "bgmR3W4eXic",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -80,8 +75,7 @@
      {
       "id": "n4wZH9SSwKM",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -94,8 +88,7 @@
      {
       "id": "l8rgDxMJnQY",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -108,8 +101,7 @@
      {
       "id": "dz-_JZhw2Uc",
       "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
+      "embebible": false
      }
     ],
     "ok": false,
@@ -133,14 +125,13 @@
     "fuentes": [
      {
       "id": "lNiNKqLAgkw",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Avenida Barros Luco En Vivo"
+      "estado": "desconocido",
+      "embebible": true
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Playa Grande · Cartagena",
@@ -148,8 +139,7 @@
      {
       "id": "T0I6CDXOOxc",
       "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
+      "embebible": false
      }
     ],
     "ok": false,
@@ -162,8 +152,7 @@
      {
       "id": "e-odqwX3m90",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -176,8 +165,7 @@
      {
       "id": "oQw-iYstJ_U",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -190,8 +178,7 @@
      {
       "id": "TFtUniwZs80",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -204,8 +191,7 @@
      {
       "id": "ZnY8VXENFDc",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -217,14 +203,13 @@
     "fuentes": [
      {
       "id": "dyyXuhUD2C8",
-      "estado": "no_en_vivo",
-      "embebible": false,
-      "titulo": "Viña del Mar EN VIVO 🇨🇱 Cámara urbana | Chile Live Webcam"
+      "estado": "desconocido",
+      "embebible": false
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Las Torpederas · Valparaíso",
@@ -232,8 +217,7 @@
      {
       "id": "1PgVUorgg_4",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -245,14 +229,13 @@
     "fuentes": [
      {
       "id": "Mm_JJaF5fcs",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "13/12/2026 - 1/2 - 🔴 LIVE Punta Arenas Chile | Estrecho de Magallanes | Patagonia Live Cam 24/7"
+      "estado": "desconocido",
+      "embebible": true
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Torre Catedral · Linares",
@@ -260,8 +243,7 @@
      {
       "id": "0cphIAjiRJA",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -273,13 +255,11 @@
     "fuentes": [
      {
       "id": "EGxV5imcRdQ",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Cámara en vivo desde el Cerro Carlos Condell, Curicó, región del Maule, Chile.",
-      "inicio": "2026-12-11T02:05:21+00:00"
+      "estado": "desconocido",
+      "embebible": true
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -301,8 +281,7 @@
      {
       "id": "GtLPp39wiuA",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -315,8 +294,7 @@
      {
       "id": "_XuPs-R6IE4",
       "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
+      "embebible": false
      }
     ],
     "ok": false,
@@ -329,8 +307,7 @@
      {
       "id": "uyt8JsITTac",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -343,8 +320,7 @@
      {
       "id": "XMSj64qslWc",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -357,8 +333,7 @@
      {
       "id": "1omhYOneDOQ",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -370,14 +345,13 @@
     "fuentes": [
      {
       "id": "PJC4ihvi6vs",
-      "estado": "no_en_vivo",
-      "embebible": false,
-      "titulo": "🌎 LIVE 24/7 | Gualleco, Curepto – Panoramic Camera from Chile 🇨🇱"
+      "estado": "desconocido",
+      "embebible": false
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Vista Panorámica · Talca",
@@ -385,8 +359,7 @@
      {
       "id": "d54kwYg3zqM",
       "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
+      "embebible": false
      }
     ],
     "ok": false,
@@ -399,8 +372,7 @@
      {
       "id": "FWidaf7LWPY",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -413,8 +385,7 @@
      {
       "id": "I0xMmp1pRrc",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -427,8 +398,7 @@
      {
       "id": "nxE8W0zGaWE",
       "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
+      "embebible": false
      }
     ],
     "ok": false,
@@ -441,8 +411,7 @@
      {
       "id": "ObSkuOhIqLU",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -455,8 +424,7 @@
      {
       "id": "obYSVVM7RB0",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -469,8 +437,7 @@
      {
       "id": "-WygctSGJDQ",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -483,8 +450,7 @@
      {
       "id": "tmS73xQ4zVc",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -497,8 +463,7 @@
      {
       "id": "145NS0R_Pxk",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -511,8 +476,7 @@
      {
       "id": "9PXWbKh2Ig0",
       "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
+      "embebible": false
      }
     ],
     "ok": false,
@@ -525,8 +489,7 @@
      {
       "id": "wjJZComkQkU",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -539,8 +502,7 @@
      {
       "id": "MK6QY4DAkJk",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -553,8 +515,7 @@
      {
       "id": "BVKRAzTSnB0",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -567,8 +528,7 @@
      {
       "id": "j-JjlvLkxAQ",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -581,8 +541,7 @@
      {
       "id": "j-Cl8ny7kSA",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -595,8 +554,7 @@
      {
       "id": "sY-JbCjYKxk",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -609,14 +567,12 @@
      {
       "id": "hnDLmPivo2k",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      },
      {
       "id": "rmyvNIPSYXE",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -628,24 +584,24 @@
     "fuentes": [
      {
       "id": "pcvb3QizeYA",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena"
+      "estado": "desconocido",
+      "embebible": true
      },
      {
       "id": "W0saA8N-cso",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena"
+      "estado": "desconocido",
+      "embebible": true
      },
      {
-      "canal": "@LaSerenaDrone",
-      "estado": "no_en_vivo"
+      "id": "43S_KOp2glo",
+      "estado": "desconocido",
+      "embebible": true,
+      "canal": "@LaSerenaDrone"
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "La Gondola · Valle Nevado",
@@ -653,8 +609,7 @@
      {
       "id": "nFhaQUonFJE",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -667,8 +622,7 @@
      {
       "id": "pobB4JkToSo",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -681,8 +635,7 @@
      {
       "id": "RhdmP5017VM",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -695,8 +648,7 @@
      {
       "id": "_Nrt155MExU",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -708,14 +660,13 @@
     "fuentes": [
      {
       "id": "VW4dY54uFYs",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Cámara en #Coquimbo Chile | Quinta Compañía de Bomberos de Coquimbo"
+      "estado": "desconocido",
+      "embebible": true
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 3
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Placa Comercial · La Parva",
@@ -723,8 +674,7 @@
      {
       "id": "rV6JR-lvNQk",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -737,8 +687,7 @@
      {
       "id": "2bammq8s89w",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -751,8 +700,7 @@
      {
       "id": "5jPpMkg5daM",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -765,8 +713,7 @@
      {
       "id": "85IzX2kG90o",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -779,8 +726,7 @@
      {
       "id": "Ba-cCVoMkXo",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -793,8 +739,7 @@
      {
       "id": "ebY0tHOjaXM",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -807,8 +752,7 @@
      {
       "id": "aayN5gdk1O0",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -821,8 +765,7 @@
      {
       "id": "U9YCYQe-VvE",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -858,14 +801,13 @@
     "fuentes": [
      {
       "id": "FLMdfMT6Z1M",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Ledrium - Luis Thayer Ojeda, Los Leones, Santiago, Chile, Live cam, en vivo, en directo"
+      "estado": "desconocido",
+      "embebible": true
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "La Puntilla · Pichilemu",
@@ -885,8 +827,7 @@
      {
       "id": "iwbRrjxWL1Y",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -899,8 +840,7 @@
      {
       "id": "1deoeLNJcac",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -951,8 +891,7 @@
      {
       "id": "OVcVOJYXUsc",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -965,8 +904,7 @@
      {
       "id": "HggWKlZv9yk",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -979,8 +917,7 @@
      {
       "id": "ydYDqZQpim8",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -993,8 +930,7 @@
      {
       "id": "ZXioePuiFIw",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1007,8 +943,7 @@
      {
       "id": "FKu3uOfk3qY",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1021,8 +956,7 @@
      {
       "id": "UwS7_eZsnqo",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1035,8 +969,7 @@
      {
       "id": "Nf2l84pYsCw",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1049,8 +982,7 @@
      {
       "id": "V_I168MM-ik",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1063,8 +995,7 @@
      {
       "id": "3nyPER2kzqk",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1077,8 +1008,7 @@
      {
       "id": "Thtj8Ht7Z_c",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1091,8 +1021,7 @@
      {
       "id": "5lfWxoaPGRg",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1105,8 +1034,7 @@
      {
       "id": "P9gFih_9T6k",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1119,8 +1047,7 @@
      {
       "id": "fQJRrJkDKo8",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1133,8 +1060,7 @@
      {
       "id": "EzZHE6jiGMo",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1147,12 +1073,13 @@
      {
       "id": "fO9e9jnhYK8",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      },
      {
-      "canal": "@Sen",
-      "estado": "no_en_vivo"
+      "id": "fO9e9jnhYK8",
+      "estado": "desconocido",
+      "embebible": true,
+      "canal": "@Sen"
      }
     ],
     "ok": false,
@@ -1163,13 +1090,15 @@
     "nombre": "Transmisión NASA · Estación Espacial ISS",
     "fuentes": [
      {
-      "canal": "@NASA",
-      "estado": "no_en_vivo"
+      "id": "zY-ep8L9KGQ",
+      "estado": "desconocido",
+      "embebible": true,
+      "canal": "@NASA"
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "La Tierra desde el Meteosat-12 · Satélite",
@@ -1187,25 +1116,29 @@
     "nombre": "Starbase SpaceX, Texas · Estados Unidos",
     "fuentes": [
      {
-      "canal": "@NASASpaceflight",
-      "estado": "no_en_vivo"
+      "id": "Jm8wRjD3xVA",
+      "estado": "desconocido",
+      "embebible": true,
+      "canal": "@NASASpaceflight"
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Cabo Cañaveral, Florida · Estados Unidos",
     "fuentes": [
      {
-      "canal": "@NASASpaceflight",
-      "estado": "no_en_vivo"
+      "id": "Jm8wRjD3xVA",
+      "estado": "desconocido",
+      "embebible": true,
+      "canal": "@NASASpaceflight"
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Cruce de Shibuya, Tokio · Japón",
@@ -1213,18 +1146,18 @@
      {
       "id": "dfVK7ld38Ys",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      },
      {
       "id": "Hc0s7dr0iUc",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
+      "estado": "desconocido",
+      "embebible": true
      },
      {
-      "canal": "@ANNnewsCH",
-      "estado": "no_en_vivo"
+      "id": "PwpXQ7k8K1k",
+      "estado": "desconocido",
+      "embebible": true,
+      "canal": "@ANNnewsCH"
      }
     ],
     "ok": false,
@@ -1236,14 +1169,13 @@
     "fuentes": [
      {
       "id": "e5fTf-gywY0",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "【LIVE】富士山・日本平ライブカメラ Mt.Fuji, JAPAN | SBS NEWS6"
+      "estado": "desconocido",
+      "embebible": true
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Torre Eiffel, París · Francia",
@@ -1251,12 +1183,13 @@
      {
       "id": "YkKGantlWH0",
       "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
+      "embebible": false
      },
      {
-      "canal": "@Webcam-Paris-Eiffel-Tower",
-      "estado": "no_en_vivo"
+      "id": "YkKGantlWH0",
+      "estado": "desconocido",
+      "embebible": false,
+      "canal": "@Webcam-Paris-Eiffel-Tower"
      }
     ],
     "ok": false,
@@ -1269,20 +1202,17 @@
      {
       "id": "nviU2HYj-Jc",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      },
      {
       "id": "zKGzYuT5tg0",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      },
      {
       "id": "aaJT8y3zfWs",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1293,13 +1223,15 @@
     "nombre": "Monte Mario, Roma · Italia",
     "fuentes": [
      {
-      "canal": "@Webcam-Italia",
-      "estado": "no_en_vivo"
+      "id": "NJ5hYg9Ii2I",
+      "estado": "desconocido",
+      "embebible": true,
+      "canal": "@Webcam-Italia"
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Santorini · Grecia",
@@ -1307,8 +1239,7 @@
      {
       "id": "LxXohdU38PE",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1321,8 +1252,7 @@
      {
       "id": "b6j7y_GuZVI",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1335,8 +1265,7 @@
      {
       "id": "KIl5xCRRff8",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      },
      {
       "canal": "@LiveLondonCamera-UK",
@@ -1353,8 +1282,7 @@
      {
       "id": "jnOzc1or-oE",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1366,30 +1294,29 @@
     "fuentes": [
      {
       "id": "JQ_jwk_7OVE",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "EarthCam Live:  Times Square North 4K"
+      "estado": "desconocido",
+      "embebible": true
      },
      {
       "id": "z-jYdOIKcTQ",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "EarthCam Live:  Times Square Crossroads (New York City, NY)"
+      "estado": "desconocido",
+      "embebible": true
      },
      {
       "id": "rnXIjl_Rzy4",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "EarthCam Live:  Times Square in 4K"
+      "estado": "desconocido",
+      "embebible": true
      },
      {
-      "canal": "@EarthCam",
-      "estado": "no_en_vivo"
+      "id": "oDHhffUOgWM",
+      "estado": "desconocido",
+      "embebible": true,
+      "canal": "@EarthCam"
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Eagle Beach · Aruba",
@@ -1397,8 +1324,7 @@
      {
       "id": "_ZXMjk5K0_s",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1411,8 +1337,7 @@
      {
       "id": "IAkRcsPDO8w",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1425,8 +1350,7 @@
      {
       "id": "-oiR7FxcwYU",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1437,49 +1361,53 @@
     "nombre": "Maho Beach · Sint Maarten",
     "fuentes": [
      {
-      "canal": "@SHOWMECaribbean",
-      "estado": "no_en_vivo"
+      "id": "6KUDqF05kyM",
+      "estado": "desconocido",
+      "embebible": true,
+      "canal": "@SHOWMECaribbean"
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Ocho Ríos · Jamaica",
     "fuentes": [
      {
-      "canal": "UCfS5_X4LiZJV5vq6z7itypA",
-      "estado": "no_en_vivo"
+      "id": "3_EJ-C8nBTo",
+      "estado": "desconocido",
+      "embebible": true,
+      "canal": "UCfS5_X4LiZJV5vq6z7itypA"
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Ponta Negra, Natal · Brasil",
     "fuentes": [
      {
       "id": "5uY_xKu7RsI",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "PRAIA DE PONTA NEGRA AO VIVO! NATAL-RN / BRASIL - LIVE CAM NATAL"
+      "estado": "desconocido",
+      "embebible": true
      },
      {
       "id": "bcHzU8VQqGI",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Live Cam Natal - Ponta Negra Ao vivo"
+      "estado": "desconocido",
+      "embebible": true
      },
      {
-      "canal": "@LiveCamNatal",
-      "estado": "no_en_vivo"
+      "id": "jKzxWzCk8F0",
+      "estado": "desconocido",
+      "embebible": true,
+      "canal": "@LiveCamNatal"
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Camp Nou, Barcelona · España",
@@ -1487,26 +1415,22 @@
      {
       "id": "RddrCtio25c",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      },
      {
       "id": "QvBiyf0q-6M",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      },
      {
       "id": "UGv8AWDVu0Y",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      },
      {
       "id": "LmnEO9knt-w",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1531,8 +1455,7 @@
      {
       "id": "Gd9d4q6WvUY",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1545,8 +1468,7 @@
      {
       "id": "11BSTxtqJ1g",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1559,8 +1481,7 @@
      {
       "id": "VAS9A0LRGHA",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1571,13 +1492,15 @@
     "nombre": "Torre de Tokio · Japón",
     "fuentes": [
      {
-      "canal": "@TOKYOTOWER333",
-      "estado": "no_en_vivo"
+      "id": "nu6NE55_X7A",
+      "estado": "desconocido",
+      "embebible": true,
+      "canal": "@TOKYOTOWER333"
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Bahía Victoria, Hong Kong · China",
@@ -1585,20 +1508,17 @@
      {
       "id": "r1VOcQ1xUN0",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      },
      {
       "id": "bNOWG3jcOlQ",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      },
      {
       "id": "967IhnPdG_8",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "🔴【LIVE】Hong Kong&#39;s ONLY 24/7 LIVE webcam from The Peak overlooking Victoria Harbour 香港 24/7 太平山即時直播"
+      "estado": "desconocido",
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1621,39 +1541,42 @@
     "nombre": "Koh Samui · Tailandia",
     "fuentes": [
      {
-      "canal": "@TheRealSamuiWebcam",
-      "estado": "no_en_vivo"
+      "id": "aoVBpEaz_ew",
+      "estado": "desconocido",
+      "embebible": true,
+      "canal": "@TheRealSamuiWebcam"
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Calles de Koh Samui · Tailandia",
     "fuentes": [
      {
-      "canal": "@SOT",
-      "estado": "no_en_vivo"
+      "id": "zxZYi0t_-Y0",
+      "estado": "desconocido",
+      "embebible": true,
+      "canal": "@SOT"
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Copacabana, Río de Janeiro · Brasil",
     "fuentes": [
      {
       "id": "6QoLEltTzIM",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "EarthCam Live: Rio de Janeiro"
+      "estado": "desconocido",
+      "embebible": true
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Playa Waikiki, Honolulu · Estados Unidos",
@@ -1661,14 +1584,12 @@
      {
       "id": "iIERsg9nAT0",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      },
      {
       "id": "z_Dn0wGfGSU",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "EarthCam Live:  Waikiki Beach (Honolulu, Hawaii)"
+      "estado": "desconocido",
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1681,8 +1602,7 @@
      {
       "id": "Y-dnxuExye0",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1694,18 +1614,19 @@
     "fuentes": [
      {
       "id": "vHKN-YjvKY0",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "EarthCam Live:  Niagara Falls"
+      "estado": "desconocido",
+      "embebible": true
      },
      {
-      "canal": "@EarthCam",
-      "estado": "no_en_vivo"
+      "id": "oDHhffUOgWM",
+      "estado": "desconocido",
+      "embebible": true,
+      "canal": "@EarthCam"
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Ópera de Sídney · Australia",
@@ -1713,18 +1634,18 @@
      {
       "id": "5uZa3-RMFos",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      },
      {
       "id": "jshwkG1ZpP8",
       "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
+      "embebible": false
      },
      {
-      "canal": "@webcamsydney",
-      "estado": "no_en_vivo"
+      "id": "5uZa3-RMFos",
+      "estado": "desconocido",
+      "embebible": true,
+      "canal": "@webcamsydney"
      }
     ],
     "ok": false,
@@ -1748,30 +1669,33 @@
     "fuentes": [
      {
       "id": "8Pmo8orbQig",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "LIVE Table Mountain &amp; Bloubergstrand Beach Camera | 24/7 Cape Town South Africa Live Stream"
+      "estado": "desconocido",
+      "embebible": true
      },
      {
-      "canal": "@flooringcoza",
-      "estado": "no_en_vivo"
+      "id": "Lse9nqgxDl8",
+      "estado": "desconocido",
+      "embebible": true,
+      "canal": "@flooringcoza"
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Playa Bloubergstrand, Ciudad del Cabo · Sudáfrica",
     "fuentes": [
      {
-      "canal": "@TableMountainLiveStream",
-      "estado": "no_en_vivo"
+      "id": "vOLCjL4kv-w",
+      "estado": "desconocido",
+      "embebible": true,
+      "canal": "@TableMountainLiveStream"
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Plaza de la Ciudad Vieja, Praga · República Checa",
@@ -1779,8 +1703,7 @@
      {
       "id": "EeKSE1rimOo",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1804,42 +1727,38 @@
     "fuentes": [
      {
       "id": "2nq8_KG003M",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Live Camera Buenos Aires, Argentina/Obelisco - Tango"
+      "estado": "desconocido",
+      "embebible": true
      },
      {
       "id": "4wu0KIsGPV4",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Buenos Aires, Argentina en Vivo"
+      "estado": "desconocido",
+      "embebible": true
      },
      {
       "id": "_JQqNa_8mxY",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Live Camera Buenos Aires, Argentina- Obelisco en vivo-",
       "canal": "@BuenosAiresPanorama"
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Río Paraná, Rosario · Argentina",
     "fuentes": [
      {
       "id": "QAwyIH_pQuU",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Rosario en Vivo 24/7 | Vista al Río Paraná | Música Tranqui | Clima Actual",
       "canal": "@RosarioEnVivo"
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "El Calafate · Argentina",
@@ -1847,14 +1766,12 @@
      {
       "id": "95qfqkGEX-M",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      },
      {
       "id": "MeLVd0P0ik8",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1867,8 +1784,7 @@
      {
       "id": "z-BC4fcPENg",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1881,8 +1797,7 @@
      {
       "id": "pGfeCgCs6Q4",
       "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
+      "embebible": false
      },
      {
       "canal": "@CartagenaLiveCam",
@@ -1899,14 +1814,12 @@
      {
       "id": "8f0ueWCKi28",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      },
      {
       "id": "PxQBjcl-25I",
       "estado": "desconocido",
-      "embebible": true,
-      "titulo": ""
+      "embebible": true
      }
     ],
     "ok": false,
@@ -1918,36 +1831,209 @@
     "fuentes": [
      {
       "id": "JOa8wdefrqM",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Bahamas Live Webcam - Governor&#39;s Harbour 🌴☀️"
+      "estado": "desconocido",
+      "embebible": true
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Barra da Lagoa, Florianópolis · Brasil",
     "fuentes": [
      {
       "id": "BuaUxHlGGXA",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Câmera ao Vivo Florianópolis - Barra da lagoa"
+      "estado": "desconocido",
+      "embebible": true
      },
      {
       "id": "6Z72ptU1NyY",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Mix de câmeras de Florianópolis"
+      "estado": "desconocido",
+      "embebible": true
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "w3OPOJ_7foQ",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "npCAZJt09UQ",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "2ufdbrGXqHI",
+   "estado": "desconocido",
+   "embebible": false
+  },
+  {
+   "id": "jJjUGDJFN8k",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "HgBE7pmboHo",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "_CxgXMmLx5s",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "QSKD-iC9lpQ",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "i3SL2jbBK2k",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "Yu4pCmxoXLA",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "tDw-LV_EKJM",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "_6nLps25Kws",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "PGrq-2mju2s",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "uvUD23aOVvs",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "rbvO2uBI_PE",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "2E22geZeZDA",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "iEIvNFvPJGQ",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "PnodPPccSn0",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "V2LjeRrxRn0",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "RmjdZ-NAuf0",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "SqTZNXHsHSg",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "mWJXvFSirAc",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "FKND5vRd4PU",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "0DZ0Zsa663M",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "UBTpYGj4cik",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "DcokXAl6mnk",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "ru7qJHV4m8Y",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "UAB9wLwku3g",
+   "estado": "desconocido",
+   "embebible": false
+  },
+  {
+   "id": "w6tSGE3gzJE",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "vxzGD2OnnxY",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "csR0EVXEJtQ",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "W4W_9DoyxRM",
+   "estado": "desconocido",
+   "embebible": false
+  },
+  {
+   "id": "i5R4ZlVLzLI",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "vOLCjL4kv-w",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "97lRTzdjMP8",
+   "estado": "desconocido",
+   "embebible": true
+  },
+  {
+   "id": "khhdEM2Q_68",
+   "estado": "desconocido",
+   "embebible": true
+  }
+ ]
 }
