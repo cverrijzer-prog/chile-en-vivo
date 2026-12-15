@@ -158,6 +158,10 @@
     {"nombre": "💃 Activa · bailable (Chile)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ACTIVA_SC"},
     {"nombre": "🌿 SomaFM Groove Salad · ambiental (sin comerciales)", "url": "https://ice1.somafm.com/groovesalad-128-mp3"},
     {"nombre": "🌌 SomaFM Drone Zone · relajante (sin comerciales)", "url": "https://ice1.somafm.com/dronezone-128-mp3"},
-    {"nombre": "🇧🇷 Nova Brasil · música brasileña (MPB)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/NOVABRASIL_RIOAAC.aac"}
+    {"nombre": "👑 Rádio Roberto Carlos · solo Roberto Carlos (Brasil)", "url": "https://stream.zeno.fm/erbpkq1cz55vv"},
+    {"nombre": "👑 Roberto Carlos Web · solo Roberto Carlos (Brasil)", "url": "https://centova5.transmissaodigital.com:20032/stream"},
+    {"nombre": "💛 Saudade FM · románticas y clásicos (Brasil)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SAUDADE_FMAAC.aac"},
+    {"nombre": "🇧🇷 Nova Brasil · música brasileña (MPB)", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/NOVABRASIL_BSBAAC_SC"},
+    {"nombre": "🎶 Alpha MPB · música popular brasileña", "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ALPHAMPBAAC.aac"}
   ]
 }
