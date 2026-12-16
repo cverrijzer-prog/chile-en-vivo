@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-16 11:35",
+ "fecha": "2026-12-16 15:36",
  "listas": {
   "chile": [
    {
@@ -749,10 +749,10 @@
       "via": "transmisiones"
      },
      {
-      "id": "e-odqwX3m90",
+      "id": "hnDLmPivo2k",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Marejadas UV || Av. Perú || Viña del Mar || Chile en vivo",
+      "titulo": "Marejadas UV || Reñaca || Viña del Mar || Chile en vivo",
       "via": "transmisiones",
       "canal": "@MarejadasUV"
      }
@@ -1241,6 +1241,35 @@
     "dias_caida": 0
    },
    {
+    "nombre": "Playa Velaa · Maldivas",
+    "fuentes": [
+     {
+      "id": "h9ba5qkpNA4",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Ocean Ambience LIVE 24/7 🏝 Tropical Beach & Ocean Waves Sounds. VELAA Maldives",
+      "via": "transmisiones"
+     },
+     {
+      "id": "_BMi3usEwi8",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Ocean Ambience 4K (LIVE 24/7). Tropical Beach & Ocean Waves Sounds. Maldives InterContinental",
+      "via": "transmisiones"
+     },
+     {
+      "id": "neprxg6F3Sc",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Paradise Found: Ocean Sounds LIVE 24/7. Maldivian Wild Beach & Ocean Waves 4K ULTRA HD",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
     "nombre": "Basílica de San Pedro · Vaticano",
     "fuentes": [
      {
@@ -1354,10 +1383,10 @@
     "nombre": "Starbase SpaceX, Texas · Estados Unidos",
     "fuentes": [
      {
-      "id": "Jm8wRjD3xVA",
+      "id": "mhJRzQsLZGg",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Space Coast Live: 24/7 Views of NASA, SpaceX Falcon 9 Operations, and Starship Pad Construction",
+      "titulo": "Starbase Live: 24/7 Starship & Super Heavy Development From SpaceX's Boca Chica Facility",
       "via": "transmisiones",
       "canal": "@NASASpaceflight"
      }
@@ -1399,10 +1428,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "ompAEs3liOQ",
+      "id": "UlylH0CbA20",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ジャングルの夜明けLIVE】癒しの熱帯アマゾン インコの群れや夜の川に響くカエルと昆虫の声　#ネグロ川 #ブラジル【ライブ】ANN/テレ朝",
+      "titulo": "【ライブ】12/16 深夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1480,10 +1509,10 @@
     "nombre": "Monte Mario, Roma · Italia",
     "fuentes": [
      {
-      "id": "NJ5hYg9Ii2I",
+      "id": "IZtH_58-jKI",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Lampedusa Webcam Live - Porto Nuovo",
+      "titulo": "Roma Webcam Live - Monte Mario",
       "via": "transmisiones",
       "canal": "@Webcam-Italia"
      }
@@ -1546,10 +1575,10 @@
       "titulo": "EarthCam Live:  Times Square in 4K"
      },
      {
-      "id": "oDHhffUOgWM",
+      "id": "ZxCeWQ3Lcig",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "EarthCam Live:  Fort Myers, FL",
+      "titulo": "EarthCam Live:  Times Square North 4K",
       "via": "transmisiones",
       "canal": "@EarthCam"
      }
@@ -1607,10 +1636,10 @@
     "nombre": "Maho Beach · Sint Maarten",
     "fuentes": [
      {
-      "id": "nE2wzKb29Mw",
+      "id": "mUTDsEgPM2E",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "🏝️ Curaçao Live Cams: Willemstad • Mambo Beach • Klein Curaçao • Seaquarium",
+      "titulo": "✈️ LIVE December 16 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -1623,11 +1652,15 @@
     "nombre": "Ocho Ríos · Jamaica",
     "fuentes": [
      {
-      "canal": "UCfS5_X4LiZJV5vq6z7itypA",
-      "estado": "desconocido"
+      "id": "LmDlOYJEWCw",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "🟢 Ocho Rios Jamaica LIVE 24/7 🇯🇲 | St Ann Town Centre Street Cam",
+      "via": "transmisiones",
+      "canal": "UCfS5_X4LiZJV5vq6z7itypA"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -1998,180 +2031,30 @@
  },
  "candidatos": [
   {
-   "id": "nzhqu7lmcDY",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Giza Pyramids Egypt live stream"
-  },
-  {
-   "id": "RzUxLKtg48s",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "rV0QpaPYzl8",
-   "estado": "no_en_vivo",
-   "embebible": false,
-   "titulo": "BRANDENBURG GATE LIVE CAM - Berlin | Germany | earthTV®"
-  },
-  {
-   "id": "oUzm7MAZCMY",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Webcam Berlin Hotel Adlon – Halbmarathon am Brandenburger Tor 🏃‍♂️"
-  },
-  {
-   "id": "yiJ3INj4q0c",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Webcam Berlin - Sommergrüße vom Brandenburger Tor!"
-  },
-  {
-   "id": "kv2N_bAny3U",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "gLBSnAN-D6I",
-   "estado": "desconocido",
-   "embebible": null,
-   "titulo": ""
-  },
-  {
-   "id": "Zf9WblufDak",
-   "estado": "desconocido",
-   "embebible": null,
-   "titulo": ""
-  },
-  {
-   "id": "11BSTxtqJ1g",
+   "id": "9PQN-PNlLBY",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Amsterdam Live! Damrak Canal Amsterdam Centrum Netherlands 🇳🇱",
+   "titulo": "🔴 LIVE RIU PALACE PUNTA CANA BEACH",
    "via": "transmisiones"
   },
   {
-   "id": "aF-vNhwW7Ks",
-   "estado": "desconocido",
-   "embebible": null,
-   "titulo": ""
-  },
-  {
-   "id": "lHkebfwmC4U",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "24/7 Washington, D.C. Live Cam: Capitol Building, monuments, skyline and more"
-  },
-  {
-   "id": "2-glov2GinU",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "-FQmSLs4agI",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "XaI4meBJr20",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "earthTV® WHITE HOUSE LIVE CAM - Washington D.C. | USA"
-  },
-  {
-   "id": "UnCmYJeJ-VU",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Earthcam Live:  WAMO Cam (Washington, D.C.)"
-  },
-  {
-   "id": "u0RNJ5q_V0E",
+   "id": "Jr3FUP9olmE",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "Beijing Live—Mutianyu Great Wall: A Journey Begins"
+   "titulo": "🔴 Punta Cana Live - RIU Palace Bavaro beach Dominican Republic"
   },
   {
-   "id": "IOz_BoSpEi4",
+   "id": "qc3I1LrjvPc",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "EarthCam Live:  Statue of Liberty"
-  },
-  {
-   "id": "Qk8pA1UWNNo",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "EarthCam Live: Statue of Liberty NYC Harbor Cam"
-  },
-  {
-   "id": "JjpSZM91bsw",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Liberty Live: 24/7 View of the Statue of Liberty",
+   "titulo": "🔴 LIVE MAJESTIC MIRAGE BEACH Punta Cana",
    "via": "transmisiones"
   },
   {
-   "id": "YHRYOL03ydw",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "EarthCam Live:  Statue of Liberty CrownCam"
-  },
-  {
-   "id": "F3JuQp0nsz0",
+   "id": "RWZ55Q8eiEM",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "🔴 LIVE: New York City Skyline View | Queens NYC Webcam"
-  },
-  {
-   "id": "I3S4BnDZfEQ",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "New York City Live with 24/7 Camera"
-  },
-  {
-   "id": "ZxCeWQ3Lcig",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "EarthCam Live:  Times Square North 4K",
-   "via": "transmisiones"
-  },
-  {
-   "id": "pYA-W9ioWus",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Turks and Caicos Beach webcam",
-   "via": "transmisiones"
-  },
-  {
-   "id": "sCf8-90iCAI",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Live From Savvy On The Bay Beach Camera | August 26th 2025"
-  },
-  {
-   "id": "pol3rg22IV8",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cable Beach Live Cam-Nassau #Bahamas"
-  },
-  {
-   "id": "VHMRokJoN5g",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Nassau Bahamas Love Beach LiveWX BeachCam"
-  },
-  {
-   "id": "PxQBjcl-25I",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Bahamas Live Beach/WX Cam 🇧🇸"
-  },
-  {
-   "id": "Bd0yY5sQb2U",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Bahamas Live Beach Cam"
+   "titulo": "Punta Cana Live"
   },
   {
    "id": "54_skPGLNhA",
@@ -2186,27 +2069,61 @@
    "titulo": "Live Streaming Webcam Rome Colosseum Video"
   },
   {
-   "id": "z4TtEV77nzo",
-   "estado": "desconocido",
+   "id": "bietemdE8LU",
+   "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Rome - Colosseum Live cam Rome, view of the Coloseum...  (🎬 Subscribe _  ❤️🌹❤️)"
+   "titulo": "Live cam of the Colosseum!",
+   "via": "transmisiones"
   },
   {
-   "id": "YyQzNHsNerQ",
+   "id": "34ZWST1C0bk",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "The Tower of Pisa Live Cam  |  Italy |   |  Future Planet  |",
+   "via": "transmisiones"
+  },
+  {
+   "id": "UwdghOblns0",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Lima - Miraflores Live cam - PERU #livecamera #livestream #livenews #livestreetcameras #walkingtour",
+   "via": "transmisiones"
+  },
+  {
+   "id": "mKhIqz-UMuA",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Lima, Perú (4K)"
+  },
+  {
+   "id": "_WtUWtodDVA",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "LIVE 24/7 Northern Lights &amp; Sky Cam | Lapland Finland Webcam | Aurora Borealis from Posio"
+  },
+  {
+   "id": "U-a2d50F2Vc",
    "estado": "no_existe",
    "embebible": null
   },
   {
-   "id": "D3zR22ZmJ8U",
-   "estado": "desconocido",
+   "id": "wT8Zhh9MBEE",
+   "estado": "en_vivo",
    "embebible": true,
-   "titulo": "London Live Cam 🔴 Big Ben | Marble Arch | Connecting Streets & Around - 12/03/2023"
+   "titulo": "Apukka Resort Live Cam Rovaniemi, Lapland by Aurora Alert Realtime",
+   "via": "transmisiones"
   },
   {
-   "id": "KnAjjR9HJXU",
+   "id": "EJeXp1ijfXw",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "The chimes of Big Ben... in 4K 🔔"
+   "titulo": "LIVE: Northern lights from Aurora Village Ivalo Lapland Finland!"
+  },
+  {
+   "id": "_zy6kB7W77I",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Lights over Lapland - LIVE Aurora Cam from Abisko, Sweden"
   },
   {
    "id": "m0rW4YQacCY",
@@ -2215,131 +2132,40 @@
    "titulo": "🔴 Niagara Falls Live Cam"
   },
   {
-   "id": "UAB9wLwku3g",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "DcokXAl6mnk",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "EarthCam Live:  Niagara Falls"
-  },
-  {
    "id": "ru7qJHV4m8Y",
    "estado": "desconocido",
    "embebible": true,
    "titulo": "Niagara Falls Ontario Live Cam - Niagara Falls live webcam - Horseshoe Falls live webcam"
   },
   {
-   "id": "_WEgaSVkEIY",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Live in Athens overlooking the Acropolis",
-   "via": "transmisiones"
+   "id": "UAB9wLwku3g",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
   },
   {
-   "id": "HEhZQY-WWo8",
+   "id": "0DcrmdWmCrc",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "🟢Live Παράθυρο στην Αθήνα / Window in Athens | 4K-UHD"
+   "titulo": "🔴 LIVE: Yellowstone National Park Webcam 24/7 | Old Faithful Geyser Winter Snow Cam 2026"
   },
   {
-   "id": "AGmzP33Rk3Y",
+   "id": "O_TDHYWybVE",
+   "estado": "no_existe",
+   "embebible": null,
+   "titulo": ""
+  },
+  {
+   "id": "KeZEsVWVeeA",
    "estado": "no_existe",
    "embebible": null
   },
   {
-   "id": "h9ba5qkpNA4",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "Ocean Ambience LIVE 24/7 🏝 Tropical Beach & Ocean Waves Sounds. VELAA Maldives",
-   "via": "transmisiones"
-  },
-  {
-   "id": "_BMi3usEwi8",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "Ocean Ambience 4K (LIVE 24/7). Tropical Beach & Ocean Waves Sounds. Maldives InterContinental",
-   "via": "transmisiones"
-  },
-  {
-   "id": "neprxg6F3Sc",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "Paradise Found: Ocean Sounds LIVE 24/7. Maldivian Wild Beach & Ocean Waves 4K ULTRA HD",
-   "via": "transmisiones"
-  },
-  {
-   "id": "Es4di-FZdT4",
+   "id": "Kt38YzZwa3Q",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Maldives - Kuredu Live cam Maldives, fantastic view of the beach of Kuredu Island Resort",
+   "titulo": "🔴 Yellowstone National Park LIVE 24/7 | Old Faithful Geyser Winter Cam & Relaxing Nature",
    "via": "transmisiones"
-  },
-  {
-   "id": "g9FHtPqrMxw",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en Lago Paine, Torres del Paine-Chile"
-  },
-  {
-   "id": "qSpdUeORhzk",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Mirador las Torres base hike in TORRES DEL PAINE",
-   "via": "transmisiones"
-  },
-  {
-   "id": "r5Ih7Q33pOk",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "En vivo desde COYHAIQUE CHILE",
-   "via": "transmisiones"
-  },
-  {
-   "id": "HnsBo8wDjF4",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Farellones, Santiago, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "GTULOdlserM",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
-   "via": "transmisiones"
-  },
-  {
-   "id": "uLUZyIY5d4E",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "🔴 EN VIVO | Ironman 70.3 Pucón 2026: sigue “la carrera más linda del mundo”"
-  },
-  {
-   "id": "s_91itRucX0",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "LAGUNA DEL INCA e PORTILLO | Vale a pena visitar?"
-  },
-  {
-   "id": "6rr-CL3BfYc",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en Directo Bahía Herradura Guayacán, Coquimbo"
-  },
-  {
-   "id": "HgBE7pmboHo",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Coquimbo, Chile"
-  },
-  {
-   "id": "QSKD-iC9lpQ",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Muelle Coquimbo Chile"
   }
  ]
 }
