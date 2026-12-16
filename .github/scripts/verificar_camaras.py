@@ -13,7 +13,7 @@ Además, "embebible": false indica que el dueño no permite verla fuera de YouTu
 
 También revisa los IDs de lista/candidatos.json (si existe), para probar reemplazos antes de usarlos.
 """
-import json, os, re, time, urllib.request, urllib.error, datetime
+import json, os, re, time, unicodedata, urllib.request, urllib.error, datetime
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 HEAD = {"User-Agent": UA, "Accept-Language": "es-CL,es;q=0.9", "Cookie": "CONSENT=YES+1; SOCS=CAI"}
@@ -189,13 +189,18 @@ def altura_maxima(html):
     return max(altos) if altos else None
 
 
-def revisar_canal(canal):
+def normalizar(s):
+    return unicodedata.normalize("NFD", str(s or "")).encode("ascii", "ignore").decode().lower()
+
+
+def revisar_canal(canal, buscada=""):
+    """Con [buscada] (el campo "titulo" de la cámara) solo vale una transmisión cuyo título la contenga, igual que en la app."""
     ruta = f"channel/{canal}" if canal.startswith("UC") else (canal if canal.startswith("@") else "@" + canal)
     # Primero la pestaña «Transmisiones»: la primera con la marca EN VIVO es la que muestra /live.
     lista = transmisiones(ruta)
     if lista is not None:
         for vid, (vivo, titulo) in lista.items():
-            if vivo:
+            if vivo and normalizar(buscada) in normalizar(titulo):
                 r = video(vid)
                 if r.get("estado") != "en_vivo":
                     r = cache[vid] = dict(r, estado="en_vivo", titulo=r.get("titulo") or titulo, via="transmisiones")
@@ -246,7 +251,7 @@ for nombre_lista, ruta in (("chile", "lista/camaras.json"), ("mundo", "lista/mun
         canal = str(c.get("youtube_canal", "")).strip()
         if canal:
             vid = id_video(canal) if not (canal.startswith("UC") or canal.startswith("@")) else None
-            fila["fuentes"].append(video(vid) if vid else revisar_canal(canal))
+            fila["fuentes"].append(video(vid) if vid else revisar_canal(canal, str(c.get("titulo", "")).strip()))
         if c.get("web"):
             fila["fuentes"].append({"web": c["web"], "estado": "desconocido"})
         if c.get("hls"):
