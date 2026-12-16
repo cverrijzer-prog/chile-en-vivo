@@ -7,4 +7,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 diag.py
+        with: { path: diag }
+      - uses: actions/checkout@v4
+        with: { ref: main, path: repo }
+      - run: |
+          cp diag/verificar_camaras.py repo/.github/scripts/verificar_camaras.py
+          cd repo && python3 .github/scripts/verificar_camaras.py
+          python3 -c "
+          import json,collections;d=json.load(open('lista/estado.json'))
+          for k,l in d['listas'].items():
+            print(k,dict(collections.Counter(f.get('estado') for c in l for f in c['fuentes'])),'ok',sum(c['ok'] for c in l))
+            for c in l:
+              for f in c['fuentes']: print('  ',c['nombre'][:40],'|',f.get('id',f.get('canal')),f.get('estado'),f.get('via',''),(f.get('titulo') or '')[:50])
+          "
