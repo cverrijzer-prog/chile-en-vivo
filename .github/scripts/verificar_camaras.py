@@ -118,37 +118,45 @@ def revisar_video(vid):
     elif cod in (400, 404):
         return {"id": vid, "estado": "no_existe", "embebible": None}
 
-    cod, html, _ = pedir(f"https://www.youtube.com/watch?v={vid}&hl=es")
-    m = re.search(r'<meta name="title" content="([^"]+)"', html or "")
-    if m:
-        titulo = m.group(1)
-    if not autor:
-        m = re.search(r'<link itemprop="url" href="https?://www\.youtube\.com/(@[^"]+)"', html or "")
-        autor = m.group(1) if m else None
-    bloqueo = ('"status":"LOGIN_REQUIRED"' in (html or "") or "confirm you" in (html or "").lower()
-               or "no eres un bot" in (html or "").lower())
-    if cod != 200 or not html or bloqueo:
-        estado = "desconocido"
-    elif '"isLiveNow":true' in html:
-        estado = "en_vivo"
-    elif '"status":"ERROR"' in html or ('"status":"UNPLAYABLE"' in html and "isLiveContent" not in html):
-        estado = "no_existe"
-    elif '"isLiveNow":false' in html or '"isLiveContent":' in html:
-        estado = "no_en_vivo"
-    else:
-        estado = "desconocido"
-    if html and '"playableInEmbed":false' in html:
-        embebible = False
-    r = {"id": vid, "estado": estado, "embebible": embebible, "titulo": titulo}
-    # Cuando YouTube pide verificar que no es un robot (pasa justo con los videos que están en vivo),
-    # se mira la pestaña «Transmisiones» del canal: ahí aparece con la marca EN VIVO.
-    if estado == "desconocido" and autor:
-        lista = transmisiones(autor)
+    for intento in (1, 2):
+        cod, html, _ = pedir(f"https://www.youtube.com/watch?v={vid}&hl=es")
+        m = re.search(r'<meta name="title" content="([^"]+)"', html or "")
+        if m:
+            titulo = m.group(1)
+        if not autor:
+            m = re.search(r'<link itemprop="url" href="https?://www\.youtube\.com/(@[^"]+)"', html or "")
+            autor = m.group(1) if m else None
+        bloqueo = ('"status":"LOGIN_REQUIRED"' in (html or "") or "confirm you" in (html or "").lower()
+                   or "no eres un bot" in (html or "").lower())
+        if cod != 200 or not html or bloqueo:
+            estado = "desconocido"
+        elif '"isLiveNow":true' in html:
+            estado = "en_vivo"
+        elif '"status":"ERROR"' in html or ('"status":"UNPLAYABLE"' in html and "isLiveContent" not in html):
+            estado = "no_existe"
+        elif '"isLiveNow":false' in html or '"isLiveContent":' in html:
+            estado = "no_en_vivo"
+        else:
+            estado = "desconocido"
+        if html and '"playableInEmbed":false' in html:
+            embebible = False
+        r = {"id": vid, "estado": estado, "embebible": embebible, "titulo": titulo}
+        if estado != "desconocido":
+            break
+        # Cuando YouTube pide verificar que no es un robot (pasa justo con los videos que están en vivo),
+        # se mira la pestaña «Transmisiones» del canal: ahí aparece con la marca EN VIVO.
+        lista = transmisiones(autor) if autor else None
         if lista and vid in lista:
             vivo, t = lista[vid]
             r["estado"] = "en_vivo" if vivo else "no_en_vivo"
             r["titulo"] = titulo or t
             r["via"] = "transmisiones"
+            return r
+        # Si no aparece en la pestaña (las transmisiones terminadas sin grabación desaparecen de ahí),
+        # se vuelve a pedir la página del video una vez más: el bloqueo no siempre se repite.
+        if intento == 1:
+            time.sleep(5)
+    if estado == "desconocido":
         return r
     if estado == "en_vivo":
         alto = altura_maxima(html)
