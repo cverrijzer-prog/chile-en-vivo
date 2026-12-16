@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-16 09:31",
+ "fecha": "2026-12-16 09:38",
  "listas": {
   "chile": [
    {
@@ -54,14 +54,14 @@
     "fuentes": [
      {
       "id": "sYKt3OzAAb0",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Herradura N-E · Webcam en vivo Coquimbo – Bahía y clima 24/7"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Monitoreo Sísmico 2 · Santiago",
@@ -139,14 +139,14 @@
     "fuentes": [
      {
       "id": "lNiNKqLAgkw",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Avenida Barros Luco En Vivo"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Playa Grande · Cartagena",
@@ -233,9 +233,9 @@
      },
      {
       "id": "zbV46DoxI5M",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": false,
-      "titulo": ""
+      "titulo": "[GRABADO] Viña del Mar 🇨🇱 Cámara urbana | Chile Live Webcam 15-16 de Julio 2026"
      }
     ],
     "ok": false,
@@ -814,13 +814,12 @@
     "fuentes": [
      {
       "id": "5jPpMkg5daM",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Valparaíso, Chile EN VIVO | LIVE CAM",
-      "via": "transmisiones"
+      "titulo": "Valparaíso, Chile EN VIVO | LIVE CAM"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1188,14 +1187,14 @@
     "fuentes": [
      {
       "id": "EzZHE6jiGMo",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "🔴 LIVE NOW | James Webb Space Telescope (JWST) 4K | Deep Space, Galaxies, Nebulae, Stars &amp; Universe"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "La Tierra en 4K · Estación Espacial ISS",
@@ -1292,9 +1291,9 @@
      },
      {
       "id": "Hc0s7dr0iUc",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
       "id": "ompAEs3liOQ",
@@ -1314,14 +1313,14 @@
     "fuentes": [
      {
       "id": "e5fTf-gywY0",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "【LIVE】富士山・日本平ライブカメラ Mt.Fuji, JAPAN | SBS NEWS6"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Torre Eiffel, París · Francia",
@@ -1427,21 +1426,21 @@
     "fuentes": [
      {
       "id": "JQ_jwk_7OVE",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "EarthCam Live:  Times Square North 4K"
      },
      {
       "id": "z-jYdOIKcTQ",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "EarthCam Live:  Times Square Crossroads (New York City, NY)"
      },
      {
       "id": "rnXIjl_Rzy4",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "EarthCam Live:  Times Square in 4K"
      },
      {
       "id": "oDHhffUOgWM",
@@ -1538,15 +1537,15 @@
     "fuentes": [
      {
       "id": "5uY_xKu7RsI",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "PRAIA DE PONTA NEGRA AO VIVO! NATAL-RN / BRASIL - LIVE CAM NATAL"
      },
      {
       "id": "bcHzU8VQqGI",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Live Cam Natal - Ponta Negra Ao vivo"
      },
      {
       "id": "rVC9i3Jsfzw",
@@ -1598,12 +1597,12 @@
     "fuentes": [
      {
       "canal": "@CircoMassimoLiveCam",
-      "estado": "desconocido"
+      "estado": "no_en_vivo"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Marienplatz, Múnich · Alemania",
@@ -1755,9 +1754,9 @@
     "fuentes": [
      {
       "id": "8Pmo8orbQig",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "LIVE Table Mountain &amp; Bloubergstrand Beach Camera | 24/7 Cape Town South Africa Live Stream"
      },
      {
       "id": "hFKtmLE1-Jo",
@@ -1819,15 +1818,15 @@
     "fuentes": [
      {
       "id": "2nq8_KG003M",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Live Camera Buenos Aires, Argentina/Obelisco - Tango"
      },
      {
       "id": "4wu0KIsGPV4",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Buenos Aires, Argentina en Vivo"
      },
      {
       "canal": "@BuenosAiresPanorama",
@@ -1835,8 +1834,8 @@
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Río Paraná, Rosario · Argentina",
@@ -1867,34 +1866,34 @@
     "fuentes": [
      {
       "id": "JOa8wdefrqM",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Bahamas Live Webcam - Governor&#39;s Harbour 🌴☀️"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Barra da Lagoa, Florianópolis · Brasil",
     "fuentes": [
      {
       "id": "BuaUxHlGGXA",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Câmera ao Vivo Florianópolis - Barra da lagoa"
      },
      {
       "id": "6Z72ptU1NyY",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Mix de câmeras de Florianópolis"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    }
   ]
  },
