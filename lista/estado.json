@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-16 07:41",
+ "fecha": "2026-12-16 09:00",
  "listas": {
   "chile": [
    {
@@ -1157,17 +1157,13 @@
     "nombre": "Transmisión NASA · Estación Espacial ISS",
     "fuentes": [
      {
-      "id": "zY-ep8L9KGQ",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Live Video from the International Space Station (Official NASA Stream)",
-      "inicio": "2026-12-07T14:41:15+00:00",
-      "canal": "@NASA"
+      "canal": "@NASA",
+      "estado": "no_en_vivo"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "La Tierra desde el Meteosat-12 · Satélite",
@@ -1767,5 +1763,179 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "6rr-CL3BfYc",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "HgBE7pmboHo",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "79PtdSvv1Xc",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "San Antonio en Vivo"
+  },
+  {
+   "id": "OXuPPX6M_2s",
+   "estado": "desconocido",
+   "embebible": null,
+   "titulo": ""
+  },
+  {
+   "id": "Sv9hcJ3k5h4",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "ViHMZfmURiw",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "GsD9QQEKSzQ",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "tDw-LV_EKJM",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "ZxCeWQ3Lcig",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "VjSIXFwB_WQ",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "AdUw5RdyZxI",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "EarthCam:  Times Square in 4K"
+  },
+  {
+   "id": "eJ7ZkQ5TC08",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "EarthCam:  Times Square in 4K"
+  },
+  {
+   "id": "iEIvNFvPJGQ",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "PRAIA DE PONTA NEGRA AO VIVO! NATAL-RN / BRASIL - LIVE CAM NATAL"
+  },
+  {
+   "id": "C0NPl0YnpNo",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "PONTA NEGRA AO VIVO! NATAL-RN / BRASIL - LIVE CAM NATAL"
+  },
+  {
+   "id": "Y-g9_-Bpdlw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Praia de Ponta Negra - Ao Vivo"
+  },
+  {
+   "id": "w_AcRjGvKi4",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "YfwTcW1IkN4",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "LIVE Table Mountain &amp; Bloubergstrand Beach Camera | 24/7 Cape Town South Africa Live Stream"
+  },
+  {
+   "id": "aLidxk_snyc",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Table Mountain Live Stream Bloubergstrand Beach | Cape Town"
+  },
+  {
+   "id": "9htCW7az3Eo",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Table Mountain Live Stream | Cape Town | South Africa"
+  },
+  {
+   "id": "5td1vAjExx0",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Table Mountain Live Stream | Cape Town | South Africa"
+  },
+  {
+   "id": "MBnE7UNYuXg",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Live Camera Buenos Aires, Argentina/Obelisco - Tango"
+  },
+  {
+   "id": "Ca_wWQqNE0A",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Buenos Aires Live Camera, Argentina/Obelisco - Tango"
+  },
+  {
+   "id": "vxzGD2OnnxY",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Live Camera Buenos Aires, Argentina/Obelisco - Tango"
+  },
+  {
+   "id": "csR0EVXEJtQ",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Buenos Aires Live Camera, Argentina/Obelisco - Tango"
+  },
+  {
+   "id": "8lnLX2jeKoc",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Rosario en Vivo 24/7 | Vista al Río Paraná | Música Tranqui | Clima Actual"
+  },
+  {
+   "id": "dAbeFW5DMB8",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "yq2NTvc1sc8",
+   "estado": "desconocido",
+   "embebible": null,
+   "titulo": ""
+  },
+  {
+   "id": "3uBSJpvg1Z0",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "HF91msGpnNY",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  }
+ ]
 }
