@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-15 15:36",
+ "fecha": "2026-12-16 07:41",
  "listas": {
   "chile": [
    {
@@ -58,7 +58,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Monitoreo Sísmico 2 · Santiago",
@@ -140,7 +140,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Playa Grande · Cartagena",
@@ -559,7 +559,7 @@
      {
       "id": "O_nOzJdbzlU",
       "estado": "desconocido",
-      "embebible": true,
+      "embebible": null,
       "titulo": ""
      }
     ],
@@ -1126,14 +1126,14 @@
     "fuentes": [
      {
       "id": "EzZHE6jiGMo",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "🔴 LIVE NOW | James Webb Space Telescope (JWST) 4K | Deep Space, Galaxies, Nebulae, Stars &amp; Universe"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "La Tierra en 4K · Estación Espacial ISS",
@@ -1157,13 +1157,17 @@
     "nombre": "Transmisión NASA · Estación Espacial ISS",
     "fuentes": [
      {
-      "canal": "@NASA",
-      "estado": "no_en_vivo"
+      "id": "zY-ep8L9KGQ",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Live Video from the International Space Station (Official NASA Stream)",
+      "inicio": "2026-12-07T14:41:15+00:00",
+      "canal": "@NASA"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "La Tierra desde el Meteosat-12 · Satélite",
@@ -1175,7 +1179,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 2
+    "dias_caida": 3
    },
    {
     "nombre": "Starbase SpaceX, Texas · Estados Unidos",
@@ -1187,7 +1191,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Cabo Cañaveral, Florida · Estados Unidos",
@@ -1199,7 +1203,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Cruce de Shibuya, Tokio · Japón",
@@ -1237,7 +1241,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Torre Eiffel, París · Francia",
@@ -1293,7 +1297,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Santorini · Grecia",
@@ -1355,7 +1359,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Eagle Beach · Aruba",
@@ -1409,7 +1413,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Ocho Ríos · Jamaica",
@@ -1421,7 +1425,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Ponta Negra, Natal · Brasil",
@@ -1445,7 +1449,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Camp Nou, Barcelona · España",
@@ -1489,7 +1493,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 2
+    "dias_caida": 3
    },
    {
     "nombre": "Marienplatz, Múnich · Alemania",
@@ -1515,7 +1519,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Playas de Phuket · Tailandia",
@@ -1527,7 +1531,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 2
+    "dias_caida": 3
    },
    {
     "nombre": "Koh Samui · Tailandia",
@@ -1539,7 +1543,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Calles de Koh Samui · Tailandia",
@@ -1551,7 +1555,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Playa Waikiki, Honolulu · Estados Unidos",
@@ -1615,7 +1619,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 2
+    "dias_caida": 3
    },
    {
     "nombre": "Montaña de la Mesa, Ciudad del Cabo · Sudáfrica",
@@ -1633,7 +1637,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Playa Bloubergstrand, Ciudad del Cabo · Sudáfrica",
@@ -1645,7 +1649,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Plaza de la Ciudad Vieja, Praga · República Checa",
@@ -1671,7 +1675,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 2
+    "dias_caida": 3
    },
    {
     "nombre": "Obelisco, Buenos Aires · Argentina",
@@ -1698,7 +1702,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Río Paraná, Rosario · Argentina",
@@ -1713,7 +1717,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Bahía de Cartagena · Colombia",
@@ -1725,7 +1729,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Governor's Harbour, Eleuthera · Bahamas",
@@ -1739,7 +1743,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Barra da Lagoa, Florianópolis · Brasil",
@@ -1759,158 +1763,9 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    }
   ]
  },
- "candidatos": [
-  {
-   "id": "c0AZN6rz8Jk",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Rio World Live Cam – Copacabana Ao Vivo - Rio de Janeiro 24/7"
-  },
-  {
-   "id": "SqTZNXHsHSg",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Webcam Rio de Janeiro Copacabana Posto 6"
-  },
-  {
-   "id": "vn7uMA2FKGs",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "NC5rCxshbXA",
-   "estado": "desconocido",
-   "embebible": null,
-   "titulo": ""
-  },
-  {
-   "id": "S5M3TbkUiKM",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "6QoLEltTzIM",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "EarthCam Live: Rio de Janeiro"
-  },
-  {
-   "id": "cQ8-mKA9oaU",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "bzfCbXAjk4s",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "t9Yo2zUSF3E",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "C_Sp0td_xjU",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "EN VIVO | Panamá Te Veo"
-  },
-  {
-   "id": "9PQN-PNlLBY",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "Jr3FUP9olmE",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "RWZ55Q8eiEM",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "iOmco6eIa-0",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "LIVE 24/7 Northern Lights &amp; Sky Cam | Lapland Finland Webcam | Aurora Borealis from Posio"
-  },
-  {
-   "id": "jnOzc1or-oE",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "KFHWjpb_pM4",
-   "estado": "no_en_vivo",
-   "embebible": false,
-   "titulo": "Live 24/7 Nature Cam — Oulu Finland Skyline, Night Sky, Aurora Borealis &amp; Relaxing Ambience"
-  },
-  {
-   "id": "wT8Zhh9MBEE",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "kaMZK9s1Gbw",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "U-a2d50F2Vc",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "54_skPGLNhA",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "8KEV5CqZPVc",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "bietemdE8LU",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "34ZWST1C0bk",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "KfJuipWeN2w",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "nzhqu7lmcDY",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  }
- ]
+ "candidatos": []
 }
