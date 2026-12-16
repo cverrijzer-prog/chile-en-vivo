@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-16 09:38",
+ "fecha": "2026-12-16 11:35",
  "listas": {
   "chile": [
    {
@@ -33,6 +33,21 @@
     "caida": false,
     "dias_caida": 0,
     "buscar": "Tobalaba"
+   },
+   {
+    "nombre": "Escuela de Ski · La Parva ",
+    "fuentes": [
+     {
+      "id": "SFWOHB7eJRM",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "La Parva - Escuela de Ski en vivo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Monitoreo Sísmico · Santiago",
@@ -79,34 +94,48 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Peñalolen Norte · Santiago",
+    "nombre": "Aerodromo · Talca",
     "fuentes": [
      {
-      "id": "n4wZH9SSwKM",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Ledrium - Peñalolen Norte, Chile, Live cam, en vivo, en directo",
-      "via": "transmisiones"
+      "id": "5uYdzfCWFgw",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Peñalolen Sur · Santiago",
     "fuentes": [
      {
-      "id": "l8rgDxMJnQY",
-      "estado": "no_en_vivo",
+      "id": "S-idVvyEN6g",
+      "estado": "en_vivo",
       "embebible": true,
       "titulo": "Ledrium - Peñalolen Sur, Chile, Live cam, en vivo, en directo",
       "via": "transmisiones"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Peñalolen Norte · Santiago",
+    "fuentes": [
+     {
+      "id": "GBdpo-YnMq0",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Ledrium - Peñalolen Norte, Chile, Live cam, en vivo, en directo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Calle 5 Norte · Talca",
@@ -138,15 +167,16 @@
     "nombre": "Avenida Ramón Barros Luco · San Antonio",
     "fuentes": [
      {
-      "id": "lNiNKqLAgkw",
-      "estado": "no_en_vivo",
+      "id": "L_9_RR-3O_s",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Avenida Barros Luco En Vivo"
+      "titulo": "Avenida Barros Luco En Vivo",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Playa Grande · Cartagena",
@@ -178,6 +208,36 @@
     "dias_caida": 0
    },
    {
+    "nombre": "Sector 3100 · La Parva",
+    "fuentes": [
+     {
+      "id": "4SjBn7MXbaQ",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "La Parva - Sector 3100 en vivo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Valenzuela Puelma · Las Condes",
+    "fuentes": [
+     {
+      "id": "f-PZMxBJLjg",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Ledrium-PPH CAM",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
     "nombre": "Playa Acapulco · Viña del Mar",
     "fuentes": [
      {
@@ -185,6 +245,21 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "Marejadas UV || Playa Acapulco || Viña del Mar || Chile en vivo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Sector Iglu · Farellones",
+    "fuentes": [
+     {
+      "id": "Blu1cJA1O8c",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Farellones - Iglu",
       "via": "transmisiones"
      }
     ],
@@ -226,16 +301,10 @@
     "nombre": "Avenida Álvarez · Viña del Mar",
     "fuentes": [
      {
-      "id": "-uJrtr5nKG8",
+      "id": "Jk5mwfdzSJI",
       "estado": "desconocido",
       "embebible": false,
       "titulo": ""
-     },
-     {
-      "id": "zbV46DoxI5M",
-      "estado": "no_en_vivo",
-      "embebible": false,
-      "titulo": "[GRABADO] Viña del Mar 🇨🇱 Cámara urbana | Chile Live Webcam 15-16 de Julio 2026"
      }
     ],
     "ok": false,
@@ -280,20 +349,6 @@
       "estado": "desconocido",
       "embebible": true,
       "titulo": "Linares en vivo"
-     }
-    ],
-    "ok": false,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Cerro Carlos Condell · Curicó",
-    "fuentes": [
-     {
-      "id": "d54kwYg3zqM",
-      "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
      }
     ],
     "ok": false,
@@ -459,6 +514,21 @@
     "dias_caida": 0
    },
    {
+    "nombre": "Mirador · El Colorado",
+    "fuentes": [
+     {
+      "id": "VjSgejxGFEc",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "El Colorado - Mirador",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
     "nombre": "San Pedro de la Paz · Concepción",
     "fuentes": [
      {
@@ -496,6 +566,21 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "🔴#EpicentroCam | CÁMARA EN VIVO DESDE VIÑA DEL MAR",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Sector Liebre · El Colorado",
+    "fuentes": [
+     {
+      "id": "TaTjmsSgCs0",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Liebre",
       "via": "transmisiones"
      }
     ],
@@ -582,13 +667,14 @@
     "nombre": "Centro 2 · Viña del Mar",
     "fuentes": [
      {
-      "id": "O_nOzJdbzlU",
-      "estado": "desconocido",
-      "embebible": null,
-      "titulo": ""
+      "id": "3Ff62opLv3A",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Camara En Vivo - Viña del Mar",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -623,7 +709,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Parva Chica · La Parva",
+    "nombre": " Parva Chica · La Parva ",
     "fuentes": [
      {
       "id": "j-JjlvLkxAQ",
@@ -634,20 +720,6 @@
      }
     ],
     "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Plaza Baquedano · Santiago",
-    "fuentes": [
-     {
-      "id": "j-Cl8ny7kSA",
-      "estado": "desconocido",
-      "embebible": true,
-      "titulo": "3.6.2026"
-     }
-    ],
-    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -735,6 +807,21 @@
     "dias_caida": 0
    },
    {
+    "nombre": "Mirador de Fabres · La Parva ",
+    "fuentes": [
+     {
+      "id": "6VuSjlG3qnE",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "La Parva - Mirador de Fabres en vivo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
     "nombre": "Vista Panorámica · Concepción",
     "fuentes": [
      {
@@ -814,17 +901,18 @@
     "fuentes": [
      {
       "id": "5jPpMkg5daM",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Valparaíso, Chile EN VIVO | LIVE CAM"
+      "titulo": "Valparaíso, Chile EN VIVO | LIVE CAM",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
    {
-    "nombre": "El Manzanito · La Parva",
+    "nombre": "El Manzanito · La Parva ",
     "fuentes": [
      {
       "id": "85IzX2kG90o",
@@ -876,6 +964,21 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "Puerto Williams, Chile — Ventana al final del mundo — En Directo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Base Alpha · La Parva ",
+    "fuentes": [
+     {
+      "id": "jh6OzldccrM",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "La Parva - Base Alpha en vivo",
       "via": "transmisiones"
      }
     ],
@@ -950,7 +1053,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Lago Villarrica · Villarrica",
+    "nombre": "Andarivel Volcán Villarrica · Pucón",
     "fuentes": [
      {
       "id": "iwbRrjxWL1Y",
@@ -1504,10 +1607,10 @@
     "nombre": "Maho Beach · Sint Maarten",
     "fuentes": [
      {
-      "id": "mUTDsEgPM2E",
+      "id": "nE2wzKb29Mw",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "✈️ LIVE December 16 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
+      "titulo": "🏝️ Curaçao Live Cams: Willemstad • Mambo Beach • Klein Curaçao • Seaquarium",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -1520,15 +1623,11 @@
     "nombre": "Ocho Ríos · Jamaica",
     "fuentes": [
      {
-      "id": "3_EJ-C8nBTo",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "🟢 Santa Cruz, St Elizabeth, Jamaica LIVE 24/7 | See Jamaica",
-      "via": "transmisiones",
-      "canal": "UCfS5_X4LiZJV5vq6z7itypA"
+      "canal": "UCfS5_X4LiZJV5vq6z7itypA",
+      "estado": "desconocido"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1897,5 +1996,350 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "nzhqu7lmcDY",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Giza Pyramids Egypt live stream"
+  },
+  {
+   "id": "RzUxLKtg48s",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "rV0QpaPYzl8",
+   "estado": "no_en_vivo",
+   "embebible": false,
+   "titulo": "BRANDENBURG GATE LIVE CAM - Berlin | Germany | earthTV®"
+  },
+  {
+   "id": "oUzm7MAZCMY",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Webcam Berlin Hotel Adlon – Halbmarathon am Brandenburger Tor 🏃‍♂️"
+  },
+  {
+   "id": "yiJ3INj4q0c",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Webcam Berlin - Sommergrüße vom Brandenburger Tor!"
+  },
+  {
+   "id": "kv2N_bAny3U",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "gLBSnAN-D6I",
+   "estado": "desconocido",
+   "embebible": null,
+   "titulo": ""
+  },
+  {
+   "id": "Zf9WblufDak",
+   "estado": "desconocido",
+   "embebible": null,
+   "titulo": ""
+  },
+  {
+   "id": "11BSTxtqJ1g",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Amsterdam Live! Damrak Canal Amsterdam Centrum Netherlands 🇳🇱",
+   "via": "transmisiones"
+  },
+  {
+   "id": "aF-vNhwW7Ks",
+   "estado": "desconocido",
+   "embebible": null,
+   "titulo": ""
+  },
+  {
+   "id": "lHkebfwmC4U",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "24/7 Washington, D.C. Live Cam: Capitol Building, monuments, skyline and more"
+  },
+  {
+   "id": "2-glov2GinU",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "-FQmSLs4agI",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "XaI4meBJr20",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "earthTV® WHITE HOUSE LIVE CAM - Washington D.C. | USA"
+  },
+  {
+   "id": "UnCmYJeJ-VU",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Earthcam Live:  WAMO Cam (Washington, D.C.)"
+  },
+  {
+   "id": "u0RNJ5q_V0E",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Beijing Live—Mutianyu Great Wall: A Journey Begins"
+  },
+  {
+   "id": "IOz_BoSpEi4",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "EarthCam Live:  Statue of Liberty"
+  },
+  {
+   "id": "Qk8pA1UWNNo",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "EarthCam Live: Statue of Liberty NYC Harbor Cam"
+  },
+  {
+   "id": "JjpSZM91bsw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Liberty Live: 24/7 View of the Statue of Liberty",
+   "via": "transmisiones"
+  },
+  {
+   "id": "YHRYOL03ydw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "EarthCam Live:  Statue of Liberty CrownCam"
+  },
+  {
+   "id": "F3JuQp0nsz0",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "🔴 LIVE: New York City Skyline View | Queens NYC Webcam"
+  },
+  {
+   "id": "I3S4BnDZfEQ",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "New York City Live with 24/7 Camera"
+  },
+  {
+   "id": "ZxCeWQ3Lcig",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "EarthCam Live:  Times Square North 4K",
+   "via": "transmisiones"
+  },
+  {
+   "id": "pYA-W9ioWus",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Turks and Caicos Beach webcam",
+   "via": "transmisiones"
+  },
+  {
+   "id": "sCf8-90iCAI",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Live From Savvy On The Bay Beach Camera | August 26th 2025"
+  },
+  {
+   "id": "pol3rg22IV8",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cable Beach Live Cam-Nassau #Bahamas"
+  },
+  {
+   "id": "VHMRokJoN5g",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Nassau Bahamas Love Beach LiveWX BeachCam"
+  },
+  {
+   "id": "PxQBjcl-25I",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Bahamas Live Beach/WX Cam 🇧🇸"
+  },
+  {
+   "id": "Bd0yY5sQb2U",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Bahamas Live Beach Cam"
+  },
+  {
+   "id": "54_skPGLNhA",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Live Webcam from the Colosseum in Rome"
+  },
+  {
+   "id": "8KEV5CqZPVc",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Live Streaming Webcam Rome Colosseum Video"
+  },
+  {
+   "id": "z4TtEV77nzo",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Rome - Colosseum Live cam Rome, view of the Coloseum...  (🎬 Subscribe _  ❤️🌹❤️)"
+  },
+  {
+   "id": "YyQzNHsNerQ",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "D3zR22ZmJ8U",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "London Live Cam 🔴 Big Ben | Marble Arch | Connecting Streets & Around - 12/03/2023"
+  },
+  {
+   "id": "KnAjjR9HJXU",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "The chimes of Big Ben... in 4K 🔔"
+  },
+  {
+   "id": "m0rW4YQacCY",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "🔴 Niagara Falls Live Cam"
+  },
+  {
+   "id": "UAB9wLwku3g",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "DcokXAl6mnk",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "EarthCam Live:  Niagara Falls"
+  },
+  {
+   "id": "ru7qJHV4m8Y",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Niagara Falls Ontario Live Cam - Niagara Falls live webcam - Horseshoe Falls live webcam"
+  },
+  {
+   "id": "_WEgaSVkEIY",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Live in Athens overlooking the Acropolis",
+   "via": "transmisiones"
+  },
+  {
+   "id": "HEhZQY-WWo8",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "🟢Live Παράθυρο στην Αθήνα / Window in Athens | 4K-UHD"
+  },
+  {
+   "id": "AGmzP33Rk3Y",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "h9ba5qkpNA4",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "Ocean Ambience LIVE 24/7 🏝 Tropical Beach & Ocean Waves Sounds. VELAA Maldives",
+   "via": "transmisiones"
+  },
+  {
+   "id": "_BMi3usEwi8",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "Ocean Ambience 4K (LIVE 24/7). Tropical Beach & Ocean Waves Sounds. Maldives InterContinental",
+   "via": "transmisiones"
+  },
+  {
+   "id": "neprxg6F3Sc",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "Paradise Found: Ocean Sounds LIVE 24/7. Maldivian Wild Beach & Ocean Waves 4K ULTRA HD",
+   "via": "transmisiones"
+  },
+  {
+   "id": "Es4di-FZdT4",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Maldives - Kuredu Live cam Maldives, fantastic view of the beach of Kuredu Island Resort",
+   "via": "transmisiones"
+  },
+  {
+   "id": "g9FHtPqrMxw",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Lago Paine, Torres del Paine-Chile"
+  },
+  {
+   "id": "qSpdUeORhzk",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Mirador las Torres base hike in TORRES DEL PAINE",
+   "via": "transmisiones"
+  },
+  {
+   "id": "r5Ih7Q33pOk",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "En vivo desde COYHAIQUE CHILE",
+   "via": "transmisiones"
+  },
+  {
+   "id": "HnsBo8wDjF4",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Farellones, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "GTULOdlserM",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
+   "via": "transmisiones"
+  },
+  {
+   "id": "uLUZyIY5d4E",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "🔴 EN VIVO | Ironman 70.3 Pucón 2026: sigue “la carrera más linda del mundo”"
+  },
+  {
+   "id": "s_91itRucX0",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "LAGUNA DEL INCA e PORTILLO | Vale a pena visitar?"
+  },
+  {
+   "id": "6rr-CL3BfYc",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Directo Bahía Herradura Guayacán, Coquimbo"
+  },
+  {
+   "id": "HgBE7pmboHo",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Coquimbo, Chile"
+  },
+  {
+   "id": "QSKD-iC9lpQ",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Muelle Coquimbo Chile"
+  }
+ ]
 }
