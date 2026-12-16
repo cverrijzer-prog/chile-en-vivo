@@ -6,6 +6,8 @@ Estados por video:
   no_en_vivo     el video existe pero no está transmitiendo (terminó o es una grabación)
   no_existe      borrado, privado o ID inválido
   desconocido    YouTube no dejó revisar (por ejemplo, pidió verificar que no es un robot)
+Desde GitHub, YouTube pide verificar que no es un robot justo en los videos que están en vivo. En ese caso
+se revisa la pestaña «Transmisiones» del canal, que sí se puede leer y marca cada video EN VIVO ("via": "transmisiones").
 Además, "embebible": false indica que el dueño no permite verla fuera de YouTube
 (en la Shield igual se ve con el plan B; en la web no).
 
@@ -54,36 +56,100 @@ def pedir(url):
         return 0, "", url
 
 
+pestanas = {}
+def transmisiones(ruta):
+    """Lee la pestaña «Transmisiones» de un canal (YouTube la entrega aunque pida verificar en la página del video).
+    Devuelve {id: (en_vivo, titulo)} en el orden de la página, o None si no se pudo leer."""
+    if ruta not in pestanas:
+        cod, html, _ = pedir(f"https://www.youtube.com/{ruta}/streams?hl=es")
+        m = re.search(r"var ytInitialData = (\{.*?\});</script>", html or "")
+        res = None
+        if cod == 200 and m:
+            res = {}
+            def recorrer(o):
+                if isinstance(o, dict):
+                    l = o.get("lockupViewModel")
+                    if isinstance(l, dict) and l.get("contentId"):
+                        s = json.dumps(l)
+                        t = re.search(r'"lockupMetadataViewModel": \{"title": \{"content": "((?:[^"\\]|\\.)*)"', s)
+                        titulo = json.loads(f'"{t.group(1)}"') if t else ""
+                        res.setdefault(l["contentId"], ("THUMBNAIL_OVERLAY_BADGE_STYLE_LIVE" in s, titulo))
+                    v = o.get("videoRenderer") or o.get("gridVideoRenderer")
+                    if isinstance(v, dict) and v.get("videoId"):
+                        s = json.dumps(v)
+                        t = (v.get("title") or {})
+                        titulo = (t.get("runs") or [{}])[0].get("text") or t.get("simpleText") or ""
+                        res.setdefault(v["videoId"], ('"style": "LIVE"' in s or "BADGE_STYLE_TYPE_LIVE_NOW" in s, titulo))
+                    for x in o.values():
+                        recorrer(x)
+                elif isinstance(o, list):
+                    for x in o:
+                        recorrer(x)
+            try:
+                recorrer(json.loads(m.group(1)))
+            except ValueError:
+                res = None
+            if not res:
+                res = None
+        pestanas[ruta] = res
+        time.sleep(1.5)
+    return pestanas[ruta]
+
+
+def ruta_canal(url):
+    m = re.search(r"youtube\.com/((?:@|channel/|c/|user/)[^/?#\"]+)", str(url or ""))
+    return m.group(1) if m else None
+
+
 def revisar_video(vid):
-    cod, _, _ = pedir(f"https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v={vid}")
+    cod, txt, _ = pedir(f"https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v={vid}")
     embebible = None
+    autor = None
+    titulo = ""
     if cod == 200:
         embebible = True
+        try:
+            o = json.loads(txt)
+            autor, titulo = ruta_canal(o.get("author_url")), o.get("title") or ""
+        except ValueError:
+            pass
     elif cod == 401:
         embebible = False
     elif cod in (400, 404):
         return {"id": vid, "estado": "no_existe", "embebible": None}
 
     cod, html, _ = pedir(f"https://www.youtube.com/watch?v={vid}&hl=es")
-    if cod != 200 or not html:
-        return {"id": vid, "estado": "desconocido", "embebible": embebible}
-    titulo = ""
-    m = re.search(r'<meta name="title" content="([^"]*)"', html)
+    m = re.search(r'<meta name="title" content="([^"]+)"', html or "")
     if m:
         titulo = m.group(1)
-    if '"isLiveNow":true' in html:
+    if not autor:
+        m = re.search(r'<link itemprop="url" href="https?://www\.youtube\.com/(@[^"]+)"', html or "")
+        autor = m.group(1) if m else None
+    bloqueo = ('"status":"LOGIN_REQUIRED"' in (html or "") or "confirm you" in (html or "").lower()
+               or "no eres un bot" in (html or "").lower())
+    if cod != 200 or not html or bloqueo:
+        estado = "desconocido"
+    elif '"isLiveNow":true' in html:
         estado = "en_vivo"
     elif '"status":"ERROR"' in html or ('"status":"UNPLAYABLE"' in html and "isLiveContent" not in html):
         estado = "no_existe"
-    elif '"status":"LOGIN_REQUIRED"' in html or "confirm you" in html.lower() or "no eres un bot" in html.lower():
-        estado = "desconocido"
     elif '"isLiveNow":false' in html or '"isLiveContent":' in html:
         estado = "no_en_vivo"
     else:
         estado = "desconocido"
-    if '"playableInEmbed":false' in html:
+    if html and '"playableInEmbed":false' in html:
         embebible = False
     r = {"id": vid, "estado": estado, "embebible": embebible, "titulo": titulo}
+    # Cuando YouTube pide verificar que no es un robot (pasa justo con los videos que están en vivo),
+    # se mira la pestaña «Transmisiones» del canal: ahí aparece con la marca EN VIVO.
+    if estado == "desconocido" and autor:
+        lista = transmisiones(autor)
+        if lista and vid in lista:
+            vivo, t = lista[vid]
+            r["estado"] = "en_vivo" if vivo else "no_en_vivo"
+            r["titulo"] = titulo or t
+            r["via"] = "transmisiones"
+        return r
     if estado == "en_vivo":
         alto = altura_maxima(html)
         if alto:
@@ -117,10 +183,22 @@ def altura_maxima(html):
 
 def revisar_canal(canal):
     ruta = f"channel/{canal}" if canal.startswith("UC") else (canal if canal.startswith("@") else "@" + canal)
+    # Primero la pestaña «Transmisiones»: la primera con la marca EN VIVO es la que muestra /live.
+    lista = transmisiones(ruta)
+    if lista is not None:
+        for vid, (vivo, titulo) in lista.items():
+            if vivo:
+                r = video(vid)
+                if r.get("estado") != "en_vivo":
+                    r = cache[vid] = dict(r, estado="en_vivo", titulo=r.get("titulo") or titulo, via="transmisiones")
+                return dict(r, canal=canal)
+        if lista:
+            return {"canal": canal, "estado": "no_en_vivo"}
+    # Si no se pudo leer, se prueba /live (solo es «no_en_vivo» si YouTube lo dice claramente).
     cod, html, final = pedir(f"https://www.youtube.com/{ruta}/live")
     m = re.search(r'<link rel="canonical" href="https://www\.youtube\.com/watch\?v=([A-Za-z0-9_-]{11})"', html)
     if not m:
-        return {"canal": canal, "estado": "no_en_vivo" if cod == 200 else "desconocido"}
+        return {"canal": canal, "estado": "desconocido"}
     r = revisar_video(m.group(1))
     r["canal"] = canal
     return r
