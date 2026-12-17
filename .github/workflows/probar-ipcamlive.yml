@@ -18,8 +18,8 @@ jobs:
         run: |
           mkdir salida
           for a in ${{ inputs.alias }}; do
-            for g in g0 g1 g2 g3 g4; do
-              r=$(curl -s -m 15 "https://$g.ipcamlive.com/player/getcamerastreamstate.php?alias=$a&targetdomain=$g.ipcamlive.com")
+            for g in g3; do
+              r=$(curl -s -m 15 "https://$g.ipcamlive.com/player/getcamerastreamstate.php?alias=$a&targetdomain=$g.ipcamlive.com" || true)
               echo "$a $g $r" | tee -a salida/estado.txt
             done
           done
