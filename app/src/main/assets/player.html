@@ -38,18 +38,13 @@
    * dibujamos el reproductor más pequeño y lo ampliamos a pantalla completa.
    */
   function dimensionar() {
+    // El reproductor va siempre del tamaño exacto de la pantalla. Antes (v1.85) se dibujaba de
+    // 3840×2160 y se achicaba con "scale" para que YouTube entregara 4K, pero un video achicado así
+    // hace que la Shield deje de dibujarlo cada tanto (pantalla negra). El tope de calidad va por "vq".
     var caja = document.getElementById('caja');
-    var W = window.innerWidth, H = window.innerHeight;
-    // Automática = la original de la cámara: el reproductor se dibuja como si fuera una pantalla 4K
-    // (y se achica a la pantalla), así YouTube ofrece hasta 2160p si la transmisión lo tiene.
-    var h = { '1080': 1080, '720': 720, '480': 480 }[cfg().calidad] || 2160;
-    var dpr = window.devicePixelRatio || 1;
-    // En Máxima, YouTube elige la calidad por el tamaño del reproductor SIN contar la densidad de la
-    // pantalla (la Shield dice 1920×1080 aunque tenga dpr 2): se dibuja de 3840×2160 y se achica.
-    var ch = cfg().calidad === 'auto' || !cfg().calidad ? 2160 : h / dpr, cw = ch * W / H;
-    caja.style.width = cw + 'px';
-    caja.style.height = ch + 'px';
-    caja.style.transform = 'scale(' + (W / cw) + ')';
+    caja.style.width = window.innerWidth + 'px';
+    caja.style.height = window.innerHeight + 'px';
+    caja.style.transform = 'none';
   }
   window.addEventListener('resize', dimensionar);
   /* La app precarga la siguiente cámara liviana (720p) y al mostrarla le sube la calidad. */
