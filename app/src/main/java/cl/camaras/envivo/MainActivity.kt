@@ -145,7 +145,8 @@ class MainActivity : Activity() {
       if (pr && pr.catch) pr.catch(function(){ mejor.__cvForzado = true; mejor.muted = true; mejor.play().catch(function(){}); });
     }
     if (!mejor.paused && mejor.currentTime !== ultimo) { avances++; quieto = 0; }
-    else if (avisado && ++quieto === 30 && !window.__cvCongelado) { window.__cvCongelado = 1; avisar('onState', 0); }
+    else if (avisado && ++quieto === 12 && location.hostname.indexOf('youtube') >= 0 && mejor.readyState === 0) { location.reload(); }
+    else if (avisado && quieto === 30 && !window.__cvCongelado) { window.__cvCongelado = 1; avisar('onState', 0); }
     ultimo = mejor.currentTime;
     if (avances >= 2 && !avisado) { avisado = true; avisar('onState', 1); }
   }, 1500);
