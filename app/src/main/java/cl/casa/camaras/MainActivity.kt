@@ -635,15 +635,96 @@ class MainActivity : Activity() {
     }
 
     /** Reproduce lo grabado desde [desde] en la cámara de pantalla completa. */
-    private fun verGrabacion(desde: Long) {
+    private var servidorDescarga: ServidorDescarga? = null
+    /** Lo grabado se está viendo por descarga (permite 2x, 3x, 4x, 8x). */
+    private var modoDescarga = false
+    private var velocidadGrab = 1f
+    /** Retroceso rápido: 0 = apagado; si no, cuántas veces más rápido que el tiempo real. */
+    private var retroceso = 0
+    private val VELOCIDADES = intArrayOf(1, 2, 3, 4, 8)
+
+    private fun nvrIsapi(): NvrIsapi? {
+        val h = host ?: return null
+        val hostUrl = if (h.contains(':')) "[$h]" else h
+        return NvrIsapi("http://$hostUrl:${prefs.getInt(k("puerto_web"), 80)}",
+            prefs.getString(k("usuario"), "") ?: "", prefs.getString(k("clave"), "") ?: "", utc = formaGrabacion() % 2 == 1)
+    }
+
+    private fun cerrarDescarga() {
+        servidorDescarga?.cerrar()
+        servidorDescarga = null
+    }
+
+    private fun verGrabacion(desde: Long, descarga: Boolean = modoDescarga) {
         val v = completo ?: return
         handler.removeCallbacks(rotar)
         handler.removeCallbacks(cambioLento)
         descartarCarga()
         enGrabacion = true
+        cerrarDescarga()
+        modoDescarga = descarga
+        val api = if (descarga) nvrIsapi() else null
+        if (api != null) {
+            val h = host ?: ""
+            val cam = camaraCompleta
+            val hasta = minOf(desde + 2 * 3_600_000L, System.currentTimeMillis())
+            val srv = ServidorDescarga { api.abrirDescarga(h, cam, desde, hasta) }
+            servidorDescarga = srv
+            v.urlDescarga = srv.url
+            v.velocidad = velocidadGrab
+            v.alCortarseDescarga = { visor, hubo -> runOnUiThread { descargaCortada(visor, hubo, srv) } }
+        } else {
+            modoDescarga = false
+            v.urlDescarga = null
+            v.velocidad = 1f
+        }
         v.verGrabado(desde)
         handler.removeCallbacks(relojGrabacion)
         handler.post(relojGrabacion)
+    }
+
+    /** La descarga se cortó: si ya mostraba, sigue desde ahí; si nunca llegó imagen, vuelve a la forma normal. */
+    private fun descargaCortada(v: Visor, huboImagen: Boolean, srv: ServidorDescarga) {
+        if (completo !== v || !enGrabacion || servidorDescarga !== srv) return
+        if (huboImagen) { verGrabacion(v.grabacionDesde, descarga = true); return }
+        val motivo = srv.error ?: "el NVR no entregó la descarga"
+        velocidadGrab = 1f; retroceso = 0; handler.removeCallbacks(pasoRetroceso)
+        mostrarAviso("No se pudo ver acelerado: $motivo. Revisa el «Puerto web del NVR» en Ajustes (normalmente 80).", 9000)
+        verGrabacion(v.grabacionDesde, descarga = false)
+    }
+
+    /** ⏩: 1x → 2x → 3x → 4x → 8x → 1x (por descarga). */
+    private fun acelerarGrabacion() {
+        val v = completo ?: return
+        if (retroceso > 0) { retroceso = 0; handler.removeCallbacks(pasoRetroceso) }
+        if (v.pausado()) v.alternarPausa()
+        val i = VELOCIDADES.indexOf(velocidadGrab.toInt()).coerceAtLeast(0)
+        velocidadGrab = VELOCIDADES[(i + 1) % VELOCIDADES.size].toFloat()
+        if (velocidadGrab > 1f && !modoDescarga) verGrabacion(horaGrabacion(), descarga = true)
+        else v.ponerVelocidad(velocidadGrab)
+        handler.removeCallbacks(relojGrabacion); handler.post(relojGrabacion)
+    }
+
+    /** ⏪: retroceso rápido 1x → 2x → 3x → 4x → 8x → apagado (a saltos hacia atrás). */
+    private fun retrocederGrabacion() {
+        val v = completo ?: return
+        if (v.pausado()) v.alternarPausa()
+        velocidadGrab = 1f
+        v.ponerVelocidad(1f)
+        val i = VELOCIDADES.indexOf(retroceso)
+        retroceso = if (i < 0) VELOCIDADES[0] else if (i == VELOCIDADES.size - 1) 0 else VELOCIDADES[i + 1]
+        handler.removeCallbacks(pasoRetroceso)
+        if (retroceso > 0) handler.post(pasoRetroceso)
+        handler.removeCallbacks(relojGrabacion); handler.post(relojGrabacion)
+    }
+
+    /** Cada 2 s salta hacia atrás lo que corresponde a la velocidad (más los 2 s que avanzó). */
+    private val pasoRetroceso = object : Runnable {
+        override fun run() {
+            if (!enGrabacion || retroceso <= 0) return
+            verGrabacion(horaGrabacion() - (2L * retroceso + 2L) * 1000L)
+            handler.postDelayed(this, 2000)
+        }
     }
 
     private fun horaGrabacion(): Long {
@@ -701,6 +782,8 @@ class MainActivity : Activity() {
     private fun volverEnVivo() {
         val v = completo ?: return
         handler.removeCallbacks(hacerSalto); saltoPendiente = 0
+        handler.removeCallbacks(pasoRetroceso); retroceso = 0; velocidadGrab = 1f
+        cerrarDescarga(); modoDescarga = false; v.urlDescarga = null; v.velocidad = 1f
         enGrabacion = false
         handler.removeCallbacks(relojGrabacion)
         v.grabacionDesde = 0
@@ -718,8 +801,14 @@ class MainActivity : Activity() {
             val v = completo ?: return
             val salto = if (saltoPendiente != 0L) "   " + textoSalto(saltoPendiente) + " → " +
                 formatoHora.format(java.util.Date(horaGrabacion() + saltoPendiente * 1000L)).substringAfter("· ") else ""
-            e.text = (if (v.pausado()) "⏸ " else "⏪ ") + "Grabación · ${nombre(camaraCompleta)} · ${formatoHora.format(java.util.Date(horaGrabacion()))}$salto\n" +
-                "◀ ▶ 30 s  ·  ⏪ ⏩ 1 min  ·  ▼ ▲ 5 min  (se suman)  ·  ⏯ pausa  ·  OK: otra hora o en vivo  ·  Atrás: en vivo"
+            val vel = when {
+                v.pausado() -> "⏸ "
+                retroceso > 0 -> "⏪ ${retroceso}x · "
+                velocidadGrab > 1f -> "⏩ ${velocidadGrab.toInt()}x · "
+                else -> "⏪ "
+            }
+            e.text = vel + "Grabación · ${nombre(camaraCompleta)} · ${formatoHora.format(java.util.Date(horaGrabacion()))}$salto\n" +
+                "◀ ▶ 30 s  ·  ▼ ▲ 5 min  ·  ⏩ ⏪ 2x 3x 4x 8x  ·  ⏯ pausa  ·  OK: otra hora o en vivo  ·  Atrás: en vivo"
             e.visibility = View.VISIBLE
             e.bringToFront()
             handler.removeCallbacks(ocultarEtiqueta)
@@ -815,6 +904,8 @@ class MainActivity : Activity() {
 
     private fun cerrarCompleto(reanudarMosaico: Boolean = true) {
         handler.removeCallbacks(hacerSalto); saltoPendiente = 0
+        handler.removeCallbacks(pasoRetroceso); retroceso = 0; velocidadGrab = 1f
+        cerrarDescarga(); modoDescarga = false
         enGrabacion = false
         handler.removeCallbacks(relojGrabacion)
         rotando = false
@@ -849,9 +940,9 @@ class MainActivity : Activity() {
                     KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> { tragarSoltarAtras = true; volverEnVivo(); return true }
                     KeyEvent.KEYCODE_DPAD_LEFT -> { saltarGrabacion(-30); return true }
                     KeyEvent.KEYCODE_DPAD_RIGHT -> { saltarGrabacion(+30); return true }
-                    // botones del control de la Shield: ⏩ cambia la velocidad, ⏪ retrocede 1 minuto
-                    KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { saltarGrabacion(+60); return true }
-                    KeyEvent.KEYCODE_MEDIA_REWIND -> { saltarGrabacion(-60); return true }
+                    // botones del control de la Shield: ⏩ y ⏪ cambian la velocidad (1x, 2x, 3x, 4x, 8x)
+                    KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { if (event.repeatCount == 0) acelerarGrabacion(); return true }
+                    KeyEvent.KEYCODE_MEDIA_REWIND -> { if (event.repeatCount == 0) retrocederGrabacion(); return true }
                     KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE -> { pausarGrabacion(); return true }
                     KeyEvent.KEYCODE_DPAD_DOWN -> { saltarGrabacion(-5 * 60); return true }
                     KeyEvent.KEYCODE_DPAD_UP -> { saltarGrabacion(+5 * 60); return true }
@@ -992,6 +1083,7 @@ class MainActivity : Activity() {
         val eRemota = campo("Dirección para ver desde fuera (IP de Tailscale o dominio DDNS; puede llevar :puerto)",
             prefs.getString(k("remota"), "") ?: "", texto or InputType.TYPE_TEXT_VARIATION_URI)
         val ePuerto = campo("Puerto RTSP", prefs.getInt(k("puerto"), 554).toString(), InputType.TYPE_CLASS_NUMBER)
+        val ePuertoWeb = campo("Puerto web del NVR (HTTP, para ver lo grabado acelerado)", prefs.getInt(k("puerto_web"), 80).toString(), InputType.TYPE_CLASS_NUMBER)
         val eUsuario = campo("Usuario del NVR", prefs.getString(k("usuario"), "") ?: "", texto)
         val eClave = campo("Clave del NVR", prefs.getString(k("clave"), "") ?: "",
             texto or InputType.TYPE_TEXT_VARIATION_PASSWORD)
@@ -1010,6 +1102,7 @@ class MainActivity : Activity() {
                     .putString(k("local"), eLocal.text.toString().trim())
                     .putString(k("remota"), eRemota.text.toString().trim())
                     .putInt(k("puerto"), ePuerto.text.toString().toIntOrNull() ?: 554)
+                    .putInt(k("puerto_web"), ePuertoWeb.text.toString().toIntOrNull() ?: 80)
                     .putString(k("usuario"), eUsuario.text.toString().trim())
                     .putString(k("clave"), eClave.text.toString())
                     .putInt(k("cantidad"), (eCantidad.text.toString().toIntOrNull() ?: 7).coerceIn(1, 32))
@@ -1204,6 +1297,12 @@ class MainActivity : Activity() {
         private var forma = 0
         private var formasProbadas = 0
         private var huboImagen = false
+        /** Si no es null, lo grabado llega por descarga (servidor local) y se puede ver acelerado. */
+        var urlDescarga: String? = null
+        var velocidad = 1f
+        /** Descarga: (visor, hubo imagen antes de cortarse). */
+        var alCortarseDescarga: ((Visor, Boolean) -> Unit)? = null
+        fun ponerVelocidad(r: Float) { velocidad = r; player?.rate = r }
         private val sinImagen = Runnable { if (vivo && grabacionDesde > 0 && !huboImagen) programarReintento() }
         fun tiempo(): Long = runCatching { player?.time ?: 0L }.getOrDefault(0L).coerceAtLeast(0L)
         fun pausado() = enPausa
@@ -1267,10 +1366,11 @@ class MainActivity : Activity() {
             enPausa = false
             huboImagen = false
             if (grabacionDesde > 0) handler.postDelayed(sinImagen, 10_000)
-            val url = if (grabacionDesde > 0) urlGrabacion(camara, grabacionDesde, forma) else urlCanal(camara, alta)
+            val url = if (grabacionDesde > 0) (urlDescarga ?: urlGrabacion(camara, grabacionDesde, forma)) else urlCanal(camara, alta)
             val media = Media(vlc, Uri.parse(url))
             media.setHWDecoderEnabled(true, false)
             media.addOption(":network-caching=" + if (grabacionDesde > 0) 1000 else if (alta) 300 else 600)
+            if (grabacionDesde > 0 && urlDescarga != null) media.addOption(":demux=ps")
             if (alta) media.addOption(":avcodec-skiploopfilter=0")
             if (!alta || musica()) media.addOption(":no-audio")
             p.setMedia(media)
@@ -1279,7 +1379,10 @@ class MainActivity : Activity() {
                 runOnUiThread {
                     if (!vivo || player !== p) return@runOnUiThread
                     when (ev.type) {
-                        MediaPlayer.Event.Playing -> estado.visibility = View.GONE
+                        MediaPlayer.Event.Playing -> {
+                            estado.visibility = View.GONE
+                            if (velocidad != 1f) p.rate = velocidad
+                        }
                         MediaPlayer.Event.Vout -> if (ev.voutCount > 0) {
                             estado.visibility = View.GONE
                             huboImagen = true
@@ -1317,6 +1420,14 @@ class MainActivity : Activity() {
         }
 
         private fun programarReintento() {
+            if (grabacionDesde > 0 && urlDescarga != null) {
+                // la descarga falló o terminó: lo decide la pantalla completa
+                val hubo = huboImagen
+                if (hubo) grabacionDesde += tiempo()
+                detener()
+                alCortarseDescarga?.invoke(this, hubo)
+                return
+            }
             if (grabacionDesde > 0) {
                 if (huboImagen) {
                     // se cortó a la mitad: se sigue desde donde iba
