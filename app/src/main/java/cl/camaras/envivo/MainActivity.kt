@@ -190,6 +190,7 @@ window.__cvMute = $silencio;
     /** Pantalla de carga (Torres del Paine con "Sr. Plex") mientras la primera cámara se conecta. */
     private lateinit var imgFondo: ImageView
     private lateinit var txtRegion: TextView
+    private lateinit var textosRotulo: LinearLayout
     private lateinit var txtEstado: TextView
     private val prefs by lazy { getSharedPreferences("ajustes", Context.MODE_PRIVATE) }
 
@@ -354,6 +355,7 @@ window.__cvMute = $silencio;
             setPadding(0, 0, dp(10f).toInt(), 0)
         }
         val textos = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        textosRotulo = textos
         textos.addView(txtNombre)
         textos.addView(txtRegion)
         caja.addView(txtNumero)
@@ -858,9 +860,16 @@ window.__cvMute = $silencio;
             sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         txtRegion.text = sb
+        txtRegion.visibility = if (sb.isEmpty()) View.GONE else View.VISIBLE
+        // ancho exacto del texto más largo: el recuadro se ajusta a cada cámara (no hereda el ancho de la anterior)
+        val ancho = maxOf(
+            android.text.Layout.getDesiredWidth(txtNombre.text, txtNombre.paint),
+            if (sb.isEmpty()) 0f else android.text.Layout.getDesiredWidth(sb, txtRegion.paint)
+        ).toInt() + dp(2f).toInt()
+        textosRotulo.layoutParams = (textosRotulo.layoutParams as LinearLayout.LayoutParams).apply { width = ancho }
+        txtNombre.requestLayout()
         txtRegion.requestLayout()
         rotulo.requestLayout()
-        txtRegion.visibility = if (sb.isEmpty()) View.GONE else View.VISIBLE
     }
 
     private fun programarRotacion() {
@@ -1584,6 +1593,7 @@ else nativo();
             reserva.detener()
             mostrarFondo()
             txtNombre.text = titulo
+            textosRotulo.layoutParams = (textosRotulo.layoutParams as LinearLayout.LayoutParams).apply { width = LinearLayout.LayoutParams.WRAP_CONTENT }
             txtRegion.visibility = View.GONE
             txtNumero.visibility = View.GONE
             avisoHasta = 0
