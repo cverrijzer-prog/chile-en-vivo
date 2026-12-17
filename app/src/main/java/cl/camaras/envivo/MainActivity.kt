@@ -456,7 +456,6 @@ window.__cvMute = $silencio;
             "Cambiar de cámara cada: ${textoIntervalo(segundosRotacion)}" to { elegirIntervalo() },
             "Calidad del video: ${NOMBRES_CALIDAD[OPCIONES_CALIDAD.indexOf(calidad).coerceAtLeast(0)]}" to { elegirCalidad() },
             "Música: $nombreRadio" to { elegirRadio() },
-            ("Recuadro de esta cámara: " + (camaras.getOrNull(activo.cam)?.let { NOMBRES_POSICION[POSICIONES_ROTULO.indexOf(posicionRotulo(it))] } ?: "—")) to { elegirPosicionRotulo() },
             ("Imagen: " + (if (ajuste == "contain") "completa, con bordes" else "llenar la pantalla")) to { elegirAjuste() },
             "Actualizar lista de cámaras" to { actualizarListaRemota(avisar = true) },
             "Buscar actualización de la app (tienes v1.${Actualizador.versionActual})" to { buscarActualizacion(manual = true) }
@@ -477,6 +476,16 @@ window.__cvMute = $silencio;
             .setNegativeButton("Cerrar", null)
             .setOnDismissListener { pantallaCompleta() }
             .show()
+            .also { fondoTransparente(it) }
+    }
+
+    /** Fondo del menú: negro semitransparente, igual al recuadro de las cámaras, sin oscurecer el video de atrás. */
+    private fun fondoTransparente(d: AlertDialog) {
+        d.window?.setBackgroundDrawable(GradientDrawable().apply {
+            setColor(Color.argb(120, 0, 0, 0))
+            cornerRadius = dp(8f)
+        })
+        d.window?.setDimAmount(0f)
     }
 
     /** Lista de todas las cámaras: al elegir una se muestra al tiro y la rotación sigue desde ahí. */
@@ -565,29 +574,9 @@ window.__cvMute = $silencio;
             .show()
     }
 
-    private val NOMBRES_POSICION = arrayOf("Arriba a la izquierda", "Arriba a la derecha", "Abajo a la izquierda", "Abajo a la derecha")
-
     /** La esquina elegida en la app para esta cámara manda; si no, la de la lista (arriba a la izquierda por defecto). */
     private fun posicionRotulo(cam: Camara): String =
         prefs.getString("rotulo:" + cam.nombre, null)?.takeIf { it in POSICIONES_ROTULO } ?: cam.rotulo
-
-    private fun elegirPosicionRotulo() {
-        val cam = camaras.getOrNull(activo.cam) ?: return
-        val opciones = NOMBRES_POSICION + "Volver a la de la lista (${NOMBRES_POSICION[POSICIONES_ROTULO.indexOf(cam.rotulo)].lowercase()})"
-        dialogo()
-            .setTitle("Recuadro de «${cam.nombre}»")
-            .setSingleChoiceItems(opciones, POSICIONES_ROTULO.indexOf(posicionRotulo(cam))) { d, cual ->
-                val ed = prefs.edit()
-                if (cual < POSICIONES_ROTULO.size) ed.putString("rotulo:" + cam.nombre, POSICIONES_ROTULO[cual]) else ed.remove("rotulo:" + cam.nombre)
-                ed.apply()
-                d.dismiss()
-                actualizarRotulo()
-                animarRotulo()
-                mostrarAviso("Recuadro: " + opciones[cual].substringBefore(" ("))
-            }
-            .setOnDismissListener { pantallaCompleta() }
-            .show()
-    }
 
     private fun elegirCalidad() {
         dialogo()
