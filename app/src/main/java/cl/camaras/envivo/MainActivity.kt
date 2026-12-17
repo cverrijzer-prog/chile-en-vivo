@@ -1245,8 +1245,7 @@ window.__cvMute = $silencio;
                       // YouTube no entrega más calidad que el tamaño de la "pantalla" que ve, y la Shield
                       // le dice 1920×1080. Se le muestra una pantalla 4K para que pueda dar 1440p o 2160p
                       // (el tope real sigue siendo el tamaño del reproductor, que pone la app).
-                      // PRUEBA v1.132: sin pantalla 4K falsa (sospechosa de imagen en negro)
-                      if (false) try { var sw = 3840, sh = 2160;
+                      try { var sw = 3840, sh = 2160;
                         ['width','availWidth'].forEach(function(k){ Object.defineProperty(screen, k, { get: function(){ return sw; } }); });
                         ['height','availHeight'].forEach(function(k){ Object.defineProperty(screen, k, { get: function(){ return sh; } }); });
                       } catch (e) {}
@@ -1310,8 +1309,8 @@ window.__cvMute = $silencio;
                           mc.decodingInfo = function (c) {
                             var ct = c && c.video && c.video.contentType;
                             if (esAv1(ct)) return Promise.resolve({ supported: false, smooth: false, powerEfficient: false });
-                            // PRUEBA v1.132: la respuesta real de la Shield, sin forzar "fluido"
-                            return orig(c); }; }
+                            return orig(c).then(function (r) {
+                              return (r && r.supported) ? { supported: true, smooth: true, powerEfficient: true, keySystemAccess: r.keySystemAccess || null } : r; }); }; }
                       } catch (e) {}
                       if (location.hostname.indexOf('youtube') >= 0) { var diagUlt = '';
                         setInterval(function(){ try {
@@ -1561,7 +1560,6 @@ else nativo();
         @JavascriptInterface
         fun onDiag(texto: String) {
             handler.post { if (slot === activo) mostrarAviso("Diag YouTube: " + texto.take(160), 20000) }
-            }
         }
 
         @JavascriptInterface
@@ -1570,7 +1568,10 @@ else nativo();
         /** Hay un anuncio: no hacemos nada, la cámara se marca lista cuando empiece la transmisión. */
         @JavascriptInterface
         fun onAnuncio(valor: String) {
-            handler.post { if (slot === activo && !slot.listo) mostrarEstado("Esperando que termine un anuncio…") }
+            handler.post {
+                if (slot === activo) mostrarAviso("Diag: YouTube está pasando un ANUNCIO", 15000)
+                else if (slot === activo && !slot.listo) mostrarEstado("Esperando que termine un anuncio…")
+            }
         }
 
         @JavascriptInterface
