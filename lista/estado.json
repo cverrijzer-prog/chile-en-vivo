@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-17 15:36",
+ "fecha": "2026-12-17 15:48",
  "listas": {
   "chile": [
    {
@@ -961,12 +961,13 @@
     "fuentes": [
      {
       "id": "aayN5gdk1O0",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Puerto Williams, Chile — Ventana al final del mundo — En Directo"
+      "titulo": "Puerto Williams, Chile — Ventana al final del mundo — En Directo",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -2092,144 +2093,16 @@
  },
  "candidatos": [
   {
-   "id": "bzfCbXAjk4s",
+   "id": "qx7gry390YA",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "EarthCam Live:  Niagara Falls"
+  },
+  {
+   "id": "6QoLEltTzIM",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "🔴 Panamá EN VIVO 24/7 · Panama City Live 24/7"
-  },
-  {
-   "id": "9PQN-PNlLBY",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "🔴 LIVE RIU PALACE PUNTA CANA BEACH",
-   "via": "transmisiones"
-  },
-  {
-   "id": "Jr3FUP9olmE",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "🔴 Punta Cana Live - RIU Palace Bavaro beach Dominican Republic"
-  },
-  {
-   "id": "qc3I1LrjvPc",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "🔴 LIVE MAJESTIC MIRAGE BEACH Punta Cana",
-   "via": "transmisiones"
-  },
-  {
-   "id": "RWZ55Q8eiEM",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Punta Cana Live"
-  },
-  {
-   "id": "UBTpYGj4cik",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "🔴 Niagara Falls LIVE Cam"
-  },
-  {
-   "id": "UAB9wLwku3g",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "ru7qJHV4m8Y",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Niagara Falls Ontario Live Cam - Niagara Falls live webcam - Horseshoe Falls live webcam"
-  },
-  {
-   "id": "oRIDxB6neUc",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Burj Khalifa Dubai 24 hours live cam",
-   "via": "transmisiones"
-  },
-  {
-   "id": "0DcrmdWmCrc",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "🔴 LIVE: Yellowstone National Park Webcam 24/7 | Old Faithful Geyser Winter Snow Cam 2026"
-  },
-  {
-   "id": "KeZEsVWVeeA",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "8KGIy2THtmE",
-   "estado": "no_existe",
-   "embebible": null,
-   "titulo": ""
-  },
-  {
-   "id": "taI7GiyvDxE",
-   "estado": "desconocido",
-   "embebible": null,
-   "titulo": ""
-  },
-  {
-   "id": "kOAQAmh13Vg",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Puerto Rico Sky Cam . Com"
-  },
-  {
-   "id": "r1VOcQ1xUN0",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "LIVE】Hong Kong's ONLY 24/7 LIVE webcam from The Peak overlooking Victoria Harbour 香港 24/7 太平山即時直播"
-  },
-  {
-   "id": "xgI6nM-qhTE",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "bNOWG3jcOlQ",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Hong Kong's ONLY 24/7 LIVE webcam from The Peak overlooking Victoria Harbour 香港 24/7 太平山即時直播"
-  },
-  {
-   "id": "FtI4lVfYov4",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Jerusalem - Western Wall Live cam, view over the Western Wall and Temple Mount from Simcha Hall",
-   "via": "transmisiones"
-  },
-  {
-   "id": "LAo1ww3zkkQ",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "EarthCam Live: Western Wall  (Jerusalem, Israel)",
-   "via": "transmisiones"
-  },
-  {
-   "id": "4M9FPyuTS2M",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Live Webcam from the Western Wall in Jerusalem"
-  },
-  {
-   "id": "Zf9WblufDak",
-   "estado": "desconocido",
-   "embebible": null,
-   "titulo": ""
-  },
-  {
-   "id": "e0VJc932jEI",
-   "estado": "desconocido",
-   "embebible": null,
-   "titulo": ""
-  },
-  {
-   "id": "5YgOu1HrS6A",
-   "estado": "no_existe",
-   "embebible": null
+   "titulo": "EarthCam Live: Rio de Janeiro"
   }
  ]
 }
