@@ -718,9 +718,8 @@ class MainActivity : Activity() {
             setPadding(dp(32), dp(16), dp(32), dp(24))
         }
         private val capaVlc = VLCVideoLayout(this@MainActivity).apply { visibility = View.GONE }
-        private val etiquetaRes = crearEtiquetaRes()
-        private val etiquetaLugar = crearEtiquetaLugar()
-        private fun ponerRes(texto: String?) = mostrarRes(etiquetaRes, texto)
+        private val banner = Banner()
+        private fun ponerRes(texto: String?) = banner.ponerRes(texto)
         // línea de tiempo del video: minuto actual, barra y duración total
         private val tiempoActual = textoTiempo()
         private val tiempoTotal = textoTiempo()
@@ -772,12 +771,7 @@ class MainActivity : Activity() {
             raiz.addView(reproductor, FrameLayout.LayoutParams(MATCH, MATCH))
             raiz.addView(capaVlc, FrameLayout.LayoutParams(MATCH, MATCH))
             raiz.addView(panelTiempo, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM))
-            raiz.addView(etiquetaRes, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {
-                setMargins(dp(24), dp(20), dp(24), dp(20))
-            })
-            raiz.addView(etiquetaLugar, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.START).apply {
-                setMargins(dp(24), dp(20), dp(24), dp(20))
-            })
+            raiz.addView(banner.vista, banner.ubicacion())
             raiz.addView(info, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM))
             raiz.isFocusable = true
             mostrar()
@@ -796,13 +790,9 @@ class MainActivity : Activity() {
             for (d in listOf(1, -1)) fotos.getOrNull(i + d)?.let {
                 pedirGrande(a.nitida(it)).preload(anchoPantalla, altoPantalla)
             }
-            val partes = mutableListOf(fechaBonita(f.fecha))
-            if (f.lugar.isNotBlank()) partes += f.lugar
-            partes += "${i + 1} de ${fotos.size}"
-            // igual que en los videos: la resolución del original, arriba a la derecha
-            ponerRes(textoRes(f))   // los videos la muestran apenas se sabe
-            mostrarRes(etiquetaLugar, f.lugar.takeIf { it.isNotBlank() }?.let { "📍 $it" })
-            info.text = partes.joinToString("   ·   ") + if (f.video) "\n🎬 ◀ ▶ retroceder o adelantar · OK pausa · Atrás volver" else "\nOK: presentación desde aquí"
+            // fecha, lugar y resolución en el recuadro de arriba (los videos ponen su resolución apenas se sabe)
+            banner.mostrar(f)
+            info.text = "${i + 1} de ${fotos.size}" + if (f.video) "\n🎬 ◀ ▶ retroceder o adelantar · OK pausa · Atrás volver" else "\nOK: presentación desde aquí"
             info.alpha = 1f
             handler.removeCallbacks(ocultarInfo)
             handler.postDelayed(ocultarInfo, 5000)
@@ -956,8 +946,7 @@ class MainActivity : Activity() {
         private var i: Int
         private val fondo = Fundido()
         private val raiz = FrameLayout(this@MainActivity).apply { setBackgroundColor(Color.BLACK) }
-        private val etiquetaPres = crearEtiquetaRes()
-        private val lugarPres = crearEtiquetaLugar()
+        private val banner = Banner()
         private val info = TextView(this@MainActivity).apply {
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
@@ -975,13 +964,7 @@ class MainActivity : Activity() {
             val inicial = lista?.getOrNull(inicio)
             i = if (inicial != null) fotos.indexOfFirst { it.id == inicial.id }.coerceAtLeast(0) else 0
             raiz.addView(fondo.vista, FrameLayout.LayoutParams(MATCH, MATCH))
-            raiz.addView(info, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM))
-            raiz.addView(etiquetaPres, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {
-                setMargins(dp(24), dp(20), dp(24), dp(20))
-            })
-            raiz.addView(lugarPres, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.START).apply {
-                setMargins(dp(24), dp(20), dp(24), dp(20))
-            })
+            raiz.addView(banner.vista, banner.ubicacion())
             raiz.isFocusable = true
         }
 
@@ -1013,12 +996,10 @@ class MainActivity : Activity() {
             val a = api ?: return
             val f = fotos.getOrNull(i) ?: return
             if (!azar) ultimaVista = f.id
-            mostrarRes(etiquetaPres, textoRes(f))
-            mostrarRes(lugarPres, f.lugar.takeIf { it.isNotBlank() }?.let { "📍 $it" })
+            banner.mostrar(f)
             fondo.mostrar(a.nitida(f))
             // deja listas (ya decodificadas, al tamaño de la pantalla) las dos que vienen
             for (d in 1..2) fotos.getOrNull(i + d)?.let { pedirGrande(a.nitida(it)).preload(anchoPantalla, altoPantalla) }
-            info.text = listOf(fechaBonita(f.fecha), f.lugar).filter { it.isNotBlank() }.joinToString("   ·   ")
             if (azar && i >= fotos.size - 10) traerAzar {}
             handler.removeCallbacks(siguiente)
             if (!pausada) handler.postDelayed(siguiente, segundos() * 1000L)
@@ -1450,23 +1431,68 @@ class MainActivity : Activity() {
         return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
     }
 
-    /** Resolución de la foto o video, arriba a la derecha, en verde y negrita (visor y presentación). */
-    private fun crearEtiquetaRes() = TextView(this).apply {
-        setTextColor(Color.rgb(40, 175, 85))
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
-        typeface = Typeface.DEFAULT_BOLD
-        setShadowLayer(6f, 0f, 1f, Color.BLACK)
-        setPadding(dp(12), dp(6), dp(12), dp(6))
-        background = GradientDrawable().apply { setColor(0x99000000.toInt()); cornerRadius = dp(8).toFloat() }
-        visibility = View.GONE
-    }
-
-    /** El lugar de la foto, arriba a la izquierda (visor y presentación). */
-    private fun crearEtiquetaLugar() = crearEtiquetaRes().apply { setTextColor(Color.WHITE) }
-
-    private fun mostrarRes(t: TextView, texto: String?) {
-        t.text = texto.orEmpty()
-        t.visibility = if (texto.isNullOrBlank()) View.GONE else View.VISIBLE
+    /**
+     * Recuadro de información, arriba a la izquierda (visor y presentación), igual al de Chile en Vivo:
+     * la fecha en negrita, debajo el lugar y la resolución (en verde), y el logo de la app al final.
+     */
+    inner class Banner {
+        private val txtFecha = TextView(this@MainActivity).apply {
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+            typeface = Typeface.DEFAULT_BOLD
+            setShadowLayer(4f, 0f, 1f, Color.BLACK)
+        }
+        private val txtDetalle = TextView(this@MainActivity).apply {
+            setTextColor(Color.argb(220, 255, 255, 255))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            maxLines = 1
+            setShadowLayer(4f, 0f, 1f, Color.BLACK)
+        }
+        private var lugar = ""
+        private var res: String? = null
+        val vista = LinearLayout(this@MainActivity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(13), dp(9), dp(13), dp(9))
+            background = GradientDrawable().apply { setColor(Color.argb(120, 0, 0, 0)); cornerRadius = dp(8).toFloat() }
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(txtFecha); addView(txtDetalle)
+            })
+            addView(ImageView(this@MainActivity).apply {
+                setImageResource(R.mipmap.ic_srplex_fotos)
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                clipToOutline = true
+                outlineProvider = object : android.view.ViewOutlineProvider() {
+                    override fun getOutline(v: View, o: android.graphics.Outline) =
+                        o.setRoundRect(0, 0, v.width, v.height, dp(6).toFloat())
+                }
+            }, LinearLayout.LayoutParams(dp(40), dp(40)).apply { leftMargin = dp(12) })
+        }
+        fun ubicacion() = FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.START).apply {
+            setMargins(dp(20), dp(20), dp(20), dp(20))
+        }
+        fun mostrar(f: Foto) {
+            txtFecha.text = fechaBonita(f.fecha)
+            lugar = f.lugar
+            res = textoRes(f)
+            pintar()
+        }
+        fun ponerRes(texto: String?) { res = texto; pintar() }
+        private fun pintar() {
+            val sb = android.text.SpannableStringBuilder()
+            if (lugar.isNotBlank()) sb.append("📍 ").append(lugar)
+            res?.takeIf { it.isNotBlank() }?.let {
+                if (sb.isNotEmpty()) sb.append("  ·  ")
+                val ini = sb.length
+                sb.append(it)
+                sb.setSpan(android.text.style.ForegroundColorSpan(Color.rgb(40, 175, 85)), ini, sb.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), ini, sb.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            txtDetalle.text = sb
+            txtDetalle.visibility = if (sb.isEmpty()) View.GONE else View.VISIBLE
+            txtDetalle.requestLayout(); vista.requestLayout()
+        }
     }
 
     private fun textoRes(f: Foto): String? {
