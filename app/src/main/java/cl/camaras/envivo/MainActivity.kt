@@ -457,7 +457,7 @@ window.__cvMute = $silencio;
             .setTitle("¿Salir de Sr. Plex Chile en Vivo?")
             .setPositiveButton("Salir") { _, _ -> finish() }
             .setNegativeButton("Seguir viendo", null)
-            .show()
+            .show().also { fondoTransparente(it) }
     }
 
     private fun abrirAjustes() {
@@ -557,10 +557,15 @@ window.__cvMute = $silencio;
         var marcadaCam = activo.cam.coerceAtLeast(0)
         val dlg = dialogo()
             .setTitle((if (caidas > 0) "Cámaras · $caidas sin señal (en rojo, se saltan)" else "Cámaras") +
-                "\nOK marca · OK de nuevo la elige  ·  ◀ ▶ mueven el recuadro (↖ ↗ ↙ ↘)")
+                "\nOK la muestra atrás · OK de nuevo la deja  ·  ◀ ▶ mueven el recuadro (↖ ↗ ↙ ↘)")
             .setSingleChoiceItems(nombres, activo.cam.coerceAtLeast(0)) { d, cual ->
-                // primer OK: solo la marca; segundo OK sobre la misma: la elige
-                if (cual != marcadaCam) { marcadaCam = cual; return@setSingleChoiceItems }
+                // primer OK: la muestra detrás del menú; segundo OK sobre la misma: la deja y cierra
+                if (cual != marcadaCam) {
+                    marcadaCam = cual
+                    fijarRotacion(false, avisar = false)
+                    if (cual != activo.cam) mostrarCamara(cual) else actualizarRotulo()
+                    return@setSingleChoiceItems
+                }
                 d.dismiss()
                 fijarRotacion(false, avisar = false)
                 if (cual != activo.cam) mostrarCamara(cual) else actualizarRotulo()
@@ -582,7 +587,7 @@ window.__cvMute = $silencio;
                 true
             }
         }
-        dlg.show()
+        dlg.show(); fondoTransparente(dlg)
     }
 
     private fun elegirIntervalo() {
@@ -596,7 +601,7 @@ window.__cvMute = $silencio;
                 mostrarAviso(etiquetas[cual])
             }
             .setOnDismissListener { pantallaCompleta() }
-            .show()
+            .show().also { fondoTransparente(it) }
     }
 
     /** La esquina elegida en la app para esta cámara manda; si no, la de la lista (arriba a la izquierda por defecto). */
@@ -613,7 +618,7 @@ window.__cvMute = $silencio;
                 if (camaras.isNotEmpty() && activo.cam >= 0) mostrarCamara(activo.cam) // recarga con la nueva calidad
             }
             .setOnDismissListener { pantallaCompleta() }
-            .show()
+            .show().also { fondoTransparente(it) }
     }
 
     private fun elegirAjuste() {
@@ -628,7 +633,7 @@ window.__cvMute = $silencio;
                 if (camaras.isNotEmpty() && activo.cam >= 0) mostrarCamara(activo.cam)
             }
             .setOnDismissListener { pantallaCompleta() }
-            .show()
+            .show().also { fondoTransparente(it) }
     }
 
     private fun elegirRadio() {
@@ -636,11 +641,13 @@ window.__cvMute = $silencio;
         val actual = radios.indexOfFirst { it.url == urlRadio } + 1
         var marcada = actual
         dialogo()
-            .setTitle("Música · OK marca, OK de nuevo la elige")
+            .setTitle("Música · OK la hace sonar, OK de nuevo la deja")
             .setSingleChoiceItems(nombres, actual) { d, cual ->
-                // primer OK: solo la marca; segundo OK sobre la misma: la elige
-                if (cual != marcada) { marcada = cual; return@setSingleChoiceItems }
-                d.dismiss()
+                // primer OK: suena al tiro (para probarla); segundo OK sobre la misma: la deja y cierra
+                val cerrar = cual == marcada
+                marcada = cual
+                if (cerrar) d.dismiss()
+                if (cerrar && (if (cual == 0) urlRadio.isEmpty() else urlRadio == radios[cual - 1].url)) return@setSingleChoiceItems
                 if (cual == 0) {
                     urlRadio = ""
                     detenerRadio()
@@ -653,7 +660,7 @@ window.__cvMute = $silencio;
                 }
             }
             .setOnDismissListener { pantallaCompleta() }
-            .show()
+            .show().also { fondoTransparente(it) }
     }
 
     // ---------------------------------------------------------------- actualización de la app
@@ -684,7 +691,7 @@ window.__cvMute = $silencio;
             .setPositiveButton("Actualizar") { _, _ -> descargarEInstalar(v) }
             .setNegativeButton("Ahora no", null)
             .setOnDismissListener { pantallaCompleta() }
-            .show()
+            .show().also { fondoTransparente(it) }
     }
 
     private fun descargarEInstalar(v: Actualizador.Version) {
@@ -695,7 +702,7 @@ window.__cvMute = $silencio;
                 .setPositiveButton("Abrir ajustes") { _, _ -> Actualizador.pedirPermiso(this) }
                 .setNegativeButton("Cancelar", null)
                 .setOnDismissListener { pantallaCompleta() }
-                .show()
+                .show().also { fondoTransparente(it) }
             return
         }
         descargando = true
