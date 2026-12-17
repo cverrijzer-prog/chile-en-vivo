@@ -29,6 +29,16 @@ object Actualizador {
     /** Consulta GitHub. Hace conexión de red: llamar fuera del hilo principal. */
     fun buscar(): Version? {
         if (BuildConfig.REPO.isBlank()) return null
+        // Primero un archivo chico junto al APK: no cuenta para el límite de consultas de GitHub.
+        runCatching {
+            val base = "https://github.com/${BuildConfig.REPO}/releases/download/ultima/"
+            val con = URL(base + "version.txt?t=" + System.currentTimeMillis()).openConnection() as HttpURLConnection
+            con.connectTimeout = 10_000; con.readTimeout = 10_000
+            con.setRequestProperty("User-Agent", "ChileEnVivo")
+            val texto = try { con.inputStream.bufferedReader().use { it.readText() } } finally { con.disconnect() }
+            val n = texto.trim().toInt()
+            return Version(n, "Sr. Plex Chile en Vivo v1.$n", base + "ChileEnVivo.apk")
+        }
         val con = URL("https://api.github.com/repos/${BuildConfig.REPO}/releases/tags/ultima")
             .openConnection() as HttpURLConnection
         con.connectTimeout = 10_000
