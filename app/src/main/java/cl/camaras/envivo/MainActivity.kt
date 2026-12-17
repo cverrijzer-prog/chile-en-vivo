@@ -1734,8 +1734,9 @@ else nativo();
         fun onCalidad(q: String) {
             handler.post {
                 ponerResolucion(slot, q)
-                // ya llega imagen real de la cámara: se muestra sin esperar la confirmación de YouTube
-                if (q.startsWith("R") && slot.cam >= 0 && !slot.listo) slot.empezo()
+                // la cámara en pantalla que ya recibe imagen real se muestra sin esperar a YouTube; la precarga
+                // sí espera su confirmación, para no entrar a medio acomodar (más chica o en negro)
+                if (q.startsWith("R") && slot === activo && slot.cam >= 0 && !slot.listo) slot.empezo()
             }
         }
 
