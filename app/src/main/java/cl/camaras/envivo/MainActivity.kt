@@ -509,33 +509,34 @@ window.__cvMute = $silencio;
         if (camaras.getOrNull(activo.cam) === cam) actualizarRotulo()
     }
 
+    /** Fila de la lista de cámaras en dos líneas: número y nombre; abajo región, esquina del recuadro y calidad. */
     private fun filaCamara(i: Int, c: Camara): CharSequence {
         val rojo = Color.rgb(255, 95, 95)
+        val sb = android.text.SpannableStringBuilder()
         val num = "${i + 1}"
-        val texto = (if (c.region.isBlank()) c.nombre else c.nombre + "  ·  " + c.region)
-        val sin = estaSinSenal(c)
-        val pos = "   " + (FLECHAS_POSICION[posicionRotulo(c)] ?: "↖")
-        val cal = calidadMaxima(c).let { if (it.isEmpty()) "" else "  $it" }
-        return SpannableString("$num   $texto" + (if (sin) "  ·  sin señal" else "") + pos + cal).apply {
-            // letra más chica para que cada cámara quepa en una línea
-            setSpan(android.text.style.RelativeSizeSpan(0.72f), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            setSpan(android.text.style.StyleSpan(Typeface.BOLD), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            setSpan(android.text.style.RelativeSizeSpan(1.2f), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            // la región en gris, para que se distinga del nombre
-            if (c.region.isNotBlank()) {
-                val ini = num.length + 3 + c.nombre.length
-                setSpan(ForegroundColorSpan(Color.argb(170, 255, 255, 255)), ini, ini + 5 + c.region.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
-            // el número (y el aviso) en rojo si no tuvo señal en esta pasada
-            if (sin) {
-                setSpan(ForegroundColorSpan(rojo), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                val finSin = length - pos.length - cal.length
-                setSpan(ForegroundColorSpan(rojo), finSin - "  ·  sin señal".length, finSin, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
-            // la esquina del recuadro, en verde y más grande
-            setSpan(ForegroundColorSpan(VERDE), length - pos.length - cal.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            setSpan(android.text.style.StyleSpan(Typeface.BOLD), length - pos.length - cal.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        sb.append(num)
+        sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        if (estaSinSenal(c)) sb.setSpan(ForegroundColorSpan(rojo), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        sb.append("   ").append(c.nombre).append("\n")
+        val ini2 = sb.length
+        // segunda línea, más chica
+        if (c.region.isNotBlank()) {
+            sb.append(c.region)
+            sb.setSpan(ForegroundColorSpan(Color.argb(170, 255, 255, 255)), ini2, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
+        if (estaSinSenal(c)) {
+            val a = sb.length; sb.append("  ·  sin señal")
+            sb.setSpan(ForegroundColorSpan(rojo), a, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        val a = sb.length
+        sb.append("   ").append(FLECHAS_POSICION[posicionRotulo(c)] ?: "↖")
+        calidadMaxima(c).takeIf { it.isNotEmpty() }?.let { sb.append("  ").append(it) }
+        sb.setSpan(ForegroundColorSpan(VERDE), a, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), a, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        sb.setSpan(android.text.style.RelativeSizeSpan(0.85f), ini2, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        // todo un poco más chico que la letra normal del menú
+        sb.setSpan(android.text.style.RelativeSizeSpan(0.8f), 0, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        return sb
     }
 
     private fun elegirCamara(lateral: Boolean = false) {
@@ -543,9 +544,7 @@ window.__cvMute = $silencio;
         val nombres: Array<CharSequence> = camaras.mapIndexed { i, c -> filaCamara(i, c) }.toTypedArray()
         val caidas = camaras.count { estaSinSenal(it) }
         var marcadaCam = activo.cam.coerceAtLeast(0)
-        val titulo = if (lateral)
-            (if (mundo) "Cámaras del mundo disponibles" else "Cámaras disponibles") +
-                "\nOK la muestra · OK de nuevo entra · Atrás: menú"
+        val titulo = if (lateral) (if (mundo) "Cámaras disponibles Mundo" else "Cámaras disponibles Chile")
         else (if (caidas > 0) "Cámaras · $caidas sin señal (en rojo, se saltan)" else "Cámaras") +
                 "\nOK la muestra atrás · OK de nuevo la deja  ·  ◀ ▶ mueven el recuadro (↖ ↗ ↙ ↘)"
         val constructor = dialogo()
@@ -593,21 +592,23 @@ window.__cvMute = $silencio;
             if (lateral) {
                 // panel a la derecha, de alto completo: lo justo para que cada cámara quepa en una línea
                 w.setGravity(Gravity.END or Gravity.TOP)
-                w.setLayout((ancho * 0.66f).toInt(), WindowManager.LayoutParams.MATCH_PARENT)
+                w.setLayout((ancho * 0.34f).toInt(), WindowManager.LayoutParams.MATCH_PARENT)
             } else {
-                w.setLayout((ancho * 0.82f).toInt(), WindowManager.LayoutParams.WRAP_CONTENT)
+                w.setLayout((ancho * 0.6f).toInt(), WindowManager.LayoutParams.WRAP_CONTENT)
             }
         }
     }
 
-    /** Filas de una sola línea y bien juntas (la lista de cámaras trae nombre, región, esquina y calidad). */
+    /** Filas bien juntas: nombre arriba y región, esquina y calidad abajo. */
     private fun adaptadorCompacto(filas: Array<CharSequence>) =
         object : android.widget.ArrayAdapter<CharSequence>(this, android.R.layout.select_dialog_singlechoice, filas) {
             override fun getView(pos: Int, convertView: View?, parent: android.view.ViewGroup): View {
                 val v = super.getView(pos, convertView, parent)
                 (v as? TextView)?.apply {
-                    isSingleLine = true
-                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    // dos líneas por cámara (sin recortar con "…": recortaba entera la primera fila)
+                    isSingleLine = false
+                    maxLines = 2
+                    ellipsize = null
                     minHeight = 0
                     minimumHeight = 0
                     setPadding(paddingLeft, dp(3f).toInt(), paddingRight, dp(3f).toInt())
