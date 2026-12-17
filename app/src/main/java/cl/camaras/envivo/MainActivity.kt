@@ -358,6 +358,19 @@ window.__cvMute = $silencio;
         textos.addView(txtRegion)
         caja.addView(txtNumero)
         caja.addView(textos)
+        // el logo de la app, al final del recuadro (a la derecha), del alto de las dos líneas
+        val logo = ImageView(this).apply {
+            setImageResource(R.mipmap.ic_launcher)
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            clipToOutline = true
+            outlineProvider = object : android.view.ViewOutlineProvider() {
+                override fun getOutline(v: View, o: android.graphics.Outline) =
+                    o.setRoundRect(0, 0, v.width, v.height, dp(6f))
+            }
+        }
+        caja.addView(logo, LinearLayout.LayoutParams(dp(40f).toInt(), dp(40f).toInt()).apply {
+            leftMargin = dp(12f).toInt()
+        })
         rotulo = caja
         raiz.addView(caja, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply {
             val m = dp(20f).toInt(); setMargins(m, m, m, m)
