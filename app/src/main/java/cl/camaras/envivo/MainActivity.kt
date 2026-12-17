@@ -407,7 +407,9 @@ window.__cvMute = $silencio;
         handler.postDelayed(limpiarAviso, ms)
     }
 
-    private val limpiarAviso = Runnable { mostrarEstado(if (activo.listo) null else "Conectando…") }
+    private val limpiarAviso = Runnable {
+        mostrarEstado(when { activo.listo -> null; activo.enAnuncio() -> "Esperando que termine un anuncio de YouTube…"; else -> "Conectando…" })
+    }
 
     // ---------------------------------------------------------------- control remoto
 
@@ -1045,14 +1047,16 @@ window.__cvMute = $silencio;
             if (camaras.size < 2) return
             val ahora = System.currentTimeMillis()
             // Ya tocaba cambiar y la siguiente no aparece: se marca en rojo y se pasa a la otra al tiro.
-            if (rotacionActiva && cambioPendiente && reserva.cam >= 0 && !reserva.listo &&
+            // la siguiente está pasando un anuncio de YouTube: se espera a que termine (hasta 1 minuto)
+            val reservaEnAnuncio = reserva.enAnuncio() && ahora - reserva.inicioCarga < 60_000L
+            if (rotacionActiva && cambioPendiente && reserva.cam >= 0 && !reserva.listo && !reservaEnAnuncio &&
                 ahora - momentoPendiente > ESPERA_PENDIENTE_MS && ahora - reserva.inicioCarga > ESPERA_PENDIENTE_MS
             ) {
                 momentoPendiente = ahora
                 camaraFallida(reserva, "no respondió a tiempo")
                 return
             }
-            if (reserva.cam >= 0 && !reserva.listo && ahora - reserva.inicioCarga > 2 * ESPERA_ARRANQUE_MS + 15_000) {
+            if (reserva.cam >= 0 && !reserva.listo && !reservaEnAnuncio && ahora - reserva.inicioCarga > 2 * ESPERA_ARRANQUE_MS + 15_000) {
                 reserva.fallo("no respondió a tiempo")
             }
             val limite = segundosRotacion * 1000L + 2 * ESPERA_ARRANQUE_MS + 15_000
@@ -1440,6 +1444,14 @@ window.__cvMute = $silencio;
                             return orig(c).then(function (r) {
                               return (r && r.supported) ? { supported: true, smooth: true, powerEfficient: true, keySystemAccess: r.keySystemAccess || null } : r; }); }; }
                       } catch (e) {}
+                      // anuncio de YouTube: se aprieta "Omitir" apenas aparece y se avisa a la app
+                      if (location.hostname.indexOf('youtube') >= 0) setInterval(function(){ try {
+                        var mpz = document.getElementById('movie_player');
+                        if (!mpz || !(mpz.classList.contains('ad-showing') || mpz.classList.contains('ad-interrupting'))) return;
+                        var bz = document.querySelectorAll('.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button-container button');
+                        for (var k = 0; k < bz.length; k++) { try { bz[k].click(); } catch (e) {} }
+                        if (window.Android && Android.onAnuncio) Android.onAnuncio('1');
+                      } catch (e) {} }, 1000);
                       setInterval(function(){ try {
                         var vs = document.getElementsByTagName('video'), h = 0, w = 0;
                         // durante un anuncio de YouTube no se informa nada (no es la cámara)
@@ -1569,11 +1581,17 @@ window.__cvMute = $silencio;
         }
 
         /** Si en un rato no empieza a reproducirse, probamos el plan B, la siguiente fuente o la siguiente cámara. */
-        private fun vigilar(g: Int) {
+        private fun vigilar(g: Int, intentos: Int = 0) {
             handler.postDelayed({
-                if (g == gen && !listo) fallo("no respondió a tiempo")
+                if (g != gen || listo) return@postDelayed
+                // si está pasando un anuncio, se le da más tiempo (hasta ~1 minuto)
+                if (enAnuncio() && intentos < 2) vigilar(g, intentos + 1) else fallo("no respondió a tiempo")
             }, ESPERA_ARRANQUE_MS)
         }
+
+        /** Momento hasta el que se considera que este reproductor está en un anuncio de YouTube. */
+        var anuncioHasta = 0L
+        fun enAnuncio() = System.currentTimeMillis() < anuncioHasta
 
         private fun cargarWeb(url: String) {
             modoWeb = true
@@ -1696,7 +1714,8 @@ else nativo();
         @JavascriptInterface
         fun onAnuncio(valor: String) {
             handler.post {
-                if (slot === activo && !slot.listo) mostrarEstado("Esperando que termine un anuncio…")
+                slot.anuncioHasta = System.currentTimeMillis() + 4_000L
+                if (slot === activo && !slot.listo) mostrarEstado("Esperando que termine un anuncio de YouTube…")
             }
         }
 
