@@ -324,8 +324,8 @@ window.__cvMute = $silencio;
         txtRegion = TextView(this).apply {
             setTextColor(Color.argb(220, 255, 255, 255))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            // una sola línea, siempre completa: el cuadro se ensancha cuando se agrega la original
-            maxLines = 1
+            // región (y fija) en una línea; debajo, lo que transmite y lo que llega
+            maxLines = 2
             setHorizontallyScrolling(false)
             setShadowLayer(4f, 0f, 1f, Color.BLACK)
         }
@@ -533,9 +533,6 @@ window.__cvMute = $silencio;
         calidadMaxima(c).takeIf { it.isNotEmpty() }?.let { sb.append("  ").append(it) }
         sb.setSpan(ForegroundColorSpan(VERDE), a, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), a, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        sb.setSpan(android.text.style.RelativeSizeSpan(0.85f), ini2, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        // todo un poco más chico que la letra normal del menú
-        sb.setSpan(android.text.style.RelativeSizeSpan(0.8f), 0, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         return sb
     }
 
@@ -601,19 +598,34 @@ window.__cvMute = $silencio;
 
     /** Filas bien juntas: nombre arriba y región, esquina y calidad abajo. */
     private fun adaptadorCompacto(filas: Array<CharSequence>) =
-        object : android.widget.ArrayAdapter<CharSequence>(this, android.R.layout.select_dialog_singlechoice, filas) {
+        object : android.widget.BaseAdapter() {
+            override fun getCount() = filas.size
+            override fun getItem(pos: Int) = filas[pos]
+            override fun getItemId(pos: Int) = pos.toLong()
             override fun getView(pos: Int, convertView: View?, parent: android.view.ViewGroup): View {
-                val v = super.getView(pos, convertView, parent)
-                (v as? TextView)?.apply {
-                    // dos líneas por cámara (sin recortar con "…": recortaba entera la primera fila)
-                    isSingleLine = false
-                    maxLines = 2
-                    ellipsize = null
-                    minHeight = 0
-                    minimumHeight = 0
-                    setPadding(paddingLeft, dp(3f).toInt(), paddingRight, dp(3f).toInt())
+                // fila propia, de ancho completo: arriba número y nombre, abajo región, esquina y calidad
+                val caja = (convertView as? LinearLayout) ?: LinearLayout(this@MainActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(14f).toInt(), dp(5f).toInt(), dp(14f).toInt(), dp(5f).toInt())
+                    addView(TextView(this@MainActivity).apply {
+                        setTextColor(Color.WHITE); textSize = 15f; isSingleLine = true
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                    })
+                    addView(TextView(this@MainActivity).apply {
+                        setTextColor(Color.WHITE); textSize = 12f; isSingleLine = true
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                    })
                 }
-                return v
+                val texto = filas[pos]
+                val corte = texto.indexOf('\n').let { if (it < 0) texto.length else it }
+                (caja.getChildAt(0) as TextView).text = texto.subSequence(0, corte)
+                (caja.getChildAt(1) as TextView).apply {
+                    text = if (corte < texto.length) texto.subSequence(corte + 1, texto.length) else ""
+                    visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+                }
+                // la cámara que se está viendo, con un fondo suave
+                caja.setBackgroundColor(if (pos == activo.cam) Color.argb(45, 255, 255, 255) else Color.TRANSPARENT)
+                return caja
             }
         }
 
@@ -922,8 +934,8 @@ window.__cvMute = $silencio;
         val base = listOf(cam.region, fija).filter { it.isNotBlank() }.joinToString("  ·  ")
         val sb = android.text.SpannableStringBuilder(base)
         if (activo.resolucion.isNotEmpty()) {
-            // la resolución en vivo, entre paréntesis, en verde y negrita
-            if (sb.isNotEmpty()) sb.append("  ")
+            // la resolución en vivo, en su propia línea (debajo de la región), en verde y negrita
+            if (sb.isNotEmpty()) sb.append("\n")
             val ini = sb.length
             // y la original de la cámara, si es distinta de la que llega
             // lo que transmite la cámara (su máxima) y lo que está llegando, como SD/HD/FHD/2K/4K
