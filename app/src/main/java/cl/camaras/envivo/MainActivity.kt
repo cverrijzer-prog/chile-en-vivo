@@ -489,7 +489,7 @@ window.__cvMute = $silencio;
         val opciones = listOf<Pair<String, () -> Unit>>(
             (if (mundo) "🇨🇱 Volver a cámaras de Chile" else "🌍 Cámaras del mundo (${camarasMundo.size})") to { cambiarModo() },
             ((if (mundo) "🌍 Cámaras del mundo: ver lista (" else "🇨🇱 Cámaras Chile (") + camaras.size +
-                camaras.count { estaSinSenal(it) }.let { if (it > 0) " · 🔴 $it sin señal" else "" } + ")") to { elegirCamara() },
+                camaras.count { marcadaRoja(it) }.let { if (it > 0) " · 🔴 $it sin señal" else "" } + ")") to { elegirCamara() },
             (if (rotacionActiva) "⏸ Dejar fija la cámara actual · también con ⏯" else "▶ Rotar las cámaras (ahora está fija) · también con ⏯") to
                 { fijarRotacion(!rotacionActiva, avisar = true) },
             "Cambiar de cámara cada: ${textoIntervalo(segundosRotacion)}" to { elegirIntervalo() },
@@ -554,7 +554,7 @@ window.__cvMute = $silencio;
         val num = "${i + 1}"
         sb.append(num)
         sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        if (estaSinSenal(c)) sb.setSpan(ForegroundColorSpan(rojo), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        if (marcadaRoja(c)) sb.setSpan(ForegroundColorSpan(rojo), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         sb.append("   ").append(c.nombre).append("\n")
         val ini2 = sb.length
         // segunda línea, más chica
@@ -562,8 +562,9 @@ window.__cvMute = $silencio;
             sb.append(c.region)
             sb.setSpan(ForegroundColorSpan(Color.argb(170, 255, 255, 255)), ini2, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
-        if (estaSinSenal(c)) {
+        if (marcadaRoja(c)) {
             val a = sb.length; sb.append("  ·  sin señal")
+            fallidas[c.nombre]?.let { sb.append(" (").append(it).append(")") }
             sb.setSpan(ForegroundColorSpan(rojo), a, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         val a = sb.length
@@ -577,7 +578,7 @@ window.__cvMute = $silencio;
     private fun elegirCamara(lateral: Boolean = false) {
         if (camaras.isEmpty()) { mostrarAviso("No hay cámaras en la lista"); return }
         val nombres: Array<CharSequence> = camaras.mapIndexed { i, c -> filaCamara(i, c) }.toTypedArray()
-        val caidas = camaras.count { estaSinSenal(it) }
+        val caidas = camaras.count { marcadaRoja(it) }
         var marcadaCam = activo.cam.coerceAtLeast(0)
         val titulo = if (lateral) (if (mundo) "Cámaras disponibles Mundo" else "Cámaras disponibles Chile")
         else (if (caidas > 0) "Cámaras · $caidas sin señal (en rojo, se saltan)" else "Cámaras") +
@@ -847,6 +848,12 @@ window.__cvMute = $silencio;
     /** Una cámara en rojo se vuelve a probar en cada vuelta (lo que dura recorrer toda la lista). */
     private val reintentoSinSenal: Long
         get() = maxOf(2 * 60_000L, camaras.size * segundosRotacion * 1000L)
+
+    /** Cámaras que fallaron y todavía no vuelven a cargar bien (para la lista), con el motivo. */
+    private val fallidas = HashMap<String, String>()
+
+    /** En rojo en la lista: falló y todavía no vuelve a cargar bien (aunque ya toque reintentarla). */
+    private fun marcadaRoja(c: Camara?) = c != null && (estaSinSenal(c) || fallidas.containsKey(c.nombre))
 
     private fun estaSinSenal(c: Camara?): Boolean {
         val t = c?.let { sinSenal[it.nombre] } ?: return false
@@ -1203,7 +1210,7 @@ window.__cvMute = $silencio;
 
     private fun camaraLista(slot: Slot) {
         fallosSeguidos = 0
-        camaras.getOrNull(slot.cam)?.let { sinSenal.remove(it.nombre) }
+        camaras.getOrNull(slot.cam)?.let { sinSenal.remove(it.nombre); fallidas.remove(it.nombre) }
         if (slot === activo) {
             if (::txtNumero.isInitialized) txtNumero.setTextColor(VERDE)
             ocultarFondo()
@@ -1223,6 +1230,7 @@ window.__cvMute = $silencio;
     private fun camaraFallida(slot: Slot, motivo: String) {
         val cam = camaras.getOrNull(slot.cam) ?: return
         sinSenal[cam.nombre] = System.currentTimeMillis()
+        fallidas[cam.nombre] = motivo
         avisoRotulo("Se saltó la ${slot.cam + 1} · «${cam.nombre}»: $motivo")
         if (slot === reserva) {
             // Falló la que se estaba precargando: probamos con la que sigue, sin tocar la pantalla.
@@ -1430,7 +1438,7 @@ window.__cvMute = $silencio;
                         (function ponerCss() { try {
                           if (!document.head) { setTimeout(ponerCss, 50); return; }
                           var st = document.createElement('style');
-                          st.textContent = 'video::-webkit-media-controls,video::-webkit-media-controls-overlay-play-button,video::-webkit-media-controls-start-playback-button,#movie_player>:not(.html5-video-container),.ytp-bezel,.ytp-bezel-text-wrapper,.ytp-large-play-button,.ytp-pause-overlay,.ytp-chrome-top,.ytp-chrome-bottom,.ytp-gradient-top,.ytp-gradient-bottom,.ytp-watermark,.ytp-spinner{display:none!important;opacity:0!important}';
+                          st.textContent = 'video::-webkit-media-controls,video::-webkit-media-controls-overlay-play-button,video::-webkit-media-controls-start-playback-button,#movie_player>:not(.html5-video-container),.ytp-bezel,.ytp-bezel-text-wrapper,.ytp-large-play-button,.ytp-pause-overlay,.ytp-chrome-top,.ytp-chrome-bottom,.ytp-gradient-top,.ytp-gradient-bottom,.ytp-watermark,.ytp-spinner,.ytp-title,.ytp-title-channel,.ytp-impression-link,.ytp-youtube-button,.ytp-small-redirect,.ytp-show-cards-title,.ytp-pause-overlay-container,.ytp-ce-element,.ytp-endscreen-content,.ytp-cards-teaser,.ytp-cards-button,.iv-branding,.branding-img,.ytp-paid-content-overlay,.ytp-watch-later-button,.ytp-share-button,.ytp-overflow-button,.ytp-contextmenu,.ytp-tooltip,.ytp-embed,.ytp-copylink-button,.ytp-mobile-a11y-hidden-seek-button,.ytmVideoInfoVideoTitle,.ytmCuedOverlayHost,.ytp-cued-thumbnail-overlay,.ytp-autonav-endscreen{display:none!important;opacity:0!important}';
                           document.head.appendChild(st);
                         } catch (e) {} })();
                         var aplicar = function () { try {
@@ -1467,7 +1475,20 @@ window.__cvMute = $silencio;
                       try { hayVp9 = !!(window.MediaSource && MediaSource.isTypeSupported('video/webm; codecs="vp9"')); } catch (e) {}
                       var esAv1 = function (t) { t = String(t || '');
                         // ya no se esconde H.264: forzar VP9 a 60 cuadros con dos videos a la vez saturaba la Shield
-                        return /av01|av1/i.test(t); };
+                        // sin AV1 (la Shield no lo decodifica por hardware) y sin HDR: en el navegador interno el HDR se
+                        // ve lavado, casi blanco. Así YouTube entrega la versión normal (SDR) de las cámaras 4K.
+                        return /av01|av1|vp09\.02|vp9\.2|smpte2084|arib-std-b67|hlg|pq/i.test(t); };
+                      try { var mmq = window.matchMedia.bind(window);
+                        window.matchMedia = function (q) { var r = mmq(q);
+                          if (/dynamic-range\s*:\s*high|video-dynamic-range\s*:\s*high/i.test(String(q))) {
+                            return { matches: false, media: q, onchange: null, addListener: function(){}, removeListener: function(){},
+                              addEventListener: function(){}, removeEventListener: function(){}, dispatchEvent: function(){ return false; } }; }
+                          return r; }; } catch (e) {}
+                      try { var mc0 = navigator.mediaCapabilities; if (mc0 && mc0.decodingInfo) { var dec0 = mc0.decodingInfo.bind(mc0);
+                        mc0.decodingInfo = function (c) { var v = c && c.video;
+                          if (v && (v.hdrMetadataType || (v.transferFunction && v.transferFunction !== 'srgb') || (v.colorGamut && v.colorGamut !== 'srgb')))
+                            return Promise.resolve({ supported: false, smooth: false, powerEfficient: false });
+                          return dec0(c); }; } } catch (e) {}
                       try { if (window.MediaSource && MediaSource.isTypeSupported) { var its = MediaSource.isTypeSupported.bind(MediaSource);
                           MediaSource.isTypeSupported = function (t) { return esAv1(t) ? false : its(t); }; }
                         var cpt = HTMLMediaElement.prototype.canPlayType;
@@ -1635,7 +1656,7 @@ window.__cvMute = $silencio;
             prepararSilencio()
             // En la página de YouTube nos presentamos como computador, para que no elija la calidad de celular.
             web.settings.userAgentString =
-                if (url.contains("youtube.com/")) UA_ESCRITORIO else WebSettings.getDefaultUserAgent(this@MainActivity)
+                WebSettings.getDefaultUserAgent(this@MainActivity) // sin disfraz: YouTube corta si no calza
             web.loadUrl(url)
         }
 
