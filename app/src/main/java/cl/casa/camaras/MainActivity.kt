@@ -657,6 +657,23 @@ class MainActivity : Activity() {
         verGrabacion(destino)
     }
 
+    /** OK mientras se ve lo grabado: pausa y ofrece seguir, elegir otra hora o volver al vivo. */
+    private fun menuGrabacion() {
+        val v = completo ?: return
+        if (!v.pausado()) v.alternarPausa()
+        handler.removeCallbacks(relojGrabacion); handler.post(relojGrabacion)
+        val opciones = arrayOf("▶ Seguir viendo", "🕐 Elegir otra hora", "🔴 Volver al vivo")
+        estiloMenu(dialogo().setTitle("⏸ ${formatoHora.format(java.util.Date(horaGrabacion()))}")
+            .setItems(opciones) { _, i ->
+                when (i) {
+                    0 -> { if (v.pausado()) v.alternarPausa() }
+                    1 -> elegirGrabacion()
+                    2 -> volverEnVivo()
+                }
+            }
+            .show())
+    }
+
     private fun pausarGrabacion() {
         val v = completo ?: return
         v.alternarPausa()
@@ -681,7 +698,7 @@ class MainActivity : Activity() {
             val e = etiquetaCompleta ?: return
             val v = completo ?: return
             e.text = (if (v.pausado()) "⏸ " else "⏪ ") + "Grabación · ${nombre(camaraCompleta)} · ${formatoHora.format(java.util.Date(horaGrabacion()))}\n" +
-                "◀ ▶ 30 s  ·  ▼ ▲ 5 min  ·  OK pausa  ·  ☰ elegir hora  ·  Atrás: en vivo"
+                "◀ ▶ 30 s  ·  ▼ ▲ 5 min  ·  OK: pausa, otra hora o en vivo  ·  Atrás: en vivo"
             e.visibility = View.VISIBLE
             e.bringToFront()
             handler.removeCallbacks(ocultarEtiqueta)
@@ -812,8 +829,9 @@ class MainActivity : Activity() {
                     KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { saltarGrabacion(+30); return true }
                     KeyEvent.KEYCODE_DPAD_DOWN -> { saltarGrabacion(-5 * 60); return true }
                     KeyEvent.KEYCODE_DPAD_UP -> { saltarGrabacion(+5 * 60); return true }
-                    KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> { pausarGrabacion(); return true }
-                    KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_SETTINGS -> { elegirGrabacion(); return true }
+                    KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { if (event.repeatCount == 0) menuGrabacion(); return true }
+                    KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> { pausarGrabacion(); return true }
+                    KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_SETTINGS -> { menuGrabacion(); return true }
                 }
             }
             if (completo != null) {
