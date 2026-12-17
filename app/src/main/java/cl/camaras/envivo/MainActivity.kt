@@ -1460,7 +1460,8 @@ window.__cvMute = $silencio;
                       var hayVp9 = false;
                       try { hayVp9 = !!(window.MediaSource && MediaSource.isTypeSupported('video/webm; codecs="vp9"')); } catch (e) {}
                       var esAv1 = function (t) { t = String(t || '');
-                        return /av01|av1/i.test(t) || (hayVp9 && /video\//i.test(t) && /avc1|avc3/i.test(t)); };
+                        // ya no se esconde H.264: forzar VP9 a 60 cuadros con dos videos a la vez saturaba la Shield
+                        return /av01|av1/i.test(t); };
                       try { if (window.MediaSource && MediaSource.isTypeSupported) { var its = MediaSource.isTypeSupported.bind(MediaSource);
                           MediaSource.isTypeSupported = function (t) { return esAv1(t) ? false : its(t); }; }
                         var cpt = HTMLMediaElement.prototype.canPlayType;
