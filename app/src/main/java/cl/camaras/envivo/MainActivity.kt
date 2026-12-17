@@ -1333,9 +1333,9 @@ window.__cvMute = $silencio;
          */
         private fun prepararCalidad(c: String) {
             if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
-            // Ya no se guarda una calidad fija en YouTube (lo dejaba sin margen y se iba a negro):
-            // el tope se aplica solo como techo, dentro del reproductor.
-            val q = 0
+            // Con un tope (1080/720/480, o la precarga liviana) se deja guardado en YouTube, que es lo único
+            // que respeta desde el arranque. En "Máxima" no se guarda nada: YouTube elige solo.
+            val q = when (c) { "1080" -> 1080; "720" -> 720; "480" -> 480; else -> 0 }
             runCatching {
                 scriptCalidad?.remove()
                 scriptCalidad = null

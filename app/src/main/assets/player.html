@@ -87,7 +87,8 @@
       autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3,
       modestbranding: 1, rel: 0, playsinline: 1, origin: location.origin
     };
-    // sin "vq": fijar la calidad al partir deja a YouTube sin poder bajarla y se va a negro
+    // con tope (1080/720/480 o la precarga liviana) se parte en esa calidad; en Máxima, YouTube elige
+    if (calidadYT()) vars.vq = calidadYT();
 
     if (cfg().mute) { vars.mute = 1; }
     var videoId = opts.video;
