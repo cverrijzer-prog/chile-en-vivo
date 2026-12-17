@@ -846,13 +846,23 @@ window.__cvMute = $silencio;
     }
 
     /** La calidad máxima que transmite cada cámara, recordada desde la última vez que se vio. */
-    private fun calidadMaxima(c: Camara): String = prefs.getString("orig:" + c.nombre, "") ?: ""
+    private fun calidadMaxima(c: Camara): String {
+        val e = prefs.getString("orig:" + c.nombre, "") ?: ""
+        val f = prefs.getInt("fps:" + c.nombre, 0)
+        return if (e.isEmpty()) "" else if (f > 0) "$e / $f FPS" else e
+    }
+
+    /** Cuadros por segundo que está entregando el reproductor (0 = no se sabe). */
+    private fun fpsDe(slot: Slot) = Regex("(\\d+)\\s*$").find(slot.formato)?.value?.trim()?.toIntOrNull() ?: 0
 
     private fun recordarCalidadMaxima(slot: Slot) {
         val c = camaras.getOrNull(slot.cam) ?: return
         val t = slot.original.ifEmpty { slot.resolucion }
         val e = etiquetaCalidad(t)
-        if (e.isNotEmpty() && calidadMaxima(c) != e) prefs.edit().putString("orig:" + c.nombre, e).apply()
+        if (e.isNotEmpty() && prefs.getString("orig:" + c.nombre, "") != e) prefs.edit().putString("orig:" + c.nombre, e).apply()
+        // los cuadros por segundo: se guarda el máximo visto en esa cámara
+        val f = fpsDe(slot)
+        if (f > prefs.getInt("fps:" + c.nombre, 0)) prefs.edit().putInt("fps:" + c.nombre, f).apply()
     }
 
     private val VERDE = Color.rgb(40, 175, 85)
@@ -878,8 +888,12 @@ window.__cvMute = $silencio;
             // lo que transmite la cámara (su máxima) y lo que está llegando, como SD/HD/FHD/2K/4K
             val recibe = etiquetaCalidad(activo.resolucion)
             val transmite = etiquetaCalidad(activo.original).ifEmpty { recibe }
-            val fmt = if (activo.formato.isNotBlank()) " · ${activo.formato}" else ""
-            sb.append("(transmite $transmite · recibe $recibe$fmt)")
+            val cam0 = camaras.getOrNull(activo.cam)
+            val fpsMax = maxOf(fpsDe(activo), cam0?.let { prefs.getInt("fps:" + it.nombre, 0) } ?: 0)
+            val fpsYa = fpsDe(activo)
+            val t = if (fpsMax > 0) "$transmite / $fpsMax FPS" else transmite
+            val rcb = if (fpsYa > 0) "$recibe / $fpsYa FPS" else recibe
+            sb.append("(transmite $t · recibe $rcb)")
             sb.setSpan(ForegroundColorSpan(VERDE), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
