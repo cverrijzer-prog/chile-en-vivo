@@ -450,7 +450,7 @@ class MainActivity : Activity() {
     /** Fondo de las opciones del menú: se ilumina cuando el control está encima. */
     private fun fondoOpcion() = android.graphics.drawable.StateListDrawable().apply {
         addState(intArrayOf(android.R.attr.state_focused), GradientDrawable().apply {
-            setColor(0xFF2F6FE0.toInt()); cornerRadius = dp(6).toFloat(); setStroke(dp(2), Color.WHITE)
+            setColor(Color.argb(90, 255, 255, 255)); cornerRadius = dp(6).toFloat(); setStroke(dp(2), Color.WHITE)
         })
         addState(intArrayOf(), GradientDrawable().apply { setColor(0x33FFFFFF); cornerRadius = dp(6).toFloat() })
     }
@@ -835,7 +835,13 @@ class MainActivity : Activity() {
             }
             .setNegativeButton("Cancelar", null)
             .setNeutralButton("Buscar actualización (tienes v1.${Actualizador.versionActual})") { _, _ -> buscarActualizacion(manual = true) }
-            .show().also { dialogoAjustes = it }
+            .show().also { dialogoAjustes = it; estiloMenu(it) }
+    }
+
+    /** Igual que Chile en Vivo: el fondo original del menú con algo de transparencia, sin oscurecer las cámaras de atrás. */
+    private fun estiloMenu(d: AlertDialog) {
+        d.window?.decorView?.background?.mutate()?.alpha = 205
+        d.window?.setDimAmount(0f)
     }
 
     // ---------------------------------------------------------------- música
