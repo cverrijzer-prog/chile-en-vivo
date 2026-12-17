@@ -219,12 +219,22 @@ class MainActivity : Activity() {
         return "rtsp://$credenciales$hostUrl:$puerto/Streaming/Channels/$camara${if (alta) "01" else "02"}"
     }
 
-    /** Lo grabado en el NVR Hikvision desde una hora (hora local del NVR), en calidad alta. */
-    private fun urlGrabacion(camara: Int, desde: Long): String {
+    /**
+     * Lo grabado en el NVR Hikvision desde una hora, en calidad alta. Los NVR no esperan todos la hora igual,
+     * así que hay 4 formas (hora local o UTC, con o sin hora de término); la que funciona se recuerda.
+     */
+    private val FORMAS_GRABACION = 4
+
+    private fun urlGrabacion(camara: Int, desde: Long, forma: Int): String {
         val vivo = urlCanal(camara, true)
         val f = java.text.SimpleDateFormat("yyyyMMdd'T'HHmmss'Z'", java.util.Locale.US)
-        return vivo.replace("/Streaming/Channels/", "/Streaming/tracks/") + "?starttime=" + f.format(java.util.Date(desde))
+        if (forma % 2 == 1) f.timeZone = java.util.TimeZone.getTimeZone("UTC")
+        val fin = minOf(desde + 24 * 3_600_000L, System.currentTimeMillis())
+        return vivo.replace("/Streaming/Channels/", "/Streaming/tracks/") + "?starttime=" + f.format(java.util.Date(desde)) +
+            (if (forma >= 2) "&endtime=" + f.format(java.util.Date(fin)) else "")
     }
+
+    private fun formaGrabacion() = prefs.getInt(k("forma_grabacion"), 0).coerceIn(0, FORMAS_GRABACION - 1)
 
     private fun cantidad() = prefs.getInt(k("cantidad"), 7).coerceIn(1, 32)
 
@@ -631,8 +641,7 @@ class MainActivity : Activity() {
         handler.removeCallbacks(cambioLento)
         descartarCarga()
         enGrabacion = true
-        v.grabacionDesde = desde
-        v.iniciar()
+        v.verGrabado(desde)
         handler.removeCallbacks(relojGrabacion)
         handler.post(relojGrabacion)
     }
@@ -1147,6 +1156,11 @@ class MainActivity : Activity() {
         /** 0 = en vivo; si no, la hora desde la que se reproduce lo grabado. */
         var grabacionDesde = 0L
         private var enPausa = false
+        /** Cuál de las formas de pedir lo grabado se está probando, y cuántas van en este intento. */
+        private var forma = 0
+        private var formasProbadas = 0
+        private var huboImagen = false
+        private val sinImagen = Runnable { if (vivo && grabacionDesde > 0 && !huboImagen) programarReintento() }
         fun tiempo(): Long = runCatching { player?.time ?: 0L }.getOrDefault(0L).coerceAtLeast(0L)
         fun pausado() = enPausa
         fun alternarPausa() {
@@ -1207,7 +1221,9 @@ class MainActivity : Activity() {
             player = p
             p.attachViews(video, null, false, textura)
             enPausa = false
-            val url = if (grabacionDesde > 0) urlGrabacion(camara, grabacionDesde) else urlCanal(camara, alta)
+            huboImagen = false
+            if (grabacionDesde > 0) handler.postDelayed(sinImagen, 10_000)
+            val url = if (grabacionDesde > 0) urlGrabacion(camara, grabacionDesde, forma) else urlCanal(camara, alta)
             val media = Media(vlc, Uri.parse(url))
             media.setHWDecoderEnabled(true, false)
             media.addOption(":network-caching=" + if (grabacionDesde > 0) 1000 else if (alta) 300 else 600)
@@ -1222,6 +1238,9 @@ class MainActivity : Activity() {
                         MediaPlayer.Event.Playing -> estado.visibility = View.GONE
                         MediaPlayer.Event.Vout -> if (ev.voutCount > 0) {
                             estado.visibility = View.GONE
+                            huboImagen = true
+                            // esta forma de pedir lo grabado funciona en este NVR: se recuerda
+                            if (grabacionDesde > 0) prefs.edit().putInt(k("forma_grabacion"), forma).apply()
                             if (silencio) p.setVolume(0)
                             if (!avisado) { avisado = true; alListo?.invoke(this@Visor) }
                             if (alta) handler.postDelayed({
@@ -1241,12 +1260,40 @@ class MainActivity : Activity() {
         fun revisar() {
             if (!vivo || enPausa) return
             val p = player ?: return
-            if (!p.isPlaying && SystemClock.elapsedRealtime() - inicio > 20_000) programarReintento()
+            val espera = if (grabacionDesde > 0 && !huboImagen) 12_000 else 20_000
+            if ((!p.isPlaying || (grabacionDesde > 0 && !huboImagen)) && SystemClock.elapsedRealtime() - inicio > espera) programarReintento()
+        }
+
+        /** Empieza a ver lo grabado desde [desde], partiendo por la forma que ya funcionó antes. */
+        fun verGrabado(desde: Long) {
+            grabacionDesde = desde
+            forma = formaGrabacion()
+            formasProbadas = 0
+            iniciar()
         }
 
         private fun programarReintento() {
-            // en lo grabado, al reintentar se sigue desde donde iba
-            if (grabacionDesde > 0) grabacionDesde += tiempo()
+            if (grabacionDesde > 0) {
+                if (huboImagen) {
+                    // se cortó a la mitad: se sigue desde donde iba
+                    grabacionDesde += tiempo()
+                    formasProbadas = 0
+                } else {
+                    // no llegó imagen: se prueba la siguiente forma de pedirlo
+                    formasProbadas++
+                    if (formasProbadas >= FORMAS_GRABACION) {
+                        detener()   // deja de intentar
+                        ponerEstado("El NVR no entregó lo grabado.\nRevisa que el usuario tenga permiso de «Reproducción»\ny que haya grabación a esa hora. Atrás: volver al vivo")
+                        return
+                    }
+                    forma = (forma + 1) % FORMAS_GRABACION
+                    ponerEstado("Buscando lo grabado… (forma ${formasProbadas + 1} de $FORMAS_GRABACION)")
+                    handler.removeCallbacks(reintento)
+                    handler.postDelayed(reintento, 500)
+                    inicio = SystemClock.elapsedRealtime()
+                    return
+                }
+            }
             ponerEstado("Sin señal · reintentando…")
             handler.removeCallbacks(reintento)
             handler.postDelayed(reintento, 5000)
@@ -1261,6 +1308,7 @@ class MainActivity : Activity() {
         fun detener() {
             vivo = false
             handler.removeCallbacks(reintento)
+            handler.removeCallbacks(sinImagen)
             player?.let {
                 it.setEventListener(null as MediaPlayer.EventListener?)
                 it.stop()
