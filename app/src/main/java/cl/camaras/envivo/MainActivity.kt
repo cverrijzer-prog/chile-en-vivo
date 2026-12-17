@@ -56,7 +56,7 @@ class MainActivity : Activity() {
         private val OPCIONES_SEGUNDOS = intArrayOf(5, 10, 15, 20, 30, 60)
         private val OPCIONES_CALIDAD = arrayOf("auto", "1080", "720", "480")
         private val NOMBRES_CALIDAD = arrayOf(
-            "Máxima · la mejor que aguante (hasta 1440p)", "Alta · 1080p", "Media · 720p", "Baja · 480p (ahorra internet)"
+            "Máxima · la original de cada cámara (hasta 4K)", "Alta · 1080p", "Media · 720p", "Baja · 480p (ahorra internet)"
         )
 
         /** Radios por defecto, si la lista no trae ninguna. */
@@ -129,7 +129,6 @@ class MainActivity : Activity() {
     }
     if (!mejor.paused && mejor.currentTime !== ultimo) { avances++; quieto = 0; }
     else if (avisado && ++quieto === 12 && location.hostname.indexOf('youtube') >= 0 && mejor.readyState === 0) { location.reload(); }
-    else if (avisado && quieto === 30 && !window.__cvCongelado) { window.__cvCongelado = 1; avisar('onState', 0); }
     ultimo = mejor.currentTime;
     if (avances >= 2 && !avisado) { avisado = true; avisar('onState', 1); }
   }, 1500);
