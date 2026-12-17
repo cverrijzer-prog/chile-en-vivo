@@ -188,7 +188,8 @@ window.__cvMute = $silencio;
     private var cambioPendiente = false
     private var momentoPendiente = 0L
     /** Si ya tocaba cambiar y la siguiente no aparece en este tiempo, se salta (queda en rojo). */
-    private val ESPERA_PENDIENTE_MS = 6_000L
+    // si la siguiente aún no está lista cuando toca cambiar, se le da este margen (la actual sigue en pantalla)
+    private val ESPERA_PENDIENTE_MS = 20_000L
 
     private val plantillaReproductor by lazy {
         assets.open("player.html").bufferedReader().use { it.readText() }
