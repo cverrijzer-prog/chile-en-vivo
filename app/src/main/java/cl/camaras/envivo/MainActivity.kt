@@ -838,7 +838,7 @@ window.__cvMute = $silencio;
     private fun siguienteCamara() {
         if (camaras.isEmpty()) return
         val sig = siguiente(activo.cam.coerceAtLeast(0))
-        if (reserva.listo && reserva.cam == sig) intercambiar() else mostrarCamara(sig)
+        if (reserva.listo && reserva.cam == sig) intercambiar() else { avisarSaltadas(activo.cam, sig); mostrarCamara(sig) }
     }
 
     private fun camaraAnterior() {
@@ -1066,9 +1066,23 @@ window.__cvMute = $silencio;
     private var transicion = 0
 
     /** Pasa a primer plano la cámara precargada, con un fundido corto sobre la anterior. */
+    /** Avisa qué cámaras en rojo se saltaron al pasar de [desde] a [hasta] (antes se saltaban sin decir nada). */
+    private fun avisarSaltadas(desde: Int, hasta: Int) {
+        val n = camaras.size
+        if (n < 3 || desde < 0 || hasta < 0) return
+        val saltadas = mutableListOf<Int>()
+        var j = (desde + 1) % n
+        while (j != hasta && saltadas.size < n) { if (estaSinSenal(camaras[j])) saltadas += j; j = (j + 1) % n }
+        if (saltadas.isEmpty()) return
+        val nums = saltadas.map { (it + 1).toString() }
+        val texto = if (nums.size == 1) "la ${nums[0]}" else "la " + nums.dropLast(1).joinToString(", ") + " y " + nums.last()
+        mostrarAviso("Se saltó $texto (sin señal, se reintenta en la próxima vuelta)")
+    }
+
     private fun intercambiar() {
         ultimoCambio = System.currentTimeMillis()
         cambioPendiente = false
+        avisarSaltadas(activo.cam, reserva.cam)
         val viejo = activo
         activo = reserva
         reserva = viejo
