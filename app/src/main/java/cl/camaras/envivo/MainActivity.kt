@@ -1656,7 +1656,8 @@ window.__cvMute = $silencio;
             prepararSilencio()
             // En la página de YouTube nos presentamos como computador, para que no elija la calidad de celular.
             web.settings.userAgentString =
-                WebSettings.getDefaultUserAgent(this@MainActivity) // sin disfraz: YouTube corta si no calza
+                // la página de YouTube (plan B) como computador: en modo celular entrega muy baja calidad
+                if (url.contains("youtube.com/")) UA_ESCRITORIO else WebSettings.getDefaultUserAgent(this@MainActivity)
             web.loadUrl(url)
         }
 
