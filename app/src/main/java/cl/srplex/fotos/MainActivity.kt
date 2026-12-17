@@ -1450,15 +1450,16 @@ class MainActivity : Activity() {
         }
         private var lugar = ""
         private var res: String? = null
+        private val textos = LinearLayout(this@MainActivity).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(txtFecha); addView(txtDetalle)
+        }
         val vista = LinearLayout(this@MainActivity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(13), dp(9), dp(13), dp(9))
             background = GradientDrawable().apply { setColor(Color.argb(120, 0, 0, 0)); cornerRadius = dp(8).toFloat() }
-            addView(LinearLayout(this@MainActivity).apply {
-                orientation = LinearLayout.VERTICAL
-                addView(txtFecha); addView(txtDetalle)
-            })
+            addView(textos)
             addView(ImageView(this@MainActivity).apply {
                 setImageResource(R.mipmap.ic_srplex_fotos)
                 scaleType = ImageView.ScaleType.CENTER_CROP
@@ -1491,7 +1492,13 @@ class MainActivity : Activity() {
             }
             txtDetalle.text = sb
             txtDetalle.visibility = if (sb.isEmpty()) View.GONE else View.VISIBLE
-            txtDetalle.requestLayout(); vista.requestLayout()
+            // ancho exacto del texto más largo, para que no quede espacio vacío antes del logo
+            val ancho = maxOf(
+                android.text.Layout.getDesiredWidth(txtFecha.text, txtFecha.paint),
+                if (sb.isEmpty()) 0f else android.text.Layout.getDesiredWidth(sb, txtDetalle.paint)
+            ).toInt() + dp(2)
+            textos.layoutParams = (textos.layoutParams as LinearLayout.LayoutParams).apply { width = ancho }
+            txtFecha.requestLayout(); txtDetalle.requestLayout(); vista.requestLayout()
         }
     }
 
