@@ -1185,7 +1185,8 @@ window.__cvMute = $silencio;
 
     /** La pantalla de carga se desvanece en vez de desaparecer de golpe. */
     /** YouTube muestra un ícono de play/pausa ~1 s cuando el video parte: esperamos a que desaparezca. */
-    private val ESPERA_ICONO_MS = 3500L
+    // los íconos de YouTube ya se ocultan con CSS: basta medio segundo para que la imagen se asiente
+    private val ESPERA_ICONO_MS = 500L
 
     private fun ocultarFondo() {
         if (imgFondo.visibility != View.VISIBLE) return
