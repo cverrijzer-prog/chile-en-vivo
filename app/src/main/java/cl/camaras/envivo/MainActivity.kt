@@ -1503,13 +1503,12 @@ window.__cvMute = $silencio;
                             return orig(c).then(function (r) {
                               return (r && r.supported) ? { supported: true, smooth: true, powerEfficient: true, keySystemAccess: r.keySystemAccess || null } : r; }); }; }
                       } catch (e) {}
-                      // anuncio de YouTube: se aprieta "Omitir" apenas aparece y se avisa a la app
+                      // anuncio de YouTube: solo se aprieta "Omitir" apenas aparece y se avisa a la app
                       if (location.hostname.indexOf('youtube') >= 0) setInterval(function(){ try {
                         var mpz = document.getElementById('movie_player');
                         if (!mpz || !(mpz.classList.contains('ad-showing') || mpz.classList.contains('ad-interrupting'))) return;
                         var bz = document.querySelectorAll('.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button-container button');
                         for (var k = 0; k < bz.length; k++) { try { bz[k].click(); } catch (e) {} }
-                        if (window.Android && Android.onAnuncio) Android.onAnuncio('1');
                       } catch (e) {} }, 1000);
                       setInterval(function(){ try {
                         var vs = document.getElementsByTagName('video'), h = 0, w = 0;
@@ -1775,7 +1774,6 @@ else nativo();
         @JavascriptInterface
         fun onAnuncio(valor: String) {
             handler.post {
-                slot.anuncioHasta = System.currentTimeMillis() + 4_000L
                 if (slot === activo && !slot.listo) mostrarEstado("Esperando que termine un anuncio de YouTube…")
             }
         }
