@@ -73,17 +73,19 @@
      * aunque la transmisión siga. Si ya había partido y pasa 6 s sin reproducir, se le da play;
      * si a los 18 s sigue igual, se vuelve a cargar la misma transmisión.
      */
-    clearInterval(vigilaPegado); var partio = false, okDesde = Date.now();
+    clearInterval(vigilaPegado); var partio = false, okDesde = Date.now(), avisoPegado = false;
     vigilaPegado = setInterval(function () {
       if (!player || !player.getPlayerState) return;
       var st = -1; try { st = player.getPlayerState(); } catch (x) { return; }
       var ahora = Date.now();
-      if (st === 1) { partio = true; okDesde = ahora; return; }
+      if (st === 1) { partio = true; okDesde = ahora; avisoPegado = false; return; }
+      // se quedó cargando: la app pasa al respaldo antes de que la imagen se vaya a negro
+      if (partio && !avisoPegado && st === 3) { avisoPegado = true; report('onPegado', 1); }
       if (!partio) return;
       var parado = ahora - okDesde;
       if (parado >= 18000 && recargas < 20) { recargas++; okDesde = ahora; partio = false; build(opts); return; }
       if (parado >= 6000) { try { player.playVideo(); } catch (x) {} }
-    }, 3000);
+    }, 1000);
     // Si la imagen deja de avanzar 45 s después de haber partido, se avisa como cortada.
     clearInterval(vigilaCongelado); var tAnterior = -1, quieta = 0, avisoCorte = false;
     vigilaCongelado = setInterval(function () {
