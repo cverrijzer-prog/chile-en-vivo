@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-16 15:47",
+ "fecha": "2026-12-17 07:36",
  "listas": {
   "chile": [
    {
@@ -76,7 +76,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Monitoreo Sísmico 2 · Santiago",
@@ -97,7 +97,7 @@
     "nombre": "Aerodromo · Talca",
     "fuentes": [
      {
-      "id": "5uYdzfCWFgw",
+      "id": "HNnkVKix4q4",
       "estado": "desconocido",
       "embebible": false,
       "titulo": ""
@@ -339,7 +339,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Torre Catedral · Linares",
@@ -504,14 +504,14 @@
     "fuentes": [
      {
       "id": "nxE8W0zGaWE",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": false,
-      "titulo": ""
+      "titulo": "En Vivo / Live: Huequén, Curepto – Panoramic View from Firefighters Camera"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Mirador · El Colorado",
@@ -864,7 +864,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Placa Comercial · La Parva",
@@ -1326,28 +1326,23 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "La Tierra en 4K · Estación Espacial ISS",
     "fuentes": [
      {
       "id": "fO9e9jnhYK8",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Live 4K video of Earth and space: 24/7 Livestream of Earth by Sen’s 4K video cameras on the ISS",
-      "via": "transmisiones"
+      "titulo": "Live 4K video of Earth and space: 24/7 Livestream of Earth by Sen’s 4K video cameras on the ISS"
      },
      {
-      "id": "fO9e9jnhYK8",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Live 4K video of Earth and space: 24/7 Livestream of Earth by Sen’s 4K video cameras on the ISS",
-      "via": "transmisiones",
-      "canal": "@Sen"
+      "canal": "@Sen",
+      "estado": "desconocido"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1355,10 +1350,10 @@
     "nombre": "Transmisión NASA · Estación Espacial ISS",
     "fuentes": [
      {
-      "id": "1NnJYU17ulc",
+      "id": "-7rurBIgjgw",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Live High-Definition Views from the International Space Station (Official NASA Stream)",
+      "titulo": "Live Video from the International Space Station (Official NASA Stream)",
       "via": "transmisiones",
       "canal": "@NASA"
      }
@@ -1377,7 +1372,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 3
+    "dias_caida": 4
    },
    {
     "nombre": "Starbase SpaceX, Texas · Estados Unidos",
@@ -1428,10 +1423,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "UlylH0CbA20",
+      "id": "jHeKtJHhwZo",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ライブ】12/16 深夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
+      "titulo": "【ライブ】12/17 夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1452,7 +1447,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Torre Eiffel, París · Francia",
@@ -1636,10 +1631,10 @@
     "nombre": "Maho Beach · Sint Maarten",
     "fuentes": [
      {
-      "id": "mUTDsEgPM2E",
+      "id": "iSeH45R-8R0",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "✈️ LIVE December 16 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
+      "titulo": "✈️  Maho Beach St Maarten | Princess Juliana Airport Beach 24/7 | Tortuga Cam",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -1734,7 +1729,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Marienplatz, Múnich · Alemania",
@@ -1777,7 +1772,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 3
+    "dias_caida": 4
    },
    {
     "nombre": "Koh Samui · Tailandia",
@@ -1799,10 +1794,10 @@
     "nombre": "Calles de Koh Samui · Tailandia",
     "fuentes": [
      {
-      "id": "zxZYi0t_-Y0",
+      "id": "foCW5DciEEA",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "The Deck Beach Club 🔴 Bang Rak beach - Koh Samui Live cam",
+      "titulo": "Zephyr Beach Club 🔴 Lamai Beach, Koh Samui, Thailand | Live Webcam",
       "via": "transmisiones",
       "canal": "@SOT"
      }
@@ -1824,7 +1819,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Las Vegas Strip · Estados Unidos",
@@ -1879,7 +1874,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 3
+    "dias_caida": 4
    },
    {
     "nombre": "Montaña de la Mesa, Ciudad del Cabo · Sudáfrica",
@@ -1891,7 +1886,7 @@
       "titulo": "LIVE Table Mountain &amp; Bloubergstrand Beach Camera | 24/7 Cape Town South Africa Live Stream"
      },
      {
-      "id": "hFKtmLE1-Jo",
+      "id": "JOgiaS-6fjU",
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "Cape Town Live Stream 24/7 | Table Mountain, Lion's Head & Harbour Live Cam",
@@ -1943,7 +1938,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 3
+    "dias_caida": 4
    },
    {
     "nombre": "Obelisco, Buenos Aires · Argentina",
@@ -1967,7 +1962,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Río Paraná, Rosario · Argentina",
@@ -1979,7 +1974,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 2
+    "dias_caida": 3
    },
    {
     "nombre": "Bahía de Cartagena · Colombia",
@@ -2005,7 +2000,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Barra da Lagoa, Florianópolis · Brasil",
@@ -2025,29 +2020,24 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
+   },
+   {
+    "nombre": "Auroras boreales, Rovaniemi (Laponia) · Finlandia",
+    "fuentes": [
+     {
+      "id": "wT8Zhh9MBEE",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Apukka Resort Live Cam Rovaniemi, Lapland by Aurora Alert Realtime",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    }
   ]
  },
- "candidatos": [
-  {
-   "id": "SqTZNXHsHSg",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Webcam Rio de Janeiro Copacabana Posto 6"
-  },
-  {
-   "id": "6QoLEltTzIM",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "EarthCam Live: Rio de Janeiro"
-  },
-  {
-   "id": "oRIDxB6neUc",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Burj Khalifa Dubai 24 hours live cam",
-   "via": "transmisiones"
-  }
- ]
+ "candidatos": []
 }
