@@ -428,7 +428,9 @@ window.__cvMute = $silencio;
             KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_NEXT -> siguienteCamara()
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_PREVIOUS -> camaraAnterior()
             KeyEvent.KEYCODE_DPAD_UP -> cambiarModo()
-            else -> abrirAjustes()
+            KeyEvent.KEYCODE_MENU -> abrirAjustes()
+            // OK: panel lateral con las cámaras disponibles (Atrás lleva al menú principal)
+            else -> elegirCamara(lateral = true)
         }
         return true
     }
@@ -536,14 +538,18 @@ window.__cvMute = $silencio;
         }
     }
 
-    private fun elegirCamara() {
+    private fun elegirCamara(lateral: Boolean = false) {
         if (camaras.isEmpty()) { mostrarAviso("No hay cámaras en la lista"); return }
         val nombres: Array<CharSequence> = camaras.mapIndexed { i, c -> filaCamara(i, c) }.toTypedArray()
         val caidas = camaras.count { estaSinSenal(it) }
         var marcadaCam = activo.cam.coerceAtLeast(0)
-        val dlg = dialogo()
-            .setTitle((if (caidas > 0) "Cámaras · $caidas sin señal (en rojo, se saltan)" else "Cámaras") +
-                "\nOK la muestra atrás · OK de nuevo la deja  ·  ◀ ▶ mueven el recuadro (↖ ↗ ↙ ↘)")
+        val titulo = if (lateral)
+            (if (mundo) "Cámaras del mundo disponibles" else "Cámaras disponibles") +
+                "\nOK la muestra · OK de nuevo entra · Atrás: menú"
+        else (if (caidas > 0) "Cámaras · $caidas sin señal (en rojo, se saltan)" else "Cámaras") +
+                "\nOK la muestra atrás · OK de nuevo la deja  ·  ◀ ▶ mueven el recuadro (↖ ↗ ↙ ↘)"
+        val constructor = dialogo()
+            .setTitle(titulo)
             .setSingleChoiceItems(nombres, activo.cam.coerceAtLeast(0)) { d, cual ->
                 // primer OK: la muestra detrás del menú; segundo OK sobre la misma: la deja y cierra
                 if (cual != marcadaCam) {
@@ -555,11 +561,19 @@ window.__cvMute = $silencio;
                 d.dismiss()
                 fijarRotacion(false, avisar = false)
                 if (cual != activo.cam) mostrarCamara(cual) else actualizarRotulo()
-                mostrarAviso("⏸ Cámara fija. Para volver a rotar: OK → Rotar las cámaras")
+                mostrarAviso("⏸ Cámara fija. Para volver a rotar: OK → Atrás → Rotar las cámaras")
             }
-            .setNegativeButton("Cerrar", null)
             .setOnDismissListener { pantallaCompleta() }
-            .create()
+        if (!lateral) constructor.setNegativeButton("Cerrar", null)
+        val dlg = constructor.create()
+        if (lateral) {
+            // Atrás: se cierra el panel y se abre el menú principal
+            dlg.setOnKeyListener { d, codigo, ev ->
+                if (codigo == KeyEvent.KEYCODE_BACK && ev.action == KeyEvent.ACTION_UP) {
+                    d.dismiss(); abrirAjustes(); true
+                } else codigo == KeyEvent.KEYCODE_BACK
+            }
+        }
         dlg.setOnShowListener {
             val lista = dlg.listView ?: return@setOnShowListener
             lista.setOnKeyListener { _, codigo, ev ->
@@ -574,6 +588,11 @@ window.__cvMute = $silencio;
             }
         }
         dlg.show(); fondoTransparente(dlg)
+        if (lateral) dlg.window?.let { w ->
+            // panel a la derecha, de alto completo y algo menos de la mitad del ancho
+            w.setGravity(Gravity.END or Gravity.TOP)
+            w.setLayout((resources.displayMetrics.widthPixels * 0.42f).toInt(), WindowManager.LayoutParams.MATCH_PARENT)
+        }
     }
 
     private fun elegirIntervalo() {
