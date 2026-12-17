@@ -822,12 +822,13 @@ window.__cvMute = $silencio;
             if (slot === activo) actualizarRotulo()
             return
         }
-        val m = Regex("^R(\\d+)x(\\d+)$").find(q) ?: return
-        val (w, h) = m.destructured
+        val m = Regex("^R(\\d+)x(\\d+)(?:\\|(.*))?$").find(q) ?: return
+        val (w, h, fmt) = m.destructured
         if (h.toInt() <= 0) return
         val r = "$w×$h"
-        if (slot.resolucion == r) return
+        if (slot.resolucion == r && slot.formato == fmt) return
         slot.resolucion = r
+        slot.formato = fmt
         recordarCalidadMaxima(slot)
         if (slot === activo) actualizarRotulo()
     }
@@ -877,7 +878,8 @@ window.__cvMute = $silencio;
             // lo que transmite la cámara (su máxima) y lo que está llegando, como SD/HD/FHD/2K/4K
             val recibe = etiquetaCalidad(activo.resolucion)
             val transmite = etiquetaCalidad(activo.original).ifEmpty { recibe }
-            sb.append("(transmite $transmite · recibe $recibe)")
+            val fmt = if (activo.formato.isNotBlank()) " · ${activo.formato}" else ""
+            sb.append("(transmite $transmite · recibe $recibe$fmt)")
             sb.setSpan(ForegroundColorSpan(VERDE), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
@@ -1207,6 +1209,8 @@ window.__cvMute = $silencio;
         var silenciado = true
         /** Resolución a la que está transmitiendo ahora ("1080p", "720p"…); vacía si no se sabe. */
         var resolucion = ""
+        /** Formato y cuadros por segundo que entrega YouTube ("VP9 60"); vacío si no se sabe. */
+        var formato = ""
         var original = ""
         private var fuente = 0
         private var gen = 0
@@ -1312,7 +1316,11 @@ window.__cvMute = $silencio;
                       // que sí cuando el formato está soportado (la Shield decodifica 4K por hardware).
                       // AV1: la Shield NO lo decodifica por hardware (lo hace el procesador y se traba). Se le dice
                       // a YouTube que no existe, así usa VP9/H264, que la Shield decodifica por hardware.
-                      var esAv1 = function (t) { return /av01|av1/i.test(String(t || '')); };
+                      // H.264 también se esconde si la Shield tiene VP9: así YouTube elige VP9 (por hardware, más fluido)
+                      var hayVp9 = false;
+                      try { hayVp9 = !!(window.MediaSource && MediaSource.isTypeSupported('video/webm; codecs="vp9"')); } catch (e) {}
+                      var esAv1 = function (t) { t = String(t || '');
+                        return /av01|av1/i.test(t) || (hayVp9 && /video\//i.test(t) && /avc1|avc3/i.test(t)); };
                       try { if (window.MediaSource && MediaSource.isTypeSupported) { var its = MediaSource.isTypeSupported.bind(MediaSource);
                           MediaSource.isTypeSupported = function (t) { return esAv1(t) ? false : its(t); }; }
                         var cpt = HTMLMediaElement.prototype.canPlayType;
@@ -1329,7 +1337,14 @@ window.__cvMute = $silencio;
                       setInterval(function(){ try {
                         var vs = document.getElementsByTagName('video'), h = 0, w = 0;
                         for (var i = 0; i < vs.length; i++) if (!vs[i].paused && vs[i].videoHeight > h) { h = vs[i].videoHeight; w = vs[i].videoWidth; }
-                        var r = 'R' + w + 'x' + h;
+                        // formato y cuadros por segundo que entrega YouTube (p. ej. "VP9 60")
+                        var extra = '';
+                        try { var mpx = document.getElementById('movie_player');
+                          if (mpx && mpx.getStatsForNerds) { var sn = mpx.getStatsForNerds() || {}, cdc = String(sn.codecs || '').toLowerCase();
+                            var nom = /vp0?9/.test(cdc) ? 'VP9' : /av01/.test(cdc) ? 'AV1' : /avc1|avc3/.test(cdc) ? 'H264' : '';
+                            var fps = String(sn.resolution || '').match(/@(\d+)/);
+                            extra = (nom + (fps ? ' ' + fps[1] : '')).trim(); } } catch (e) {}
+                        var r = 'R' + w + 'x' + h + (extra ? '|' + extra : '');
                         if (h > 0 && r !== ult && window.Android && Android.onCalidad) { ult = r; Android.onCalidad(r); }
                       } catch (e) {} }, 3000); })();
                 """.trimIndent(), setOf("*"))
@@ -1388,7 +1403,7 @@ window.__cvMute = $silencio;
             listo = false
             modoWeb = false
             soltarExo()
-            resolucion = ""
+            resolucion = ""; formato = ""
             original = ""
             web.loadUrl("about:blank")
         }
@@ -1413,7 +1428,7 @@ window.__cvMute = $silencio;
             probandoPagina = false
             paginaAlternativa = null
             val g = ++gen
-            resolucion = ""
+            resolucion = ""; formato = ""
             original = ""
             if (f !is Fuente.Hls) soltarExo()
 
