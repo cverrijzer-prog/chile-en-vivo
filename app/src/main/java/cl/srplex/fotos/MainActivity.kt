@@ -1438,7 +1438,7 @@ class MainActivity : Activity() {
     }
 
     /**
-     * Recuadro de información, arriba a la izquierda (visor y presentación), igual al de Chile en Vivo:
+     * Recuadro de información, abajo a la derecha (visor y presentación), igual al de Chile en Vivo:
      * la fecha en negrita, debajo el lugar y la resolución (en verde), y el logo de la app al final.
      */
     inner class Banner {
@@ -1476,8 +1476,8 @@ class MainActivity : Activity() {
                 }
             }, LinearLayout.LayoutParams(dp(40), dp(40)).apply { leftMargin = dp(12) })
         }
-        fun ubicacion() = FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.START).apply {
-            setMargins(dp(20), dp(20), dp(20), dp(20))
+        fun ubicacion() = FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.END).apply {
+            setMargins(dp(20), dp(20), dp(24), dp(24))
         }
         fun mostrar(f: Foto) {
             txtFecha.text = fechaBonita(f.fecha)
