@@ -10,8 +10,14 @@ def pedir(url):
     except Exception:
         return 0, b"", ""
 out = []
-for lista in ("lista/camaras.json", "lista/mundo.json"):
-  for c in json.load(open(lista))["camaras"]:
+def camaras(lista):
+    if lista == "lista/candidatos.json":
+        # candidatos por revisar (los deja la búsqueda diaria de cámaras)
+        return [{"nombre": "candidato", "youtube": [v]} for v in json.load(open(lista)).get("ids", [])]
+    return json.load(open(lista))["camaras"]
+for lista in ("lista/camaras.json", "lista/mundo.json", "lista/candidatos.json"):
+  if not os.path.exists(lista): continue
+  for c in camaras(lista):
       for v in c.get("youtube", []) or []:
           r = {"lista": lista, "nombre": c["nombre"], "id": v}
           cod, txt, _ = pedir(f"https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v={v}")
