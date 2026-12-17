@@ -651,10 +651,28 @@ class MainActivity : Activity() {
         return v.grabacionDesde + v.tiempo()
     }
 
+    /**
+     * Saltos que se acumulan: cada toque suma (◀▶ 30 s, ▼▲ 5 min, ⏪⏩ 1 min) y, cuando se deja de apretar,
+     * se salta una sola vez (el NVR no reproduce acelerado, así que se avanza a saltos).
+     */
+    private var saltoPendiente = 0L
+    private val hacerSalto = Runnable {
+        val destino = horaGrabacion() + saltoPendiente * 1000L
+        saltoPendiente = 0
+        if (destino > System.currentTimeMillis() - 10_000) volverEnVivo() else verGrabacion(destino)
+    }
+
     private fun saltarGrabacion(segundos: Int) {
-        val destino = horaGrabacion() + segundos * 1000L
-        if (destino > System.currentTimeMillis() - 10_000) { volverEnVivo(); return }
-        verGrabacion(destino)
+        saltoPendiente += segundos
+        handler.removeCallbacks(hacerSalto)
+        handler.postDelayed(hacerSalto, 700)
+        handler.removeCallbacks(relojGrabacion); handler.post(relojGrabacion)
+    }
+
+    private fun textoSalto(seg: Long): String {
+        val a = kotlin.math.abs(seg)
+        val t = if (a >= 3600) "%d h %02d min".format(a / 3600, (a % 3600) / 60) else if (a >= 60) "${a / 60} min" + (if (a % 60 > 0) " ${a % 60} s" else "") else "$a s"
+        return (if (seg > 0) "⏩ +" else "⏪ −") + t
     }
 
     /** OK mientras se ve lo grabado: pausa y ofrece seguir, elegir otra hora o volver al vivo. */
@@ -674,17 +692,6 @@ class MainActivity : Activity() {
             .show())
     }
 
-    private val VELOCIDADES = floatArrayOf(1f, 2f, 3f, 4f, 8f)
-
-    /** ⏩: 1x → 2x → 3x → 4x → 8x → 1x */
-    private fun acelerarGrabacion() {
-        val v = completo ?: return
-        if (v.pausado()) v.alternarPausa()
-        val i = VELOCIDADES.indexOfFirst { it == v.velocidad() }
-        v.ponerVelocidad(VELOCIDADES[(i + 1) % VELOCIDADES.size])
-        handler.removeCallbacks(relojGrabacion); handler.post(relojGrabacion)
-    }
-
     private fun pausarGrabacion() {
         val v = completo ?: return
         v.alternarPausa()
@@ -693,6 +700,7 @@ class MainActivity : Activity() {
 
     private fun volverEnVivo() {
         val v = completo ?: return
+        handler.removeCallbacks(hacerSalto); saltoPendiente = 0
         enGrabacion = false
         handler.removeCallbacks(relojGrabacion)
         v.grabacionDesde = 0
@@ -708,9 +716,10 @@ class MainActivity : Activity() {
             if (!enGrabacion) return
             val e = etiquetaCompleta ?: return
             val v = completo ?: return
-            val vel = v.velocidad()
-            e.text = (if (v.pausado()) "⏸ " else if (vel > 1f) "⏩ ${vel.toInt()}x · " else "⏪ ") + "Grabación · ${nombre(camaraCompleta)} · ${formatoHora.format(java.util.Date(horaGrabacion()))}\n" +
-                "◀ ▶ 30 s  ·  ▼ ▲ 5 min  ·  ⏯ pausa  ·  ⏩ 2x 3x 4x 8x  ·  ⏪ −1 min  ·  OK: otra hora o en vivo  ·  Atrás: en vivo"
+            val salto = if (saltoPendiente != 0L) "   " + textoSalto(saltoPendiente) + " → " +
+                formatoHora.format(java.util.Date(horaGrabacion() + saltoPendiente * 1000L)).substringAfter("· ") else ""
+            e.text = (if (v.pausado()) "⏸ " else "⏪ ") + "Grabación · ${nombre(camaraCompleta)} · ${formatoHora.format(java.util.Date(horaGrabacion()))}$salto\n" +
+                "◀ ▶ 30 s  ·  ⏪ ⏩ 1 min  ·  ▼ ▲ 5 min  (se suman)  ·  ⏯ pausa  ·  OK: otra hora o en vivo  ·  Atrás: en vivo"
             e.visibility = View.VISIBLE
             e.bringToFront()
             handler.removeCallbacks(ocultarEtiqueta)
@@ -805,6 +814,7 @@ class MainActivity : Activity() {
     }
 
     private fun cerrarCompleto(reanudarMosaico: Boolean = true) {
+        handler.removeCallbacks(hacerSalto); saltoPendiente = 0
         enGrabacion = false
         handler.removeCallbacks(relojGrabacion)
         rotando = false
@@ -840,8 +850,8 @@ class MainActivity : Activity() {
                     KeyEvent.KEYCODE_DPAD_LEFT -> { saltarGrabacion(-30); return true }
                     KeyEvent.KEYCODE_DPAD_RIGHT -> { saltarGrabacion(+30); return true }
                     // botones del control de la Shield: ⏩ cambia la velocidad, ⏪ retrocede 1 minuto
-                    KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { if (event.repeatCount == 0) acelerarGrabacion(); return true }
-                    KeyEvent.KEYCODE_MEDIA_REWIND -> { if (event.repeatCount == 0) saltarGrabacion(-60); return true }
+                    KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { saltarGrabacion(+60); return true }
+                    KeyEvent.KEYCODE_MEDIA_REWIND -> { saltarGrabacion(-60); return true }
                     KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE -> { pausarGrabacion(); return true }
                     KeyEvent.KEYCODE_DPAD_DOWN -> { saltarGrabacion(-5 * 60); return true }
                     KeyEvent.KEYCODE_DPAD_UP -> { saltarGrabacion(+5 * 60); return true }
@@ -1197,8 +1207,6 @@ class MainActivity : Activity() {
         private val sinImagen = Runnable { if (vivo && grabacionDesde > 0 && !huboImagen) programarReintento() }
         fun tiempo(): Long = runCatching { player?.time ?: 0L }.getOrDefault(0L).coerceAtLeast(0L)
         fun pausado() = enPausa
-        fun velocidad(): Float = runCatching { player?.rate ?: 1f }.getOrDefault(1f).let { r -> VELOCIDADES.minByOrNull { kotlin.math.abs(it - r) } ?: 1f }
-        fun ponerVelocidad(r: Float) { player?.rate = r }
         fun alternarPausa() {
             val p = player ?: return
             if (enPausa) p.play() else p.pause()
