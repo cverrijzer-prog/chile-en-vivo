@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-17 09:00",
+ "fecha": "2026-12-17 15:36",
  "listas": {
   "chile": [
    {
@@ -98,14 +98,14 @@
     "fuentes": [
      {
       "id": "HNnkVKix4q4",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": false,
-      "titulo": ""
+      "titulo": "Camaras En Vivo Talca, Aerodromo Panguilemo"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Peñalolén Sur · Santiago",
@@ -275,7 +275,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "Desembocadura Rio Maipo En Vivo",
-      "via": "transmisiones"
+      "inicio": "2026-12-05T17:41:02+00:00"
      }
     ],
     "ok": true,
@@ -961,13 +961,12 @@
     "fuentes": [
      {
       "id": "aayN5gdk1O0",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Puerto Williams, Chile — Ventana al final del mundo — En Directo",
-      "via": "transmisiones"
+      "titulo": "Puerto Williams, Chile — Ventana al final del mundo — En Directo"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1407,13 +1406,16 @@
     "nombre": "La Tierra desde el Meteosat-12 · Satélite",
     "fuentes": [
      {
-      "canal": "@EUMETSAT",
-      "estado": "no_en_vivo"
+      "id": "nigtvuOspmM",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "EUMETSAT Earth view - Europe",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 4
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Starbase SpaceX, Texas · Estados Unidos",
@@ -1464,10 +1466,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "jHeKtJHhwZo",
+      "id": "vK2pKffHTG8",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ライブ】12/17 夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
+      "titulo": "【ライブ】12/17 深夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1480,15 +1482,16 @@
     "nombre": "Monte Fuji · Japón",
     "fuentes": [
      {
-      "id": "e5fTf-gywY0",
-      "estado": "no_en_vivo",
+      "id": "Sv9hcJ3k5h4",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【LIVE】富士山・日本平ライブカメラ Mt.Fuji, JAPAN | SBS NEWS6"
+      "titulo": "【4K】富士山ライブカメラ / 4K Live Camera Mt.FUJI　～河口湖～富士山パノラマロープウェイ",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Torre Eiffel, París · Francia",
@@ -1672,10 +1675,10 @@
     "nombre": "Maho Beach · Sint Maarten",
     "fuentes": [
      {
-      "id": "iSeH45R-8R0",
+      "id": "FLr14P0rzEE",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "✈️  Maho Beach St Maarten | Princess Juliana Airport Beach 24/7 | Tortuga Cam",
+      "titulo": "✈️ LIVE December 17 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -1909,13 +1912,16 @@
     "nombre": "Puente de la Bahía de Sídney · Australia",
     "fuentes": [
      {
-      "canal": "@sydneylivecamera",
-      "estado": "no_en_vivo"
+      "id": "VoKDW0yS8WY",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Sydney Harbour LIVE - 24/7",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 4
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Montaña de la Mesa, Ciudad del Cabo · Sudáfrica",
@@ -1973,13 +1979,17 @@
     "nombre": "Cataratas del Iguazú · Argentina",
     "fuentes": [
      {
-      "canal": "@parquenacionaliguazuoficial",
-      "estado": "no_en_vivo"
+      "id": "V3SIcFD4Wig",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Transmisión en vivo de Parque Nacional Iguazú Oficial",
+      "via": "transmisiones",
+      "canal": "@parquenacionaliguazuoficial"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 4
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Obelisco, Buenos Aires · Argentina",
@@ -2082,216 +2092,144 @@
  },
  "candidatos": [
   {
-   "id": "6rr-CL3BfYc",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en Directo Bahía Herradura Guayacán, Coquimbo"
-  },
-  {
-   "id": "HgBE7pmboHo",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Coquimbo, Chile"
-  },
-  {
-   "id": "_CxgXMmLx5s",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Coquimbo, Chile, Gentileza Universidad Católica del Norte"
-  },
-  {
-   "id": "QSKD-iC9lpQ",
+   "id": "bzfCbXAjk4s",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Muelle Coquimbo Chile"
+   "titulo": "🔴 Panamá EN VIVO 24/7 · Panama City Live 24/7"
   },
   {
-   "id": "npCAZJt09UQ",
+   "id": "9PQN-PNlLBY",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "🔴 LIVE RIU PALACE PUNTA CANA BEACH",
+   "via": "transmisiones"
+  },
+  {
+   "id": "Jr3FUP9olmE",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "Punta Arenas, Chile Live Cam en Vivo 24/7 - WWW.EXPLORAAUSTRALIS.COM"
+   "titulo": "🔴 Punta Cana Live - RIU Palace Bavaro beach Dominican Republic"
   },
   {
-   "id": "2ufdbrGXqHI",
+   "id": "qc3I1LrjvPc",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "🔴 LIVE MAJESTIC MIRAGE BEACH Punta Cana",
+   "via": "transmisiones"
+  },
+  {
+   "id": "RWZ55Q8eiEM",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Punta Cana Live"
+  },
+  {
+   "id": "UBTpYGj4cik",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "🔴 Niagara Falls LIVE Cam"
+  },
+  {
+   "id": "UAB9wLwku3g",
    "estado": "desconocido",
    "embebible": false,
    "titulo": ""
   },
   {
-   "id": "w3OPOJ_7foQ",
+   "id": "ru7qJHV4m8Y",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Niagara Falls Ontario Live Cam - Niagara Falls live webcam - Horseshoe Falls live webcam"
+  },
+  {
+   "id": "oRIDxB6neUc",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Burj Khalifa Dubai 24 hours live cam",
+   "via": "transmisiones"
+  },
+  {
+   "id": "0DcrmdWmCrc",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "🔴 LIVE: Yellowstone National Park Webcam 24/7 | Old Faithful Geyser Winter Snow Cam 2026"
+  },
+  {
+   "id": "KeZEsVWVeeA",
    "estado": "no_existe",
    "embebible": null
   },
   {
-   "id": "8-OkrSCsYCc",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "EN VIVO | Punta Arenas, Chile | Estrecho de Magallanes | LIVE CAM"
-  },
-  {
-   "id": "YqBFynrqbsg",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "🔴 LIVE NOW | James Webb Space Telescope (JWST) 4K | Deep Space, Galaxies, Nebulae, Stars & Universe"
-  },
-  {
-   "id": "huOFhuu87yw",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "LIVE 24/7: James Webb Space Telescope Discoveries | JWST Universe Revealed | Documentary"
-  },
-  {
-   "id": "F2ht4Y7kfRc",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "KYjRn3ujsJU",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "24H James Webb Space Telescope  Live Tracking | Updates as on 07-01",
-   "via": "transmisiones"
-  },
-  {
-   "id": "30X5SUDkANM",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "EUMETSAT Earth view – Atlantic Ocean"
-  },
-  {
-   "id": "6CXRlXlB_Dw",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "EUMETSAT Earth view - MTG FCI Atlantic Ocean GeoColour"
-  },
-  {
-   "id": "nigtvuOspmM",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "EUMETSAT Earth view - Europe",
-   "inicio": "2026-05-06T14:46:36+00:00"
-  },
-  {
-   "id": "U3jRSL3y8Vc",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "EUMETSAT Earth view - Africa",
-   "via": "transmisiones"
-  },
-  {
-   "id": "Sv9hcJ3k5h4",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "【4K】富士山ライブカメラ / 4K Live Camera Mt.FUJI　～河口湖～富士山パノラマロープウェイ",
-   "via": "transmisiones"
-  },
-  {
-   "id": "ViHMZfmURiw",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "[4K Live] 富士山 ライブカメラ 静岡県富士市から  Mt.Fuji Live Camera",
-   "via": "transmisiones"
-  },
-  {
-   "id": "GsD9QQEKSzQ",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "【LIVE】静岡市さった峠　広重の富士山 / Mt. Fuji (World Heritage Site): Live Streaming in Shizuoka City",
-   "via": "transmisiones"
-  },
-  {
-   "id": "1cnReFAU04k",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "【LIVE】河口湖からの「富士山ライブカメラ」\"mount fuji live camera\" from Lake Kawaguchiko (Yamanashi Japan)",
-   "via": "transmisiones"
-  },
-  {
-   "id": "CNmskuo9sY8",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "tB8DfkK9MXM",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "HD Roma Circo Massimo Livecam / Rome Circus Maximus"
-  },
-  {
-   "id": "QtwFXpOVEb8",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "🔴Beach LIVE : Phuket. Thailand! Beach Live Cam & Relaxing Waves 🏖️ | 24/7 #beach #thailand #travel",
-   "via": "transmisiones"
-  },
-  {
-   "id": "fC8G9e8dxSA",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "🔴 LIVE from Phuket - Patong Beach and more...❤🇹🇭"
-  },
-  {
-   "id": "Qcbs4V7tBuE",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "🌴 Karon Beach Live Cam | Stunning Phuket Beach Views in Real-Time! 🏝️🌊"
-  },
-  {
-   "id": "X4adBWZSNlA",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Kata Beach Live from Phuket 🇹🇭"
-  },
-  {
-   "id": "pSicEfZOFzw",
+   "id": "8KGIy2THtmE",
    "estado": "no_existe",
-   "embebible": null
+   "embebible": null,
+   "titulo": ""
   },
   {
-   "id": "4CK0CsimBHs",
+   "id": "taI7GiyvDxE",
    "estado": "desconocido",
    "embebible": null,
    "titulo": ""
   },
   {
-   "id": "8waVy4wM1tM",
+   "id": "kOAQAmh13Vg",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Puerto Rico Sky Cam . Com"
+  },
+  {
+   "id": "r1VOcQ1xUN0",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "LIVE】Hong Kong's ONLY 24/7 LIVE webcam from The Peak overlooking Victoria Harbour 香港 24/7 太平山即時直播"
+  },
+  {
+   "id": "xgI6nM-qhTE",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "bNOWG3jcOlQ",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Hong Kong's ONLY 24/7 LIVE webcam from The Peak overlooking Victoria Harbour 香港 24/7 太平山即時直播"
+  },
+  {
+   "id": "FtI4lVfYov4",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Jerusalem - Western Wall Live cam, view over the Western Wall and Temple Mount from Simcha Hall",
+   "via": "transmisiones"
+  },
+  {
+   "id": "LAo1ww3zkkQ",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "EarthCam Live: Western Wall  (Jerusalem, Israel)",
+   "via": "transmisiones"
+  },
+  {
+   "id": "4M9FPyuTS2M",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Live Webcam from the Western Wall in Jerusalem"
+  },
+  {
+   "id": "Zf9WblufDak",
    "estado": "desconocido",
    "embebible": null,
    "titulo": ""
   },
   {
-   "id": "SUvJzGuTxBI",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "LIVE from Hawaii&#39;s Iconic Hotel | Sheraton Waikiki 24/7 Cam"
+   "id": "e0VJc932jEI",
+   "estado": "desconocido",
+   "embebible": null,
+   "titulo": ""
   },
   {
-   "id": "SEg0VujJiFU",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Sydney Harbour Bridge and Opera House Live Camera 24/7 static webcam live stream"
-  },
-  {
-   "id": "kl_VyKCogdw",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Sydney Harbour Bridge and Opera House Live Camera 24/7 PTZ camera live stream"
-  },
-  {
-   "id": "0M_t0DEY7Jo",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Sydney Harbour View | Replay — 1 Sept 2026 (11h 54m 59s)",
-   "via": "transmisiones"
-  },
-  {
-   "id": "VoKDW0yS8WY",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "Sydney Harbour LIVE - 24/7",
-   "via": "transmisiones"
+   "id": "5YgOu1HrS6A",
+   "estado": "no_existe",
+   "embebible": null
   }
  ]
 }
