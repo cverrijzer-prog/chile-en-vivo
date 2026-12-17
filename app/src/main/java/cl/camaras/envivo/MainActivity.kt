@@ -452,6 +452,7 @@ window.__cvMute = $silencio;
             .setTitle("¿Salir de Sr. Plex Chile en Vivo?")
             .setPositiveButton("Salir") { _, _ -> finish() }
             .setNegativeButton("Seguir viendo", null)
+            .setNeutralButton("Menú principal") { _, _ -> abrirAjustes() }
             .show().also { fondoTransparente(it) }
     }
 
