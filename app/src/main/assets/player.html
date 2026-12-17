@@ -51,7 +51,6 @@
   window.cvCalidad = function (c) { if (window.CFG) { window.CFG.calidad = c; } dimensionar(); topeCalidad(); };
   /* Le avisa al reproductor de YouTube (dentro de su marco) el tope de calidad elegido en la app. */
   function topeCalidad() {
-    return; // PRUEBA v1.152: sin tocar la calidad dentro de YouTube
     try { var f = player && player.getIframe && player.getIframe();
       // solo un techo (YouTube sigue bajando o subiendo solo); en Máxima el techo es la más alta
       if (f && f.contentWindow) f.contentWindow.postMessage('cvCalidad:' + (calidadYT() || 'highres'), '*'); } catch (e) {}

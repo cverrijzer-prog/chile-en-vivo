@@ -513,7 +513,8 @@ window.__cvMute = $silencio;
         val texto = (if (c.region.isBlank()) c.nombre else c.nombre + "  ·  " + c.region)
         val sin = estaSinSenal(c)
         val pos = "   " + (FLECHAS_POSICION[posicionRotulo(c)] ?: "↖")
-        return SpannableString("$num   $texto" + (if (sin) "  ·  sin señal" else "") + pos).apply {
+        val cal = calidadMaxima(c).let { if (it.isEmpty()) "" else "  $it" }
+        return SpannableString("$num   $texto" + (if (sin) "  ·  sin señal" else "") + pos + cal).apply {
             // letra más chica para que cada cámara quepa en una línea
             setSpan(android.text.style.RelativeSizeSpan(0.72f), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             setSpan(android.text.style.StyleSpan(Typeface.BOLD), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -526,11 +527,12 @@ window.__cvMute = $silencio;
             // el número (y el aviso) en rojo si no tuvo señal en esta pasada
             if (sin) {
                 setSpan(ForegroundColorSpan(rojo), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                setSpan(ForegroundColorSpan(rojo), length - pos.length - "  ·  sin señal".length, length - pos.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                val finSin = length - pos.length - cal.length
+                setSpan(ForegroundColorSpan(rojo), finSin - "  ·  sin señal".length, finSin, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
             // la esquina del recuadro, en verde y más grande
-            setSpan(ForegroundColorSpan(VERDE), length - pos.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            setSpan(android.text.style.StyleSpan(Typeface.BOLD), length - pos.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(ForegroundColorSpan(VERDE), length - pos.length - cal.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(android.text.style.StyleSpan(Typeface.BOLD), length - pos.length - cal.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
     }
 
@@ -816,6 +818,7 @@ window.__cvMute = $silencio;
             val o = Regex("^O(\\d+)x(\\d+)$").find(q)?.destructured?.let { (w, h) -> "$w×$h" } ?: q.substring(1)
             if (o.isBlank() || slot.original == o) return
             slot.original = o
+            recordarCalidadMaxima(slot)
             if (slot === activo) actualizarRotulo()
             return
         }
@@ -825,7 +828,30 @@ window.__cvMute = $silencio;
         val r = "$w×$h"
         if (slot.resolucion == r) return
         slot.resolucion = r
+        recordarCalidadMaxima(slot)
         if (slot === activo) actualizarRotulo()
+    }
+
+    /** "1920×1080" o "1440p" → SD, HD, FHD, 2K o 4K. */
+    private fun etiquetaCalidad(t: String): String {
+        val wh = Regex("(\\d+)\\D+(\\d+)").find(t)?.destructured
+        val ancho = wh?.component1()?.toIntOrNull()
+        val alto = wh?.component2()?.toIntOrNull() ?: Regex("(\\d+)").find(t)?.value?.toIntOrNull() ?: return ""
+        return if (ancho != null) when {
+            ancho >= 3200 -> "4K"; ancho >= 2200 -> "2K"; ancho >= 1700 -> "FHD"; ancho >= 1100 -> "HD"; else -> "SD"
+        } else when {
+            alto >= 2000 -> "4K"; alto >= 1300 -> "2K"; alto >= 1000 -> "FHD"; alto >= 700 -> "HD"; else -> "SD"
+        }
+    }
+
+    /** La calidad máxima que transmite cada cámara, recordada desde la última vez que se vio. */
+    private fun calidadMaxima(c: Camara): String = prefs.getString("orig:" + c.nombre, "") ?: ""
+
+    private fun recordarCalidadMaxima(slot: Slot) {
+        val c = camaras.getOrNull(slot.cam) ?: return
+        val t = slot.original.ifEmpty { slot.resolucion }
+        val e = etiquetaCalidad(t)
+        if (e.isNotEmpty() && calidadMaxima(c) != e) prefs.edit().putString("orig:" + c.nombre, e).apply()
     }
 
     private val VERDE = Color.rgb(40, 175, 85)
@@ -848,11 +874,10 @@ window.__cvMute = $silencio;
             if (sb.isNotEmpty()) sb.append("  ")
             val ini = sb.length
             // y la original de la cámara, si es distinta de la que llega
-            val alto = { t: String -> Regex("(\\d+)p?$").find(t)?.groupValues?.get(1) }
-            val orig = activo.original
-            val texto = if (orig.isEmpty() || alto(orig) == alto(activo.resolucion)) activo.resolucion
-                        else "${activo.resolucion} · original $orig"
-            sb.append("($texto)")
+            // lo que transmite la cámara (su máxima) y lo que está llegando, como SD/HD/FHD/2K/4K
+            val recibe = etiquetaCalidad(activo.resolucion)
+            val transmite = etiquetaCalidad(activo.original).ifEmpty { recibe }
+            sb.append("(transmite $transmite · recibe $recibe)")
             sb.setSpan(ForegroundColorSpan(VERDE), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
@@ -1232,14 +1257,15 @@ window.__cvMute = $silencio;
                       // YouTube no entrega más calidad que el tamaño de la "pantalla" que ve, y la Shield
                       // le dice 1920×1080. Se le muestra una pantalla 4K para que pueda dar 1440p o 2160p
                       // (el tope real sigue siendo el tamaño del reproductor, que pone la app).
-                      // PRUEBA v1.151: sin ningún disfraz del navegador (YouTube corta a los ~45 s si no calza)
+                      // SIN disfraces de pantalla ni de Windows: YouTube compara el navegador con lo que dice ser
+                      // y, si no calza, corta la transmisión a los ~45 s (pantalla negra). No volver a ponerlos.
                       if (false) try { var sw = 3840, sh = 2160;
                         ['width','availWidth'].forEach(function(k){ Object.defineProperty(screen, k, { get: function(){ return sw; } }); });
                         ['height','availHeight'].forEach(function(k){ Object.defineProperty(screen, k, { get: function(){ return sh; } }); });
                       } catch (e) {}
                       // YouTube recuerda (en su propio almacenamiento) la calidad elegida antes (1080, del tope
                       // antiguo) y un "tope por rendimiento" si alguna vez se trabó. Se borran y se pide la máxima.
-                      if (false /* PRUEBA v1.152 */ && location.hostname.indexOf('youtube') >= 0) try {
+                      if (location.hostname.indexOf('youtube') >= 0) try {
                         var ls = window.localStorage, ahora = Date.now();
                         // ya no se fuerza la máxima ni se borra el tope por rendimiento: se borra lo que dejó la
                         // versión anterior para que YouTube vuelva a elegir solo
@@ -1247,7 +1273,7 @@ window.__cvMute = $silencio;
                       } catch (e) {}
                       // Tope de calidad que manda la app (Máxima / 1080 / 720 / 480): se aplica dentro del
                       // reproductor de YouTube con su función interna, la única que hoy respeta un tope.
-                      if (false /* PRUEBA v1.152 */ && location.hostname.indexOf('youtube') >= 0) {
+                      if (location.hostname.indexOf('youtube') >= 0) {
                         var ORDEN = ['tiny','small','medium','large','hd720','hd1080','hd1440','hd2160','hd2880','highres'], deseo = null, aplicado = null;
                         // Solo el video: fuera todo lo que YouTube dibuja encima (ícono de pausa/play, botón grande,
                         // círculo de carga, "Más videos", barras), venga de donde venga.
@@ -1287,12 +1313,12 @@ window.__cvMute = $silencio;
                       // AV1: la Shield NO lo decodifica por hardware (lo hace el procesador y se traba). Se le dice
                       // a YouTube que no existe, así usa VP9/H264, que la Shield decodifica por hardware.
                       var esAv1 = function (t) { return /av01|av1/i.test(String(t || '')); };
-                      if (false) try { if (window.MediaSource && MediaSource.isTypeSupported) { var its = MediaSource.isTypeSupported.bind(MediaSource);
+                      try { if (window.MediaSource && MediaSource.isTypeSupported) { var its = MediaSource.isTypeSupported.bind(MediaSource);
                           MediaSource.isTypeSupported = function (t) { return esAv1(t) ? false : its(t); }; }
                         var cpt = HTMLMediaElement.prototype.canPlayType;
                         HTMLMediaElement.prototype.canPlayType = function (t) { return esAv1(t) ? '' : cpt.call(this, t); };
                       } catch (e) {}
-                      if (false) try { var mc = navigator.mediaCapabilities;
+                      try { var mc = navigator.mediaCapabilities;
                         if (mc && mc.decodingInfo) { var orig = mc.decodingInfo.bind(mc);
                           mc.decodingInfo = function (c) {
                             var ct = c && c.video && c.video.contentType;
