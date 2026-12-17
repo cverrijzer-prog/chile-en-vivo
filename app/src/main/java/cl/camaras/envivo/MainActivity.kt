@@ -1106,7 +1106,13 @@ window.__cvMute = $silencio;
         if (n < 3 || desde < 0 || hasta < 0) return
         val saltadas = mutableListOf<Int>()
         var j = (desde + 1) % n
-        while (j != hasta && saltadas.size < n) { if (estaSinSenal(camaras[j])) saltadas += j; j = (j + 1) % n }
+        val ahora = System.currentTimeMillis()
+        while (j != hasta && saltadas.size < n) {
+            // las que fallaron recién ya se avisaron ("no respondió a tiempo"): no se repite el aviso
+            val t = sinSenal[camaras[j].nombre] ?: 0L
+            if (estaSinSenal(camaras[j]) && ahora - t > 60_000L) saltadas += j
+            j = (j + 1) % n
+        }
         if (saltadas.isEmpty()) return
         val nums = saltadas.map { (it + 1).toString() }
         val texto = if (nums.size == 1) "la ${nums[0]}" else "la " + nums.dropLast(1).joinToString(", ") + " y " + nums.last()
