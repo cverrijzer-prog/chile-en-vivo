@@ -175,6 +175,8 @@ window.__cvMute = $silencio;
     private lateinit var imgFondo: ImageView
     private lateinit var txtRegion: TextView
     private lateinit var textosRotulo: LinearLayout
+    /** Aviso en rojo dentro del recuadro (por ejemplo, qué cámaras se saltaron). */
+    private lateinit var txtAvisoRotulo: TextView
     private lateinit var txtEstado: TextView
     private val prefs by lazy { getSharedPreferences("ajustes", Context.MODE_PRIVATE) }
 
@@ -342,6 +344,15 @@ window.__cvMute = $silencio;
         textosRotulo = textos
         textos.addView(txtNombre)
         textos.addView(txtRegion)
+        txtAvisoRotulo = TextView(this).apply {
+            setTextColor(Color.rgb(255, 110, 110))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            typeface = Typeface.DEFAULT_BOLD
+            maxLines = 2
+            setShadowLayer(4f, 0f, 1f, Color.BLACK)
+            visibility = View.GONE
+        }
+        textos.addView(txtAvisoRotulo)
         caja.addView(txtNumero)
         caja.addView(textos)
         // el logo de la app, al final del recuadro (a la derecha), del alto de las dos líneas
@@ -405,6 +416,20 @@ window.__cvMute = $silencio;
         mostrarEstado(texto)
         handler.removeCallbacks(limpiarAviso)
         handler.postDelayed(limpiarAviso, ms)
+    }
+
+    /** Muestra un aviso en rojo debajo de la región, dentro del recuadro de la cámara, por unos segundos. */
+    private fun avisoRotulo(texto: String, ms: Long = 7000) {
+        txtAvisoRotulo.text = texto
+        txtAvisoRotulo.visibility = View.VISIBLE
+        handler.removeCallbacks(quitarAvisoRotulo)
+        handler.postDelayed(quitarAvisoRotulo, ms)
+        actualizarRotulo()
+    }
+
+    private val quitarAvisoRotulo = Runnable {
+        txtAvisoRotulo.visibility = View.GONE
+        actualizarRotulo()
     }
 
     private val limpiarAviso = Runnable {
@@ -980,13 +1005,17 @@ window.__cvMute = $silencio;
         txtRegion.text = sb
         txtRegion.visibility = if (sb.isEmpty()) View.GONE else View.VISIBLE
         // ancho exacto del texto más largo: el recuadro se ajusta a cada cámara (no hereda el ancho de la anterior)
-        val ancho = maxOf(
+        val anchoBase = maxOf(
             android.text.Layout.getDesiredWidth(txtNombre.text, txtNombre.paint),
             if (sb.isEmpty()) 0f else android.text.Layout.getDesiredWidth(sb, txtRegion.paint)
-        ).toInt() + dp(2f).toInt()
+        )
+        // el aviso en rojo no ensancha el recuadro más de la cuenta: si es largo, usa dos líneas
+        val anchoAviso = if (txtAvisoRotulo.visibility == View.VISIBLE)
+            minOf(android.text.Layout.getDesiredWidth(txtAvisoRotulo.text, txtAvisoRotulo.paint), maxOf(anchoBase, dp(320f))) else 0f
+        val ancho = maxOf(anchoBase, anchoAviso).toInt() + dp(2f).toInt()
         textosRotulo.layoutParams = (textosRotulo.layoutParams as LinearLayout.LayoutParams).apply { width = ancho }
         txtNombre.requestLayout()
-        txtRegion.requestLayout()
+        txtRegion.requestLayout(); txtAvisoRotulo.requestLayout()
         rotulo.requestLayout()
     }
 
@@ -1080,7 +1109,7 @@ window.__cvMute = $silencio;
         if (saltadas.isEmpty()) return
         val nums = saltadas.map { (it + 1).toString() }
         val texto = if (nums.size == 1) "la ${nums[0]}" else "la " + nums.dropLast(1).joinToString(", ") + " y " + nums.last()
-        mostrarAviso("Se saltó $texto (sin señal, se reintenta en la próxima vuelta)")
+        avisoRotulo("Se saltó $texto (sin señal, se reintenta en la próxima vuelta)")
     }
 
     private fun intercambiar() {
@@ -1187,7 +1216,7 @@ window.__cvMute = $silencio;
     private fun camaraFallida(slot: Slot, motivo: String) {
         val cam = camaras.getOrNull(slot.cam) ?: return
         sinSenal[cam.nombre] = System.currentTimeMillis()
-        mostrarAviso("Se saltó la ${slot.cam + 1} · «${cam.nombre}»: $motivo")
+        avisoRotulo("Se saltó la ${slot.cam + 1} · «${cam.nombre}»: $motivo")
         if (slot === reserva) {
             // Falló la que se estaba precargando: probamos con la que sigue, sin tocar la pantalla.
             precargar(slot.cam)
