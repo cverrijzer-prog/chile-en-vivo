@@ -22,6 +22,29 @@ object RadioApp {
     private var reproductor: ExoPlayer? = null
     private var urlActual = ""
     private var pantallasAbiertas = 0
+    private var contexto: Context? = null
+    private var nombreActual = ""
+    /** Desde cuándo la radio no está sonando (0 = está sonando). */
+    private var calladaDesde = 0L
+
+    /**
+     * Guardián de la música: si la radio lleva 20 s sin sonar (se cortó la conexión, la emisora
+     * cerró la transmisión o quedó pegada cargando), se vuelve a conectar desde cero.
+     */
+    private val guardian = object : Runnable {
+        override fun run() {
+            handler.postDelayed(this, 5_000)
+            val p = reproductor ?: return
+            val ctx = contexto ?: return
+            if (p.isPlaying) { calladaDesde = 0L; return }
+            val ahora = System.currentTimeMillis()
+            if (calladaDesde == 0L) { calladaDesde = ahora; return }
+            if (ahora - calladaDesde >= 20_000) {
+                calladaDesde = 0L
+                iniciar(ctx, urlActual, nombreActual)
+            }
+        }
+    }
 
     /** Aviso para mostrar en pantalla si la radio no conecta. */
     var alFallar: ((String) -> Unit)? = null
@@ -65,10 +88,14 @@ object RadioApp {
             .build()
         p.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) {
-                alFallar?.invoke("No se pudo conectar con $nombre. Reintentando…")
-                handler.postDelayed({
-                    if (reproductor === p) { p.prepare(); p.play() }
-                }, 15_000)
+                // el guardián la reconecta desde cero en unos segundos
+                alFallar?.invoke("Se cortó $nombre. Reconectando…")
+            }
+            override fun onPlaybackStateChanged(estado: Int) {
+                // la emisora cerró la conexión: sin esto la música quedaba detenida para siempre
+                if (estado == Player.STATE_ENDED && reproductor === p) {
+                    handler.post { if (reproductor === p) iniciar(ctx, url, nombre) }
+                }
             }
         })
         p.setMediaItem(MediaItem.fromUri(url))
@@ -77,9 +104,15 @@ object RadioApp {
         p.play()
         reproductor = p
         urlActual = url
+        nombreActual = nombre
+        contexto = ctx
+        calladaDesde = 0L
+        handler.removeCallbacks(guardian)
+        handler.postDelayed(guardian, 5_000)
     }
 
     private fun detener() {
+        handler.removeCallbacks(guardian)
         reproductor?.release()
         reproductor = null
         urlActual = ""

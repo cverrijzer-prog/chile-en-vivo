@@ -86,7 +86,7 @@ class MainActivity : Activity() {
     'video::-webkit-media-controls-overlay-play-button,video::-webkit-media-controls-start-playback-button,' +
     'video::-webkit-media-controls-overlay-enclosure{display:none!important;opacity:0!important;-webkit-appearance:none!important}';
   (document.head || document.documentElement).appendChild(css);
-  var ultimo = -1, avances = 0, avisado = false, ticks = 0;
+  var ultimo = -1, avances = 0, avisado = false, ticks = 0, quieto = 0;
   setInterval(function(){
     ticks++;
     var vids = document.querySelectorAll('video'), mejor = null, area = 0;
@@ -144,7 +144,8 @@ class MainActivity : Activity() {
       var pr = mejor.play();
       if (pr && pr.catch) pr.catch(function(){ mejor.__cvForzado = true; mejor.muted = true; mejor.play().catch(function(){}); });
     }
-    if (!mejor.paused && mejor.currentTime !== ultimo) { avances++; }
+    if (!mejor.paused && mejor.currentTime !== ultimo) { avances++; quieto = 0; }
+    else if (avisado && ++quieto === 30 && !window.__cvCongelado) { window.__cvCongelado = 1; avisar('onState', 0); }
     ultimo = mejor.currentTime;
     if (avances >= 2 && !avisado) { avisado = true; avisar('onState', 1); }
   }, 1500);
@@ -1117,6 +1118,11 @@ window.__cvMute = $silencio;
             addView(textura, FrameLayout.LayoutParams(-1, -1))
         }
 
+        init {
+            // una sola vez (antes se agregaba uno nuevo en cada carga y se acumulaban)
+            textura.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> exo?.videoSize?.let { encuadrar(it.width, it.height) } }
+        }
+
         fun destruir() { soltarExo(); web.destroy() }
 
         private fun soltarExo() {
@@ -1156,6 +1162,14 @@ window.__cvMute = $silencio;
             p.setMediaItem(MediaItem.Builder().setUri(url).setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8).build())
             p.addListener(object : Player.Listener {
                 override fun onRenderedFirstFrame() { if (g == gen) empezo() }
+                override fun onPlaybackStateChanged(estado: Int) {
+                    if (g != gen) return
+                    if (estado == Player.STATE_ENDED && listo) { fallo("la transmisión se cortó"); return }
+                    // se quedó cargando: si a los 45 s sigue igual, se da por cortada
+                    if (estado == Player.STATE_BUFFERING && listo) handler.postDelayed({
+                        if (g == gen && exo === p && p.playbackState == Player.STATE_BUFFERING) fallo("la transmisión se congeló")
+                    }, 45_000L)
+                }
                 override fun onVideoSizeChanged(v: androidx.media3.common.VideoSize) {
                     encuadrar(v.width, v.height)
                     if (v.height > 0) ponerResolucion(this@Slot, "R${v.width}x${v.height}")
@@ -1176,7 +1190,6 @@ window.__cvMute = $silencio;
                     fallo("la transmisión no responde")
                 }
             })
-            textura.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> p.videoSize.let { encuadrar(it.width, it.height) } }
             p.prepare()
             p.playWhenReady = true
             exo = p
@@ -1320,6 +1333,10 @@ window.__cvMute = $silencio;
                     android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888)
             }
             web.webViewClient = object : WebViewClient() {
+                override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+                    handler.post { if (!isFinishing) recreate() }
+                    return true
+                }
                 override fun onPageFinished(view: WebView, url: String) {
                     if (modoWeb && cam >= 0) {
                         view.evaluateJavascript("window.__cvMute=$silenciado;window.__cvCalidad='${calidadDe(cam)}';window.__cvAjuste='$ajuste';" + JS_PANTALLA_COMPLETA, null)
