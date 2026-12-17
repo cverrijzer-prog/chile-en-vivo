@@ -820,7 +820,6 @@ window.__cvMute = $silencio;
             handler.removeCallbacks(this.rotar)
             cambioPendiente = false
             reserva.detener()
-            if (activo.listo) programarPrecarga()
             if (avisar) mostrarAviso("⏸ Cámara fija. Las flechas ◀ ▶ siguen cambiando de cámara")
         }
         actualizarRotulo()
@@ -911,42 +910,24 @@ window.__cvMute = $silencio;
      * Mientras se ve una cámara, la siguiente se carga oculta durante todo ese tiempo, ya en la calidad
      * elegida en Ajustes (así aparece directamente en su resolución original).
      */
-    private val precargaDiferida = Runnable { if (reserva.cam < 0) precargar() }
+    private val precargaDiferida = Runnable { if (rotacionActiva && reserva.cam < 0) precargar() }
 
     private fun programarPrecarga() {
         handler.removeCallbacks(precargaDiferida)
+        if (!rotacionActiva) { reserva.detener(); return }
         // se precarga apenas parte la visible: tiene todo el tiempo de la rotación para quedar lista
         handler.postDelayed(precargaDiferida, 1_000L)
     }
 
     /** Empieza a cargar, oculta y en silencio, la cámara que viene después de la visible. */
     private fun precargar(desde: Int = activo.cam) {
-        if (!rotacionActiva) {
-            // Cámara fija: la misma cámara queda cargada de respaldo, oculta. Si YouTube se pega en la
-            // visible, se pasa al respaldo al tiro y no se alcanza a ver negro.
-            val c = activo.cam
-            if (c < 0 || !esYouTube(c)) { reserva.detener(); return }
-            if (reserva.cam == c) return
-            reserva.silenciado = true
-            reserva.cargar(c)
-            return
-        }
+        if (!rotacionActiva) { reserva.detener(); return } // cámara fija: no hace falta precargar
         if (camaras.size < 2 || desde < 0) return
         val sig = siguiente(desde)
         if (sig == activo.cam) { reserva.detener(); return } // dimos la vuelta completa
         reserva.silenciado = true
         // se precarga directamente en la calidad elegida (máxima): pocas cámaras pasan de 1080
         reserva.cargar(sig)
-    }
-
-    private fun esYouTube(i: Int) = camaras.getOrNull(i)?.fuentes?.firstOrNull()?.let {
-        it is Fuente.VideoYouTube || it is Fuente.CanalYouTube || it is Fuente.BusquedaCanal
-    } == true
-
-    /** YouTube se pegó en la cámara visible: con cámara fija se pasa al respaldo ya cargado. */
-    private fun camaraPegada(slot: Slot) {
-        if (slot !== activo || rotacionActiva) return
-        if (reserva.listo && reserva.cam == activo.cam) intercambiar(mismaCamara = true)
     }
 
     /** Momento del último cambio de cámara visible (lo usa el guardián). */
@@ -984,7 +965,7 @@ window.__cvMute = $silencio;
     private var transicion = 0
 
     /** Pasa a primer plano la cámara precargada, con un fundido corto sobre la anterior. */
-    private fun intercambiar(mismaCamara: Boolean = false) {
+    private fun intercambiar() {
         ultimoCambio = System.currentTimeMillis()
         cambioPendiente = false
         val viejo = activo
@@ -1001,7 +982,7 @@ window.__cvMute = $silencio;
         activo.subirCalidad()
         imgFondo.visibility = View.GONE
         actualizarRotulo()
-        if (!mismaCamara) animarRotulo()
+        animarRotulo()
         if (System.currentTimeMillis() > avisoHasta) mostrarEstado(null)
         programarRotacion()
         activo.vista.animate().alpha(1f).setDuration(DURACION_FUNDIDO).start()
@@ -1088,12 +1069,6 @@ window.__cvMute = $silencio;
         val cam = camaras.getOrNull(slot.cam) ?: return
         sinSenal[cam.nombre] = System.currentTimeMillis()
         mostrarAviso("Se saltó la ${slot.cam + 1} · «${cam.nombre}»: $motivo")
-        if (slot === reserva && !rotacionActiva) {
-            // falló el respaldo de la cámara fija: se suelta y se reintenta en un minuto
-            slot.detener()
-            handler.postDelayed({ if (!rotacionActiva && reserva.cam < 0 && activo.listo) precargar() }, 60_000L)
-            return
-        }
         if (slot === reserva) {
             // Falló la que se estaba precargando: probamos con la que sigue, sin tocar la pantalla.
             precargar(slot.cam)
@@ -1569,9 +1544,6 @@ else nativo();
                 }
             }
         }
-
-        @JavascriptInterface
-        fun onPegado(v: String) { handler.post { camaraPegada(slot) } }
 
         @JavascriptInterface
         fun onCalidad(q: String) { handler.post { ponerResolucion(slot, q) } }
