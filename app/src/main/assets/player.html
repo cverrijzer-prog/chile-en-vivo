@@ -21,7 +21,7 @@
   /* La calidad más alta que ofrece la transmisión (la "original"), como 1080p o 2160p. */
   var NIVELES = { highres: '4320p', hd2880: '2880p', hd2160: '2160p', hd1440: '1440p', hd1080: '1080p',
                   hd720: '720p', large: '480p', medium: '360p', small: '240p', tiny: '144p' };
-  var vigilaOriginal = null; var vigilaCongelado = null;
+  var vigilaOriginal = null;
   function reportarOriginal() {
     try {
       var lv = player && player.getAvailableQualityLevels ? player.getAvailableQualityLevels() : [];
@@ -68,15 +68,6 @@
     if (player) { try { player.destroy(); } catch (e) {} player = null; }
     clearInterval(vigilaOriginal);
     vigilaOriginal = setInterval(reportarOriginal, 5000);
-    // Si la imagen deja de avanzar 45 s después de haber partido, se avisa como cortada.
-    clearInterval(vigilaCongelado); var tAnterior = -1, quieta = 0, avisoCorte = false;
-    vigilaCongelado = setInterval(function () {
-      if (!player || !player.getCurrentTime || avisoCorte) return;
-      var t = 0; try { t = player.getCurrentTime(); } catch (x) { return; }
-      if (t > 0 && t === tAnterior) { if (++quieta >= 9) { avisoCorte = true; report('onState', 0); } }
-      else { quieta = 0; }
-      tAnterior = t;
-    }, 5000);
     dimensionar();
     var vars = {
       autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3,
