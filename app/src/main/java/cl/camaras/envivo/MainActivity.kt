@@ -56,7 +56,7 @@ class MainActivity : Activity() {
         private val OPCIONES_SEGUNDOS = intArrayOf(5, 10, 15, 20, 30, 60)
         private val OPCIONES_CALIDAD = arrayOf("auto", "1080", "720", "480")
         private val NOMBRES_CALIDAD = arrayOf(
-            "Máxima · la original de cada cámara (hasta 4K)", "Alta · 1080p", "Media · 720p", "Baja · 480p (ahorra internet)"
+            "Máxima · la mejor que aguante (hasta 1440p)", "Alta · 1080p", "Media · 720p", "Baja · 480p (ahorra internet)"
         )
 
         /** Radios por defecto, si la lista no trae ninguna. */
@@ -104,23 +104,6 @@ class MainActivity : Activity() {
       while (p && p !== document.body) {
         p.style.transform = 'none'; p.style.filter = 'none'; p.style.contain = 'none';
         p.style.willChange = 'auto'; p.style.perspective = 'none'; p = p.parentElement;
-      }
-    }
-    if (ticks % 4 === 2 && location.hostname.indexOf('youtube') >= 0) {
-      var mp = document.getElementById('movie_player');
-      if (mp && mp.getAvailableQualityLevels) {
-        var niveles = mp.getAvailableQualityLevels() || [];
-        var orden = ['highres','hd2160','hd1440','hd1080','hd720','large','medium','small','tiny'];
-        var tope = {'auto':'highres','1080':'hd1080','720':'hd720','480':'large'}[window.__cvCalidad || 'auto'] || 'highres';
-        for (var o = orden.indexOf(tope); o < orden.length; o++) {
-          if (niveles.indexOf(orden[o]) >= 0) {
-            if (mp.getPlaybackQuality && mp.getPlaybackQuality() !== orden[o]) {
-              try { mp.setPlaybackQualityRange(orden[o], orden[o]); } catch(e) {}
-              try { mp.setPlaybackQuality(orden[o]); } catch(e) {}
-            }
-            break;
-          }
-        }
       }
     }
     var reproductorYT = document.getElementById('movie_player');
@@ -1216,7 +1199,9 @@ window.__cvMute = $silencio;
          */
         private fun prepararCalidad(c: String) {
             if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
-            val q = when (c) { "1080" -> 1080; "720" -> 720; "480" -> 480; else -> 0 }
+            // Ya no se guarda una calidad fija en YouTube (lo dejaba sin margen y se iba a negro):
+            // el tope se aplica solo como techo, dentro del reproductor.
+            val q = 0
             runCatching {
                 scriptCalidad?.remove()
                 scriptCalidad = null
@@ -1258,7 +1243,7 @@ window.__cvMute = $silencio;
                         var ls = window.localStorage, ahora = Date.now();
                         // ya no se fuerza la máxima ni se borra el tope por rendimiento: se borra lo que dejó la
                         // versión anterior para que YouTube vuelva a elegir solo
-                        if (!ls.getItem('cv-sin-forzar')) { ls.removeItem('yt-player-quality'); ls.setItem('cv-sin-forzar', '1'); }
+                        if (!ls.getItem('cv-sin-forzar2')) { ls.removeItem('yt-player-quality'); ls.setItem('cv-sin-forzar2', '1'); }
                       } catch (e) {}
                       // Tope de calidad que manda la app (Máxima / 1080 / 720 / 480): se aplica dentro del
                       // reproductor de YouTube con su función interna, la única que hoy respeta un tope.

@@ -53,7 +53,7 @@
   function topeCalidad() {
     try { var f = player && player.getIframe && player.getIframe();
       // solo un techo (YouTube sigue bajando o subiendo solo); en Máxima el techo es la más alta
-      if (f && f.contentWindow) f.contentWindow.postMessage('cvCalidad:' + (calidadYT() || 'highres'), '*'); } catch (e) {}
+      if (f && f.contentWindow) f.contentWindow.postMessage('cvCalidad:' + (calidadYT() || 'hd1440'), '*'); } catch (e) {}
   }
 
   function calidadYT() {
@@ -96,7 +96,8 @@
       autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3,
       modestbranding: 1, rel: 0, playsinline: 1, origin: location.origin
     };
-    if (calidadYT()) vars.vq = calidadYT();
+    // sin "vq": fijar la calidad al partir deja a YouTube sin poder bajarla y se va a negro
+
     if (cfg().mute) { vars.mute = 1; }
     var videoId = opts.video;
     if (opts.channel) { videoId = 'live_stream'; vars.channel = opts.channel; }
