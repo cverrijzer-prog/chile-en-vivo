@@ -420,14 +420,18 @@ window.__cvMute = $silencio;
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER,
             KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT,
             KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_PREVIOUS,
+            KeyEvent.KEYCODE_MEDIA_FAST_FORWARD, KeyEvent.KEYCODE_MEDIA_REWIND,
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN
-        )
+        ) + TECLAS_PLAY
         if (event.keyCode !in propias) return super.dispatchKeyEvent(event)
         if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0) return true
         when (event.keyCode) {
-            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_NEXT -> siguienteCamara()
-            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_PREVIOUS -> camaraAnterior()
-            KeyEvent.KEYCODE_DPAD_UP -> cambiarModo()
+            // ▶ ⏩ ▲ (como subir de canal): siguiente · ◀ ⏪ ▼: anterior
+            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD,
+            KeyEvent.KEYCODE_DPAD_UP -> siguienteCamara()
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_PREVIOUS, KeyEvent.KEYCODE_MEDIA_REWIND,
+            KeyEvent.KEYCODE_DPAD_DOWN -> camaraAnterior()
+            in TECLAS_PLAY -> alternarRotacion()
             KeyEvent.KEYCODE_MENU -> abrirAjustes()
             // OK: panel lateral con las cámaras disponibles (Atrás lleva al menú principal)
             else -> elegirCamara(lateral = true)
@@ -436,6 +440,11 @@ window.__cvMute = $silencio;
     }
 
     private fun dialogo() = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+
+    private val TECLAS_PLAY = setOf(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE)
+
+    /** ⏯: las cámaras rotan o queda fija la actual. */
+    private fun alternarRotacion() = fijarRotacion(!rotacionActiva, avisar = true)
 
     /** Atrás no cierra de golpe: pregunta primero. */
     private fun confirmarSalida() {
@@ -449,10 +458,10 @@ window.__cvMute = $silencio;
     private fun abrirAjustes() {
         val nombreRadio = radios.firstOrNull { it.url == urlRadio }?.nombre ?: "Apagada"
         val opciones = listOf<Pair<String, () -> Unit>>(
-            (if (mundo) "🇨🇱 Volver a cámaras de Chile · también con ▲" else "🌍 Cámaras del mundo (${camarasMundo.size}) · también con ▲") to { cambiarModo() },
+            (if (mundo) "🇨🇱 Volver a cámaras de Chile" else "🌍 Cámaras del mundo (${camarasMundo.size})") to { cambiarModo() },
             ((if (mundo) "🌍 Cámaras del mundo: ver lista (" else "🇨🇱 Cámaras Chile (") + camaras.size +
                 camaras.count { estaSinSenal(it) }.let { if (it > 0) " · 🔴 $it sin señal" else "" } + ")") to { elegirCamara() },
-            (if (rotacionActiva) "⏸ Dejar fija la cámara actual" else "▶ Rotar las cámaras (ahora está fija)") to
+            (if (rotacionActiva) "⏸ Dejar fija la cámara actual · también con ⏯" else "▶ Rotar las cámaras (ahora está fija) · también con ⏯") to
                 { fijarRotacion(!rotacionActiva, avisar = true) },
             "Cambiar de cámara cada: ${textoIntervalo(segundosRotacion)}" to { elegirIntervalo() },
             "Calidad del video: ${NOMBRES_CALIDAD[OPCIONES_CALIDAD.indexOf(calidad).coerceAtLeast(0)]}" to { elegirCalidad() },
@@ -557,17 +566,32 @@ window.__cvMute = $silencio;
                 d.dismiss()
                 fijarRotacion(false, avisar = false)
                 if (cual != activo.cam) mostrarCamara(cual) else actualizarRotulo()
-                mostrarAviso("⏸ Cámara fija. Para volver a rotar: OK → Atrás → Rotar las cámaras")
+                mostrarAviso("⏸ Cámara fija. Para volver a rotar: ⏯")
             }
             .setOnDismissListener { pantallaCompleta() }
         if (!lateral) constructor.setNegativeButton("Cerrar", null)
         val dlg = constructor.create()
         if (lateral) {
-            // Atrás: se cierra el panel y se abre el menú principal
+            // se cierra solo si pasan 5 s sin tocar nada (la cámara elegida con el primer OK se queda)
+            val cerrar = Runnable { if (dlg.isShowing) dlg.dismiss() }
+            handler.postDelayed(cerrar, 5_000L)
+            dlg.setOnDismissListener { handler.removeCallbacks(cerrar); pantallaCompleta() }
             dlg.setOnKeyListener { d, codigo, ev ->
-                if (codigo == KeyEvent.KEYCODE_BACK && ev.action == KeyEvent.ACTION_UP) {
-                    d.dismiss(); abrirAjustes(); true
-                } else codigo == KeyEvent.KEYCODE_BACK
+                handler.removeCallbacks(cerrar)
+                handler.postDelayed(cerrar, 5_000L)
+                when {
+                    // Atrás: se cierra el panel y se abre el menú principal
+                    codigo == KeyEvent.KEYCODE_BACK -> {
+                        if (ev.action == KeyEvent.ACTION_UP) { d.dismiss(); abrirAjustes() }
+                        true
+                    }
+                    // ⏯: rotar o dejar fija, y se cierra el panel
+                    codigo in TECLAS_PLAY -> {
+                        if (ev.action == KeyEvent.ACTION_DOWN && ev.repeatCount == 0) { d.dismiss(); alternarRotacion() }
+                        true
+                    }
+                    else -> false
+                }
             }
         }
         dlg.setOnShowListener {
