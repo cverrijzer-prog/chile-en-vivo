@@ -554,10 +554,13 @@ window.__cvMute = $silencio;
         if (camaras.isEmpty()) { mostrarAviso("No hay cámaras en la lista"); return }
         val nombres: Array<CharSequence> = camaras.mapIndexed { i, c -> filaCamara(i, c) }.toTypedArray()
         val caidas = camaras.count { estaSinSenal(it) }
+        var marcadaCam = activo.cam.coerceAtLeast(0)
         val dlg = dialogo()
             .setTitle((if (caidas > 0) "Cámaras · $caidas sin señal (en rojo, se saltan)" else "Cámaras") +
-                "\n◀ ▶ mueven el recuadro (↖ ↗ ↙ ↘) de la cámara marcada")
+                "\nOK marca · OK de nuevo la elige  ·  ◀ ▶ mueven el recuadro (↖ ↗ ↙ ↘)")
             .setSingleChoiceItems(nombres, activo.cam.coerceAtLeast(0)) { d, cual ->
+                // primer OK: solo la marca; segundo OK sobre la misma: la elige
+                if (cual != marcadaCam) { marcadaCam = cual; return@setSingleChoiceItems }
                 d.dismiss()
                 fijarRotacion(false, avisar = false)
                 if (cual != activo.cam) mostrarCamara(cual) else actualizarRotulo()
@@ -631,9 +634,12 @@ window.__cvMute = $silencio;
     private fun elegirRadio() {
         val nombres = (listOf("Apagada (sonido de las cámaras)") + radios.map { it.nombre }).toTypedArray()
         val actual = radios.indexOfFirst { it.url == urlRadio } + 1
+        var marcada = actual
         dialogo()
-            .setTitle("Música")
+            .setTitle("Música · OK marca, OK de nuevo la elige")
             .setSingleChoiceItems(nombres, actual) { d, cual ->
+                // primer OK: solo la marca; segundo OK sobre la misma: la elige
+                if (cual != marcada) { marcada = cual; return@setSingleChoiceItems }
                 d.dismiss()
                 if (cual == 0) {
                     urlRadio = ""
