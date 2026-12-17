@@ -323,22 +323,22 @@ window.__cvMute = $silencio;
         val caja = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            val pad = dp(14f).toInt()
-            setPadding(pad + 6, pad, pad + 6, pad)
+            val pad = dp(9f).toInt()
+            setPadding(pad + 4, pad, pad + 4, pad)
             background = GradientDrawable().apply {
                 setColor(Color.argb(120, 0, 0, 0))
-                cornerRadius = dp(10f)
+                cornerRadius = dp(8f)
             }
         }
         txtNombre = TextView(this).apply {
             setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
             typeface = Typeface.DEFAULT_BOLD
             setShadowLayer(4f, 0f, 1f, Color.BLACK)
         }
         txtRegion = TextView(this).apply {
             setTextColor(Color.argb(220, 255, 255, 255))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             // una sola línea, siempre completa: el cuadro se ensancha cuando se agrega la original
             maxLines = 1
             setHorizontallyScrolling(false)
@@ -347,11 +347,11 @@ window.__cvMute = $silencio;
         // el número ocupa el alto de las dos líneas (nombre y región), en negrita
         txtNumero = TextView(this).apply {
             setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 46f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 34f)
             typeface = Typeface.DEFAULT_BOLD
             includeFontPadding = false
             setShadowLayer(4f, 0f, 1f, Color.BLACK)
-            setPadding(0, 0, dp(14f).toInt(), 0)
+            setPadding(0, 0, dp(10f).toInt(), 0)
         }
         val textos = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         textos.addView(txtNombre)
@@ -359,8 +359,8 @@ window.__cvMute = $silencio;
         caja.addView(txtNumero)
         caja.addView(textos)
         rotulo = caja
-        raiz.addView(caja, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply {
-            val m = dp(28f).toInt(); setMargins(m, m, m, m)
+        raiz.addView(caja, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply {
+            val m = dp(20f).toInt(); setMargins(m, m, m, m)
         })
 
         txtEstado = TextView(this).apply {
@@ -770,6 +770,7 @@ window.__cvMute = $silencio;
         prefs.edit().putInt(claveUltima, activo.cam).apply()
         txtNombre.text = cam.nombre
         txtNumero.text = (activo.cam + 1).toString()
+        ubicarRotulo(cam.rotulo)
         // verde: transmitiendo · rojo: sin señal · blanco: conectando
         txtNumero.setTextColor(when { estaSinSenal(cam) -> ROJO; activo.listo -> VERDE; else -> Color.WHITE })
         txtNumero.visibility = View.VISIBLE
@@ -905,12 +906,27 @@ window.__cvMute = $silencio;
         }, DURACION_FUNDIDO + 100)
     }
 
-    /** El nombre de la cámara entra deslizándose un poco. */
+    /** Pone el recuadro en la esquina elegida para la cámara (por defecto arriba a la izquierda),
+     *  y el aviso de estado en la esquina derecha que quede libre. */
+    private fun ubicarRotulo(pos: String) {
+        val vertical = if (pos.startsWith("abajo")) Gravity.BOTTOM else Gravity.TOP
+        val horizontal = if (pos.endsWith("derecha")) Gravity.END else Gravity.START
+        (rotulo.layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
+            if (lp.gravity != (vertical or horizontal)) { lp.gravity = vertical or horizontal; rotulo.layoutParams = lp }
+        }
+        val estadoV = if (pos == "arriba-derecha") Gravity.BOTTOM else Gravity.TOP
+        (txtEstado.layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
+            if (lp.gravity != (estadoV or Gravity.END)) { lp.gravity = estadoV or Gravity.END; txtEstado.layoutParams = lp }
+        }
+    }
+
+    /** El nombre de la cámara entra deslizándose un poco, desde su lado de la pantalla. */
     private fun animarRotulo() {
         val caja = rotulo
         caja.animate().cancel()
         caja.alpha = 0f
-        caja.translationX = -dp(24f)
+        val derecha = ((caja.layoutParams as? FrameLayout.LayoutParams)?.gravity ?: 0) and Gravity.HORIZONTAL_GRAVITY_MASK == Gravity.END
+        caja.translationX = if (derecha) dp(24f) else -dp(24f)
         caja.animate().alpha(1f).translationX(0f).setStartDelay(150).setDuration(DURACION_FUNDIDO).start()
     }
 

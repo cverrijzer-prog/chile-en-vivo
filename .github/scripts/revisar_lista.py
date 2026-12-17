@@ -33,6 +33,8 @@ if datos is not None:
     for c in camaras:
         nombre = c.get("nombre", "(sin nombre)")
         ln = linea_de(f'"{nombre}"')
+        if "rotulo" in c and c["rotulo"] not in ("arriba-izquierda", "arriba-derecha", "abajo-izquierda", "abajo-derecha"):
+            avisos.append((ln, f"«{nombre}»: \"rotulo\" debe ser arriba-izquierda, arriba-derecha, abajo-izquierda o abajo-derecha."))
         fuentes = [k for k in ("youtube", "youtube_canal", "web", "hls") if c.get(k)]
         if not fuentes:
             errores.append((ln, f"«{nombre}» no tiene fuente: falta \"youtube\", \"youtube_canal\", \"web\" o \"hls\"."))

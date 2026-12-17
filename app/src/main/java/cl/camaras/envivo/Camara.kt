@@ -21,7 +21,11 @@ sealed class Fuente {
 }
 
 /** [calidad]: tope de calidad solo para esta cámara ("1080", "720", "480"), para las que se traban. */
-data class Camara(val nombre: String, val region: String, val fuentes: List<Fuente>, val calidad: String = "")
+/** rotulo: dónde va el recuadro con el nombre ("arriba-izquierda" por defecto, "arriba-derecha", "abajo-izquierda" o "abajo-derecha"). */
+data class Camara(val nombre: String, val region: String, val fuentes: List<Fuente>, val calidad: String = "",
+                  val rotulo: String = "arriba-izquierda")
+
+val POSICIONES_ROTULO = listOf("arriba-izquierda", "arriba-derecha", "abajo-izquierda", "abajo-derecha")
 
 data class Radio(val nombre: String, val url: String)
 
@@ -84,7 +88,8 @@ object ListaCamaras {
                     nombre = o.optString("nombre", "Cámara ${i + 1}"),
                     region = o.optString("region", ""),
                     fuentes = fuentes,
-                    calidad = o.optString("calidad", "").takeIf { it in listOf("1080", "720", "480") } ?: ""
+                    calidad = o.optString("calidad", "").takeIf { it in listOf("1080", "720", "480") } ?: "",
+                    rotulo = o.optString("rotulo", "").trim().lowercase().takeIf { it in POSICIONES_ROTULO } ?: "arriba-izquierda"
                 )
             }
         }

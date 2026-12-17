@@ -1,5 +1,5 @@
 {
-  "_ayuda": "Cada cámara lleva 'nombre', 'region' y una fuente: 'youtube' (ID o enlace; puede ser una lista, se prueban en orden), 'youtube_canal' + 'titulo' (busca en ese canal la transmisión EN VIVO cuyo título contiene esa palabra), solo 'youtube_canal' (lo que el canal tenga en vivo) o 'web' (página con un reproductor, por ejemplo IPCamLive). Si YouTube bloquea el reproductor, la app abre la página de YouTube como plan B. Las que no cargan se saltan solas. 'radios' es la lista de música del menú.",
+  "_ayuda": "Cada cámara lleva 'nombre', 'region' y una fuente: 'youtube' (ID o enlace; puede ser una lista, se prueban en orden), 'youtube_canal' + 'titulo' (busca en ese canal la transmisión EN VIVO cuyo título contiene esa palabra), solo 'youtube_canal' (lo que el canal tenga en vivo) o 'web' (página con un reproductor, por ejemplo IPCamLive). Si YouTube bloquea el reproductor, la app abre la página de YouTube como plan B. Las que no cargan se saltan solas. Opcional: 'rotulo' elige la esquina del recuadro con el nombre (arriba-izquierda por defecto, arriba-derecha, abajo-izquierda o abajo-derecha) para no tapar la información que ya trae la cámara. 'radios' es la lista de música del menú.",
   "camaras": [
     { "nombre": "Canal San Carlos · Providencia", "buscar": "Tobalaba", "region": "Región Metropolitana",
       "youtube": ["CeFQ33_otoo"] },
