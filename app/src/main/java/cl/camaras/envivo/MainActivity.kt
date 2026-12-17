@@ -1239,7 +1239,7 @@ window.__cvMute = $silencio;
                       } catch (e) {}
                       // YouTube recuerda (en su propio almacenamiento) la calidad elegida antes (1080, del tope
                       // antiguo) y un "tope por rendimiento" si alguna vez se trabó. Se borran y se pide la máxima.
-                      if (location.hostname.indexOf('youtube') >= 0) try {
+                      if (false /* PRUEBA v1.152 */ && location.hostname.indexOf('youtube') >= 0) try {
                         var ls = window.localStorage, ahora = Date.now();
                         // ya no se fuerza la máxima ni se borra el tope por rendimiento: se borra lo que dejó la
                         // versión anterior para que YouTube vuelva a elegir solo
@@ -1247,7 +1247,7 @@ window.__cvMute = $silencio;
                       } catch (e) {}
                       // Tope de calidad que manda la app (Máxima / 1080 / 720 / 480): se aplica dentro del
                       // reproductor de YouTube con su función interna, la única que hoy respeta un tope.
-                      if (location.hostname.indexOf('youtube') >= 0) {
+                      if (false /* PRUEBA v1.152 */ && location.hostname.indexOf('youtube') >= 0) {
                         var ORDEN = ['tiny','small','medium','large','hd720','hd1080','hd1440','hd2160','hd2880','highres'], deseo = null, aplicado = null;
                         // Solo el video: fuera todo lo que YouTube dibuja encima (ícono de pausa/play, botón grande,
                         // círculo de carga, "Más videos", barras), venga de donde venga.
