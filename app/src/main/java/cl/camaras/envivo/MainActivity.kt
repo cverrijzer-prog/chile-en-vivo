@@ -1216,9 +1216,11 @@ window.__cvMute = $silencio;
          */
         private fun prepararCalidad(c: String) {
             if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
-            val q = when (c) { "1080" -> 1080; "720" -> 720; "480" -> 480; else -> 4320 }
+            val q = when (c) { "1080" -> 1080; "720" -> 720; "480" -> 480; else -> 0 }
             runCatching {
                 scriptCalidad?.remove()
+                scriptCalidad = null
+                if (q == 0) return
                 scriptCalidad = WebViewCompat.addDocumentStartJavaScript(web, """
                     if (location.hostname.indexOf('youtube') >= 0) try { var a = Date.now();
                       localStorage.setItem('yt-player-quality', JSON.stringify({ data: JSON.stringify({ quality: $q, previousQuality: $q }),
@@ -1254,9 +1256,9 @@ window.__cvMute = $silencio;
                       // antiguo) y un "tope por rendimiento" si alguna vez se trabó. Se borran y se pide la máxima.
                       if (location.hostname.indexOf('youtube') >= 0) try {
                         var ls = window.localStorage, ahora = Date.now();
-                        for (var i = ls.length - 1; i >= 0; i--) { var k = ls.key(i); if (k && k.indexOf('yt-player-performance-cap') === 0) ls.removeItem(k); }
-                        ls.setItem('yt-player-quality', JSON.stringify({ data: JSON.stringify({ quality: 4320, previousQuality: 4320 }),
-                          expiration: ahora + 31536000000, creation: ahora }));
+                        // ya no se fuerza la máxima ni se borra el tope por rendimiento: se borra lo que dejó la
+                        // versión anterior para que YouTube vuelva a elegir solo
+                        if (!ls.getItem('cv-sin-forzar')) { ls.removeItem('yt-player-quality'); ls.setItem('cv-sin-forzar', '1'); }
                       } catch (e) {}
                       // Tope de calidad que manda la app (Máxima / 1080 / 720 / 480): se aplica dentro del
                       // reproductor de YouTube con su función interna, la única que hoy respeta un tope.

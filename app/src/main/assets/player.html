@@ -52,11 +52,14 @@
   /* Le avisa al reproductor de YouTube (dentro de su marco) el tope de calidad elegido en la app. */
   function topeCalidad() {
     try { var f = player && player.getIframe && player.getIframe();
-      if (f && f.contentWindow) f.contentWindow.postMessage('cvCalidad:' + calidadYT(), '*'); } catch (e) {}
+      // solo un techo (YouTube sigue bajando o subiendo solo); en Máxima el techo es la más alta
+      if (f && f.contentWindow) f.contentWindow.postMessage('cvCalidad:' + (calidadYT() || 'highres'), '*'); } catch (e) {}
   }
 
   function calidadYT() {
-    return { '1080': 'hd1080', '720': 'hd720', '480': 'large' }[cfg().calidad] || 'highres';
+    // Máxima: no se le impone nada a YouTube (que ajuste solo la calidad según el internet).
+    // Forzar la más alta lo dejaba sin margen: se quedaba "cargando" y la imagen se iba a negro.
+    return { '1080': 'hd1080', '720': 'hd720', '480': 'large' }[cfg().calidad] || null;
   }
 
   function build(opts) {
@@ -93,7 +96,7 @@
       autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3,
       modestbranding: 1, rel: 0, playsinline: 1, origin: location.origin
     };
-    vars.vq = calidadYT();
+    if (calidadYT()) vars.vq = calidadYT();
     if (cfg().mute) { vars.mute = 1; }
     var videoId = opts.video;
     if (opts.channel) { videoId = 'live_stream'; vars.channel = opts.channel; }
