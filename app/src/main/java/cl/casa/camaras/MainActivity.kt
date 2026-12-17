@@ -70,7 +70,7 @@ class MainActivity : Activity() {
     private var rotando = false
     private var rotacionPausada = false
     private fun segundosRotacion() = prefs.getInt("segundos", 15).coerceIn(5, 3600)
-    private val rotar = Runnable { if (rotando && !rotacionPausada && completo != null) cambiarCompleto(+1) }
+    private val rotar = Runnable { if (rotando && !rotacionPausada && completo != null && !enGrabacion) cambiarCompleto(+1) }
 
     private fun programarRotacion() {
         handler.removeCallbacks(rotar)
@@ -217,6 +217,13 @@ class MainActivity : Activity() {
         val h = host ?: ""
         val hostUrl = if (h.contains(':')) "[$h]" else h // IPv6
         return "rtsp://$credenciales$hostUrl:$puerto/Streaming/Channels/$camara${if (alta) "01" else "02"}"
+    }
+
+    /** Lo grabado en el NVR Hikvision desde una hora (hora local del NVR), en calidad alta. */
+    private fun urlGrabacion(camara: Int, desde: Long): String {
+        val vivo = urlCanal(camara, true)
+        val f = java.text.SimpleDateFormat("yyyyMMdd'T'HHmmss'Z'", java.util.Locale.US)
+        return vivo.replace("/Streaming/Channels/", "/Streaming/tracks/") + "?starttime=" + f.format(java.util.Date(desde))
     }
 
     private fun cantidad() = prefs.getInt(k("cantidad"), 7).coerceIn(1, 32)
@@ -555,13 +562,123 @@ class MainActivity : Activity() {
 
     private fun textoResolucion(): String {
         val t = completo?.pista()
-        if (t == null || t.width <= 0) return nombre(camaraCompleta)
+        if (t == null || t.width <= 0) return nombre(camaraCompleta) + "  ·  ▼ ver lo grabado"
         val c = t.codec ?: ""
         val codec = when { c.contains("265") || c.contains("HEVC") -> "H.265"; c.contains("264") -> "H.264"; else -> c }
-        return "${nombre(camaraCompleta)} · ${t.width}×${t.height}" + if (codec.isNotEmpty()) " · $codec" else ""
+        return "${nombre(camaraCompleta)} · ${t.width}×${t.height}" + (if (codec.isNotEmpty()) " · $codec" else "") + "  ·  ▼ ver lo grabado"
     }
 
-    private val ocultarEtiqueta = Runnable { etiquetaCompleta?.visibility = View.GONE }
+    private val ocultarEtiqueta = Runnable { if (!enGrabacion) etiquetaCompleta?.visibility = View.GONE }
+
+    // ---------------------------------------------------------------- lo grabado
+
+    private var enGrabacion = false
+    private val formatoHora = java.text.SimpleDateFormat("EEE d MMM · HH:mm:ss", java.util.Locale("es", "CL"))
+
+    /** ▼ en pantalla completa: desde cuándo ver lo grabado de esta cámara. */
+    private fun elegirGrabacion() {
+        if (completo == null) return
+        val ahora = System.currentTimeMillis()
+        val minutos = intArrayOf(5, 15, 30, 60, 120, 180, 360, 720, 1440)
+        val nombres = minutos.map { m -> if (m < 60) "Hace $m minutos" else if (m == 60) "Hace 1 hora" else "Hace ${m / 60} horas" } +
+            listOf("📅 Elegir día y hora…") + (if (enGrabacion) listOf("🔴 Volver al vivo") else emptyList())
+        estiloMenu(dialogo().setTitle("⏪ Ver lo grabado · ${nombre(camaraCompleta)}")
+            .setItems(nombres.toTypedArray()) { _, i ->
+                when {
+                    i < minutos.size -> verGrabacion(ahora - minutos[i] * 60_000L)
+                    i == minutos.size -> elegirDia()
+                    else -> volverEnVivo()
+                }
+            }
+            .setNegativeButton("Cancelar", null)
+            .show())
+    }
+
+    private fun elegirDia() {
+        val cal = java.util.Calendar.getInstance()
+        val dias = (0 until 30).map { d ->
+            (cal.clone() as java.util.Calendar).apply { add(java.util.Calendar.DAY_OF_YEAR, -d) }
+        }
+        val f = java.text.SimpleDateFormat("EEEE d 'de' MMMM", java.util.Locale("es", "CL"))
+        val nombres = dias.mapIndexed { i, c -> when (i) { 0 -> "Hoy"; 1 -> "Ayer"; else -> f.format(c.time) } }
+        estiloMenu(dialogo().setTitle("📅 ¿Qué día?")
+            .setItems(nombres.toTypedArray()) { _, i -> elegirHora(dias[i]) }
+            .setNegativeButton("Cancelar", null).show())
+    }
+
+    private fun elegirHora(dia: java.util.Calendar) {
+        val horas = (0..23).map { "%02d:00".format(it) }
+        estiloMenu(dialogo().setTitle("🕐 ¿A qué hora?")
+            .setItems(horas.toTypedArray()) { _, h ->
+                val minutos = (0 until 60 step 10).map { "%02d:%02d".format(h, it) }
+                estiloMenu(dialogo().setTitle("🕐 ¿Desde qué minuto?")
+                    .setItems(minutos.toTypedArray()) { _, m ->
+                        val c = (dia.clone() as java.util.Calendar).apply {
+                            set(java.util.Calendar.HOUR_OF_DAY, h); set(java.util.Calendar.MINUTE, m * 10)
+                            set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+                        }
+                        if (c.timeInMillis > System.currentTimeMillis()) mostrarAviso("Esa hora todavía no pasa", 4000)
+                        else verGrabacion(c.timeInMillis)
+                    }.setNegativeButton("Cancelar", null).show())
+            }
+            .setNegativeButton("Cancelar", null).show())
+    }
+
+    /** Reproduce lo grabado desde [desde] en la cámara de pantalla completa. */
+    private fun verGrabacion(desde: Long) {
+        val v = completo ?: return
+        handler.removeCallbacks(rotar)
+        handler.removeCallbacks(cambioLento)
+        descartarCarga()
+        enGrabacion = true
+        v.grabacionDesde = desde
+        v.iniciar()
+        handler.removeCallbacks(relojGrabacion)
+        handler.post(relojGrabacion)
+    }
+
+    private fun horaGrabacion(): Long {
+        val v = completo ?: return 0
+        return v.grabacionDesde + v.tiempo()
+    }
+
+    private fun saltarGrabacion(segundos: Int) {
+        val destino = horaGrabacion() + segundos * 1000L
+        if (destino > System.currentTimeMillis() - 10_000) { volverEnVivo(); return }
+        verGrabacion(destino)
+    }
+
+    private fun pausarGrabacion() {
+        val v = completo ?: return
+        v.alternarPausa()
+        handler.removeCallbacks(relojGrabacion); handler.post(relojGrabacion)
+    }
+
+    private fun volverEnVivo() {
+        val v = completo ?: return
+        enGrabacion = false
+        handler.removeCallbacks(relojGrabacion)
+        v.grabacionDesde = 0
+        v.iniciar()
+        mostrarEtiqueta("🔴 En vivo · ${nombre(camaraCompleta)}")
+        programarRotacion()
+        precargarSiguiente()
+    }
+
+    /** Mientras se ve lo grabado, la fecha y hora de lo que se está viendo, siempre visible. */
+    private val relojGrabacion = object : Runnable {
+        override fun run() {
+            if (!enGrabacion) return
+            val e = etiquetaCompleta ?: return
+            val v = completo ?: return
+            e.text = (if (v.pausado()) "⏸ " else "⏪ ") + "Grabación · ${nombre(camaraCompleta)} · ${formatoHora.format(java.util.Date(horaGrabacion()))}\n" +
+                "◀ ▶ 30 s  ·  ▼ ▲ 5 min  ·  OK pausa  ·  ☰ elegir hora  ·  Atrás: en vivo"
+            e.visibility = View.VISIBLE
+            e.bringToFront()
+            handler.removeCallbacks(ocultarEtiqueta)
+            handler.postDelayed(this, 500)
+        }
+    }
 
     private fun siguienteDe(camara: Int, paso: Int): Int {
         val n = cantidad()
@@ -570,7 +687,7 @@ class MainActivity : Activity() {
 
     /** ◀ ▶ o rotación: la cámara actual sigue en pantalla hasta que la nueva ya muestra imagen. */
     private fun cambiarCompleto(paso: Int) {
-        if (completo == null || cantidad() < 2) return
+        if (completo == null || cantidad() < 2 || enGrabacion) return
         // Si ya había un cambio en curso, se avanza desde esa cámara (permite apretar ▶ varias veces).
         val base = if (cargandoMostrar) cargando?.camara ?: camaraCompleta else camaraCompleta
         val destino = siguienteDe(base, paso)
@@ -643,13 +760,15 @@ class MainActivity : Activity() {
 
     /** Deja conectándose, en silencio y oculta, la cámara que viene, para que ▶ y la rotación sean al tiro. */
     private fun precargarSiguiente() {
-        if (completo == null || cantidad() < 2) return
+        if (completo == null || cantidad() < 2 || enGrabacion) return
         val sig = siguienteDe(camaraCompleta, +1)
         if (cargando?.camara == sig) return
         cargarPorDetras(sig, mostrarAlTiro = false)
     }
 
     private fun cerrarCompleto(reanudarMosaico: Boolean = true) {
+        enGrabacion = false
+        handler.removeCallbacks(relojGrabacion)
         rotando = false
         handler.removeCallbacks(rotar)
         handler.removeCallbacks(cambioLento)
@@ -677,6 +796,17 @@ class MainActivity : Activity() {
             return true
         }
         if (event.action == KeyEvent.ACTION_DOWN) {
+            if (completo != null && enGrabacion) {
+                when (k) {
+                    KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> { tragarSoltarAtras = true; volverEnVivo(); return true }
+                    KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_REWIND -> { saltarGrabacion(-30); return true }
+                    KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { saltarGrabacion(+30); return true }
+                    KeyEvent.KEYCODE_DPAD_DOWN -> { saltarGrabacion(-5 * 60); return true }
+                    KeyEvent.KEYCODE_DPAD_UP -> { saltarGrabacion(+5 * 60); return true }
+                    KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> { pausarGrabacion(); return true }
+                    KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_SETTINGS -> { elegirGrabacion(); return true }
+                }
+            }
             if (completo != null) {
                 when (k) {
                     KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> {
@@ -696,7 +826,10 @@ class MainActivity : Activity() {
                         } else mostrarEtiqueta()
                         return true
                     }
-                    KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
+                    KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_MEDIA_REWIND -> {
+                        elegirGrabacion(); return true
+                    }
+                    KeyEvent.KEYCODE_DPAD_UP -> {
                         mostrarEtiqueta(); return true
                     }
                 }
@@ -1011,6 +1144,16 @@ class MainActivity : Activity() {
         val etiqueta = TextView(this@MainActivity)
         val estado = TextView(this@MainActivity)
         private var player: MediaPlayer? = null
+        /** 0 = en vivo; si no, la hora desde la que se reproduce lo grabado. */
+        var grabacionDesde = 0L
+        private var enPausa = false
+        fun tiempo(): Long = runCatching { player?.time ?: 0L }.getOrDefault(0L).coerceAtLeast(0L)
+        fun pausado() = enPausa
+        fun alternarPausa() {
+            val p = player ?: return
+            if (enPausa) p.play() else p.pause()
+            enPausa = !enPausa
+        }
         private var vivo = false
         private var inicio = 0L
         private val reintento = Runnable { if (activo && vivo) iniciar() }
@@ -1063,9 +1206,11 @@ class MainActivity : Activity() {
             val p = MediaPlayer(vlc)
             player = p
             p.attachViews(video, null, false, textura)
-            val media = Media(vlc, Uri.parse(urlCanal(camara, alta)))
+            enPausa = false
+            val url = if (grabacionDesde > 0) urlGrabacion(camara, grabacionDesde) else urlCanal(camara, alta)
+            val media = Media(vlc, Uri.parse(url))
             media.setHWDecoderEnabled(true, false)
-            media.addOption(":network-caching=" + if (alta) 300 else 600)
+            media.addOption(":network-caching=" + if (grabacionDesde > 0) 1000 else if (alta) 300 else 600)
             if (alta) media.addOption(":avcodec-skiploopfilter=0")
             if (!alta || musica()) media.addOption(":no-audio")
             p.setMedia(media)
@@ -1094,12 +1239,14 @@ class MainActivity : Activity() {
 
         /** Si lleva rato sin reproducir, vuelve a intentar. */
         fun revisar() {
-            if (!vivo) return
+            if (!vivo || enPausa) return
             val p = player ?: return
             if (!p.isPlaying && SystemClock.elapsedRealtime() - inicio > 20_000) programarReintento()
         }
 
         private fun programarReintento() {
+            // en lo grabado, al reintentar se sigue desde donde iba
+            if (grabacionDesde > 0) grabacionDesde += tiempo()
             ponerEstado("Sin señal · reintentando…")
             handler.removeCallbacks(reintento)
             handler.postDelayed(reintento, 5000)
