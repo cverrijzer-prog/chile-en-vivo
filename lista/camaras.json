@@ -149,10 +149,14 @@
       "youtube": ["1deoeLNJcac"] },
     { "nombre": "Corralco · Malalcahuello", "region": "Región de La Araucanía",
       "web": "https://g3.ipcamlive.com/player/player.php?alias=hotel" },
+    { "nombre": "Vista desde Hotel Corralco · Malalcahuello", "region": "Región de La Araucanía",
+      "web": "https://g3.ipcamlive.com/player/player.php?alias=vista1600&autoplay=1&disabletimelapseplayer=1&disablestorageplayer=1" },
+    { "nombre": "Pistas Corralco · Malalcahuello", "region": "Región de La Araucanía",
+      "web": "https://g3.ipcamlive.com/player/player.php?alias=zcbski&autoplay=1&disabletimelapseplayer=1&disablestorageplayer=1" },
     { "nombre": "Nevados de Chillán · Chillán", "region": "Región de Ñuble",
-      "web": "https://g3.ipcamlive.com/player/player.php?alias=plazatata&autoplay=1&disabletimelapseplayer=1" },
+      "web": "https://g3.ipcamlive.com/player/player.php?alias=plazatata2&autoplay=1&disabletimelapseplayer=1&disablestorageplayer=1" },
     { "nombre": "Acceso Nevados de Chillán · Chillán", "region": "Región de Ñuble",
-      "web": "https://g0.ipcamlive.com/player/player.php?alias=cambikepark&autoplay=1&disabletimelapseplayer=1" }
+      "web": "https://g3.ipcamlive.com/player/player.php?alias=accesopistas&autoplay=1&disabletimelapseplayer=1&disablestorageplayer=1" }
   ],
   "radios": [
     {"nombre": "🎸 Radio Paradise · Mezcla (sin comerciales)", "url": "https://stream.radioparadise.com/aac-320"},
