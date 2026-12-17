@@ -479,13 +479,22 @@ window.__cvMute = $silencio;
             .also { fondoTransparente(it) }
     }
 
-    /** Fondo del menú: negro semitransparente, igual al recuadro de las cámaras, sin oscurecer el video de atrás. */
+    /** Fondo del menú: negro semitransparente, del color del recuadro de las cámaras, sin oscurecer el video de atrás. */
     private fun fondoTransparente(d: AlertDialog) {
         d.window?.setBackgroundDrawable(GradientDrawable().apply {
-            setColor(Color.argb(120, 0, 0, 0))
+            setColor(Color.argb(175, 0, 0, 0))
             cornerRadius = dp(8f)
         })
         d.window?.setDimAmount(0f)
+        // la opción marcada, bien visible: franja verde (el verde de la app) con borde blanco
+        d.listView?.let { lista ->
+            lista.selector = GradientDrawable().apply {
+                setColor(Color.argb(190, 40, 175, 85))
+                setStroke(dp(2f).toInt(), Color.WHITE)
+                cornerRadius = dp(6f)
+            }
+            lista.setDrawSelectorOnTop(false)
+        }
     }
 
     /** Lista de todas las cámaras: al elegir una se muestra al tiro y la rotación sigue desde ahí. */
