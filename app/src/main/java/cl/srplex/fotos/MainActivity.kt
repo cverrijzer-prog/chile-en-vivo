@@ -1195,7 +1195,7 @@ class MainActivity : Activity() {
             .setNeutralButton("Buscar actualización (tienes v1.${Actualizador.versionActual})") { _, _ -> buscarActualizacion(true) }
         if (!primeraVez) d.setNegativeButton("Cancelar", null)
         else d.setOnCancelListener { if (pila.isEmpty()) finish() }
-        d.show()
+        estiloMenu(d.show())
     }
 
     private fun elegirRadio(listo: () -> Unit) {
@@ -1388,9 +1388,15 @@ class MainActivity : Activity() {
 
     private fun fondoOpcion() = StateListDrawable().apply {
         addState(intArrayOf(android.R.attr.state_focused), GradientDrawable().apply {
-            setColor(AZUL); cornerRadius = dp(6).toFloat(); setStroke(dp(2), Color.WHITE)
+            setColor(Color.argb(90, 255, 255, 255)); cornerRadius = dp(6).toFloat(); setStroke(dp(2), Color.WHITE)
         })
         addState(intArrayOf(), GradientDrawable().apply { setColor(0x33FFFFFF); cornerRadius = dp(6).toFloat() })
+    }
+
+    /** Igual que Chile en Vivo: el fondo original del menú con algo de transparencia, sin oscurecer lo de atrás. */
+    private fun estiloMenu(d: AlertDialog) {
+        d.window?.decorView?.background?.mutate()?.alpha = 205
+        d.window?.setDimAmount(0f)
     }
 
     /** Borde blanco y un leve zoom en el cuadro donde está el control. */
