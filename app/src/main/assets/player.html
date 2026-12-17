@@ -116,9 +116,11 @@
   var revisando = null;
   function revisarContenido() {
     if (!player || !player.getDuration) { report('onState', 1); return; }
-    var d = 0;
+    var d = 0, enVivo = false;
     try { d = player.getDuration(); } catch (x) {}
-    if (d > 0 && d < 240) {
+    // una transmisión en vivo nunca es un anuncio (si recién partió, su duración también es corta)
+    try { var vd = player.getVideoData && player.getVideoData(); enVivo = !!(vd && vd.isLive); } catch (x) {}
+    if (!enVivo && d > 0 && d < 240) {
       try { player.mute(); } catch (x) {}
       report('onAnuncio', 1);
       clearTimeout(revisando);
