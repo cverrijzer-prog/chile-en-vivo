@@ -480,33 +480,52 @@ window.__cvMute = $silencio;
     }
 
     /** Lista de todas las cámaras: al elegir una se muestra al tiro y la rotación sigue desde ahí. */
+    private val FLECHAS_POSICION = mapOf("arriba-izquierda" to "↖", "arriba-derecha" to "↗", "abajo-izquierda" to "↙", "abajo-derecha" to "↘")
+
+    /** Cambia la esquina del recuadro de una cámara (guardada en la app; si coincide con la de la lista, se borra). */
+    private fun cambiarPosicionRotulo(cam: Camara, paso: Int) {
+        val orden = listOf("arriba-izquierda", "arriba-derecha", "abajo-derecha", "abajo-izquierda")
+        val nueva = orden[(orden.indexOf(posicionRotulo(cam)) + paso + orden.size) % orden.size]
+        val ed = prefs.edit()
+        if (nueva == cam.rotulo) ed.remove("rotulo:" + cam.nombre) else ed.putString("rotulo:" + cam.nombre, nueva)
+        ed.apply()
+        if (camaras.getOrNull(activo.cam) === cam) actualizarRotulo()
+    }
+
+    private fun filaCamara(i: Int, c: Camara): CharSequence {
+        val rojo = Color.rgb(255, 95, 95)
+        val num = "${i + 1}"
+        val texto = (if (c.region.isBlank()) c.nombre else c.nombre + "  ·  " + c.region)
+        val sin = estaSinSenal(c)
+        val pos = "   " + (FLECHAS_POSICION[posicionRotulo(c)] ?: "↖")
+        return SpannableString("$num   $texto" + (if (sin) "  ·  sin señal" else "") + pos).apply {
+            // letra más chica para que cada cámara quepa en una línea
+            setSpan(android.text.style.RelativeSizeSpan(0.72f), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(android.text.style.StyleSpan(Typeface.BOLD), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(android.text.style.RelativeSizeSpan(1.2f), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            // la región en gris, para que se distinga del nombre
+            if (c.region.isNotBlank()) {
+                val ini = num.length + 3 + c.nombre.length
+                setSpan(ForegroundColorSpan(Color.argb(170, 255, 255, 255)), ini, ini + 5 + c.region.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            // el número (y el aviso) en rojo si no tuvo señal en esta pasada
+            if (sin) {
+                setSpan(ForegroundColorSpan(rojo), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(ForegroundColorSpan(rojo), length - pos.length - "  ·  sin señal".length, length - pos.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            // la esquina del recuadro, en verde y más grande
+            setSpan(ForegroundColorSpan(VERDE), length - pos.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(android.text.style.StyleSpan(Typeface.BOLD), length - pos.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+    }
+
     private fun elegirCamara() {
         if (camaras.isEmpty()) { mostrarAviso("No hay cámaras en la lista"); return }
-        val rojo = Color.rgb(255, 95, 95)
-        val nombres: Array<CharSequence> = camaras.mapIndexed { i, c ->
-            val num = "${i + 1}"
-            val texto = (if (c.region.isBlank()) c.nombre else c.nombre + "  ·  " + c.region)
-            val sin = estaSinSenal(c)
-            SpannableString("$num   $texto" + if (sin) "  ·  sin señal" else "").apply {
-                // letra más chica para que cada cámara quepa en una línea
-                setSpan(android.text.style.RelativeSizeSpan(0.72f), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                setSpan(android.text.style.StyleSpan(Typeface.BOLD), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                setSpan(android.text.style.RelativeSizeSpan(1.2f), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                // la región en gris, para que se distinga del nombre
-                if (c.region.isNotBlank()) {
-                    val ini = num.length + 3 + c.nombre.length
-                    setSpan(ForegroundColorSpan(Color.argb(170, 255, 255, 255)), ini, ini + 5 + c.region.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                }
-                // el número (y el aviso) en rojo si no tuvo señal en esta pasada
-                if (sin) {
-                    setSpan(ForegroundColorSpan(rojo), 0, num.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    setSpan(ForegroundColorSpan(rojo), length - "  ·  sin señal".length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                }
-            }
-        }.toTypedArray()
+        val nombres: Array<CharSequence> = camaras.mapIndexed { i, c -> filaCamara(i, c) }.toTypedArray()
         val caidas = camaras.count { estaSinSenal(it) }
-        dialogo()
-            .setTitle(if (caidas > 0) "Cámaras · $caidas sin señal (en rojo, se saltan)" else "Cámaras")
+        val dlg = dialogo()
+            .setTitle((if (caidas > 0) "Cámaras · $caidas sin señal (en rojo, se saltan)" else "Cámaras") +
+                "\n◀ ▶ mueven el recuadro (↖ ↗ ↙ ↘) de la cámara marcada")
             .setSingleChoiceItems(nombres, activo.cam.coerceAtLeast(0)) { d, cual ->
                 d.dismiss()
                 fijarRotacion(false, avisar = false)
@@ -515,7 +534,21 @@ window.__cvMute = $silencio;
             }
             .setNegativeButton("Cerrar", null)
             .setOnDismissListener { pantallaCompleta() }
-            .show()
+            .create()
+        dlg.setOnShowListener {
+            val lista = dlg.listView ?: return@setOnShowListener
+            lista.setOnKeyListener { _, codigo, ev ->
+                if (ev.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
+                val paso = when (codigo) { KeyEvent.KEYCODE_DPAD_RIGHT -> 1; KeyEvent.KEYCODE_DPAD_LEFT -> -1; else -> return@setOnKeyListener false }
+                val i = lista.selectedItemPosition
+                val cam = camaras.getOrNull(i) ?: return@setOnKeyListener false
+                cambiarPosicionRotulo(cam, paso)
+                nombres[i] = filaCamara(i, cam)
+                (lista.adapter as? android.widget.BaseAdapter)?.notifyDataSetChanged()
+                true
+            }
+        }
+        dlg.show()
     }
 
     private fun elegirIntervalo() {
