@@ -1313,15 +1313,6 @@ window.__cvMute = $silencio;
                             return orig(c).then(function (r) {
                               return (r && r.supported) ? { supported: true, smooth: true, powerEfficient: true, keySystemAccess: r.keySystemAccess || null } : r; }); }; }
                       } catch (e) {}
-                      if (location.hostname.indexOf('youtube') >= 0) { var diagUlt = '';
-                        setInterval(function(){ try {
-                          var sel = '.ytp-error,.ytp-offline-slate,.ytp-paid-content-overlay,.ytp-ad-player-overlay,.ytp-pause-overlay,.ytp-player-content,.ytp-popup,.ytp-message,tp-yt-paper-dialog,yt-playability-error-supported-renderers,.ytp-autonav-endscreen';
-                          var t = '', els = document.querySelectorAll(sel);
-                          for (var i = 0; i < els.length; i++) { var x = (els[i].textContent || '').replace(/\s+/g, ' ').trim(); if (x) t += x + ' | '; }
-                          var v = document.querySelector('video');
-                          if (v && t) t = 'v:' + (v.paused ? 'pausa' : 'play') + ' rs' + v.readyState + ' · ' + t;
-                          if (t && t !== diagUlt && window.Android && Android.onDiag) { diagUlt = t; Android.onDiag(t); }
-                        } catch (e) {} }, 3000); }
                       setInterval(function(){ try {
                         var vs = document.getElementsByTagName('video'), h = 0, w = 0;
                         for (var i = 0; i < vs.length; i++) if (!vs[i].paused && vs[i].videoHeight > h) { h = vs[i].videoHeight; w = vs[i].videoWidth; }
@@ -1516,7 +1507,6 @@ else nativo();
             val camara = camaras.getOrNull(cam) ?: return
             val g = ++gen // invalida avisos pendientes de esta fuente
             listo = false
-            if (this === activo) mostrarAviso("Diag: falló «$motivo», se reintenta", 15000)
 
             // Plan B: si el reproductor incrustado de YouTube no sirve, abrimos la página móvil de YouTube.
             val alternativa = paginaAlternativa
@@ -1552,15 +1542,7 @@ else nativo();
                     "1" -> slot.empezo()
                     "0" -> if (slot.cam >= 0) slot.fallo("la transmisión terminó")
                 }
-                // DIAGNÓSTICO temporal: qué informa YouTube de la cámara que se ve
-                if (slot === activo && estado != "1") mostrarAviso("Diag: YouTube estado $estado", 15000)
             }
-        }
-
-        /** DIAGNÓSTICO temporal: mensaje que YouTube dibuja sobre el video (error, aviso, etc.). */
-        @JavascriptInterface
-        fun onDiag(texto: String) {
-            handler.post { if (slot === activo) mostrarAviso("Diag YouTube: " + texto.take(160), 20000) }
         }
 
         @JavascriptInterface
@@ -1570,8 +1552,7 @@ else nativo();
         @JavascriptInterface
         fun onAnuncio(valor: String) {
             handler.post {
-                if (slot === activo) mostrarAviso("Diag: YouTube está pasando un ANUNCIO", 15000)
-                else if (slot === activo && !slot.listo) mostrarEstado("Esperando que termine un anuncio…")
+                if (slot === activo && !slot.listo) mostrarEstado("Esperando que termine un anuncio…")
             }
         }
 
@@ -1586,7 +1567,6 @@ else nativo();
                 else -> "error $codigo de YouTube"
             }
             handler.post {
-                if (slot === activo) mostrarAviso("Diag: YouTube error $codigo ($motivo)", 15000)
                 if (!slot.listo && slot.cam >= 0) slot.fallo(motivo)
             }
         }
