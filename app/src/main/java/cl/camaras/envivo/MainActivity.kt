@@ -1428,7 +1428,10 @@ window.__cvMute = $silencio;
                       } catch (e) {}
                       setInterval(function(){ try {
                         var vs = document.getElementsByTagName('video'), h = 0, w = 0;
-                        for (var i = 0; i < vs.length; i++) if (!vs[i].paused && vs[i].videoHeight > h) { h = vs[i].videoHeight; w = vs[i].videoWidth; }
+                        // durante un anuncio de YouTube no se informa nada (no es la cámara)
+                        var mpa = document.getElementById('movie_player');
+                        if (mpa && (mpa.classList.contains('ad-showing') || mpa.classList.contains('ad-interrupting'))) return;
+                        for (var i = 0; i < vs.length; i++) if (!vs[i].paused && vs[i].readyState >= 2 && vs[i].currentTime > 0 && vs[i].videoHeight > h) { h = vs[i].videoHeight; w = vs[i].videoWidth; }
                         // formato y cuadros por segundo que entrega YouTube (p. ej. "VP9 60")
                         var extra = '';
                         try { var mpx = document.getElementById('movie_player');
@@ -1667,7 +1670,13 @@ else nativo();
         }
 
         @JavascriptInterface
-        fun onCalidad(q: String) { handler.post { ponerResolucion(slot, q) } }
+        fun onCalidad(q: String) {
+            handler.post {
+                ponerResolucion(slot, q)
+                // ya llega imagen real de la cámara: se muestra sin esperar la confirmación de YouTube
+                if (q.startsWith("R") && slot.cam >= 0 && !slot.listo) slot.empezo()
+            }
+        }
 
         /** Hay un anuncio: no hacemos nada, la cámara se marca lista cuando empiece la transmisión. */
         @JavascriptInterface
