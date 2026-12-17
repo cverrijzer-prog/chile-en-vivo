@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-17 07:36",
+ "fecha": "2026-12-17 09:00",
  "listas": {
   "chile": [
    {
@@ -35,7 +35,7 @@
     "buscar": "Tobalaba"
    },
    {
-    "nombre": "Escuela de Ski · La Parva ",
+    "nombre": "Escuela de Ski · La Parva",
     "fuentes": [
      {
       "id": "SFWOHB7eJRM",
@@ -94,7 +94,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Aerodromo · Talca",
+    "nombre": "Aeródromo · Talca",
     "fuentes": [
      {
       "id": "HNnkVKix4q4",
@@ -108,7 +108,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Peñalolen Sur · Santiago",
+    "nombre": "Peñalolén Sur · Santiago",
     "fuentes": [
      {
       "id": "S-idVvyEN6g",
@@ -123,7 +123,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Peñalolen Norte · Santiago",
+    "nombre": "Peñalolén Norte · Santiago",
     "fuentes": [
      {
       "id": "GBdpo-YnMq0",
@@ -152,7 +152,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Calle Sargento Aldea · Puerto Aysen",
+    "nombre": "Calle Sargento Aldea · Puerto Aysén",
     "fuentes": [
      {
       "web": "https://tv.tustreaming.cl/player.php?id=rlntv",
@@ -253,7 +253,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Sector Iglu · Farellones",
+    "nombre": "Sector Iglú · Farellones",
     "fuentes": [
      {
       "id": "Blu1cJA1O8c",
@@ -268,7 +268,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Desembocadura Rió Maipo · San Antonio",
+    "nombre": "Desembocadura Río Maipo · San Antonio",
     "fuentes": [
      {
       "id": "TFtUniwZs80",
@@ -500,7 +500,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Huaquen · Curepto",
+    "nombre": "Huaquén · Curepto",
     "fuentes": [
      {
       "id": "nxE8W0zGaWE",
@@ -694,7 +694,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Observatorio Alma · Llano de Chajnantor",
+    "nombre": "Observatorio ALMA · San Pedro de Atacama",
     "fuentes": [
      {
       "id": "BVKRAzTSnB0",
@@ -709,7 +709,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": " Parva Chica · La Parva ",
+    "nombre": "Parva Chica · La Parva",
     "fuentes": [
      {
       "id": "j-JjlvLkxAQ",
@@ -777,7 +777,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "La Gondola · Valle Nevado",
+    "nombre": "La Góndola · Valle Nevado",
     "fuentes": [
      {
       "id": "nFhaQUonFJE",
@@ -807,7 +807,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Mirador de Fabres · La Parva ",
+    "nombre": "Mirador de Fabres · La Parva",
     "fuentes": [
      {
       "id": "6VuSjlG3qnE",
@@ -867,7 +867,7 @@
     "dias_caida": 2
    },
    {
-    "nombre": "Placa Comercial · La Parva",
+    "nombre": "Plaza Comercial · La Parva",
     "fuentes": [
      {
       "id": "rV6JR-lvNQk",
@@ -912,7 +912,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "El Manzanito · La Parva ",
+    "nombre": "El Manzanito · La Parva",
     "fuentes": [
      {
       "id": "85IzX2kG90o",
@@ -927,7 +927,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Anakena · Rapa-Nui",
+    "nombre": "Anakena · Rapa Nui",
     "fuentes": [
      {
       "id": "Ba-cCVoMkXo",
@@ -942,7 +942,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Cima Tortolas · La Parva",
+    "nombre": "Cima Tórtolas · La Parva",
     "fuentes": [
      {
       "id": "ebY0tHOjaXM",
@@ -957,7 +957,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Puerto Williams · Estrecho de Magallanes",
+    "nombre": "Canal Beagle · Puerto Williams",
     "fuentes": [
      {
       "id": "aayN5gdk1O0",
@@ -972,7 +972,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Base Alpha · La Parva ",
+    "nombre": "Base Alpha · La Parva",
     "fuentes": [
      {
       "id": "jh6OzldccrM",
@@ -1053,7 +1053,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Andarivel Volcán Villarrica · Pucón",
+    "nombre": "Vista Lago Villarrica · Pucón",
     "fuentes": [
      {
       "id": "iwbRrjxWL1Y",
@@ -1095,10 +1095,46 @@
     "dias_caida": 0
    },
    {
+    "nombre": "Vista desde Hotel Corralco · Malalcahuello",
+    "fuentes": [
+     {
+      "web": "https://g3.ipcamlive.com/player/player.php?alias=vista1600&autoplay=1&disabletimelapseplayer=1&disablestorageplayer=1",
+      "estado": "desconocido"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Pistas Corralco · Malalcahuello",
+    "fuentes": [
+     {
+      "web": "https://g3.ipcamlive.com/player/player.php?alias=zcbski&autoplay=1&disabletimelapseplayer=1&disablestorageplayer=1",
+      "estado": "desconocido"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Laguna del Inca · Portillo",
+    "fuentes": [
+     {
+      "web": "https://g3.ipcamlive.com/player/player.php?alias=laguna&autoplay=1&disabletimelapseplayer=1&disablestorageplayer=1",
+      "estado": "desconocido"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
     "nombre": "Nevados de Chillán · Chillán",
     "fuentes": [
      {
-      "web": "https://g3.ipcamlive.com/player/player.php?alias=plazatata&autoplay=1&disabletimelapseplayer=1",
+      "web": "https://g3.ipcamlive.com/player/player.php?alias=plazatata2&autoplay=1&disabletimelapseplayer=1&disablestorageplayer=1",
       "estado": "desconocido"
      }
     ],
@@ -1110,7 +1146,7 @@
     "nombre": "Acceso Nevados de Chillán · Chillán",
     "fuentes": [
      {
-      "web": "https://g0.ipcamlive.com/player/player.php?alias=cambikepark&autoplay=1&disabletimelapseplayer=1",
+      "web": "https://g3.ipcamlive.com/player/player.php?alias=accesopistas&autoplay=1&disabletimelapseplayer=1&disablestorageplayer=1",
       "estado": "desconocido"
      }
     ],
@@ -1333,16 +1369,21 @@
     "fuentes": [
      {
       "id": "fO9e9jnhYK8",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Live 4K video of Earth and space: 24/7 Livestream of Earth by Sen’s 4K video cameras on the ISS"
+      "titulo": "Live 4K video of Earth and space: 24/7 Livestream of Earth by Sen’s 4K video cameras on the ISS",
+      "via": "transmisiones"
      },
      {
-      "canal": "@Sen",
-      "estado": "desconocido"
+      "id": "fO9e9jnhYK8",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Live 4K video of Earth and space: 24/7 Livestream of Earth by Sen’s 4K video cameras on the ISS",
+      "via": "transmisiones",
+      "canal": "@Sen"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -1886,7 +1927,7 @@
       "titulo": "LIVE Table Mountain &amp; Bloubergstrand Beach Camera | 24/7 Cape Town South Africa Live Stream"
      },
      {
-      "id": "JOgiaS-6fjU",
+      "id": "0Q80E5GNF9I",
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "Cape Town Live Stream 24/7 | Table Mountain, Lion's Head & Harbour Live Cam",
@@ -2039,5 +2080,218 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "6rr-CL3BfYc",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Directo Bahía Herradura Guayacán, Coquimbo"
+  },
+  {
+   "id": "HgBE7pmboHo",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Coquimbo, Chile"
+  },
+  {
+   "id": "_CxgXMmLx5s",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Coquimbo, Chile, Gentileza Universidad Católica del Norte"
+  },
+  {
+   "id": "QSKD-iC9lpQ",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Muelle Coquimbo Chile"
+  },
+  {
+   "id": "npCAZJt09UQ",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Punta Arenas, Chile Live Cam en Vivo 24/7 - WWW.EXPLORAAUSTRALIS.COM"
+  },
+  {
+   "id": "2ufdbrGXqHI",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "w3OPOJ_7foQ",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "8-OkrSCsYCc",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "EN VIVO | Punta Arenas, Chile | Estrecho de Magallanes | LIVE CAM"
+  },
+  {
+   "id": "YqBFynrqbsg",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "🔴 LIVE NOW | James Webb Space Telescope (JWST) 4K | Deep Space, Galaxies, Nebulae, Stars & Universe"
+  },
+  {
+   "id": "huOFhuu87yw",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "LIVE 24/7: James Webb Space Telescope Discoveries | JWST Universe Revealed | Documentary"
+  },
+  {
+   "id": "F2ht4Y7kfRc",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "KYjRn3ujsJU",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "24H James Webb Space Telescope  Live Tracking | Updates as on 07-01",
+   "via": "transmisiones"
+  },
+  {
+   "id": "30X5SUDkANM",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "EUMETSAT Earth view – Atlantic Ocean"
+  },
+  {
+   "id": "6CXRlXlB_Dw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "EUMETSAT Earth view - MTG FCI Atlantic Ocean GeoColour"
+  },
+  {
+   "id": "nigtvuOspmM",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "EUMETSAT Earth view - Europe",
+   "inicio": "2026-05-06T14:46:36+00:00"
+  },
+  {
+   "id": "U3jRSL3y8Vc",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "EUMETSAT Earth view - Africa",
+   "via": "transmisiones"
+  },
+  {
+   "id": "Sv9hcJ3k5h4",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "【4K】富士山ライブカメラ / 4K Live Camera Mt.FUJI　～河口湖～富士山パノラマロープウェイ",
+   "via": "transmisiones"
+  },
+  {
+   "id": "ViHMZfmURiw",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "[4K Live] 富士山 ライブカメラ 静岡県富士市から  Mt.Fuji Live Camera",
+   "via": "transmisiones"
+  },
+  {
+   "id": "GsD9QQEKSzQ",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "【LIVE】静岡市さった峠　広重の富士山 / Mt. Fuji (World Heritage Site): Live Streaming in Shizuoka City",
+   "via": "transmisiones"
+  },
+  {
+   "id": "1cnReFAU04k",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "【LIVE】河口湖からの「富士山ライブカメラ」\"mount fuji live camera\" from Lake Kawaguchiko (Yamanashi Japan)",
+   "via": "transmisiones"
+  },
+  {
+   "id": "CNmskuo9sY8",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "tB8DfkK9MXM",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "HD Roma Circo Massimo Livecam / Rome Circus Maximus"
+  },
+  {
+   "id": "QtwFXpOVEb8",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "🔴Beach LIVE : Phuket. Thailand! Beach Live Cam & Relaxing Waves 🏖️ | 24/7 #beach #thailand #travel",
+   "via": "transmisiones"
+  },
+  {
+   "id": "fC8G9e8dxSA",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "🔴 LIVE from Phuket - Patong Beach and more...❤🇹🇭"
+  },
+  {
+   "id": "Qcbs4V7tBuE",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "🌴 Karon Beach Live Cam | Stunning Phuket Beach Views in Real-Time! 🏝️🌊"
+  },
+  {
+   "id": "X4adBWZSNlA",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Kata Beach Live from Phuket 🇹🇭"
+  },
+  {
+   "id": "pSicEfZOFzw",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "4CK0CsimBHs",
+   "estado": "desconocido",
+   "embebible": null,
+   "titulo": ""
+  },
+  {
+   "id": "8waVy4wM1tM",
+   "estado": "desconocido",
+   "embebible": null,
+   "titulo": ""
+  },
+  {
+   "id": "SUvJzGuTxBI",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "LIVE from Hawaii&#39;s Iconic Hotel | Sheraton Waikiki 24/7 Cam"
+  },
+  {
+   "id": "SEg0VujJiFU",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Sydney Harbour Bridge and Opera House Live Camera 24/7 static webcam live stream"
+  },
+  {
+   "id": "kl_VyKCogdw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Sydney Harbour Bridge and Opera House Live Camera 24/7 PTZ camera live stream"
+  },
+  {
+   "id": "0M_t0DEY7Jo",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Sydney Harbour View | Replay — 1 Sept 2026 (11h 54m 59s)",
+   "via": "transmisiones"
+  },
+  {
+   "id": "VoKDW0yS8WY",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "Sydney Harbour LIVE - 24/7",
+   "via": "transmisiones"
+  }
+ ]
 }
