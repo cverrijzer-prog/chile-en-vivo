@@ -1,0 +1,3 @@
+laguna g3 {"details":{"id":"184166","alias":"laguna","streamavailable":"1","servicetype":"S","streamid":"51ft05wiojg6zcxph","websocketport":"6006","address":"http:\/\/s81.ipcamlive.com\/","audioenabled":"0","logoenabled":"1","logofilename":"64945a4cd11d1.png","logopos":"BR","timelapseenabled":"0","domainlockenabled":"0","domainlockurl":"","timezone":"0","operationtimewindowenabled":"0","operationtimewindowdata":"W00000000","forceautostop":"0","blockautoplay":"0","timeshiftenabled":"0","pinlockenabled":"0","storageenabled":"0"}}
+paradorpista g3 
+miradorcima g3 
