@@ -550,7 +550,7 @@ window.__cvMute = $silencio;
                 "\nOK la muestra atrás · OK de nuevo la deja  ·  ◀ ▶ mueven el recuadro (↖ ↗ ↙ ↘)"
         val constructor = dialogo()
             .setTitle(titulo)
-            .setSingleChoiceItems(nombres, activo.cam.coerceAtLeast(0)) { d, cual ->
+            .setSingleChoiceItems(adaptadorCompacto(nombres), activo.cam.coerceAtLeast(0)) { d, cual ->
                 // primer OK: la muestra detrás del menú; segundo OK sobre la misma: la deja y cierra
                 if (cual != marcadaCam) {
                     marcadaCam = cual
@@ -588,12 +588,33 @@ window.__cvMute = $silencio;
             }
         }
         dlg.show(); fondoTransparente(dlg)
-        if (lateral) dlg.window?.let { w ->
-            // panel a la derecha, de alto completo y algo menos de la mitad del ancho
-            w.setGravity(Gravity.END or Gravity.TOP)
-            w.setLayout((resources.displayMetrics.widthPixels * 0.42f).toInt(), WindowManager.LayoutParams.MATCH_PARENT)
+        dlg.window?.let { w ->
+            val ancho = resources.displayMetrics.widthPixels
+            if (lateral) {
+                // panel a la derecha, de alto completo: lo justo para que cada cámara quepa en una línea
+                w.setGravity(Gravity.END or Gravity.TOP)
+                w.setLayout((ancho * 0.66f).toInt(), WindowManager.LayoutParams.MATCH_PARENT)
+            } else {
+                w.setLayout((ancho * 0.82f).toInt(), WindowManager.LayoutParams.WRAP_CONTENT)
+            }
         }
     }
+
+    /** Filas de una sola línea y bien juntas (la lista de cámaras trae nombre, región, esquina y calidad). */
+    private fun adaptadorCompacto(filas: Array<CharSequence>) =
+        object : android.widget.ArrayAdapter<CharSequence>(this, android.R.layout.select_dialog_singlechoice, filas) {
+            override fun getView(pos: Int, convertView: View?, parent: android.view.ViewGroup): View {
+                val v = super.getView(pos, convertView, parent)
+                (v as? TextView)?.apply {
+                    isSingleLine = true
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    minHeight = 0
+                    minimumHeight = 0
+                    setPadding(paddingLeft, dp(3f).toInt(), paddingRight, dp(3f).toInt())
+                }
+                return v
+            }
+        }
 
     private fun elegirIntervalo() {
         val etiquetas = OPCIONES_SEGUNDOS.map { "Cada " + textoIntervalo(it) }.toTypedArray()
