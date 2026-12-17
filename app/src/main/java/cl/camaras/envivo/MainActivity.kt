@@ -1479,7 +1479,8 @@ else nativo();
             modoWeb = false
             prepararSilencio()
             // Como computador: al navegador de Android (celular) YouTube no le ofrece más de 1080p.
-            web.settings.userAgentString = UA_ESCRITORIO
+            // el navegador se presenta tal cual (Android): disfrazado de Windows, YouTube corta a los ~45 s
+            web.settings.userAgentString = WebSettings.getDefaultUserAgent(this@MainActivity)
             comoWindows()
             val tope = if (liviana && calidadDe(cam) != "720" && calidadDe(cam) != "480") "1080" else calidadDe(cam)
             prepararCalidad(tope)
