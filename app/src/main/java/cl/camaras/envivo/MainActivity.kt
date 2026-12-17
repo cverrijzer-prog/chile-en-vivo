@@ -1232,7 +1232,8 @@ window.__cvMute = $silencio;
                       // YouTube no entrega más calidad que el tamaño de la "pantalla" que ve, y la Shield
                       // le dice 1920×1080. Se le muestra una pantalla 4K para que pueda dar 1440p o 2160p
                       // (el tope real sigue siendo el tamaño del reproductor, que pone la app).
-                      try { var sw = 3840, sh = 2160;
+                      // PRUEBA v1.151: sin ningún disfraz del navegador (YouTube corta a los ~45 s si no calza)
+                      if (false) try { var sw = 3840, sh = 2160;
                         ['width','availWidth'].forEach(function(k){ Object.defineProperty(screen, k, { get: function(){ return sw; } }); });
                         ['height','availHeight'].forEach(function(k){ Object.defineProperty(screen, k, { get: function(){ return sh; } }); });
                       } catch (e) {}
@@ -1272,7 +1273,7 @@ window.__cvMute = $silencio;
                         } catch (x) {} });
                       }
                       // Android web → YouTube usa su reproductor "móvil" (tope 1080p). Se presenta como Windows.
-                      try { var ua = { brands: [{ brand: 'Chromium', version: '124' }, { brand: 'Google Chrome', version: '124' }], mobile: false, platform: 'Windows',
+                      if (false) try { var ua = { brands: [{ brand: 'Chromium', version: '124' }, { brand: 'Google Chrome', version: '124' }], mobile: false, platform: 'Windows',
                           getHighEntropyValues: function () { return Promise.resolve({ brands: ua.brands, mobile: false, platform: 'Windows', platformVersion: '15.0.0',
                             architecture: 'x86', bitness: '64', model: '', uaFullVersion: '124.0.0.0',
                             fullVersionList: [{ brand: 'Chromium', version: '124.0.0.0' }, { brand: 'Google Chrome', version: '124.0.0.0' }] }); },
@@ -1286,12 +1287,12 @@ window.__cvMute = $silencio;
                       // AV1: la Shield NO lo decodifica por hardware (lo hace el procesador y se traba). Se le dice
                       // a YouTube que no existe, así usa VP9/H264, que la Shield decodifica por hardware.
                       var esAv1 = function (t) { return /av01|av1/i.test(String(t || '')); };
-                      try { if (window.MediaSource && MediaSource.isTypeSupported) { var its = MediaSource.isTypeSupported.bind(MediaSource);
+                      if (false) try { if (window.MediaSource && MediaSource.isTypeSupported) { var its = MediaSource.isTypeSupported.bind(MediaSource);
                           MediaSource.isTypeSupported = function (t) { return esAv1(t) ? false : its(t); }; }
                         var cpt = HTMLMediaElement.prototype.canPlayType;
                         HTMLMediaElement.prototype.canPlayType = function (t) { return esAv1(t) ? '' : cpt.call(this, t); };
                       } catch (e) {}
-                      try { var mc = navigator.mediaCapabilities;
+                      if (false) try { var mc = navigator.mediaCapabilities;
                         if (mc && mc.decodingInfo) { var orig = mc.decodingInfo.bind(mc);
                           mc.decodingInfo = function (c) {
                             var ct = c && c.video && c.video.contentType;
