@@ -323,22 +323,22 @@ window.__cvMute = $silencio;
         val caja = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            val pad = dp(9f).toInt()
-            setPadding(pad + 4, pad, pad + 4, pad)
+            val pad = dp(14f).toInt()
+            setPadding(pad + 6, pad, pad + 6, pad)
             background = GradientDrawable().apply {
                 setColor(Color.argb(120, 0, 0, 0))
-                cornerRadius = dp(8f)
+                cornerRadius = dp(10f)
             }
         }
         txtNombre = TextView(this).apply {
             setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
             typeface = Typeface.DEFAULT_BOLD
             setShadowLayer(4f, 0f, 1f, Color.BLACK)
         }
         txtRegion = TextView(this).apply {
             setTextColor(Color.argb(220, 255, 255, 255))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             // una sola línea, siempre completa: el cuadro se ensancha cuando se agrega la original
             maxLines = 1
             setHorizontallyScrolling(false)
@@ -347,11 +347,11 @@ window.__cvMute = $silencio;
         // el número ocupa el alto de las dos líneas (nombre y región), en negrita
         txtNumero = TextView(this).apply {
             setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 34f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 46f)
             typeface = Typeface.DEFAULT_BOLD
             includeFontPadding = false
             setShadowLayer(4f, 0f, 1f, Color.BLACK)
-            setPadding(0, 0, dp(10f).toInt(), 0)
+            setPadding(0, 0, dp(14f).toInt(), 0)
         }
         val textos = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         textos.addView(txtNombre)
@@ -368,12 +368,12 @@ window.__cvMute = $silencio;
                     o.setRoundRect(0, 0, v.width, v.height, dp(6f))
             }
         }
-        caja.addView(logo, LinearLayout.LayoutParams(dp(40f).toInt(), dp(40f).toInt()).apply {
-            leftMargin = dp(12f).toInt()
+        caja.addView(logo, LinearLayout.LayoutParams(dp(52f).toInt(), dp(52f).toInt()).apply {
+            leftMargin = dp(16f).toInt()
         })
         rotulo = caja
         raiz.addView(caja, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply {
-            val m = dp(20f).toInt(); setMargins(m, m, m, m)
+            val m = dp(28f).toInt(); setMargins(m, m, m, m)
         })
 
         txtEstado = TextView(this).apply {
@@ -492,17 +492,15 @@ window.__cvMute = $silencio;
             .also { fondoTransparente(it) }
     }
 
-    /** Fondo del menú: negro semitransparente, del color del recuadro de las cámaras, sin oscurecer el video de atrás. */
+    /** Fondo del menú: el original del tema con algo de transparencia, sin oscurecer el video de atrás. */
     private fun fondoTransparente(d: AlertDialog) {
-        d.window?.setBackgroundDrawable(GradientDrawable().apply {
-            setColor(Color.argb(175, 0, 0, 0))
-            cornerRadius = dp(8f)
-        })
+        // el fondo original del menú (el verde del tema), con algo de transparencia
+        d.window?.decorView?.background?.mutate()?.alpha = 205
         d.window?.setDimAmount(0f)
-        // la opción marcada, bien visible: franja verde (el verde de la app) con borde blanco
+        // la opción marcada, bien visible sobre el verde: franja blanca translúcida con borde blanco
         d.listView?.let { lista ->
             lista.selector = GradientDrawable().apply {
-                setColor(Color.argb(190, 40, 175, 85))
+                setColor(Color.argb(90, 255, 255, 255))
                 setStroke(dp(2f).toInt(), Color.WHITE)
                 cornerRadius = dp(6f)
             }
