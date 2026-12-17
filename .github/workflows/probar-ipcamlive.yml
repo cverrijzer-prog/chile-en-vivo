@@ -1,0 +1,32 @@
+name: Probar cámaras IPCamLive (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      alias:
+        description: "Alias separados por espacio"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar el estado de cada cámara
+        run: |
+          mkdir salida
+          for a in ${{ inputs.alias }}; do
+            for g in g0 g1 g2 g3 g4; do
+              r=$(curl -s -m 15 "https://$g.ipcamlive.com/player/getcamerastreamstate.php?alias=$a&targetdomain=$g.ipcamlive.com")
+              echo "$a $g $r" | tee -a salida/estado.txt
+            done
+          done
+      - name: Guardar en la rama ipcamlive
+        run: |
+          cd salida && git init -q -b ipcamlive
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Estado IPCamLive"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ipcamlive
