@@ -1003,7 +1003,7 @@ window.__cvMute = $silencio;
         cambioPendiente = true
         reserva.silenciado = true
         reserva.cargar(destino)
-        mostrarAviso("Cargando cámara Nº ${destino + 1}…")
+        mostrarAviso("Cargando cámara Nº ${destino + 1}…", 1000)
     }
 
     private fun siguienteCamara() = moverCon(1)
