@@ -1,15 +1,47 @@
 {
- "fecha": "2026-12-18 07:36",
+ "fecha": "2026-12-17 15:48",
  "listas": {
   "chile": [
    {
-    "nombre": "Observatorio ALMA · San Pedro de Atacama",
+    "nombre": "Canal San Carlos · Providencia",
     "fuentes": [
      {
-      "id": "BVKRAzTSnB0",
+      "id": "CeFQ33_otoo",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "The Atacama Large Millimeter/submillimeter Array (ALMA) and Starry sky LIVE, Chile",
+      "titulo": "Ledrium - Canal San Carlos, Santiago, Chile, live cam, en vivo, en directo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0,
+    "buscar": "Tobalaba"
+   },
+   {
+    "nombre": "Costanera Center · Providencia",
+    "fuentes": [
+     {
+      "id": "tJirT0UxhY4",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0,
+    "buscar": "Tobalaba"
+   },
+   {
+    "nombre": "Escuela de Ski · La Parva",
+    "fuentes": [
+     {
+      "id": "SFWOHB7eJRM",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "La Parva - Escuela de Ski en vivo",
       "via": "transmisiones"
      }
     ],
@@ -18,86 +50,17 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Playa · Mejillones",
+    "nombre": "Monitoreo Sísmico · Santiago",
     "fuentes": [
      {
-      "id": "sY-JbCjYKxk",
+      "id": "hls6fsRT7AE",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Marejadas UV || Mejillones || Chile en vivo",
+      "titulo": "Monitor Sísmico Chile - EN VIVO 24/7 #temblor #terremoto #sismo #temblores",
       "via": "transmisiones"
      }
     ],
     "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Plaza de Armas · Vallenar",
-    "fuentes": [
-     {
-      "id": "145NS0R_Pxk",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Plaza de Armas, Vallenar",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "El Faro · La Serena",
-    "fuentes": [
-     {
-      "id": "43S_KOp2glo",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Torre Bomberos · Coquimbo",
-    "fuentes": [
-     {
-      "id": "Z8TVqb_8QVk",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Cámara en #Coquimbo Chile | Quinta Compañía de Bomberos de Coquimbo",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 3
-   },
-   {
-    "nombre": "Muelle 1 · Coquimbo",
-    "fuentes": [
-     {
-      "hls": "https://ucncamcq.ucn.cl:8181/memfs/62e76aea-0f11-4c9f-ac40-3bb6da9ff5dd.m3u8",
-      "estado": "desconocido"
-     }
-    ],
-    "ok": false,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Muelle 2 · Coquimbo",
-    "fuentes": [
-     {
-      "hls": "https://ucncamcq.ucn.cl:8181/memfs/39eb3ca2-3e0c-49e8-a8b0-6b5e607be974.m3u8",
-      "estado": "desconocido"
-     }
-    ],
-    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -113,13 +76,86 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 3
+    "dias_caida": 2
    },
    {
-    "nombre": "Laguna del Inca · Portillo",
+    "nombre": "Monitoreo Sísmico 2 · Santiago",
     "fuentes": [
      {
-      "web": "https://g3.ipcamlive.com/player/player.php?alias=laguna&autoplay=1&disabletimelapseplayer=1&disablestorageplayer=1",
+      "id": "bgmR3W4eXic",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "SantiagoCam — En Vivo Santiago / temblores Chile / cámara Santiago vivo / Quake cam monitor sismico",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Aeródromo · Talca",
+    "fuentes": [
+     {
+      "id": "HNnkVKix4q4",
+      "estado": "no_en_vivo",
+      "embebible": false,
+      "titulo": "Camaras En Vivo Talca, Aerodromo Panguilemo"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Peñalolén Sur · Santiago",
+    "fuentes": [
+     {
+      "id": "S-idVvyEN6g",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Ledrium - Peñalolen Sur, Chile, Live cam, en vivo, en directo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Peñalolén Norte · Santiago",
+    "fuentes": [
+     {
+      "id": "GBdpo-YnMq0",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Ledrium - Peñalolen Norte, Chile, Live cam, en vivo, en directo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Calle 5 Norte · Talca",
+    "fuentes": [
+     {
+      "id": "dz-_JZhw2Uc",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Calle Sargento Aldea · Puerto Aysén",
+    "fuentes": [
+     {
+      "web": "https://tv.tustreaming.cl/player.php?id=rlntv",
       "estado": "desconocido"
      }
     ],
@@ -128,25 +164,31 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Reñaca · Viña del Mar",
+    "nombre": "Avenida Ramón Barros Luco · San Antonio",
     "fuentes": [
      {
-      "id": "hnDLmPivo2k",
+      "id": "L_9_RR-3O_s",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Marejadas UV || Reñaca || Viña del Mar || Chile en vivo",
+      "titulo": "Avenida Barros Luco En Vivo",
       "via": "transmisiones"
-     },
-     {
-      "id": "hnDLmPivo2k",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Marejadas UV || Reñaca || Viña del Mar || Chile en vivo",
-      "via": "transmisiones",
-      "canal": "@MarejadasUV"
      }
     ],
     "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Playa Grande · Cartagena",
+    "fuentes": [
+     {
+      "id": "T0I6CDXOOxc",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -158,6 +200,36 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "Marejadas UV || Av. Perú || Viña del Mar || Chile en vivo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Sector 3100 · La Parva",
+    "fuentes": [
+     {
+      "id": "4SjBn7MXbaQ",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "La Parva - Sector 3100 en vivo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Valenzuela Puelma · Las Condes",
+    "fuentes": [
+     {
+      "id": "f-PZMxBJLjg",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Ledrium-PPH CAM",
       "via": "transmisiones"
      }
     ],
@@ -181,13 +253,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Centro · Viña del Mar",
+    "nombre": "Sector Iglú · Farellones",
     "fuentes": [
      {
-      "id": "-WygctSGJDQ",
+      "id": "Blu1cJA1O8c",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "🔴#EpicentroCam | CÁMARA EN VIVO DESDE VIÑA DEL MAR",
+      "titulo": "Farellones - Iglu",
       "via": "transmisiones"
      }
     ],
@@ -196,18 +268,34 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Centro 2 · Viña del Mar",
+    "nombre": "Desembocadura Río Maipo · San Antonio",
     "fuentes": [
      {
-      "id": "3Ff62opLv3A",
-      "estado": "no_en_vivo",
+      "id": "TFtUniwZs80",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Camara En Vivo - Viña del Mar"
+      "titulo": "Desembocadura Rio Maipo En Vivo",
+      "inicio": "2026-12-05T17:41:02+00:00"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Cono Volcán Osorno · Osorno",
+    "fuentes": [
+     {
+      "id": "ZnY8VXENFDc",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Camara VO - Cono VO",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Avenida Álvarez · Viña del Mar",
@@ -239,17 +327,43 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Vista Panorámica · Valparaíso",
+    "nombre": "Estrecho de Magallanes · Punta Arenas",
     "fuentes": [
      {
-      "id": "5jPpMkg5daM",
-      "estado": "en_vivo",
+      "id": "AmarzvUZgZQ",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "Valparaíso, Chile EN VIVO | LIVE CAM",
+      "titulo": "15/12/2026 -1/2 - 🔴 LIVE Punta Arenas Chile | Estrecho de Magallanes | Patagonia Live Cam 24/7",
       "via": "transmisiones"
      }
     ],
-    "ok": true,
+    "ok": false,
+    "caida": true,
+    "dias_caida": 2
+   },
+   {
+    "nombre": "Torre Catedral · Linares",
+    "fuentes": [
+     {
+      "id": "0cphIAjiRJA",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": "Linares en vivo"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Plaza de Armas · Osorno",
+    "fuentes": [
+     {
+      "hls": "http://190.121.3.148/memfs/a242862d-dfd0-4f5a-8782-13709e362040.m3u8",
+      "estado": "desconocido"
+     }
+    ],
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -269,25 +383,10 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Vista Caleta · El Quisco",
+    "nombre": "Country Club · Talca",
     "fuentes": [
      {
-      "id": "MK6QY4DAkJk",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Caleta de pescadores  El Quisco En Vivo",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Playa Grande · Cartagena",
-    "fuentes": [
-     {
-      "id": "T0I6CDXOOxc",
+      "id": "_XuPs-R6IE4",
       "estado": "desconocido",
       "embebible": false,
       "titulo": ""
@@ -298,267 +397,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Playa Chica · Cartagena",
+    "nombre": "Vista Piscina · Valle Nevado",
     "fuentes": [
      {
-      "id": "obYSVVM7RB0",
+      "id": "uyt8JsITTac",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Playa Chica Cartagena En Vivo",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Avenida Ramón Barros Luco · San Antonio",
-    "fuentes": [
-     {
-      "id": "L_9_RR-3O_s",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Avenida Barros Luco En Vivo",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Puerto · San Antonio",
-    "fuentes": [
-     {
-      "id": "pobB4JkToSo",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Puerto de San Antonio  En Vivo",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Avenida Chile · Llolleo",
-    "fuentes": [
-     {
-      "id": "U9YCYQe-VvE",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Avenida Chile Llolleo, En Vivo",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Desembocadura Río Maipo · San Antonio",
-    "fuentes": [
-     {
-      "id": "TFtUniwZs80",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Desembocadura Rio Maipo En Vivo"
-     }
-    ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
-   },
-   {
-    "nombre": "Anakena · Rapa Nui",
-    "fuentes": [
-     {
-      "id": "Ba-cCVoMkXo",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Marejadas UV || Rapa Nui || Chile en vivo",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Escuela de Ski · La Parva",
-    "fuentes": [
-     {
-      "id": "SFWOHB7eJRM",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "La Parva - Escuela de Ski en vivo",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Sector 3100 · La Parva",
-    "fuentes": [
-     {
-      "id": "4SjBn7MXbaQ",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "La Parva - Sector 3100 en vivo",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Parva Chica · La Parva",
-    "fuentes": [
-     {
-      "id": "j-JjlvLkxAQ",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "La Parva - Parva Chica en vivo",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Mirador de Fabres · La Parva",
-    "fuentes": [
-     {
-      "id": "6VuSjlG3qnE",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "La Parva - Mirador de Fabres en vivo",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Plaza Comercial · La Parva",
-    "fuentes": [
-     {
-      "id": "rV6JR-lvNQk",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "La Parva - Placa Comercial en vivo",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "El Manzanito · La Parva",
-    "fuentes": [
-     {
-      "id": "85IzX2kG90o",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "La Parva - Base Manzanito en vivo",
-      "inicio": "2026-10-04T13:47:02+00:00"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Cima Tórtolas · La Parva",
-    "fuentes": [
-     {
-      "id": "ebY0tHOjaXM",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "La Parva - Cima Tórtolas en vivo",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Base Alpha · La Parva",
-    "fuentes": [
-     {
-      "id": "jh6OzldccrM",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "La Parva - Base Alpha en vivo",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Parador · El Colorado",
-    "fuentes": [
-     {
-      "id": "FWidaf7LWPY",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "El Colorado - Parador",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Mirador · El Colorado",
-    "fuentes": [
-     {
-      "id": "VjSgejxGFEc",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "El Colorado - Mirador",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Sector Liebre · El Colorado",
-    "fuentes": [
-     {
-      "id": "TaTjmsSgCs0",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Liebre",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Sector Iglú · Farellones",
-    "fuentes": [
-     {
-      "id": "Blu1cJA1O8c",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Farellones - Iglu",
+      "titulo": "Valle Nevado Ski Resort Live - Piscina",
       "via": "transmisiones"
      }
     ],
@@ -597,219 +442,13 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Vista Piscina · Valle Nevado",
+    "nombre": "Gualleco · Curepto",
     "fuentes": [
      {
-      "id": "uyt8JsITTac",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Valle Nevado Ski Resort Live - Piscina",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Hotel Puerta del Sol · Valle Nevado",
-    "fuentes": [
-     {
-      "id": "tmS73xQ4zVc",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Valle Nevado Ski Resort Live - Hotel Puerta del Sol",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "La Góndola · Valle Nevado",
-    "fuentes": [
-     {
-      "id": "nFhaQUonFJE",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Valle Nevado Ski Resort – La Góndola",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Valenzuela Puelma · La Reina",
-    "fuentes": [
-     {
-      "id": "f-PZMxBJLjg",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Ledrium-PPH CAM"
-     }
-    ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
-   },
-   {
-    "nombre": "Costanera Center · Providencia",
-    "fuentes": [
-     {
-      "id": "tJirT0UxhY4",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
-     }
-    ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1,
-    "buscar": "Tobalaba"
-   },
-   {
-    "nombre": "Canal San Carlos · Providencia",
-    "fuentes": [
-     {
-      "id": "CeFQ33_otoo",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Ledrium - Canal San Carlos, Santiago, Chile, live cam, en vivo, en directo"
-     }
-    ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1,
-    "buscar": "Tobalaba"
-   },
-   {
-    "nombre": "Tobalaba · Providencia",
-    "fuentes": [
-     {
-      "id": "AHdSInYAi9E",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
-     }
-    ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1,
-    "buscar": "Tobalaba"
-   },
-   {
-    "nombre": "Luis Thayer Ojeda · Providencia",
-    "fuentes": [
-     {
-      "id": "ZO2eb-uc9Yc",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Ledrium - Luis Thayer Ojeda, Los Leones, Santiago, Chile, Live cam, en vivo, en directo",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Plaza Baquedano · Santiago",
-    "fuentes": [
-     {
-      "id": "PM51WTnlimY",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Transmisión en vivo de Vicuña con Alameda"
-     }
-    ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
-   },
-   {
-    "nombre": "Monitoreo Sísmico · Santiago",
-    "fuentes": [
-     {
-      "id": "hls6fsRT7AE",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Monitor Sísmico Chile - EN VIVO 24/7 #temblor #terremoto #sismo #temblores",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Monitoreo Sísmico 2 · Santiago",
-    "fuentes": [
-     {
-      "id": "bgmR3W4eXic",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "SantiagoCam — En Vivo Santiago / temblores Chile / cámara Santiago vivo / Quake cam monitor sismico",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Vista Oriente · Ñuñoa",
-    "fuentes": [
-     {
-      "id": "_Nrt155MExU",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Cámara en vivo y en directo - Live and direct camera desde Santiago Chile + música chill",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Peñalolén Norte · Santiago",
-    "fuentes": [
-     {
-      "id": "GBdpo-YnMq0",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Ledrium - Peñalolen Norte, Chile, Live cam, en vivo, en directo",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Peñalolén Sur · Santiago",
-    "fuentes": [
-     {
-      "id": "S-idVvyEN6g",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Ledrium - Peñalolen Sur, Chile, Live cam, en vivo, en directo",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "La Puntilla · Pichilemu",
-    "fuentes": [
-     {
-      "hls": "https://cams.misolas.com/hls/107691/main_stream.m3u8",
-      "estado": "desconocido"
+      "id": "pX8l_Ja3rc8",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
      }
     ],
     "ok": false,
@@ -817,13 +456,27 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Playa · Pichilemu",
+    "nombre": "Vista Panorámica · Talca",
     "fuentes": [
      {
-      "id": "wjJZComkQkU",
+      "id": "d54kwYg3zqM",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Parador · El Colorado",
+    "fuentes": [
+     {
+      "id": "FWidaf7LWPY",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Marejadas UV || Pichilemu || Chile en vivo",
+      "titulo": "El Colorado - Parador",
       "via": "transmisiones"
      }
     ],
@@ -858,7 +511,128 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 2
+    "dias_caida": 1
+   },
+   {
+    "nombre": "Mirador · El Colorado",
+    "fuentes": [
+     {
+      "id": "VjSgejxGFEc",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "El Colorado - Mirador",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "San Pedro de la Paz · Concepción",
+    "fuentes": [
+     {
+      "id": "ObSkuOhIqLU",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "🔴 San Pedro de la Paz en Vivo – Vista panorámica, Concepción, Chile",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Playa Chica · Cartagena",
+    "fuentes": [
+     {
+      "id": "obYSVVM7RB0",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Playa Chica Cartagena En Vivo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Centro · Viña del Mar",
+    "fuentes": [
+     {
+      "id": "-WygctSGJDQ",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "🔴#EpicentroCam | CÁMARA EN VIVO DESDE VIÑA DEL MAR",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Sector Liebre · El Colorado",
+    "fuentes": [
+     {
+      "id": "TaTjmsSgCs0",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Liebre",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Hotel Puerta del Sol · Valle Nevado",
+    "fuentes": [
+     {
+      "id": "tmS73xQ4zVc",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Valle Nevado Ski Resort Live - Hotel Puerta del Sol",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Tobalaba · Providencia",
+    "fuentes": [
+     {
+      "id": "AHdSInYAi9E",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0,
+    "buscar": "Tobalaba"
+   },
+   {
+    "nombre": "Plaza de Armas · Vallenar",
+    "fuentes": [
+     {
+      "id": "145NS0R_Pxk",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Plaza de Armas, Vallenar",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Plaza de Armas · Curepto",
@@ -875,110 +649,175 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Gualleco · Curepto",
+    "nombre": "Playa · Pichilemu",
     "fuentes": [
      {
-      "id": "pX8l_Ja3rc8",
-      "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
-     }
-    ],
-    "ok": false,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Aeródromo · Talca",
-    "fuentes": [
-     {
-      "id": "HNnkVKix4q4",
-      "estado": "no_en_vivo",
-      "embebible": false,
-      "titulo": "Camaras En Vivo Talca, Aerodromo Panguilemo"
-     }
-    ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 2
-   },
-   {
-    "nombre": "Calle 5 Norte · Talca",
-    "fuentes": [
-     {
-      "id": "dz-_JZhw2Uc",
-      "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
-     }
-    ],
-    "ok": false,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Country Club · Talca",
-    "fuentes": [
-     {
-      "id": "_XuPs-R6IE4",
-      "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
-     }
-    ],
-    "ok": false,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Vista Panorámica · Talca",
-    "fuentes": [
-     {
-      "id": "d54kwYg3zqM",
-      "estado": "desconocido",
-      "embebible": false,
-      "titulo": ""
-     }
-    ],
-    "ok": false,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Torre Catedral · Linares",
-    "fuentes": [
-     {
-      "id": "0cphIAjiRJA",
-      "estado": "desconocido",
+      "id": "wjJZComkQkU",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Linares en vivo"
+      "titulo": "Marejadas UV || Pichilemu || Chile en vivo",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
    {
-    "nombre": "Acceso Nevados de Chillán · Chillán",
+    "nombre": "Centro 2 · Viña del Mar",
     "fuentes": [
      {
-      "web": "https://g3.ipcamlive.com/player/player.php?alias=accesopistas&autoplay=1&disabletimelapseplayer=1&disablestorageplayer=1",
-      "estado": "desconocido"
+      "id": "3Ff62opLv3A",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Camara En Vivo - Viña del Mar",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
    {
-    "nombre": "Nevados de Chillán · Chillán",
+    "nombre": "Vista Caleta · El Quisco",
     "fuentes": [
      {
-      "web": "https://g3.ipcamlive.com/player/player.php?alias=plazatata2&autoplay=1&disabletimelapseplayer=1&disablestorageplayer=1",
-      "estado": "desconocido"
+      "id": "MK6QY4DAkJk",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Caleta de pescadores  El Quisco En Vivo",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Observatorio ALMA · San Pedro de Atacama",
+    "fuentes": [
+     {
+      "id": "BVKRAzTSnB0",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "The Atacama Large Millimeter/submillimeter Array (ALMA) and Starry sky LIVE, Chile",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Parva Chica · La Parva",
+    "fuentes": [
+     {
+      "id": "j-JjlvLkxAQ",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "La Parva - Parva Chica en vivo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Playa · Mejillones",
+    "fuentes": [
+     {
+      "id": "sY-JbCjYKxk",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Marejadas UV || Mejillones || Chile en vivo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Reñaca · Viña del Mar",
+    "fuentes": [
+     {
+      "id": "hnDLmPivo2k",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Marejadas UV || Reñaca || Viña del Mar || Chile en vivo",
+      "via": "transmisiones"
+     },
+     {
+      "id": "hnDLmPivo2k",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Marejadas UV || Reñaca || Viña del Mar || Chile en vivo",
+      "via": "transmisiones",
+      "canal": "@MarejadasUV"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "El Faro · La Serena",
+    "fuentes": [
+     {
+      "id": "43S_KOp2glo",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "La Góndola · Valle Nevado",
+    "fuentes": [
+     {
+      "id": "nFhaQUonFJE",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Valle Nevado Ski Resort – La Góndola",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Puerto · San Antonio",
+    "fuentes": [
+     {
+      "id": "pobB4JkToSo",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Puerto de San Antonio  En Vivo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Mirador de Fabres · La Parva",
+    "fuentes": [
+     {
+      "id": "6VuSjlG3qnE",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "La Parva - Mirador de Fabres en vivo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -998,13 +837,244 @@
     "dias_caida": 0
    },
    {
-    "nombre": "San Pedro de la Paz · Concepción",
+    "nombre": "Vista Oriente · Ñuñoa",
     "fuentes": [
      {
-      "id": "ObSkuOhIqLU",
+      "id": "_Nrt155MExU",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "🔴 San Pedro de la Paz en Vivo – Vista panorámica, Concepción, Chile",
+      "titulo": "Cámara en vivo y en directo - Live and direct camera desde Santiago Chile + música chill",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Torre Bomberos · Coquimbo",
+    "fuentes": [
+     {
+      "id": "Z8TVqb_8QVk",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Cámara en #Coquimbo Chile | Quinta Compañía de Bomberos de Coquimbo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": false,
+    "caida": true,
+    "dias_caida": 2
+   },
+   {
+    "nombre": "Plaza Comercial · La Parva",
+    "fuentes": [
+     {
+      "id": "rV6JR-lvNQk",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "La Parva - Placa Comercial en vivo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Base del Centro de Ski · Volcán Osorno",
+    "fuentes": [
+     {
+      "id": "2bammq8s89w",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Camara VO - Zona Boleterias",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Vista Panorámica · Valparaíso",
+    "fuentes": [
+     {
+      "id": "5jPpMkg5daM",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Valparaíso, Chile EN VIVO | LIVE CAM",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "El Manzanito · La Parva",
+    "fuentes": [
+     {
+      "id": "85IzX2kG90o",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "La Parva - Base Manzanito en vivo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Anakena · Rapa Nui",
+    "fuentes": [
+     {
+      "id": "Ba-cCVoMkXo",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Marejadas UV || Rapa Nui || Chile en vivo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Cima Tórtolas · La Parva",
+    "fuentes": [
+     {
+      "id": "ebY0tHOjaXM",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "La Parva - Cima Tórtolas en vivo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Canal Beagle · Puerto Williams",
+    "fuentes": [
+     {
+      "id": "aayN5gdk1O0",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Puerto Williams, Chile — Ventana al final del mundo — En Directo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Base Alpha · La Parva",
+    "fuentes": [
+     {
+      "id": "jh6OzldccrM",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "La Parva - Base Alpha en vivo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Avenida Chile · Llolleo",
+    "fuentes": [
+     {
+      "id": "U9YCYQe-VvE",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Avenida Chile Llolleo, En Vivo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Muelle 1 · Coquimbo",
+    "fuentes": [
+     {
+      "hls": "https://ucncamcq.ucn.cl:8181/memfs/62e76aea-0f11-4c9f-ac40-3bb6da9ff5dd.m3u8",
+      "estado": "desconocido"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Muelle 2 · Coquimbo",
+    "fuentes": [
+     {
+      "hls": "https://ucncamcq.ucn.cl:8181/memfs/39eb3ca2-3e0c-49e8-a8b0-6b5e607be974.m3u8",
+      "estado": "desconocido"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Av. Providencia · Luis Thayer Ojeda",
+    "fuentes": [
+     {
+      "id": "ZO2eb-uc9Yc",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Ledrium - Luis Thayer Ojeda, Los Leones, Santiago, Chile, Live cam, en vivo, en directo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "La Puntilla · Pichilemu",
+    "fuentes": [
+     {
+      "hls": "https://cams.misolas.com/hls/107691/main_stream.m3u8",
+      "estado": "desconocido"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Vista Lago Villarrica · Pucón",
+    "fuentes": [
+     {
+      "id": "iwbRrjxWL1Y",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Mirador Pillán - Lago",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Volcán Villarrica · Pucón",
+    "fuentes": [
+     {
+      "id": "1deoeLNJcac",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Mirador Pillán - Volcan",
       "via": "transmisiones"
      }
     ],
@@ -1049,40 +1119,10 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Vista Lago Villarrica · Pucón",
+    "nombre": "Laguna del Inca · Portillo",
     "fuentes": [
      {
-      "id": "iwbRrjxWL1Y",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Mirador Pillán - Lago",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Volcán Villarrica · Pucón",
-    "fuentes": [
-     {
-      "id": "1deoeLNJcac",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Mirador Pillán - Volcan",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Plaza de Armas · Osorno",
-    "fuentes": [
-     {
-      "hls": "http://190.121.3.148/memfs/a242862d-dfd0-4f5a-8782-13709e362040.m3u8",
+      "web": "https://g3.ipcamlive.com/player/player.php?alias=laguna&autoplay=1&disabletimelapseplayer=1&disablestorageplayer=1",
       "estado": "desconocido"
      }
     ],
@@ -1091,40 +1131,10 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Base del Centro de Ski · Volcán Osorno",
+    "nombre": "Nevados de Chillán · Chillán",
     "fuentes": [
      {
-      "id": "2bammq8s89w",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Camara VO - Zona Boleterias",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Cono Volcán Osorno · Osorno",
-    "fuentes": [
-     {
-      "id": "ZnY8VXENFDc",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Camara VO - Cono VO",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
-    "nombre": "Calle Sargento Aldea · Puerto Aysén",
-    "fuentes": [
-     {
-      "web": "https://tv.tustreaming.cl/player.php?id=rlntv",
+      "web": "https://g3.ipcamlive.com/player/player.php?alias=plazatata2&autoplay=1&disabletimelapseplayer=1&disablestorageplayer=1",
       "estado": "desconocido"
      }
     ],
@@ -1133,32 +1143,14 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Estrecho de Magallanes · Punta Arenas",
+    "nombre": "Acceso Nevados de Chillán · Chillán",
     "fuentes": [
      {
-      "id": "AmarzvUZgZQ",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "15/12/2026 -1/2 - 🔴 LIVE Punta Arenas Chile | Estrecho de Magallanes | Patagonia Live Cam 24/7",
-      "via": "transmisiones"
+      "web": "https://g3.ipcamlive.com/player/player.php?alias=accesopistas&autoplay=1&disabletimelapseplayer=1&disablestorageplayer=1",
+      "estado": "desconocido"
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 3
-   },
-   {
-    "nombre": "Canal Beagle · Puerto Williams",
-    "fuentes": [
-     {
-      "id": "aayN5gdk1O0",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Puerto Williams, Chile — Ventana al final del mundo — En Directo",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
     "caida": false,
     "dias_caida": 0
    }
@@ -1370,7 +1362,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 3
+    "dias_caida": 2
    },
    {
     "nombre": "La Tierra en 4K · Estación Espacial ISS",
@@ -1475,10 +1467,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "eWve4OappJE",
+      "id": "vK2pKffHTG8",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ジャングルの夜明けLIVE】癒しの熱帯アマゾン インコの群れや夜の川に響くカエルと昆虫の声　#ネグロ川 #ブラジル【ライブ】ANN/テレ朝",
+      "titulo": "【ライブ】12/17 深夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1684,10 +1676,10 @@
     "nombre": "Maho Beach · Sint Maarten",
     "fuentes": [
      {
-      "id": "iSeH45R-8R0",
+      "id": "FLr14P0rzEE",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "✈️  Maho Beach St Maarten | Princess Juliana Airport Beach 24/7 | Tortuga Cam",
+      "titulo": "✈️ LIVE December 17 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -1782,7 +1774,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 3
+    "dias_caida": 2
    },
    {
     "nombre": "Marienplatz, Múnich · Alemania",
@@ -1825,7 +1817,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 5
+    "dias_caida": 4
    },
    {
     "nombre": "Koh Samui · Tailandia",
@@ -1872,7 +1864,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 3
+    "dias_caida": 2
    },
    {
     "nombre": "Las Vegas Strip · Estados Unidos",
@@ -1942,7 +1934,7 @@
       "titulo": "LIVE Table Mountain &amp; Bloubergstrand Beach Camera | 24/7 Cape Town South Africa Live Stream"
      },
      {
-      "id": "UnuIU6uf00U",
+      "id": "0Q80E5GNF9I",
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "Cape Town Live Stream 24/7 | Table Mountain, Lion's Head & Harbour Live Cam",
@@ -1988,13 +1980,17 @@
     "nombre": "Cataratas del Iguazú · Argentina",
     "fuentes": [
      {
-      "canal": "@parquenacionaliguazuoficial",
-      "estado": "no_en_vivo"
+      "id": "V3SIcFD4Wig",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Transmisión en vivo de Parque Nacional Iguazú Oficial",
+      "via": "transmisiones",
+      "canal": "@parquenacionaliguazuoficial"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Obelisco, Buenos Aires · Argentina",
@@ -2018,7 +2014,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 3
+    "dias_caida": 2
    },
    {
     "nombre": "Río Paraná, Rosario · Argentina",
@@ -2030,7 +2026,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 4
+    "dias_caida": 3
    },
    {
     "nombre": "Bahía de Cartagena · Colombia",
@@ -2056,7 +2052,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 3
+    "dias_caida": 2
    },
    {
     "nombre": "Barra da Lagoa, Florianópolis · Brasil",
@@ -2076,7 +2072,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 3
+    "dias_caida": 2
    },
    {
     "nombre": "Auroras boreales, Rovaniemi (Laponia) · Finlandia",
@@ -2092,23 +2088,21 @@
     "ok": true,
     "caida": false,
     "dias_caida": 0
-   },
-   {
-    "nombre": "Muro de los Lamentos, Jerusalén · Israel",
-    "fuentes": [
-     {
-      "id": "LAo1ww3zkkQ",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "EarthCam Live: Western Wall  (Jerusalem, Israel)",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "qx7gry390YA",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "EarthCam Live:  Niagara Falls"
+  },
+  {
+   "id": "6QoLEltTzIM",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "EarthCam Live: Rio de Janeiro"
+  }
+ ]
 }
