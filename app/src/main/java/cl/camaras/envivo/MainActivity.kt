@@ -631,8 +631,7 @@ window.__cvMute = $silencio;
         val caidas = camaras.count { marcadaRoja(it) }
         var marcadaCam = activo.cam.coerceAtLeast(0)
         val titulo = if (lateral) (if (mundo) "Cámaras disponibles Mundo" else "Cámaras disponibles Chile")
-        else (if (caidas > 0) "Cámaras · $caidas sin señal (en rojo, se saltan)" else "Cámaras") +
-                "\nOK la muestra atrás · OK de nuevo la deja  ·  ◀ ▶ mueven el recuadro (↖ ↗ ↙ ↘)"
+        else (if (mundo) "Cámaras del mundo" else "Cámaras Chile") + (if (caidas > 0) " · $caidas sin señal" else "")
         val constructor = dialogo()
             .setTitle(titulo)
             .setSingleChoiceItems(adaptadorCompacto(nombres), activo.cam.coerceAtLeast(0)) { d, cual ->
@@ -2015,6 +2014,9 @@ else nativo();
         }
 
         @JavascriptInterface
+        fun onGrabacion(v: String) { handler.post { if (slot.cam >= 0) slot.fallo("no está en vivo (es una grabación)") } }
+
+        @JavascriptInterface
         fun onOtra(v: String) { handler.post { if (slot.cam >= 0) slot.fallo("YouTube muestra otra transmisión") } }
 
         @JavascriptInterface
@@ -2181,20 +2183,39 @@ else nativo();
                     return@post
                 }
                 val cambio = prefs.getString(clave, null) != texto
-                prefs.edit().putString(clave, texto).apply()
+                // qué cambió respecto de la lista que había (cámaras nuevas, quitadas o con enlace distinto)
+                val antes = if (esMundo) camarasMundo else camarasChile
+                val porNombre = antes.associateBy { it.nombre }
+                val nuevas = nueva.camaras.filter { it.nombre !in porNombre }
+                val quitadas = antes.filter { a -> nueva.camaras.none { it.nombre == a.nombre } }
+                val cambiadas = nueva.camaras.filter { c -> porNombre[c.nombre]?.let { it.fuentes != c.fuentes } == true }
+                val partes = mutableListOf<String>()
+                fun numeros(l: List<Camara>) = l.joinToString(", ") { c -> "${nueva.camaras.indexOfFirst { it.nombre == c.nombre } + 1} «${c.nombre}»" }
+                if (cambiadas.isNotEmpty()) partes += "enlace nuevo en " + numeros(cambiadas)
+                if (nuevas.isNotEmpty()) partes += "nuevas: " + numeros(nuevas)
+                if (quitadas.isNotEmpty()) partes += "quitadas: " + quitadas.joinToString(", ") { "«${it.nombre}»" }
+                val ed = prefs.edit().putString(clave, texto)
+                if (partes.isNotEmpty()) {
+                    val hora = java.text.SimpleDateFormat("dd-MM HH:mm", java.util.Locale.getDefault()).format(java.util.Date())
+                    ed.putString("ultimo_cambio_" + clave, "$hora · " + partes.joinToString(" · "))
+                }
+                ed.apply()
                 val visible = esMundo == mundo
                 val estabaVacia = camaras.isEmpty()
                 val nombreActual = camaras.getOrNull(activo.cam)?.nombre
                 if (esMundo) aplicarMundo(nueva) else aplicarLista(nueva)
                 if (!visible) return@post
                 if (avisar) mostrarAviso(
-                    if (cambio) "✓ Lista de cámaras actualizada: ${nueva.camaras.size} cámaras"
-                    else "✓ Lista de cámaras al día: ${nueva.camaras.size} cámaras")
+                    if (partes.isNotEmpty()) "✓ Lista actualizada (${nueva.camaras.size} cámaras): " + partes.joinToString(" · ")
+                    else "✓ Sin cambios (${nueva.camaras.size} cámaras)" +
+                        (prefs.getString("ultimo_cambio_" + clave, null)?.let { ". Último cambio: $it" } ?: ""))
                 if (camaras.isEmpty()) return@post
                 val nuevoIndice = camaras.indexOfFirst { it.nombre == nombreActual }
                 if (estabaVacia || nuevoIndice < 0) {
                     mostrarCamara(0)
                 } else {
+                    // si cambió el enlace de la cámara que se está viendo, se vuelve a cargar con el nuevo
+                    if (cambiadas.any { it.nombre == nombreActual }) { mostrarCamara(nuevoIndice); return@post }
                     // La cámara visible sigue igual; solo se corrige su posición y se rehace la precarga.
                     activo.cam = nuevoIndice
                     reserva.detener()
