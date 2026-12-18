@@ -497,6 +497,7 @@ window.__cvMute = $silencio;
             "Música: $nombreRadio" to { elegirRadio() },
             ("Imagen: " + (if (ajuste == "contain") "completa, con bordes" else "llenar la pantalla")) to { elegirAjuste() },
             ("YouTube como: " + (if (youTubeComoAndroid()) "Android" else "computador")) to { elegirModoYouTube() },
+            ("HDR: " + (if (hdrPermitido()) "sí" else "no")) to { elegirHdr() },
             "Actualizar lista de cámaras" to { actualizarListaRemota(avisar = true) },
             "Buscar actualización de la app (tienes v1.${Actualizador.versionActual})" to { buscarActualizacion(manual = true) }
         )
@@ -727,6 +728,23 @@ window.__cvMute = $silencio;
     private fun youTubeComoAndroid() = prefs.getString("yt_como2", "android") == "android"
 
     /** Cómo se presenta el reproductor ante YouTube en esta Shield. */
+    /** HDR en las cámaras de YouTube: cada Shield lo guarda (sí en teles con HDR, no en las que lo ven lavado). */
+    private fun hdrPermitido() = prefs.getBoolean("hdr", true)
+
+    private fun elegirHdr() {
+        val nombres = arrayOf("Sí (tele con HDR: colores más vivos)", "No (si la imagen se ve blanca o lavada)")
+        dialogo()
+            .setTitle("HDR en cámaras de YouTube")
+            .setSingleChoiceItems(nombres, if (hdrPermitido()) 0 else 1) { d, cual ->
+                prefs.edit().putBoolean("hdr", cual == 0).apply()
+                d.dismiss()
+                mostrarAviso(if (cual == 0) "HDR activado" else "HDR desactivado")
+                if (camaras.isNotEmpty() && activo.cam >= 0) mostrarCamara(activo.cam)
+            }
+            .setOnDismissListener { pantallaCompleta() }
+            .show().also { fondoTransparente(it) }
+    }
+
     private fun elegirModoYouTube() {
         val nombres = arrayOf(
             "Computador (puede cortar la imagen cada ~30 s en algunas Shield)",
@@ -1524,7 +1542,22 @@ window.__cvMute = $silencio;
                       // AV1: la Shield NO lo decodifica por hardware (lo hace el procesador y se traba). Se le dice
                       // a YouTube que no existe, así usa VP9/H264. Todo lo demás (HDR incluido) se deja tal cual:
                       // YouTube elige la calidad según lo que la Shield realmente puede reproducir.
-                      var esAv1 = function (t) { return /av01|av1/i.test(String(t || '')); };
+                      // HDR: se esconde solo si en esta Shield se eligió "HDR: no" en el menú
+                      var sinHdr = false; try { sinHdr = !!(window.Android && Android.sinHdr && Android.sinHdr()); } catch (e) {}
+                      var esAv1 = function (t) { return (sinHdr ? /av01|av1|vp09\.02|vp9\.2|smpte2084|arib-std-b67|hlg|pq/i : /av01|av1/i).test(String(t || '')); };
+                      if (sinHdr) {
+                        try { var mmq = window.matchMedia.bind(window);
+                          window.matchMedia = function (q) { var r = mmq(q);
+                            if (/dynamic-range\s*:\s*high/i.test(String(q))) {
+                              return { matches: false, media: q, onchange: null, addListener: function(){}, removeListener: function(){},
+                                addEventListener: function(){}, removeEventListener: function(){}, dispatchEvent: function(){ return false; } }; }
+                            return r; }; } catch (e) {}
+                        try { var mc0 = navigator.mediaCapabilities; if (mc0 && mc0.decodingInfo) { var dec0 = mc0.decodingInfo.bind(mc0);
+                          mc0.decodingInfo = function (c) { var v = c && c.video;
+                            if (v && (v.hdrMetadataType || (v.transferFunction && v.transferFunction !== 'srgb') || (v.colorGamut && v.colorGamut !== 'srgb')))
+                              return Promise.resolve({ supported: false, smooth: false, powerEfficient: false });
+                            return dec0(c); }; } } catch (e) {}
+                      }
                       try { if (window.MediaSource && MediaSource.isTypeSupported) { var its = MediaSource.isTypeSupported.bind(MediaSource);
                           MediaSource.isTypeSupported = function (t) { return esAv1(t) ? false : its(t); }; }
                         var cpt = HTMLMediaElement.prototype.canPlayType;
@@ -1798,6 +1831,9 @@ else nativo();
     }
 
     private inner class Puente(private val slot: Slot) {
+        @JavascriptInterface
+        fun sinHdr(): Boolean = !hdrPermitido()
+
         @JavascriptInterface
         fun onState(estado: String) {
             handler.post {
