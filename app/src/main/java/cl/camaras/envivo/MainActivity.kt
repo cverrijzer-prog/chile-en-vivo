@@ -1033,23 +1033,41 @@ window.__cvMute = $silencio;
         prefs.edit().putString("saltos_cam", j.toString()).apply()
     }
 
+    /** Registro de fallas: primero se elige cuál ver; cada uno se abre en pantalla completa. */
     private fun verFallas() {
-        val app = (prefs.getString("fallas", "") ?: "").ifBlank { "Sin fallas." }
+        val app = (prefs.getString("fallas", "") ?: "").split("\n").filter { it.isNotBlank() }
         val fmt = java.text.SimpleDateFormat("dd-MM HH:mm", java.util.Locale.getDefault())
         val saltos = runCatching {
             val j = org.json.JSONObject(prefs.getString("saltos_cam", "{}") ?: "{}")
             j.keys().asSequence().map { k -> k to j.getJSONObject(k) }
                 .sortedByDescending { it.second.optInt("n") }
-                .joinToString("\n") { (k, e) -> "${e.optInt("n")}× $k · última vez ${fmt.format(java.util.Date(e.optLong("t")))} · ${e.optString("m")}" }
-        }.getOrDefault("").ifBlank { "Ninguna." }
-        val t = "FALLAS DE LA APP\n$app\n\nCÁMARAS SALTADAS\n$saltos"
+                .map { (k, e) -> "${e.optInt("n")}×  $k\n      última vez ${fmt.format(java.util.Date(e.optLong("t")))} · ${e.optString("m")}" }
+                .toList()
+        }.getOrDefault(emptyList())
+        val opciones = arrayOf("Fallas de la app (${app.size})", "Cámaras saltadas (${saltos.size})")
         dialogo()
             .setTitle("Registro de fallas")
-            .setMessage(t)
-            .setPositiveButton("Cerrar", null)
-            .setNeutralButton("Borrar") { _, _ -> prefs.edit().remove("fallas").remove("saltos_cam").apply() }
+            .setItems(opciones) { _, cual ->
+                if (cual == 0) verRegistro("Fallas de la app", app.ifEmpty { listOf("Sin fallas.") }.joinToString("\n\n"))
+                else verRegistro("Cámaras saltadas", saltos.ifEmpty { listOf("Ninguna.") }.joinToString("\n\n"))
+            }
+            .setNeutralButton("Borrar todo") { _, _ -> prefs.edit().remove("fallas").remove("saltos_cam").apply(); mostrarAviso("Registro borrado") }
+            .setNegativeButton("Cerrar", null)
             .setOnDismissListener { pantallaCompleta() }
             .show().also { fondoTransparente(it) }
+    }
+
+    /** Un registro completo en pantalla completa (con ▲▼ se recorre); Atrás vuelve a elegir. */
+    private fun verRegistro(titulo: String, texto: String) {
+        val d = dialogo()
+            .setTitle(titulo)
+            .setMessage(texto)
+            .setPositiveButton("Volver") { _, _ -> verFallas() }
+            .setOnDismissListener { pantallaCompleta() }
+            .show()
+        fondoTransparente(d)
+        d.findViewById<TextView>(android.R.id.message)?.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        d.window?.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
     private fun mostrarCamara(i: Int) {
