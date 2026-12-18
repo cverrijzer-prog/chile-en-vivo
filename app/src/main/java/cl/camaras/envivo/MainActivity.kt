@@ -966,13 +966,15 @@ window.__cvMute = $silencio;
             if (slot === activo) actualizarRotulo()
             return
         }
-        val m = Regex("^R(\\d+)x(\\d+)(?:\\|(.*))?$").find(q) ?: return
-        val (w, h, fmt) = m.destructured
+        val m = Regex("^R(\\d+)x(\\d+)(?:\\|([^|]*))?(?:\\|(\\d+))?$").find(q) ?: return
+        val (w, h, fmt, sal) = m.destructured
         if (h.toInt() <= 0) return
         val r = "$w×$h"
-        if (slot.resolucion == r && slot.formato == fmt) return
+        val saltos = sal.toIntOrNull() ?: 0
+        if (slot.resolucion == r && slot.formato == fmt && slot.saltos == saltos) return
         slot.resolucion = r
         slot.formato = fmt
+        slot.saltos = saltos
         recordarCalidadMaxima(slot)
         if (slot === activo) actualizarRotulo()
     }
@@ -1036,7 +1038,8 @@ window.__cvMute = $silencio;
             val fpsMax = maxOf(fpsDe(activo), cam0?.let { prefs.getInt("fps:" + it.nombre, 0) } ?: 0)
             val fpsYa = fpsDe(activo)
             val t = if (fpsMax > 0) "$transmite / $fpsMax FPS" else transmite
-            val rcb = if (fpsYa > 0) "$recibe / $fpsYa FPS" else recibe
+            val rcb = (if (fpsYa > 0) "$recibe / $fpsYa FPS" else recibe) +
+                (if (activo.saltos > 0) " · ${activo.saltos}% saltos" else "")
             sb.append("(transmite $t · recibe $rcb)")
             sb.setSpan(ForegroundColorSpan(VERDE), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -1397,6 +1400,8 @@ window.__cvMute = $silencio;
         var resolucion = ""
         /** Formato y cuadros por segundo que entrega YouTube ("VP9 60"); vacío si no se sabe. */
         var formato = ""
+        /** Porcentaje de cuadros saltados en los últimos segundos (0 = fluido). */
+        var saltos = 0
         var original = ""
         private var fuente = 0
         private var gen = 0
@@ -1554,7 +1559,14 @@ window.__cvMute = $silencio;
                             var nom = /vp0?9/.test(cdc) ? 'VP9' : /av01/.test(cdc) ? 'AV1' : /avc1|avc3/.test(cdc) ? 'H264' : '';
                             var fps = String(sn.resolution || '').match(/@(\d+)/);
                             extra = (nom + (fps ? ' ' + fps[1] : '')).trim(); } } catch (e) {}
-                        var r = 'R' + w + 'x' + h + (extra ? '|' + extra : '');
+                        // porcentaje de cuadros saltados en los últimos 3 s (para medir la fluidez)
+                        var pct = 0;
+                        try { var vq = null; for (var q = 0; q < vs.length; q++) if (!vs[q].paused && vs[q].videoHeight === h) vq = vs[q];
+                          var pq = vq && vq.getVideoPlaybackQuality ? vq.getVideoPlaybackQuality() : null;
+                          if (pq) { var dt = pq.totalVideoFrames - (window.__cvT || 0), dd = pq.droppedVideoFrames - (window.__cvD || 0);
+                            window.__cvT = pq.totalVideoFrames; window.__cvD = pq.droppedVideoFrames;
+                            if (dt > 0 && dd >= 0) pct = Math.round(dd * 100 / dt); } } catch (e) {}
+                        var r = 'R' + w + 'x' + h + '|' + extra + '|' + pct;
                         if (h > 0 && r !== ult && window.Android && Android.onCalidad) { ult = r; Android.onCalidad(r); }
                       } catch (e) {} }, 3000); })();
                 """.trimIndent(), setOf("*"))
@@ -1613,7 +1625,7 @@ window.__cvMute = $silencio;
             listo = false
             modoWeb = false
             soltarExo()
-            resolucion = ""; formato = ""
+            resolucion = ""; formato = ""; saltos = 0
             original = ""
             web.loadUrl("about:blank")
         }
@@ -1638,7 +1650,7 @@ window.__cvMute = $silencio;
             probandoPagina = false
             paginaAlternativa = null
             val g = ++gen
-            resolucion = ""; formato = ""
+            resolucion = ""; formato = ""; saltos = 0
             original = ""
             if (f !is Fuente.Hls) soltarExo()
 
@@ -1797,6 +1809,9 @@ else nativo();
                 }
             }
         }
+
+        @JavascriptInterface
+        fun onCongelada(v: String) { handler.post { if (slot.cam >= 0) slot.fallo("transmisión congelada") } }
 
         @JavascriptInterface
         fun onCalidad(q: String) {

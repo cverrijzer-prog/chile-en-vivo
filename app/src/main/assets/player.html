@@ -21,7 +21,7 @@
   /* La calidad más alta que ofrece la transmisión (la "original"), como 1080p o 2160p. */
   var NIVELES = { highres: '4320p', hd2880: '2880p', hd2160: '2160p', hd1440: '1440p', hd1080: '1080p',
                   hd720: '720p', large: '480p', medium: '360p', small: '240p', tiny: '144p' };
-  var vigilaOriginal = null; var vigilaPegado = null, recargas = 0;
+  var vigilaOriginal = null; var vigilaPegado = null, recargas = 0, seguidas = 0;
   function reportarOriginal() {
     try {
       var lv = player && player.getAvailableQualityLevels ? player.getAvailableQualityLevels() : [];
@@ -76,10 +76,14 @@
       if (!player || !player.getPlayerState) return;
       var st = -1; try { st = player.getPlayerState(); } catch (x) { return; }
       var ahora = Date.now();
-      if (st === 1) { partio = true; okDesde = ahora; return; }
+      if (st === 1) { partio = true; okDesde = ahora; seguidas = 0; return; }
       if (!partio) return;
       var parado = ahora - okDesde;
-      if (parado >= 18000 && recargas < 20) { recargas++; okDesde = ahora; partio = false; build(opts); return; }
+      if (parado >= 18000 && recargas < 20) {
+        // dos recargas seguidas sin volver a reproducir: la transmisión está congelada en su origen
+        if (++seguidas > 2) { seguidas = 0; report('onCongelada', 1); return; }
+        recargas++; okDesde = ahora; partio = false; build(opts); return;
+      }
       if (parado >= 6000) { try { player.playVideo(); } catch (x) {} }
     }, 3000);
     dimensionar();
