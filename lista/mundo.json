@@ -108,6 +108,12 @@
     { "nombre": "Auroras boreales, Rovaniemi (Laponia) · Finlandia", "region": "Europa",
       "youtube": ["wT8Zhh9MBEE"] },
     { "nombre": "Muro de los Lamentos, Jerusalén · Israel", "region": "Asia",
-      "youtube": ["LAo1ww3zkkQ"] }
+      "youtube": ["LAo1ww3zkkQ"] },
+    { "nombre": "Playa de los Hoteles Solaris, Los Cabos · México", "region": "América",
+      "youtube": ["DoRxExItSXc"] },
+    { "nombre": "Coliseo, Roma · Italia", "region": "Europa",
+      "youtube": ["8KEV5CqZPVc"] },
+    { "nombre": "Playa de Copacabana, Río de Janeiro · Brasil", "region": "América",
+      "youtube": ["S5M3TbkUiKM"] }
   ]
 }
