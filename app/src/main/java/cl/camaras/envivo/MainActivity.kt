@@ -1816,6 +1816,9 @@ else nativo();
         }
 
         @JavascriptInterface
+        fun onOtra(v: String) { handler.post { if (slot.cam >= 0) slot.fallo("YouTube muestra otra transmisión") } }
+
+        @JavascriptInterface
         fun onCongelada(v: String) { handler.post { if (slot.cam >= 0) slot.fallo("transmisión congelada") } }
 
         @JavascriptInterface

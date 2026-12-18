@@ -71,12 +71,18 @@
      * aunque la transmisión siga. Si ya había partido y pasa 6 s sin reproducir, se le da play;
      * si a los 18 s sigue igual, se vuelve a cargar la misma transmisión.
      */
-    clearInterval(vigilaPegado); var partio = false, okDesde = Date.now();
+    clearInterval(vigilaPegado); var partio = false, okDesde = Date.now(), otra = 0;
     vigilaPegado = setInterval(function () {
       if (!player || !player.getPlayerState) return;
       var st = -1; try { st = player.getPlayerState(); } catch (x) { return; }
       var ahora = Date.now();
-      if (st === 1) { partio = true; okDesde = ahora; seguidas = 0; return; }
+      if (st === 1) {
+        partio = true; okDesde = ahora; seguidas = 0;
+        // YouTube a veces reproduce OTRA transmisión en vez de la pedida (cuando la original se cayó)
+        if (opts.video) { try { var vd = player.getVideoData(); if (vd && vd.video_id && vd.video_id !== opts.video) {
+          if (++otra >= 2) { otra = 0; report('onOtra', vd.video_id); } } else { otra = 0; } } catch (x) {} }
+        return;
+      }
       if (!partio) return;
       var parado = ahora - okDesde;
       if (parado >= 18000 && recargas < 20) {
