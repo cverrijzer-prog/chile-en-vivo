@@ -1157,7 +1157,9 @@ window.__cvMute = $silencio;
                 reserva.fallo("no respondió a tiempo")
             }
             val limite = segundosRotacion * 1000L + 2 * ESPERA_ARRANQUE_MS + 15_000
-            if (rotacionActiva && ahora - ultimoCambio > limite) {
+            // solo si la cámara a la vista dejó de funcionar: si transmite bien, se queda en ella
+            // mientras se prueban las siguientes (y se avisa cuáles se saltaron)
+            if (rotacionActiva && ahora - ultimoCambio > limite && !activo.listo) {
                 mostrarCamara(siguiente(activo.cam.coerceAtLeast(0)))
             }
         }
