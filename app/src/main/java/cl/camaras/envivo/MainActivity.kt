@@ -228,8 +228,6 @@ window.__cvMute = $silencio;
         construirInterfaz()
         pantallaCompleta()
 
-        // al abrir la app siempre se parte por la cámara 1 (al volver a la app sigue donde iba)
-        prefs.edit().putInt("ultima", 0).putInt("ultima_mundo", 0).apply()
         // "Mi casa" ya no está en esta app (quedó solo en Sr. Plex Cámaras): se borran sus datos guardados
         // (IP, usuario y clave del NVR) para que no queden repetidos aquí.
         runCatching { getSharedPreferences("casa", MODE_PRIVATE).edit().clear().apply() }
