@@ -533,7 +533,7 @@ window.__cvMute = $silencio;
             ("🇨🇱 Cámaras Chile (${camarasChile.size}" + (if (!mundo) rojas else "") + ")") to { if (mundo) cambiarModo() else elegirCamara() },
             ("🌍 Cámaras del mundo (${camarasMundo.size}" + (if (mundo) rojas else "") + ")") to { if (!mundo) cambiarModo() else elegirCamara() },
             (if (rotacionActiva) "⏸ Dejar cámara fija · también con ⏯" else "▶ Rotar cámaras · también con ⏯") to
-                { fijarRotacion(!rotacionActiva, avisar = true) },
+                { fijarRotacion(!rotacionActiva, avisar = true); volverAlMenu() },
             "Cambiar de cámara cada: ${textoIntervalo(segundosRotacion)}" to { elegirIntervalo() },
             "Calidad del video: ${NOMBRES_CALIDAD[OPCIONES_CALIDAD.indexOf(calidad).coerceAtLeast(0)]}" to { elegirCalidad() },
             ("Imagen: " + (if (ajuste == "contain") "formato imagen original" else "formato 16:9")) to { elegirAjuste() },
@@ -765,6 +765,11 @@ window.__cvMute = $silencio;
             }
         }
 
+    /** Después de elegir algo en un submenú (o salir con Atrás), se vuelve al menú principal. */
+    private fun volverAlMenu() {
+        handler.postDelayed({ if (!isFinishing) abrirAjustes() }, 150)
+    }
+
     private fun elegirIntervalo() {
         val etiquetas = OPCIONES_SEGUNDOS.map { "Cada " + textoIntervalo(it) }.toTypedArray()
         dialogo()
@@ -775,7 +780,7 @@ window.__cvMute = $silencio;
                 programarRotacion()
                 mostrarAviso(etiquetas[cual])
             }
-            .setOnDismissListener { pantallaCompleta() }
+            .setOnDismissListener { pantallaCompleta(); volverAlMenu() }
             .show().also { fondoTransparente(it) }
     }
 
@@ -792,7 +797,7 @@ window.__cvMute = $silencio;
                 mostrarAviso("Calidad: " + NOMBRES_CALIDAD[cual])
                 if (camaras.isNotEmpty() && activo.cam >= 0) mostrarCamara(activo.cam) // recarga con la nueva calidad
             }
-            .setOnDismissListener { pantallaCompleta() }
+            .setOnDismissListener { pantallaCompleta(); volverAlMenu() }
             .show().also { fondoTransparente(it) }
     }
 
@@ -821,7 +826,7 @@ window.__cvMute = $silencio;
                 mostrarAviso(if (cual == 0) "HDR activado" else "HDR desactivado")
                 if (camaras.isNotEmpty() && activo.cam >= 0) mostrarCamara(activo.cam)
             }
-            .setOnDismissListener { pantallaCompleta() }
+            .setOnDismissListener { pantallaCompleta(); volverAlMenu() }
             .show().also { fondoTransparente(it) }
     }
 
@@ -839,7 +844,7 @@ window.__cvMute = $silencio;
                 mostrarAviso("YouTube como " + (if (cual == 1) "Android" else "Windows"))
                 if (camaras.isNotEmpty() && activo.cam >= 0) mostrarCamara(activo.cam)
             }
-            .setOnDismissListener { pantallaCompleta() }
+            .setOnDismissListener { pantallaCompleta(); volverAlMenu() }
             .show().also { fondoTransparente(it) }
     }
 
@@ -854,7 +859,7 @@ window.__cvMute = $silencio;
                 mostrarAviso("Imagen: " + nombres[cual])
                 if (camaras.isNotEmpty() && activo.cam >= 0) mostrarCamara(activo.cam)
             }
-            .setOnDismissListener { pantallaCompleta() }
+            .setOnDismissListener { pantallaCompleta(); volverAlMenu() }
             .show().also { fondoTransparente(it) }
     }
 
@@ -881,7 +886,7 @@ window.__cvMute = $silencio;
                     mostrarAviso("Música: " + radios[cual - 1].nombre)
                 }
             }
-            .setOnDismissListener { pantallaCompleta() }
+            .setOnDismissListener { pantallaCompleta(); volverAlMenu() }
             .show().also { fondoTransparente(it) }
     }
 
