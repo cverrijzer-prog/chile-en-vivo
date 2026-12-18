@@ -715,6 +715,14 @@ window.__cvMute = $silencio;
             .show().also { fondoTransparente(it) }
     }
 
+    /** Versión de Chrome del navegador interno de esta Shield (p. ej. "159.0.8154.58"). */
+    private fun versionChrome(): String =
+        Regex("Chrome/([\\d.]+)").find(WebSettings.getDefaultUserAgent(this))?.groupValues?.get(1) ?: "124.0.0.0"
+
+    /** Identificación de computador con Windows, con la versión real de Chrome de esta Shield. */
+    private fun uaEscritorio() = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) " +
+        "Chrome/${versionChrome().substringBefore('.')}.0.0.0 Safari/537.36"
+
     private fun youTubeComoAndroid() = prefs.getString("yt_como", "computador") == "android"
 
     /** Cómo se presenta el reproductor ante YouTube en esta Shield. */
@@ -1679,7 +1687,7 @@ window.__cvMute = $silencio;
             // En la página de YouTube nos presentamos como computador, para que no elija la calidad de celular.
             web.settings.userAgentString =
                 // la página de YouTube (plan B) como computador: en modo celular entrega muy baja calidad
-                if (url.contains("youtube.com/")) UA_ESCRITORIO else WebSettings.getDefaultUserAgent(this@MainActivity)
+                if (url.contains("youtube.com/")) uaEscritorio() else WebSettings.getDefaultUserAgent(this@MainActivity)
             web.loadUrl(url)
         }
 
@@ -1711,13 +1719,17 @@ else nativo();
         private fun comoWindows() {
             if (!WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)) return
             runCatching {
-                val marcas = listOf("Chromium", "Google Chrome").map {
+                // la MISMA versión de Chrome que trae el navegador interno de esta Shield: si se dice una versión
+                // vieja (antes 124) y el motor es otro, YouTube lo nota y en algunas Shield corta la imagen
+                val full = versionChrome(); val mayor = full.substringBefore('.')
+                val marcas = listOf("Chromium", "Google Chrome", "Not_A Brand").map {
+                    val m = if (it == "Not_A Brand") "24" else mayor
                     androidx.webkit.UserAgentMetadata.BrandVersion.Builder()
-                        .setBrand(it).setMajorVersion("124").setFullVersion("124.0.0.0").build()
+                        .setBrand(it).setMajorVersion(m).setFullVersion(if (it == "Not_A Brand") "24.0.0.0" else full).build()
                 }
                 androidx.webkit.WebSettingsCompat.setUserAgentMetadata(web.settings,
                     androidx.webkit.UserAgentMetadata.Builder()
-                        .setBrandVersionList(marcas).setFullVersion("124.0.0.0")
+                        .setBrandVersionList(marcas).setFullVersion(full)
                         .setPlatform("Windows").setPlatformVersion("15.0.0")
                         .setArchitecture("x86").setBitness(64).setMobile(false).setModel("")
                         .build())
@@ -1732,7 +1744,7 @@ else nativo();
             if (youTubeComoAndroid()) {
                 web.settings.userAgentString = WebSettings.getDefaultUserAgent(this@MainActivity)
             } else {
-                web.settings.userAgentString = UA_ESCRITORIO
+                web.settings.userAgentString = uaEscritorio()
                 comoWindows()
             }
             val tope = if (liviana && calidadDe(cam) != "720" && calidadDe(cam) != "480") "1080" else calidadDe(cam)
