@@ -32,7 +32,7 @@ jobs:
           cp ChileEnVivo.apk "ChileEnVivo-v1.${{ github.run_number }}.apk"
           echo "${{ github.run_number }}" > version.txt
           N="${{ github.run_number }}"
-          TITULO="Sr. Plex Chile en Vivo v1.$N"
+          TITULO="Sr. Plex En Vivo v1.$N"
           if gh release delete ultima --yes --cleanup-tag 2>/dev/null || ! gh release view ultima >/dev/null 2>&1; then
             gh release create ultima ChileEnVivo.apk "ChileEnVivo-v1.$N.apk" version.txt \
               --title "$TITULO" --notes "APK para instalar en Android TV. Compilado automáticamente."

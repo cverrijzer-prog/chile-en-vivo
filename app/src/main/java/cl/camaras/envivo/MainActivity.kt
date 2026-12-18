@@ -477,7 +477,7 @@ window.__cvMute = $silencio;
     /** Atrás no cierra de golpe: pregunta primero. */
     private fun confirmarSalida() {
         dialogo()
-            .setTitle("¿Salir de Sr. Plex Chile en Vivo?")
+            .setTitle("¿Salir de Sr. Plex En Vivo?")
             .setPositiveButton("Salir") { _, _ -> finish() }
             .setNegativeButton("Seguir viendo", null)
             .setNeutralButton("Menú principal") { _, _ -> abrirAjustes() }
@@ -501,7 +501,7 @@ window.__cvMute = $silencio;
             "Buscar actualización de la app (tienes v1.${Actualizador.versionActual})" to { buscarActualizacion(manual = true) }
         )
         dialogo()
-            .setTitle("Chile en Vivo")
+            .setTitle("Sr. Plex En Vivo")
             // filas más juntas (menos espacio entre opciones) para que el menú quepa en una sola pantalla
             .setAdapter(object : android.widget.ArrayAdapter<String>(this, android.R.layout.select_dialog_item, opciones.map { it.first }) {
                 override fun getView(pos: Int, convertView: View?, parent: android.view.ViewGroup): View {
@@ -822,7 +822,7 @@ window.__cvMute = $silencio;
         if (!Actualizador.puedeInstalar(this)) {
             dialogo()
                 .setTitle("Falta un permiso")
-                .setMessage("Android tiene que permitir que Chile en Vivo instale actualizaciones. En la pantalla que se abrirá, activa el permiso, vuelve con Atrás y elige otra vez «Buscar actualización». Esto se hace una sola vez.")
+                .setMessage("Android tiene que permitir que Sr. Plex En Vivo instale actualizaciones. En la pantalla que se abrirá, activa el permiso, vuelve con Atrás y elige otra vez «Buscar actualización». Esto se hace una sola vez.")
                 .setPositiveButton("Abrir ajustes") { _, _ -> Actualizador.pedirPermiso(this) }
                 .setNegativeButton("Cancelar", null)
                 .setOnDismissListener { pantallaCompleta() }
@@ -966,11 +966,18 @@ window.__cvMute = $silencio;
             if (slot === activo) actualizarRotulo()
             return
         }
-        val m = Regex("^R(\\d+)x(\\d+)(?:\\|([^|]*))?(?:\\|(\\d+))?$").find(q) ?: return
-        val (w, h, fmt, sal) = m.destructured
+        val m = Regex("^R(\\d+)x(\\d+)(?:\\|([^|]*))?(?:\\|(\\d+)/(\\d+))?$").find(q) ?: return
+        val (w, h, fmt, tot, sal) = m.destructured
         if (h.toInt() <= 0) return
         val r = "$w×$h"
-        val saltos = sal.toIntOrNull() ?: 0
+        // % de cuadros saltados entre dos informes, contando solo mientras la cámara está a la vista
+        var saltos = slot.saltos
+        val t = tot.toLongOrNull(); val d = sal.toLongOrNull()
+        if (t != null && d != null) {
+            if (slot === activo && slot.ultT in 0 until t && d >= slot.ultD) saltos = ((d - slot.ultD) * 100 / (t - slot.ultT)).toInt()
+            else if (slot !== activo) saltos = 0
+            slot.ultT = if (slot === activo) t else -1L; slot.ultD = d
+        }
         if (slot.resolucion == r && slot.formato == fmt && slot.saltos == saltos) return
         slot.resolucion = r
         slot.formato = fmt
@@ -1099,6 +1106,7 @@ window.__cvMute = $silencio;
         if (camaras.size < 2 || desde < 0) return
         val sig = siguiente(desde)
         if (sig == activo.cam) { reserva.detener(); return } // dimos la vuelta completa
+        avisarSaltadas(desde, sig) // se avisa mientras se ve la cámara actual, no en la que sigue
         reserva.silenciado = true
         // se precarga directamente en la calidad elegida (máxima): pocas cámaras pasan de 1080
         reserva.cargar(sig)
@@ -1163,7 +1171,9 @@ window.__cvMute = $silencio;
     private fun intercambiar() {
         ultimoCambio = System.currentTimeMillis()
         cambioPendiente = false
-        avisarSaltadas(activo.cam, reserva.cam)
+        // los avisos de "se saltó" pertenecen a la cámara anterior: no pasan a la nueva
+        handler.removeCallbacks(quitarAvisoRotulo)
+        txtAvisoRotulo.visibility = View.GONE
         val viejo = activo
         activo = reserva
         reserva = viejo
@@ -1402,6 +1412,9 @@ window.__cvMute = $silencio;
         var formato = ""
         /** Porcentaje de cuadros saltados en los últimos segundos (0 = fluido). */
         var saltos = 0
+        /** Últimos cuadros totales/saltados informados mientras estaba a la vista (-1 = aún no). */
+        var ultT = -1L
+        var ultD = 0L
         var original = ""
         private var fuente = 0
         private var gen = 0
@@ -1545,13 +1558,12 @@ window.__cvMute = $silencio;
                             var nom = /vp0?9/.test(cdc) ? 'VP9' : /av01/.test(cdc) ? 'AV1' : /avc1|avc3/.test(cdc) ? 'H264' : '';
                             var fps = String(sn.resolution || '').match(/@(\d+)/);
                             extra = (nom + (fps ? ' ' + fps[1] : '')).trim(); } } catch (e) {}
-                        // porcentaje de cuadros saltados en los últimos 3 s (para medir la fluidez)
-                        var pct = 0;
+                        // cuadros totales y saltados desde que partió el video: la app calcula el porcentaje
+                        // solo mientras la cámara está a la vista (en la precarga, oculta, casi todos se saltan)
+                        var pct = '';
                         try { var vq = null; for (var q = 0; q < vs.length; q++) if (!vs[q].paused && vs[q].videoHeight === h) vq = vs[q];
                           var pq = vq && vq.getVideoPlaybackQuality ? vq.getVideoPlaybackQuality() : null;
-                          if (pq) { var dt = pq.totalVideoFrames - (window.__cvT || 0), dd = pq.droppedVideoFrames - (window.__cvD || 0);
-                            window.__cvT = pq.totalVideoFrames; window.__cvD = pq.droppedVideoFrames;
-                            if (dt > 0 && dd >= 0) pct = Math.round(dd * 100 / dt); } } catch (e) {}
+                          if (pq) pct = pq.totalVideoFrames + '/' + pq.droppedVideoFrames; } catch (e) {}
                         var r = 'R' + w + 'x' + h + '|' + extra + '|' + pct;
                         if (h > 0 && r !== ult && window.Android && Android.onCalidad) { ult = r; Android.onCalidad(r); }
                       } catch (e) {} })(); })();
@@ -1611,7 +1623,7 @@ window.__cvMute = $silencio;
             listo = false
             modoWeb = false
             soltarExo()
-            resolucion = ""; formato = ""; saltos = 0
+            resolucion = ""; formato = ""; saltos = 0; ultT = -1L
             original = ""
             web.loadUrl("about:blank")
         }
@@ -1636,7 +1648,7 @@ window.__cvMute = $silencio;
             probandoPagina = false
             paginaAlternativa = null
             val g = ++gen
-            resolucion = ""; formato = ""; saltos = 0
+            resolucion = ""; formato = ""; saltos = 0; ultT = -1L
             original = ""
             if (f !is Fuente.Hls) soltarExo()
 

@@ -37,7 +37,7 @@ object Actualizador {
             con.setRequestProperty("User-Agent", "ChileEnVivo")
             val texto = try { con.inputStream.bufferedReader().use { it.readText() } } finally { con.disconnect() }
             val n = texto.trim().toInt()
-            return Version(n, "Sr. Plex Chile en Vivo v1.$n", base + "ChileEnVivo.apk")
+            return Version(n, "Sr. Plex En Vivo v1.$n", base + "ChileEnVivo.apk")
         }
         val con = URL("https://api.github.com/repos/${BuildConfig.REPO}/releases/tags/ultima")
             .openConnection() as HttpURLConnection
