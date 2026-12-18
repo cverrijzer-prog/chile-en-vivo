@@ -361,7 +361,7 @@ window.__cvMute = $silencio;
         textos.addView(txtRegion)
         txtAvisoRotulo = TextView(this).apply {
             setTextColor(Color.rgb(255, 110, 110))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.5f)
             typeface = Typeface.DEFAULT_BOLD
             maxLines = 2
             setShadowLayer(4f, 0f, 1f, Color.BLACK)
@@ -1368,6 +1368,9 @@ window.__cvMute = $silencio;
     /** Pasa a primer plano la cámara precargada, con un fundido corto sobre la anterior. */
     private val TOKEN_OFFLINE = Any()
 
+    /** Solo el nombre de la cámara (lo que va antes del « · »), p. ej. «Reñaca» de «Reñaca · Viña del Mar». */
+    private fun nombreCorto(c: Camara?) = c?.nombre?.trim().orEmpty()
+
     /** Cuándo se mostró por última vez el aviso «offline» de cada cámara (para no repetirlo seguido). */
     private val avisadaOffline = mutableMapOf<String, Long>()
 
@@ -1390,7 +1393,7 @@ window.__cvMute = $silencio;
         saltadas.forEachIndexed { k, j ->
             val motivo = if (camaras.getOrNull(j)?.sinEnlace == true) "sin enlace por ahora" else "se reintenta en la próxima vuelta"
             avisadaOffline[camaras[j].nombre] = ahora
-            handler.postAtTime({ avisoRotulo("📴 Cámara Nº ${j + 1} offline · $motivo", 4500) }, TOKEN_OFFLINE,
+            handler.postAtTime({ avisoRotulo("📴 Cámara Nº ${j + 1} ${nombreCorto(camaras.getOrNull(j))} offline · $motivo", 4500) }, TOKEN_OFFLINE,
                 android.os.SystemClock.uptimeMillis() + k * 4000L)
         }
     }
@@ -1507,7 +1510,7 @@ window.__cvMute = $silencio;
         sinSenal[cam.nombre] = System.currentTimeMillis()
         fallidas[cam.nombre] = motivo
         avisadaOffline[cam.nombre] = System.currentTimeMillis()
-        avisoRotulo("📴 Cámara Nº ${slot.cam + 1} offline · $motivo")
+        avisoRotulo("📴 Cámara Nº ${slot.cam + 1} ${nombreCorto(cam)} offline · $motivo")
         if (slot === reserva) {
             // moviéndose con el control: se prueba la siguiente en la misma dirección
             if (navegando != 0) {
