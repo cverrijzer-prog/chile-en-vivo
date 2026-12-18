@@ -974,16 +974,41 @@ window.__cvMute = $silencio;
         return (i + 1) % n
     }
 
-    private fun siguienteCamara() {
-        if (camaras.isEmpty()) return
-        val sig = siguiente(activo.cam.coerceAtLeast(0))
-        if (reserva.listo && reserva.cam == sig) intercambiar() else { avisarSaltadas(activo.cam, sig); mostrarCamara(sig) }
+    /** La anterior que no esté marcada sin señal (si todas lo están, simplemente la anterior). */
+    private fun anterior(i: Int): Int {
+        val n = camaras.size
+        for (paso in 1..n) {
+            val j = ((i - paso) % n + n) % n
+            if (!estaSinSenal(camaras[j])) return j
+        }
+        return ((i - 1) % n + n) % n
     }
 
-    private fun camaraAnterior() {
-        if (camaras.isEmpty()) return
-        mostrarCamara((activo.cam - 1 + camaras.size) % camaras.size)
+    /** Dirección en que se está moviendo con el control (1 adelante, -1 atrás, 0 nada). */
+    private var navegando = 0
+
+    /**
+     * Moverse con el control: la cámara elegida se carga por detrás y la actual se sigue viendo hasta que
+     * la nueva esté lista. Si la elegida no responde, se avisa «offline» y se prueba la siguiente en la misma
+     * dirección (sin quedarse pegado en la caída).
+     */
+    private fun moverCon(dir: Int) {
+        if (camaras.size < 2) return
+        val base = if (navegando != 0 && reserva.cam >= 0 && cambioPendiente) reserva.cam else activo.cam.coerceAtLeast(0)
+        val destino = if (dir > 0) siguiente(base) else anterior(base)
+        if (destino == activo.cam) return
+        if (reserva.listo && reserva.cam == destino) { navegando = 0; intercambiar(); return }
+        navegando = dir
+        if (!cambioPendiente) momentoPendiente = System.currentTimeMillis()
+        cambioPendiente = true
+        reserva.silenciado = true
+        reserva.cargar(destino)
+        mostrarAviso("Cargando cámara Nº ${destino + 1}…")
     }
+
+    private fun siguienteCamara() = moverCon(1)
+
+    private fun camaraAnterior() = moverCon(-1)
 
     /** Muestra una cámara directamente (al abrir la app o al moverse con el control). */
     /** Canal (autor) de cada video de YouTube, según oEmbed; se guarda para no preguntarlo de nuevo. */
@@ -1089,6 +1114,7 @@ window.__cvMute = $silencio;
         if (camaras.isEmpty()) return
         ultimoCambio = System.currentTimeMillis()
         cambioPendiente = false
+        navegando = 0
         handler.removeCallbacks(rotar) // el tiempo empieza a contar cuando la cámara ya se ve
         reserva.detener()
         activo.silenciado = urlRadio.isNotEmpty()
@@ -1289,6 +1315,7 @@ window.__cvMute = $silencio;
 
     /** Empieza a cargar, oculta y en silencio, la cámara que viene después de la visible. */
     private fun precargar(desde: Int = activo.cam) {
+        if (navegando != 0) return // se está cargando la que se eligió con el control
         if (!rotacionActiva) { reserva.detener(); return } // cámara fija: no hace falta precargar
         if (camaras.size < 2 || desde < 0) return
         val sig = siguiente(desde)
@@ -1365,6 +1392,7 @@ window.__cvMute = $silencio;
     }
 
     private fun intercambiar() {
+        navegando = 0
         ultimoCambio = System.currentTimeMillis()
         cambioPendiente = false
         // los avisos de "offline" pertenecen a la cámara anterior: no pasan a la nueva
@@ -1476,6 +1504,14 @@ window.__cvMute = $silencio;
         fallidas[cam.nombre] = motivo
         avisoRotulo("📴 Cámara Nº ${slot.cam + 1} offline · $motivo")
         if (slot === reserva) {
+            // moviéndose con el control: se prueba la siguiente en la misma dirección
+            if (navegando != 0) {
+                val otra = if (navegando > 0) siguiente(slot.cam) else anterior(slot.cam)
+                if (otra == activo.cam) { navegando = 0; cambioPendiente = false; reserva.detener(); return }
+                reserva.silenciado = true
+                reserva.cargar(otra)
+                return
+            }
             // Falló la que se estaba precargando: probamos con la que sigue, sin tocar la pantalla.
             precargar(slot.cam)
             return
