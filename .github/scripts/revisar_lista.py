@@ -36,7 +36,7 @@ if datos is not None:
         if "rotulo" in c and c["rotulo"] not in ("arriba-izquierda", "arriba-derecha", "abajo-izquierda", "abajo-derecha"):
             avisos.append((ln, f"«{nombre}»: \"rotulo\" debe ser arriba-izquierda, arriba-derecha, abajo-izquierda o abajo-derecha."))
         fuentes = [k for k in ("youtube", "youtube_canal", "web", "hls") if c.get(k)]
-        if not fuentes:
+        if not fuentes and not c.get("sin_enlace"):
             errores.append((ln, f"«{nombre}» no tiene fuente: falta \"youtube\", \"youtube_canal\", \"web\" o \"hls\"."))
         yt = c.get("youtube", [])
         for v in (yt if isinstance(yt, list) else [yt]):

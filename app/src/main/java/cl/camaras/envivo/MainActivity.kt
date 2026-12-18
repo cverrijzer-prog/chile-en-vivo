@@ -956,9 +956,10 @@ window.__cvMute = $silencio;
     private val fallidas = HashMap<String, String>()
 
     /** En rojo en la lista: falló y todavía no vuelve a cargar bien (aunque ya toque reintentarla). */
-    private fun marcadaRoja(c: Camara?) = c != null && (estaSinSenal(c) || fallidas.containsKey(c.nombre))
+    private fun marcadaRoja(c: Camara?) = c != null && (c.sinEnlace || estaSinSenal(c) || fallidas.containsKey(c.nombre))
 
     private fun estaSinSenal(c: Camara?): Boolean {
+        if (c?.sinEnlace == true) return true
         val t = c?.let { sinSenal[it.nombre] } ?: return false
         return System.currentTimeMillis() - t < reintentoSinSenal
     }
@@ -1848,6 +1849,12 @@ window.__cvMute = $silencio;
 
         private fun cargarFuente() {
             val camara = camaras.getOrNull(cam) ?: return
+            // sin enlace por ahora: se salta al tiro (sigue en la lista con su número, en rojo)
+            if (camara.sinEnlace || camara.fuentes.isEmpty()) {
+                paginaAlternativa = null; probandoPagina = true
+                handler.post { fallo("sin enlace por ahora (se está buscando uno nuevo)") }
+                return
+            }
             val f = camara.fuentes[fuente.coerceIn(0, camara.fuentes.size - 1)]
             listo = false
             probandoPagina = false

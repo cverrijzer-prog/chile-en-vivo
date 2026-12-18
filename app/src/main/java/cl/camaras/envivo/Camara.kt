@@ -23,7 +23,9 @@ sealed class Fuente {
 /** [calidad]: tope de calidad solo para esta cámara ("1080", "720", "480"), para las que se traban. */
 /** rotulo: dónde va el recuadro con el nombre ("arriba-izquierda" por defecto, "arriba-derecha", "abajo-izquierda" o "abajo-derecha"). */
 data class Camara(val nombre: String, val region: String, val fuentes: List<Fuente>, val calidad: String = "",
-                  val rotulo: String = "arriba-izquierda")
+                  val rotulo: String = "arriba-izquierda",
+                  /** "sin_enlace": true → cámara sin transmisión por ahora: queda en la lista (con su número) pero se salta. */
+                  val sinEnlace: Boolean = false)
 
 val POSICIONES_ROTULO = listOf("arriba-izquierda", "arriba-derecha", "abajo-izquierda", "abajo-derecha")
 
@@ -83,13 +85,15 @@ object ListaCamaras {
             o.optString("web").takeIf { it.startsWith("http") }?.let { fuentes += Fuente.Web(it) }
             o.optString("hls").takeIf { it.startsWith("http") }?.let { fuentes += Fuente.Hls(it) }
 
-            if (fuentes.isNotEmpty()) {
+            val sinEnlace = o.optBoolean("sin_enlace", false)
+            if (fuentes.isNotEmpty() || sinEnlace) {
                 camaras += Camara(
                     nombre = o.optString("nombre", "Cámara ${i + 1}"),
                     region = o.optString("region", ""),
                     fuentes = fuentes,
                     calidad = o.optString("calidad", "").takeIf { it in listOf("1080", "720", "480") } ?: "",
-                    rotulo = o.optString("rotulo", "").trim().lowercase().takeIf { it in POSICIONES_ROTULO } ?: "arriba-izquierda"
+                    rotulo = o.optString("rotulo", "").trim().lowercase().takeIf { it in POSICIONES_ROTULO } ?: "arriba-izquierda",
+                    sinEnlace = sinEnlace
                 )
             }
         }
