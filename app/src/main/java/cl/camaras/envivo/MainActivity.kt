@@ -536,16 +536,43 @@ window.__cvMute = $silencio;
             .setNegativeButton("Cerrar", null)
             .setOnDismissListener { pantallaCompleta() }
             .show()
-            .also { fondoTransparente(it) }
+            .also { d ->
+                fondoTransparente(d)
+                // ancho justo para la opción más larga (sin dejar espacio de sobra a la derecha)
+                ajustarAncho(d, opcionesSp = 15f, extra = 70f)
+            }
     }
 
     /** Fondo del menú: el original del tema con algo de transparencia, sin oscurecer el video de atrás. */
+    /** Ancho (px) del texto más largo de [textos] con letra de [sp]; cada línea se mide por separado. */
+    private fun anchoTexto(textos: List<CharSequence>, sp: Float, negrita: Boolean = false): Float {
+        val pintura = android.text.TextPaint().apply {
+            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, resources.displayMetrics)
+            if (negrita) typeface = Typeface.DEFAULT_BOLD
+        }
+        return textos.flatMap { it.toString().split('\n') }.maxOfOrNull { pintura.measureText(it) } ?: 0f
+    }
+
+    /** Deja el menú del ancho de su opción (o título) más larga, sin espacio de sobra; tope 60% de la pantalla. */
+    private fun ajustarAncho(d: AlertDialog, opcionesSp: Float = 18f, extra: Float = 110f) {
+        val lista = d.listView
+        val textos = mutableListOf<CharSequence>()
+        lista?.adapter?.let { a -> for (i in 0 until a.count) (a.getItem(i) as? CharSequence)?.let { textos += it } }
+        val titulo = d.findViewById<TextView>(android.R.id.title)?.text ?: d.findViewById<TextView>(resources.getIdentifier("alertTitle", "id", "android"))?.text
+        val mensaje = d.findViewById<TextView>(android.R.id.message)?.text
+        var ancho = anchoTexto(textos, opcionesSp) + dp(extra)
+        titulo?.let { ancho = maxOf(ancho, anchoTexto(listOf(it), 20f) + dp(60f)) }
+        mensaje?.let { ancho = maxOf(ancho, anchoTexto(listOf(it), 16f) + dp(60f)) }
+        val maximo = resources.displayMetrics.widthPixels * 0.6f
+        d.window?.setLayout(ancho.coerceIn(dp(280f), maximo).toInt(), android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+    }
+
     private fun fondoTransparente(d: AlertDialog) {
         // el fondo original del menú (el verde del tema), con algo de transparencia
         d.window?.decorView?.background?.mutate()?.alpha = 205
         d.window?.setDimAmount(0f)
-        // un poco más ancho que el original, para que las opciones quepan en una línea
-        d.window?.setLayout((resources.displayMetrics.widthPixels * 0.6f).toInt(), android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+        // del ancho justo de su texto más largo (como el recuadro de la cámara)
+        ajustarAncho(d)
         // la opción marcada, bien visible sobre el verde: franja blanca translúcida con borde blanco
         d.listView?.let { lista ->
             lista.selector = GradientDrawable().apply {
@@ -666,9 +693,14 @@ window.__cvMute = $silencio;
             if (lateral) {
                 // panel a la derecha, de alto completo: lo justo para que cada cámara quepa en una línea
                 w.setGravity(Gravity.END or Gravity.TOP)
-                w.setLayout((ancho * 0.40f).toInt(), WindowManager.LayoutParams.MATCH_PARENT)
+                // del ancho del nombre más largo (se ajusta solo si se agregan o quitan cámaras); tope 50%
+                val linea1 = nombres.map { it.subSequence(0, it.indexOf('\n').let { k -> if (k < 0) it.length else k }) }
+                val linea2 = nombres.map { val k = it.indexOf('\n'); if (k < 0) "" else it.subSequence(k + 1, it.length) }
+                val justo = maxOf(anchoTexto(linea1, 14f, negrita = true), anchoTexto(linea2, 11f), anchoTexto(listOf(titulo), 20f)) + dp(64f)
+                w.setLayout(justo.coerceIn(dp(260f), ancho * 0.5f).toInt(), WindowManager.LayoutParams.MATCH_PARENT)
             } else {
-                w.setLayout((ancho * 0.6f).toInt(), WindowManager.LayoutParams.WRAP_CONTENT)
+                val justo = maxOf(anchoTexto(nombres.toList(), 14f, negrita = true), anchoTexto(listOf(titulo), 20f)) + dp(64f)
+                w.setLayout(justo.coerceIn(dp(280f), ancho * 0.6f).toInt(), WindowManager.LayoutParams.WRAP_CONTENT)
             }
         }
     }
@@ -992,13 +1024,30 @@ window.__cvMute = $silencio;
         prefs.edit().putString("fallas", (listOf("$fecha · $texto") + lista).take(15).joinToString("\n")).commit()
     }
 
+    /** Cuenta los saltos de cada cámara (cuántas veces, la última vez y por qué), para el registro de fallas. */
+    private fun anotarSalto(nombre: String, motivo: String) = runCatching {
+        val j = org.json.JSONObject(prefs.getString("saltos_cam", "{}") ?: "{}")
+        val e = j.optJSONObject(nombre) ?: org.json.JSONObject()
+        e.put("n", e.optInt("n") + 1); e.put("t", System.currentTimeMillis()); e.put("m", motivo)
+        j.put(nombre, e)
+        prefs.edit().putString("saltos_cam", j.toString()).apply()
+    }
+
     private fun verFallas() {
-        val t = (prefs.getString("fallas", "") ?: "").ifBlank { "Sin fallas registradas." }
+        val app = (prefs.getString("fallas", "") ?: "").ifBlank { "Sin fallas." }
+        val fmt = java.text.SimpleDateFormat("dd-MM HH:mm", java.util.Locale.getDefault())
+        val saltos = runCatching {
+            val j = org.json.JSONObject(prefs.getString("saltos_cam", "{}") ?: "{}")
+            j.keys().asSequence().map { k -> k to j.getJSONObject(k) }
+                .sortedByDescending { it.second.optInt("n") }
+                .joinToString("\n") { (k, e) -> "${e.optInt("n")}× $k · última vez ${fmt.format(java.util.Date(e.optLong("t")))} · ${e.optString("m")}" }
+        }.getOrDefault("").ifBlank { "Ninguna." }
+        val t = "FALLAS DE LA APP\n$app\n\nCÁMARAS SALTADAS\n$saltos"
         dialogo()
             .setTitle("Registro de fallas")
             .setMessage(t)
             .setPositiveButton("Cerrar", null)
-            .setNeutralButton("Borrar") { _, _ -> prefs.edit().remove("fallas").apply() }
+            .setNeutralButton("Borrar") { _, _ -> prefs.edit().remove("fallas").remove("saltos_cam").apply() }
             .setOnDismissListener { pantallaCompleta() }
             .show().also { fondoTransparente(it) }
     }
@@ -1147,8 +1196,13 @@ window.__cvMute = $silencio;
             val tele = salidaTele()
             val ve = if (tele.isNotEmpty() && orden.indexOf(tele) in 0 until orden.indexOf(recibe)) tele else recibe
             val rep = if (fpsYa > 0) "$ve / $fpsYa FPS" else ve
-            sb.append("📡 $t  ·  👀 $rep")
+            sb.append("📡 $t  ·  ")
+            val iniRep = sb.length
+            sb.append("👀 $rep")
             sb.setSpan(ForegroundColorSpan(VERDE), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            // en rojo si en la tele se ve menos de lo que transmite la cámara (resolución o cuadros)
+            val menor = orden.indexOf(ve) in 0 until orden.indexOf(transmite) || (fpsYa in 1 until fpsMax)
+            if (menor) sb.setSpan(ForegroundColorSpan(Color.rgb(255, 110, 110)), iniRep, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         txtRegion.text = sb
@@ -1376,6 +1430,7 @@ window.__cvMute = $silencio;
 
     private fun camaraFallida(slot: Slot, motivo: String) {
         val cam = camaras.getOrNull(slot.cam) ?: return
+        anotarSalto(cam.nombre, motivo)
         sinSenal[cam.nombre] = System.currentTimeMillis()
         fallidas[cam.nombre] = motivo
         avisoRotulo("Se saltó la ${slot.cam + 1} · «${cam.nombre}»: $motivo")
