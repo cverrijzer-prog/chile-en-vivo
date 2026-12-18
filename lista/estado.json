@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-18 09:12",
+ "fecha": "2026-12-18 15:36",
  "listas": {
   "chile": [
    {
@@ -1475,10 +1475,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "eWve4OappJE",
+      "id": "X83a8OkBV2s",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ジャングルの夜明けLIVE】癒しの熱帯アマゾン インコの群れや夜の川に響くカエルと昆虫の声　#ネグロ川 #ブラジル【ライブ】ANN/テレ朝",
+      "titulo": "【ライブ】気象庁と防災庁が会見｜北海道・三陸沖後発地震注意情報発表へLIVE】(2026年12月日) ANN/テレ朝",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1684,10 +1684,10 @@
     "nombre": "Maho Beach · Sint Maarten",
     "fuentes": [
      {
-      "id": "iSeH45R-8R0",
+      "id": "p6BkVMAQjeI",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "✈️  Maho Beach St Maarten | Princess Juliana Airport Beach 24/7 | Tortuga Cam",
+      "titulo": "✈️ LIVE December 18 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -1731,7 +1731,7 @@
       "id": "rVC9i3Jsfzw",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Live Cam Natal",
+      "titulo": "PRAIA DE PONTA NEGRA AO VIVO! NATAL-RN - BRASIL",
       "via": "transmisiones",
       "canal": "@LiveCamNatal"
      }
@@ -1863,16 +1863,16 @@
     "nombre": "Playa Waikiki, Honolulu · Estados Unidos",
     "fuentes": [
      {
-      "id": "iIERsg9nAT0",
-      "estado": "no_en_vivo",
+      "id": "kCPppYpcY_s",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Sheraton Waikiki Live Cam | Hawaii Live Cam 24/7",
+      "titulo": "🔴 LIVE NOW: Park Shore Waikiki Hotel Live Cam | Waikiki Beach, Honolulu",
       "via": "transmisiones"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 3
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Las Vegas Strip · Estados Unidos",
@@ -1988,13 +1988,17 @@
     "nombre": "Cataratas del Iguazú · Argentina",
     "fuentes": [
      {
-      "canal": "@parquenacionaliguazuoficial",
-      "estado": "no_en_vivo"
+      "id": "n_Nzz3-tPwg",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Transmisión en vivo de Parque Nacional Iguazú Oficial",
+      "via": "transmisiones",
+      "canal": "@parquenacionaliguazuoficial"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Obelisco, Buenos Aires · Argentina",
@@ -2112,28 +2116,18 @@
  },
  "candidatos": [
   {
-   "id": "_CxgXMmLx5s",
-   "estado": "desconocido",
+   "id": "PaUWO3CBfhs",
+   "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Coquimbo, Chile, Gentileza Universidad Católica del Norte"
+   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
+   "via": "transmisiones"
   },
   {
-   "id": "HgBE7pmboHo",
-   "estado": "desconocido",
+   "id": "GTULOdlserM",
+   "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Coquimbo, Chile"
-  },
-  {
-   "id": "edUNIkyl5fk",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Coquimbo, Chile"
-  },
-  {
-   "id": "6rr-CL3BfYc",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en Directo Bahía Herradura Guayacán, Coquimbo"
+   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
+   "via": "transmisiones"
   },
   {
    "id": "npCAZJt09UQ",
@@ -2142,46 +2136,143 @@
    "titulo": "Punta Arenas, Chile Live Cam en Vivo 24/7 - WWW.EXPLORAAUSTRALIS.COM"
   },
   {
-   "id": "2ufdbrGXqHI",
+   "id": "8xjhs8ZBIZo",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "UgakTDFKMuM",
+   "estado": "no_en_vivo",
+   "embebible": false,
+   "titulo": "Viña del Mar EN VIVO 🇨🇱 Cámara urbana | Chile Live Webcam"
+  },
+  {
+   "id": "7mz0yp5nA2k",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "C2tvSYvn-Xw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Farellones, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "xI327v6R5w8",
    "estado": "desconocido",
    "embebible": false,
    "titulo": ""
   },
   {
-   "id": "huOFhuu87yw",
+   "id": "En1RoDVhTbc",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Farellones, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "34ZWST1C0bk",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "The Tower of Pisa Live Cam  |  Italy |   |  Future Planet  |",
+   "via": "transmisiones"
+  },
+  {
+   "id": "-HC4-nHo4tE",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "vfh4SIDcE6Q",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "◄ Leaning Tower of Pisa, Pisa [HD] ►",
+   "via": "transmisiones"
+  },
+  {
+   "id": "54_skPGLNhA",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "LIVE 24/7: James Webb Space Telescope Discoveries | JWST Universe Revealed | Documentary"
+   "titulo": "Live Webcam from the Colosseum in Rome"
   },
   {
-   "id": "F2ht4Y7kfRc",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "CNmskuo9sY8",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "tB8DfkK9MXM",
+   "id": "8KEV5CqZPVc",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "HD Roma Circo Massimo Livecam / Rome Circus Maximus"
+   "titulo": "Live Streaming Webcam Rome Colosseum Video"
   },
   {
-   "id": "Qcbs4V7tBuE",
+   "id": "CMyRFwZGko4",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "🌴 Karon Beach Live Cam | Stunning Phuket Beach Views in Real-Time! 🏝️🌊"
+   "titulo": "🔴 Live Webcam from Rome | Travel to Italy in real time now!"
   },
   {
-   "id": "4CK0CsimBHs",
+   "id": "2JQl30G5m8I",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "The Giza Pyramids In Egypt 🇪🇬 Travel VLOG"
+  },
+  {
+   "id": "nzhqu7lmcDY",
    "estado": "desconocido",
-   "embebible": null,
-   "titulo": ""
+   "embebible": true,
+   "titulo": "Giza Pyramids Egypt live stream"
+  },
+  {
+   "id": "mKhIqz-UMuA",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Lima, Perú (4K)"
+  },
+  {
+   "id": "UwdghOblns0",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Lima - Miraflores Live cam - PERU #livecamera #livestream #livenews #livestreetcameras #walkingtour",
+   "via": "transmisiones"
+  },
+  {
+   "id": "6QoLEltTzIM",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "EarthCam Live: Rio de Janeiro"
+  },
+  {
+   "id": "SqTZNXHsHSg",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Webcam Rio de Janeiro Copacabana Posto 6"
+  },
+  {
+   "id": "S5M3TbkUiKM",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "📡 Copacabana Beach - Rio de Janeiro - Brazil HD Webcam Live"
+  },
+  {
+   "id": "MeLVd0P0ik8",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "EL CALAFATE CÁMARAS EN VIVO 🔴 Tierra del Glaciar Perito Moreno - Argentina 24/7"
+  },
+  {
+   "id": "KfJuipWeN2w",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Camara en vivo por Montevideo, Uruguay",
+   "via": "transmisiones"
+  },
+  {
+   "id": "t9Yo2zUSF3E",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "DoRxExItSXc",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "Cámara en Vivo Los Cabos - Vista desde Hoteles Solaris (Live Cam 24/7)",
+   "via": "transmisiones"
   }
  ]
 }
