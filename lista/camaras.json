@@ -92,7 +92,7 @@
     { "nombre": "Costanera Center · Providencia", "buscar": "Tobalaba", "region": "Región Metropolitana",
       "youtube": ["GKZcU2yo1TE", "tJirT0UxhY4"], "youtube_canal": "UCDMqTaUZsY3ElB4xWpO8tFA", "titulo": "Costanera" },
     { "nombre": "Canal San Carlos · Providencia", "buscar": "Tobalaba", "region": "Región Metropolitana",
-      "youtube": ["CeFQ33_otoo"], "youtube_canal": "UCDMqTaUZsY3ElB4xWpO8tFA", "titulo": "San Carlos" },
+      "youtube_canal": "UCDMqTaUZsY3ElB4xWpO8tFA", "titulo": "San Carlos" },
     { "nombre": "Tobalaba · Providencia", "buscar": "Tobalaba", "region": "Región Metropolitana",
       "youtube": ["u5KBkJVxtPk", "AHdSInYAi9E"], "youtube_canal": "UCDMqTaUZsY3ElB4xWpO8tFA", "titulo": "MUT" },
     { "nombre": "Luis Thayer Ojeda · Providencia", "region": "Región Metropolitana",
