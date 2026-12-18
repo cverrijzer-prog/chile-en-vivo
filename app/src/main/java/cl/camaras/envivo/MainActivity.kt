@@ -676,7 +676,7 @@ window.__cvMute = $silencio;
         prefs.edit().putInt(claveUltima, activo.cam).apply()
         txtNombre.text = cam.nombre
         val fija = if (rotacionActiva) "" else "⏸ fija"
-        txtRegion.text = listOf(cam.region, fija).filter { it.isNotBlank() }.joinToString("  ·  ")
+        txtRegion.text = listOf(cam.region, fija, activo.transmite).filter { it.isNotBlank() }.joinToString("  ·  ")
         txtRegion.visibility = if (txtRegion.text.isBlank()) View.GONE else View.VISIBLE
     }
 
@@ -870,6 +870,7 @@ window.__cvMute = $silencio;
         val web: WebView = WebView(this@MainActivity)
         var cam = -1
         var listo = false
+        var transmite = ""
         var silenciado = true
         private var fuente = 0
         private var gen = 0
@@ -923,7 +924,7 @@ window.__cvMute = $silencio;
         fun detener() {
             gen++
             cam = -1
-            listo = false
+            listo = false; transmite = ""
             modoWeb = false
             web.loadUrl("about:blank")
         }
@@ -943,7 +944,7 @@ window.__cvMute = $silencio;
         private fun cargarFuente() {
             val camara = camaras.getOrNull(cam) ?: return
             val f = camara.fuentes[fuente.coerceIn(0, camara.fuentes.size - 1)]
-            listo = false
+            listo = false; transmite = ""
             probandoPagina = false
             paginaAlternativa = null
             val g = ++gen
@@ -1004,7 +1005,7 @@ window.__cvMute = $silencio;
         fun fallo(motivo: String) {
             val camara = camaras.getOrNull(cam) ?: return
             val g = ++gen // invalida avisos pendientes de esta fuente
-            listo = false
+            listo = false; transmite = ""
 
             // Plan B: si el reproductor incrustado de YouTube no sirve, abrimos la página móvil de YouTube.
             val alternativa = paginaAlternativa
@@ -1044,6 +1045,9 @@ window.__cvMute = $silencio;
         }
 
         /** Hay un anuncio: no hacemos nada, la cámara se marca lista cuando empiece la transmisión. */
+        @JavascriptInterface
+        fun onTransmite(q: String) { handler.post { slot.transmite = q; if (slot === activo) actualizarRotulo() } }
+
         @JavascriptInterface
         fun onAnuncio(valor: String) {
             handler.post { if (slot === activo && !slot.listo) mostrarEstado("Esperando que termine un anuncio…") }
