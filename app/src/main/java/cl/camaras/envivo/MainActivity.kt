@@ -1508,29 +1508,10 @@ window.__cvMute = $silencio;
                         Object.defineProperty(navigator, 'platform', { get: function () { return 'Win32'; } });
                         Object.defineProperty(navigator, 'maxTouchPoints', { get: function () { return 0; } });
                       } catch (e) {}
-                      // Si la Shield dice que un video 4K "no va fluido", YouTube no lo ofrece. Se le responde
-                      // que sí cuando el formato está soportado (la Shield decodifica 4K por hardware).
                       // AV1: la Shield NO lo decodifica por hardware (lo hace el procesador y se traba). Se le dice
-                      // a YouTube que no existe, así usa VP9/H264, que la Shield decodifica por hardware.
-                      // H.264 también se esconde si la Shield tiene VP9: así YouTube elige VP9 (por hardware, más fluido)
-                      var hayVp9 = false;
-                      try { hayVp9 = !!(window.MediaSource && MediaSource.isTypeSupported('video/webm; codecs="vp9"')); } catch (e) {}
-                      var esAv1 = function (t) { t = String(t || '');
-                        // ya no se esconde H.264: forzar VP9 a 60 cuadros con dos videos a la vez saturaba la Shield
-                        // sin AV1 (la Shield no lo decodifica por hardware) y sin HDR: en el navegador interno el HDR se
-                        // ve lavado, casi blanco. Así YouTube entrega la versión normal (SDR) de las cámaras 4K.
-                        return /av01|av1|vp09\.02|vp9\.2|smpte2084|arib-std-b67|hlg|pq/i.test(t); };
-                      try { var mmq = window.matchMedia.bind(window);
-                        window.matchMedia = function (q) { var r = mmq(q);
-                          if (/dynamic-range\s*:\s*high|video-dynamic-range\s*:\s*high/i.test(String(q))) {
-                            return { matches: false, media: q, onchange: null, addListener: function(){}, removeListener: function(){},
-                              addEventListener: function(){}, removeEventListener: function(){}, dispatchEvent: function(){ return false; } }; }
-                          return r; }; } catch (e) {}
-                      try { var mc0 = navigator.mediaCapabilities; if (mc0 && mc0.decodingInfo) { var dec0 = mc0.decodingInfo.bind(mc0);
-                        mc0.decodingInfo = function (c) { var v = c && c.video;
-                          if (v && (v.hdrMetadataType || (v.transferFunction && v.transferFunction !== 'srgb') || (v.colorGamut && v.colorGamut !== 'srgb')))
-                            return Promise.resolve({ supported: false, smooth: false, powerEfficient: false });
-                          return dec0(c); }; } } catch (e) {}
+                      // a YouTube que no existe, así usa VP9/H264. Todo lo demás (HDR incluido) se deja tal cual:
+                      // YouTube elige la calidad según lo que la Shield realmente puede reproducir.
+                      var esAv1 = function (t) { return /av01|av1/i.test(String(t || '')); };
                       try { if (window.MediaSource && MediaSource.isTypeSupported) { var its = MediaSource.isTypeSupported.bind(MediaSource);
                           MediaSource.isTypeSupported = function (t) { return esAv1(t) ? false : its(t); }; }
                         var cpt = HTMLMediaElement.prototype.canPlayType;
@@ -1541,8 +1522,7 @@ window.__cvMute = $silencio;
                           mc.decodingInfo = function (c) {
                             var ct = c && c.video && c.video.contentType;
                             if (esAv1(ct)) return Promise.resolve({ supported: false, smooth: false, powerEfficient: false });
-                            return orig(c).then(function (r) {
-                              return (r && r.supported) ? { supported: true, smooth: true, powerEfficient: true, keySystemAccess: r.keySystemAccess || null } : r; }); }; }
+                            return orig(c); }; }
                       } catch (e) {}
                       // anuncio de YouTube: solo se aprieta "Omitir" apenas aparece y se avisa a la app
                       if (location.hostname.indexOf('youtube') >= 0) setInterval(function(){ try {
@@ -1550,8 +1530,9 @@ window.__cvMute = $silencio;
                         if (!mpz || !(mpz.classList.contains('ad-showing') || mpz.classList.contains('ad-interrupting'))) return;
                         var bz = document.querySelectorAll('.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button-container button');
                         for (var k = 0; k < bz.length; k++) { try { bz[k].click(); } catch (e) {} }
-                      } catch (e) {} }, 1000);
-                      setInterval(function(){ try {
+                      } catch (e) {} }, 2000);
+                      // se revisa cada 1 s hasta tener el primer dato (la cámara queda lista), después cada 10 s
+                      (function revisar(){ setTimeout(revisar, ult ? 10000 : 1000); try {
                         var vs = document.getElementsByTagName('video'), h = 0, w = 0;
                         // durante un anuncio de YouTube no se informa nada (no es la cámara)
                         var mpa = document.getElementById('movie_player');
@@ -1573,7 +1554,7 @@ window.__cvMute = $silencio;
                             if (dt > 0 && dd >= 0) pct = Math.round(dd * 100 / dt); } } catch (e) {}
                         var r = 'R' + w + 'x' + h + '|' + extra + '|' + pct;
                         if (h > 0 && r !== ult && window.Android && Android.onCalidad) { ult = r; Android.onCalidad(r); }
-                      } catch (e) {} }, 3000); })();
+                      } catch (e) {} })(); })();
                 """.trimIndent(), setOf("*"))
             }
             web.setBackgroundColor(Color.BLACK)
