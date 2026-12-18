@@ -1706,9 +1706,8 @@ else nativo();
             modoWeb = false
             prepararSilencio()
             // Como computador: al navegador de Android (celular) YouTube no le ofrece más de 1080p.
-            // El reproductor incrustado se presenta tal cual (Android). Como Windows, YouTube corta la imagen cada
-            // 30–45 s en las cámaras fijas (comprobado dos veces). Solo la página de YouTube (plan B) va como Windows.
-            web.settings.userAgentString = WebSettings.getDefaultUserAgent(this@MainActivity)
+            // PRUEBA v1.178: el reproductor de YouTube otra vez como Windows, para ver si vuelve el corte a los ~45 s
+            web.settings.userAgentString = UA_ESCRITORIO
             comoWindows()
             val tope = if (liviana && calidadDe(cam) != "720" && calidadDe(cam) != "480") "1080" else calidadDe(cam)
             prepararCalidad(tope)
