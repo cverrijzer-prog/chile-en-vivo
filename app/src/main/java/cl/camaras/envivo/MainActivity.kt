@@ -1090,6 +1090,16 @@ window.__cvMute = $silencio;
         prefs.edit().putString("fallas", (listOf("$fecha · $texto") + lista).take(15).joinToString("\n")).commit()
     }
 
+    /** Anota un corte de video (negro o detenido) de la cámara a la vista: hora, cámara, duración y causa. */
+    private fun registrarCorte(indice: Int, ms: Long, motivo: String) {
+        val cam = camaras.getOrNull(indice) ?: return
+        val hora = java.text.SimpleDateFormat("dd-MM HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date())
+        val dur = if (ms <= 0) "" else if (ms < 1000) " · ${ms} ms" else " · ${"%.1f".format(ms / 1000.0)} s"
+        val linea = "$hora · Cámara Nº ${indice + 1} ${cam.nombre}$dur · $motivo"
+        val lista = (prefs.getString("cortes", "") ?: "").split("\n").filter { it.isNotBlank() }
+        prefs.edit().putString("cortes", (listOf(linea) + lista).take(60).joinToString("\n")).apply()
+    }
+
     /** Cuenta los saltos de cada cámara (cuántas veces, la última vez y por qué), para el registro de fallas. */
     private fun anotarSalto(nombre: String, motivo: String) = runCatching {
         val j = org.json.JSONObject(prefs.getString("saltos_cam", "{}") ?: "{}")
@@ -1110,14 +1120,18 @@ window.__cvMute = $silencio;
                 .map { (k, e) -> "${e.optInt("n")}×  $k\n      última vez ${fmt.format(java.util.Date(e.optLong("t")))} · ${e.optString("m")}" }
                 .toList()
         }.getOrDefault(emptyList())
-        val opciones = arrayOf("Fallas de la app (${app.size})", "Fallas de cámaras (${saltos.size})")
+        val cortes = (prefs.getString("cortes", "") ?: "").split("\n").filter { it.isNotBlank() }
+        val opciones = arrayOf("Fallas de la app (${app.size})", "Fallas de cámaras (${saltos.size})", "Cortes de video (${cortes.size})")
         dialogo()
             .setTitle("Registro de fallas")
             .setItems(opciones) { _, cual ->
-                if (cual == 0) verRegistro("Fallas de la app", app.ifEmpty { listOf("Sin fallas.") }.joinToString("\n\n"))
-                else verRegistro("Fallas de cámaras", saltos.ifEmpty { listOf("Ninguna.") }.joinToString("\n\n"))
+                when (cual) {
+                    0 -> verRegistro("Fallas de la app", app.ifEmpty { listOf("Sin fallas.") }.joinToString("\n\n"))
+                    1 -> verRegistro("Fallas de cámaras", saltos.ifEmpty { listOf("Ninguna.") }.joinToString("\n\n"))
+                    else -> verRegistro("Cortes de video", cortes.ifEmpty { listOf("Ninguno.") }.joinToString("\n"))
+                }
             }
-            .setNeutralButton("Borrar todo") { _, _ -> prefs.edit().remove("fallas").remove("saltos_cam").apply(); mostrarAviso("Registro borrado") }
+            .setNeutralButton("Borrar todo") { _, _ -> prefs.edit().remove("fallas").remove("saltos_cam").remove("cortes").apply(); mostrarAviso("Registro borrado") }
             .setNegativeButton("Cerrar", null)
             .setOnDismissListener { pantallaCompleta() }
             .show().also { fondoTransparente(it) }
@@ -1849,6 +1863,18 @@ window.__cvMute = $silencio;
                         var bz = document.querySelectorAll('.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button-container button');
                         for (var k = 0; k < bz.length; k++) { try { bz[k].click(); } catch (e) {} }
                       } catch (e) {} }, 2000);
+                      // cortes: el video deja de avanzar (cargando) y vuelve; se informa cuánto duró
+                      if (location.hostname.indexOf('youtube') >= 0) document.addEventListener('waiting', function (ev) {
+                        var v = ev.target; if (!v || v.tagName !== 'VIDEO' || !(v.currentTime > 0)) return;
+                        var mp = document.getElementById('movie_player');
+                        if (mp && (mp.classList.contains('ad-showing') || mp.classList.contains('ad-interrupting'))) return;
+                        if (!v.__cvCorte) v.__cvCorte = Date.now();
+                      }, true);
+                      if (location.hostname.indexOf('youtube') >= 0) document.addEventListener('playing', function (ev) {
+                        var v = ev.target; if (!v || v.tagName !== 'VIDEO' || !v.__cvCorte) return;
+                        var d = Date.now() - v.__cvCorte; v.__cvCorte = 0;
+                        if (d >= 300 && window.Android && Android.onCorte) Android.onCorte(d + '|YouTube se quedó cargando');
+                      }, true);
                       // se revisa cada 1 s hasta tener el primer dato (la cámara queda lista), después cada 10 s
                       (function revisar(){ setTimeout(revisar, ult ? 10000 : 1000); try {
                         var vs = document.getElementsByTagName('video'), h = 0, w = 0;
@@ -2151,6 +2177,15 @@ else nativo();
 
         @JavascriptInterface
         fun onOtra(v: String) { handler.post { if (slot.cam >= 0) slot.fallo("YouTube muestra otra transmisión") } }
+
+        @JavascriptInterface
+        fun onCorte(v: String) {
+            handler.post {
+                if (slot !== activo || slot.cam < 0 || !slot.listo) return@post
+                val ms = v.substringBefore('|').toLongOrNull() ?: 0L
+                registrarCorte(slot.cam, ms, v.substringAfter('|', "corte"))
+            }
+        }
 
         @JavascriptInterface
         fun onCongelada(v: String) { handler.post { if (slot.cam >= 0) slot.fallo("transmisión congelada") } }

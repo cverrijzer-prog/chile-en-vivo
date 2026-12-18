@@ -71,13 +71,13 @@
      * aunque la transmisión siga. Si ya había partido y pasa 6 s sin reproducir, se le da play;
      * si a los 18 s sigue igual, se vuelve a cargar la misma transmisión.
      */
-    clearInterval(vigilaPegado); var partio = false, okDesde = Date.now(), otra = 0, grab = 0, otroAutor = 0;
+    clearInterval(vigilaPegado); var partio = false, okDesde = Date.now(), otra = 0, grab = 0, otroAutor = 0, empujado = false;
     vigilaPegado = setInterval(function () {
       if (!player || !player.getPlayerState) return;
       var st = -1; try { st = player.getPlayerState(); } catch (x) { return; }
       var ahora = Date.now();
       if (st === 1) {
-        partio = true; okDesde = ahora; seguidas = 0;
+        partio = true; okDesde = ahora; seguidas = 0; empujado = false;
         // YouTube a veces reproduce OTRA transmisión en vez de la pedida (cuando la original se cayó)
         // otra transmisión del MISMO código pero de otro canal (YouTube la pone cuando la original terminó)
         if (opts.video) { try { var va = player.getVideoData(), esp = (window.CFG && window.CFG.autor) || '';
@@ -95,9 +95,9 @@
       if (parado >= 18000 && recargas < 20) {
         // dos recargas seguidas sin volver a reproducir: la transmisión está congelada en su origen
         if (++seguidas > 2) { seguidas = 0; report('onCongelada', 1); return; }
-        recargas++; okDesde = ahora; partio = false; build(opts); return;
+        recargas++; okDesde = ahora; partio = false; report('onCorte', parado + '|el reproductor se reinició (estaba detenido)'); build(opts); return;
       }
-      if (parado >= 6000) { try { player.playVideo(); } catch (x) {} }
+      if (parado >= 6000) { if (!empujado) { empujado = true; report('onCorte', parado + '|se detuvo y la app le dio play'); } try { player.playVideo(); } catch (x) {} }
     }, 3000);
     dimensionar();
     var vars = {
