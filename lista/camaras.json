@@ -88,7 +88,7 @@
     { "nombre": "La Góndola · Valle Nevado", "region": "Región Metropolitana",
       "youtube": ["nFhaQUonFJE"] },
     { "nombre": "Valenzuela Puelma · La Reina", "region": "Región Metropolitana",
-      "youtube": ["f-PZMxBJLjg"] },
+      "youtube": ["f-PZMxBJLjg"], "sin_enlace": true, "nota": "Sin transmisión: seguir buscando un enlace en vivo de Valenzuela Puelma (La Reina) hasta encontrarlo" },
     { "nombre": "Costanera Center · Providencia", "buscar": "Tobalaba", "region": "Región Metropolitana",
       "youtube": ["GKZcU2yo1TE", "tJirT0UxhY4"] },
     { "nombre": "Canal San Carlos · Providencia", "buscar": "Tobalaba", "region": "Región Metropolitana",
