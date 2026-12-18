@@ -500,21 +500,23 @@ window.__cvMute = $silencio;
 
     private fun abrirAjustes() {
         val nombreRadio = radios.firstOrNull { it.url == urlRadio }?.nombre ?: "Apagada"
+        // orden fijo: Chile y Mundo siempre en el mismo lugar. La colección que se está viendo abre su lista;
+        // la otra cambia a esa colección.
+        val rojas = camaras.count { marcadaRoja(it) }.let { if (it > 0) " · 🔴 $it sin señal" else "" }
         val opciones = listOf<Pair<String, () -> Unit>>(
-            (if (mundo) "🇨🇱 Cámaras Chile (${camarasChile.size})" else "🌍 Cámaras del mundo (${camarasMundo.size})") to { cambiarModo() },
-            ((if (mundo) "🌍 Cámaras del mundo (" else "🇨🇱 Cámaras Chile (") + camaras.size +
-                camaras.count { marcadaRoja(it) }.let { if (it > 0) " · 🔴 $it sin señal" else "" } + ")") to { elegirCamara() },
+            ("🇨🇱 Cámaras Chile (${camarasChile.size}" + (if (!mundo) rojas else "") + ")") to { if (mundo) cambiarModo() else elegirCamara() },
+            ("🌍 Cámaras del mundo (${camarasMundo.size}" + (if (mundo) rojas else "") + ")") to { if (!mundo) cambiarModo() else elegirCamara() },
             (if (rotacionActiva) "⏸ Dejar cámara fija · también con ⏯" else "▶ Rotar cámaras · también con ⏯") to
                 { fijarRotacion(!rotacionActiva, avisar = true) },
             "Cambiar de cámara cada: ${textoIntervalo(segundosRotacion)}" to { elegirIntervalo() },
             "Calidad del video: ${NOMBRES_CALIDAD[OPCIONES_CALIDAD.indexOf(calidad).coerceAtLeast(0)]}" to { elegirCalidad() },
-            "Música: $nombreRadio" to { elegirRadio() },
             ("Imagen: " + (if (ajuste == "contain") "formato imagen original" else "formato 16:9")) to { elegirAjuste() },
-            ("YouTube como: " + (if (youTubeComoAndroid()) "Android" else "Windows")) to { elegirModoYouTube() },
             ("HDR: " + (if (hdrPermitido()) "sí" else "no")) to { elegirHdr() },
+            ("YouTube como: " + (if (youTubeComoAndroid()) "Android" else "Windows")) to { elegirModoYouTube() },
+            "Música: $nombreRadio" to { elegirRadio() },
             "Actualizar lista de cámaras" to { actualizarListaRemota(avisar = true) },
-            "Buscar actualización de la app (tienes v1.${Actualizador.versionActual})" to { buscarActualizacion(manual = true) },
-            "Registro de fallas" to { verFallas() }
+            "Registro de fallas" to { verFallas() },
+            "Buscar actualización de la app (tienes v1.${Actualizador.versionActual})" to { buscarActualizacion(manual = true) }
         )
         dialogo()
             .setTitle("Sr. Plex En Vivo")
