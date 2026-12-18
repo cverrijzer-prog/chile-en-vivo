@@ -723,19 +723,20 @@ window.__cvMute = $silencio;
     private fun uaEscritorio() = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) " +
         "Chrome/${versionChrome().substringBefore('.')}.0.0.0 Safari/537.36"
 
-    private fun youTubeComoAndroid() = prefs.getString("yt_como", "computador") == "android"
+    // Android por defecto: entrega la misma calidad (hasta 4K) y no tiene el corte cada ~30 s del modo computador
+    private fun youTubeComoAndroid() = prefs.getString("yt_como2", "android") == "android"
 
     /** Cómo se presenta el reproductor ante YouTube en esta Shield. */
     private fun elegirModoYouTube() {
         val nombres = arrayOf(
-            "Computador (mejor calidad; recomendado)",
-            "Android (si en esta Shield las cámaras se van a negro cada tanto)"
+            "Computador (puede cortar la imagen cada ~30 s en algunas Shield)",
+            "Android (recomendado: misma calidad, hasta 4K)"
         )
         val valores = arrayOf("computador", "android")
         dialogo()
             .setTitle("YouTube como")
             .setSingleChoiceItems(nombres, if (youTubeComoAndroid()) 1 else 0) { d, cual ->
-                prefs.edit().putString("yt_como", valores[cual]).apply()
+                prefs.edit().putString("yt_como2", valores[cual]).apply()
                 d.dismiss()
                 mostrarAviso("YouTube como " + (if (cual == 1) "Android" else "computador"))
                 if (camaras.isNotEmpty() && activo.cam >= 0) mostrarCamara(activo.cam)
@@ -1739,8 +1740,7 @@ else nativo();
         private fun cargarReproductor(llamada: String) {
             modoWeb = false
             prepararSilencio()
-            // Como computador (Windows) por defecto. En algunas Shield YouTube corta la imagen cada ~30 s así:
-            // en esas se elige "Android" desde el menú (se guarda en cada Shield por separado).
+            // Android por defecto (misma calidad, sin cortes). "Computador" queda como opción del menú.
             if (youTubeComoAndroid()) {
                 web.settings.userAgentString = WebSettings.getDefaultUserAgent(this@MainActivity)
             } else {
