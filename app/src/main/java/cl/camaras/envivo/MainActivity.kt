@@ -1289,7 +1289,7 @@ window.__cvMute = $silencio;
 
     private val rotar = Runnable {
         if (camaras.size < 2) return@Runnable
-        if (reserva.listo) {
+        if (reserva.listo && !reserva.enAnuncio()) {
             intercambiar()
         } else {
             // La siguiente todavía no está lista: seguimos mostrando la actual y cambiamos apenas lo esté.
@@ -1341,8 +1341,25 @@ window.__cvMute = $silencio;
             if (camaras.size < 2) return
             val ahora = System.currentTimeMillis()
             // Ya tocaba cambiar y la siguiente no aparece: se marca en rojo y se pasa a la otra al tiro.
-            // la siguiente está pasando un anuncio de YouTube: se espera a que termine (hasta 1 minuto)
-            val reservaEnAnuncio = reserva.enAnuncio() && ahora - reserva.inicioCarga < 60_000L
+            // la siguiente está pasando un anuncio de YouTube: no se muestra; se sigue en la actual hasta
+            // que termine (máximo 30 s). Si dura más, se deja de lado y se prepara la que sigue.
+            val reservaEnAnuncio = reserva.enAnuncio()
+            if (reservaEnAnuncio && reserva.cam >= 0 && ahora - reserva.anuncioDesde > 30_000L) {
+                val saltada = reserva.cam
+                reserva.anuncioHasta = 0L; reserva.anuncioDesde = 0L
+                if (navegando != 0) {
+                    val otra = if (navegando > 0) siguiente(saltada) else anterior(saltada)
+                    if (otra != activo.cam) { reserva.silenciado = true; reserva.cargar(otra) }
+                } else if (rotacionActiva) {
+                    reserva.detener(); precargar(saltada)
+                }
+                return
+            }
+            if (cambioPendiente && reserva.listo && !reservaEnAnuncio && reserva.anuncioDesde != 0L) {
+                reserva.anuncioDesde = 0L
+                intercambiar()
+                return
+            }
             if (rotacionActiva && cambioPendiente && reserva.cam >= 0 && !reserva.listo && !reservaEnAnuncio &&
                 ahora - momentoPendiente > ESPERA_PENDIENTE_MS && ahora - reserva.inicioCarga > ESPERA_PENDIENTE_MS
             ) {
@@ -1499,7 +1516,7 @@ window.__cvMute = $silencio;
             // Recién partió: dejamos pasar el ícono de YouTube antes de mostrarla.
             val t = transicion
             handler.postDelayed({
-                if (t == transicion && cambioPendiente && reserva === slot && slot.listo) intercambiar()
+                if (t == transicion && cambioPendiente && reserva === slot && slot.listo && !slot.enAnuncio()) intercambiar()
             }, ESPERA_ICONO_MS)
         }
     }
@@ -1802,6 +1819,7 @@ window.__cvMute = $silencio;
                       if (location.hostname.indexOf('youtube') >= 0) setInterval(function(){ try {
                         var mpz = document.getElementById('movie_player');
                         if (!mpz || !(mpz.classList.contains('ad-showing') || mpz.classList.contains('ad-interrupting'))) return;
+                        try { if (window.Android && Android.onAnuncio) Android.onAnuncio('1'); } catch (e) {}
                         var bz = document.querySelectorAll('.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button-container button');
                         for (var k = 0; k < bz.length; k++) { try { bz[k].click(); } catch (e) {} }
                       } catch (e) {} }, 2000);
@@ -1875,6 +1893,7 @@ window.__cvMute = $silencio;
 
         fun cargar(indice: Int, liviana: Boolean = false) {
             this.liviana = liviana
+            anuncioHasta = 0L; anuncioDesde = 0L
             cam = indice
             fuente = 0
             inicioCarga = System.currentTimeMillis()
@@ -1966,6 +1985,8 @@ window.__cvMute = $silencio;
 
         /** Momento hasta el que se considera que este reproductor está en un anuncio de YouTube. */
         var anuncioHasta = 0L
+        /** Desde cuándo está pasando el anuncio actual (para no esperar más de 30 s). */
+        var anuncioDesde = 0L
         fun enAnuncio() = System.currentTimeMillis() < anuncioHasta
 
         private fun cargarWeb(url: String) {
@@ -2122,6 +2143,8 @@ else nativo();
         @JavascriptInterface
         fun onAnuncio(valor: String) {
             handler.post {
+                if (slot.anuncioDesde == 0L || System.currentTimeMillis() > slot.anuncioHasta + 5000) slot.anuncioDesde = System.currentTimeMillis()
+                slot.anuncioHasta = System.currentTimeMillis() + 3500
                 if (slot === activo && !slot.listo) mostrarEstado("Esperando que termine un anuncio de YouTube…")
             }
         }
