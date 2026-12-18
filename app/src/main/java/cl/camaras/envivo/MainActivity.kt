@@ -542,6 +542,7 @@ window.__cvMute = $silencio;
             "Música: $nombreRadio" to { elegirRadio() },
             "Actualizar lista de cámaras" to { actualizarListaRemota(avisar = true) },
             "Registro de fallas" to { verFallas() },
+            "Posiciones del recuadro" to { verPosiciones() },
             "Buscar actualización de la app (tienes v1.${Actualizador.versionActual})" to { buscarActualizacion(manual = true) }
         )
         dialogo()
@@ -1142,12 +1143,28 @@ window.__cvMute = $silencio;
             .show().also { fondoTransparente(it) }
     }
 
+    /** Las esquinas que se cambiaron en esta Shield (Chile y Mundo), para sacarles foto y dejarlas fijas en la lista. */
+    private fun verPosiciones() {
+        val nombresEsq = mapOf("arriba-izquierda" to "arriba izquierda ↖", "arriba-derecha" to "arriba derecha ↗",
+            "abajo-izquierda" to "abajo izquierda ↙", "abajo-derecha" to "abajo derecha ↘")
+        fun lineas(lista: List<Camara>, titulo: String): List<String> {
+            val l = lista.mapIndexedNotNull { i, c ->
+                prefs.getString("rotulo:" + c.nombre, null)?.takeIf { it in POSICIONES_ROTULO && it != c.rotulo }
+                    ?.let { "Nº ${i + 1} ${c.nombre} → ${nombresEsq[it]}" }
+            }
+            return if (l.isEmpty()) emptyList() else listOf(titulo) + l + ""
+        }
+        val texto = (lineas(camarasChile, "CHILE") + lineas(camarasMundo, "MUNDO")).joinToString("\n")
+            .ifBlank { "No hay posiciones cambiadas en esta Shield: todas usan la de la lista." }
+        verRegistro("Posiciones del recuadro (esta Shield)", texto) { abrirAjustes() }
+    }
+
     /** Un registro completo en pantalla completa (con ▲▼ se recorre); Atrás vuelve a elegir. */
-    private fun verRegistro(titulo: String, texto: String) {
+    private fun verRegistro(titulo: String, texto: String, volver: () -> Unit = { verFallas() }) {
         val d = dialogo()
             .setTitle(titulo)
             .setMessage(texto)
-            .setPositiveButton("Volver") { _, _ -> verFallas() }
+            .setPositiveButton("Volver") { _, _ -> volver() }
             .setOnDismissListener { pantallaCompleta() }
             .show()
         fondoTransparente(d)
