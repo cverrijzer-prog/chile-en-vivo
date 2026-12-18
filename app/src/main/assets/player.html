@@ -71,7 +71,7 @@
      * aunque la transmisión siga. Si ya había partido y pasa 6 s sin reproducir, se le da play;
      * si a los 18 s sigue igual, se vuelve a cargar la misma transmisión.
      */
-    clearInterval(vigilaPegado); var partio = false, okDesde = Date.now(), otra = 0, grab = 0;
+    clearInterval(vigilaPegado); var partio = false, okDesde = Date.now(), otra = 0, grab = 0, otroAutor = 0;
     vigilaPegado = setInterval(function () {
       if (!player || !player.getPlayerState) return;
       var st = -1; try { st = player.getPlayerState(); } catch (x) { return; }
@@ -79,6 +79,10 @@
       if (st === 1) {
         partio = true; okDesde = ahora; seguidas = 0;
         // YouTube a veces reproduce OTRA transmisión en vez de la pedida (cuando la original se cayó)
+        // otra transmisión del MISMO código pero de otro canal (YouTube la pone cuando la original terminó)
+        if (opts.video) { try { var va = player.getVideoData(), esp = (window.CFG && window.CFG.autor) || '';
+          var norm = function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
+          if (esp && va && va.author && norm(va.author) !== norm(esp)) { if (++otroAutor >= 2) { otroAutor = 0; report('onOtra', va.author); } } else { otroAutor = 0; } } catch (x) {} }
         if (opts.video) { try { var vd = player.getVideoData(); if (vd && vd.video_id && vd.video_id !== opts.video) {
           if (++otra >= 2) { otra = 0; report('onOtra', vd.video_id); } } else { otra = 0; } } catch (x) {} }
         // una transmisión que ya terminó se reproduce como grabación (no es en vivo y dura más de 4 min): se salta

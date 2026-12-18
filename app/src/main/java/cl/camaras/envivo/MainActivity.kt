@@ -986,6 +986,19 @@ window.__cvMute = $silencio;
     }
 
     /** Muestra una cámara directamente (al abrir la app o al moverse con el control). */
+    /** Canal (autor) de cada video de YouTube, según oEmbed; se guarda para no preguntarlo de nuevo. */
+    private val autores = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    private fun autorDe(id: String): String? {
+        autores[id]?.let { return it }
+        return runCatching {
+            val con = URL("https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=$id").openConnection() as HttpURLConnection
+            con.connectTimeout = 6000; con.readTimeout = 6000
+            val t = try { con.inputStream.bufferedReader().use { it.readText() } } finally { con.disconnect() }
+            org.json.JSONObject(t).optString("author_name").trim().takeIf { it.isNotEmpty() }
+        }.getOrNull()?.also { autores[id] = it }
+    }
+
     /** Último reinicio de los reproductores (los dos comparten el motor: llega un aviso por cada uno). */
     private var ultimoMotorCaido = 0L
 
@@ -1976,6 +1989,18 @@ else nativo();
                 .replace("<head>", "<head>$config")
                 .replace("</body>", "<script>$llamada;</script></body>")
             web.loadDataWithBaseURL(ORIGEN, html, "text/html", "utf-8", null)
+            // canal dueño del video pedido: si YouTube muestra la transmisión de OTRO canal (pasa cuando la
+            // original terminó), el reproductor lo detecta y la cámara se salta
+            Regex("playVideo\\('([A-Za-z0-9_-]{11})'\\)").find(llamada)?.groupValues?.get(1)?.let { id ->
+                val g = gen
+                thread {
+                    val autor = autorDe(id) ?: return@thread
+                    handler.post {
+                        if (g != gen) return@post
+                        web.evaluateJavascript("window.CFG && (window.CFG.autor = ${org.json.JSONObject.quote(autor)});", null)
+                    }
+                }
+            }
         }
 
         fun fallo(motivo: String) {
