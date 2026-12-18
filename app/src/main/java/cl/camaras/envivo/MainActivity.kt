@@ -56,7 +56,7 @@ class MainActivity : Activity() {
         private val OPCIONES_SEGUNDOS = intArrayOf(5, 10, 15, 20, 30, 60)
         private val OPCIONES_CALIDAD = arrayOf("auto", "1080", "720", "480")
         private val NOMBRES_CALIDAD = arrayOf(
-            "Máxima · la original de cada cámara (hasta 4K)", "Alta · 1080p", "Media · 720p", "Baja · 480p (ahorra internet)"
+            "Máxima (hasta 4K)", "Alta · 1080p", "Media · 720p", "Baja · 480p (ahorra internet)"
         )
 
         /** Radios por defecto, si la lista no trae ninguna. */
@@ -495,8 +495,8 @@ window.__cvMute = $silencio;
             "Cambiar de cámara cada: ${textoIntervalo(segundosRotacion)}" to { elegirIntervalo() },
             "Calidad del video: ${NOMBRES_CALIDAD[OPCIONES_CALIDAD.indexOf(calidad).coerceAtLeast(0)]}" to { elegirCalidad() },
             "Música: $nombreRadio" to { elegirRadio() },
-            ("Imagen: " + (if (ajuste == "contain") "completa, con bordes" else "llenar la pantalla")) to { elegirAjuste() },
-            ("YouTube como: " + (if (youTubeComoAndroid()) "Android" else "computador")) to { elegirModoYouTube() },
+            ("Imagen: " + (if (ajuste == "contain") "formato imagen original" else "formato 16:9")) to { elegirAjuste() },
+            ("YouTube como: " + (if (youTubeComoAndroid()) "Android" else "Windows")) to { elegirModoYouTube() },
             ("HDR: " + (if (hdrPermitido()) "sí" else "no")) to { elegirHdr() },
             "Actualizar lista de cámaras" to { actualizarListaRemota(avisar = true) },
             "Buscar actualización de la app (tienes v1.${Actualizador.versionActual})" to { buscarActualizacion(manual = true) }
@@ -509,8 +509,12 @@ window.__cvMute = $silencio;
                     val v = super.getView(pos, convertView, parent) as TextView
                     v.minHeight = 0
                     v.minimumHeight = 0
-                    v.setPadding(v.paddingLeft, dp(7f).toInt(), v.paddingRight, dp(7f).toInt())
-                    v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+                    v.setPadding(v.paddingLeft, dp(5f).toInt(), v.paddingRight, dp(5f).toInt())
+                    v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                    v.letterSpacing = -0.01f
+                    // siempre en una sola línea (si un nombre es muy largo, termina en "…")
+                    v.isSingleLine = true
+                    v.ellipsize = android.text.TextUtils.TruncateAt.END
                     return v
                 }
             }) { _, cual -> opciones[cual].second() }
@@ -525,6 +529,8 @@ window.__cvMute = $silencio;
         // el fondo original del menú (el verde del tema), con algo de transparencia
         d.window?.decorView?.background?.mutate()?.alpha = 205
         d.window?.setDimAmount(0f)
+        // un poco más ancho que el original, para que las opciones quepan en una línea
+        d.window?.setLayout((resources.displayMetrics.widthPixels * 0.6f).toInt(), android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
         // la opción marcada, bien visible sobre el verde: franja blanca translúcida con borde blanco
         d.listView?.let { lista ->
             lista.selector = GradientDrawable().apply {
@@ -645,7 +651,7 @@ window.__cvMute = $silencio;
             if (lateral) {
                 // panel a la derecha, de alto completo: lo justo para que cada cámara quepa en una línea
                 w.setGravity(Gravity.END or Gravity.TOP)
-                w.setLayout((ancho * 0.34f).toInt(), WindowManager.LayoutParams.MATCH_PARENT)
+                w.setLayout((ancho * 0.40f).toInt(), WindowManager.LayoutParams.MATCH_PARENT)
             } else {
                 w.setLayout((ancho * 0.6f).toInt(), WindowManager.LayoutParams.WRAP_CONTENT)
             }
@@ -664,11 +670,11 @@ window.__cvMute = $silencio;
                     orientation = LinearLayout.VERTICAL
                     setPadding(dp(14f).toInt(), dp(5f).toInt(), dp(14f).toInt(), dp(5f).toInt())
                     addView(TextView(this@MainActivity).apply {
-                        setTextColor(Color.WHITE); textSize = 15f; isSingleLine = true
+                        setTextColor(Color.WHITE); textSize = 14f; isSingleLine = true
                         ellipsize = android.text.TextUtils.TruncateAt.END
                     })
                     addView(TextView(this@MainActivity).apply {
-                        setTextColor(Color.WHITE); textSize = 12f; isSingleLine = true
+                        setTextColor(Color.WHITE); textSize = 11f; isSingleLine = true
                         ellipsize = android.text.TextUtils.TruncateAt.END
                     })
                 }
@@ -732,7 +738,7 @@ window.__cvMute = $silencio;
     private fun hdrPermitido() = prefs.getBoolean("hdr", true)
 
     private fun elegirHdr() {
-        val nombres = arrayOf("Sí (tele con HDR: colores más vivos)", "No (si la imagen se ve blanca o lavada)")
+        val nombres = arrayOf("Sí", "No")
         dialogo()
             .setTitle("HDR en cámaras de YouTube")
             .setSingleChoiceItems(nombres, if (hdrPermitido()) 0 else 1) { d, cual ->
@@ -747,8 +753,8 @@ window.__cvMute = $silencio;
 
     private fun elegirModoYouTube() {
         val nombres = arrayOf(
-            "Computador (puede cortar la imagen cada ~30 s en algunas Shield)",
-            "Android (recomendado: misma calidad, hasta 4K)"
+            "Windows",
+            "Android (recomendado)"
         )
         val valores = arrayOf("computador", "android")
         dialogo()
@@ -756,7 +762,7 @@ window.__cvMute = $silencio;
             .setSingleChoiceItems(nombres, if (youTubeComoAndroid()) 1 else 0) { d, cual ->
                 prefs.edit().putString("yt_como2", valores[cual]).apply()
                 d.dismiss()
-                mostrarAviso("YouTube como " + (if (cual == 1) "Android" else "computador"))
+                mostrarAviso("YouTube como " + (if (cual == 1) "Android" else "Windows"))
                 if (camaras.isNotEmpty() && activo.cam >= 0) mostrarCamara(activo.cam)
             }
             .setOnDismissListener { pantallaCompleta() }
@@ -764,7 +770,7 @@ window.__cvMute = $silencio;
     }
 
     private fun elegirAjuste() {
-        val nombres = arrayOf("Llenar la pantalla 16:9 (recorta un poco los bordes)", "Imagen completa (puede dejar bordes negros)")
+        val nombres = arrayOf("Formato 16:9", "Formato imagen original")
         val valores = arrayOf("cover", "contain")
         dialogo()
             .setTitle("Imagen")
@@ -779,7 +785,7 @@ window.__cvMute = $silencio;
     }
 
     private fun elegirRadio() {
-        val nombres = (listOf("Apagada (sonido de las cámaras)") + radios.map { it.nombre }).toTypedArray()
+        val nombres = (listOf("Apagada") + radios.map { it.nombre }).toTypedArray()
         val actual = radios.indexOfFirst { it.url == urlRadio } + 1
         var marcada = actual
         dialogo()
@@ -1064,7 +1070,7 @@ window.__cvMute = $silencio;
             val fpsYa = fpsDe(activo)
             val t = if (fpsMax > 0) "$transmite / $fpsMax FPS" else transmite
             val rcb = (if (fpsYa > 0) "$recibe / $fpsYa FPS" else recibe) +
-                (if (activo.saltos > 0) " · ${activo.saltos}% saltos" else "")
+                ""
             sb.append("(transmite $t · recibe $rcb)")
             sb.setSpan(ForegroundColorSpan(VERDE), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
