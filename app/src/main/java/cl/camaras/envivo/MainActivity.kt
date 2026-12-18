@@ -1339,6 +1339,8 @@ window.__cvMute = $silencio;
     private var transicion = 0
 
     /** Pasa a primer plano la cámara precargada, con un fundido corto sobre la anterior. */
+    private val TOKEN_OFFLINE = Any()
+
     /** Avisa qué cámaras en rojo se saltaron al pasar de [desde] a [hasta] (antes se saltaban sin decir nada). */
     private fun avisarSaltadas(desde: Int, hasta: Int) {
         val n = camaras.size
@@ -1353,15 +1355,20 @@ window.__cvMute = $silencio;
             j = (j + 1) % n
         }
         if (saltadas.isEmpty()) return
-        val nums = saltadas.map { (it + 1).toString() }
-        val texto = if (nums.size == 1) "la ${nums[0]}" else "la " + nums.dropLast(1).joinToString(", ") + " y " + nums.last()
-        avisoRotulo("Se saltó $texto (sin señal, se reintenta en la próxima vuelta)")
+        // de a una: cada aviso se ve unos segundos y después viene el de la siguiente
+        handler.removeCallbacksAndMessages(TOKEN_OFFLINE)
+        saltadas.forEachIndexed { k, j ->
+            val motivo = if (camaras.getOrNull(j)?.sinEnlace == true) "sin enlace por ahora" else "se reintenta en la próxima vuelta"
+            handler.postAtTime({ avisoRotulo("📴 Cámara Nº ${j + 1} offline · $motivo", 4500) }, TOKEN_OFFLINE,
+                android.os.SystemClock.uptimeMillis() + k * 4000L)
+        }
     }
 
     private fun intercambiar() {
         ultimoCambio = System.currentTimeMillis()
         cambioPendiente = false
-        // los avisos de "se saltó" pertenecen a la cámara anterior: no pasan a la nueva
+        // los avisos de "offline" pertenecen a la cámara anterior: no pasan a la nueva
+        handler.removeCallbacksAndMessages(TOKEN_OFFLINE)
         handler.removeCallbacks(quitarAvisoRotulo)
         txtAvisoRotulo.visibility = View.GONE
         val viejo = activo
@@ -1467,7 +1474,7 @@ window.__cvMute = $silencio;
         anotarSalto(cam.nombre, motivo)
         sinSenal[cam.nombre] = System.currentTimeMillis()
         fallidas[cam.nombre] = motivo
-        avisoRotulo("Se saltó la ${slot.cam + 1} · «${cam.nombre}»: $motivo")
+        avisoRotulo("📴 Cámara Nº ${slot.cam + 1} offline · $motivo")
         if (slot === reserva) {
             // Falló la que se estaba precargando: probamos con la que sigue, sin tocar la pantalla.
             precargar(slot.cam)
