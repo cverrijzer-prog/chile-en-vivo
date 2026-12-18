@@ -4,7 +4,7 @@
     { "nombre": "Observatorio ALMA · San Pedro de Atacama", "region": "Región de Antofagasta",
       "youtube": ["BVKRAzTSnB0"] },
     { "nombre": "Playa · Mejillones", "region": "Región de Antofagasta",
-      "youtube": ["sY-JbCjYKxk"], "rotulo": "abajo-derecha" },
+      "youtube": ["sY-JbCjYKxk"], "youtube_canal": "@MarejadasUV", "titulo": "Mejillones", "rotulo": "abajo-derecha" },
     { "nombre": "Plaza de Armas · Vallenar", "region": "Región de Atacama",
       "youtube": ["145NS0R_Pxk"] },
     { "nombre": "El Faro · La Serena", "region": "Región de Coquimbo",
