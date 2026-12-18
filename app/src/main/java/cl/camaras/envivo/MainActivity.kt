@@ -1368,6 +1368,9 @@ window.__cvMute = $silencio;
     /** Pasa a primer plano la cámara precargada, con un fundido corto sobre la anterior. */
     private val TOKEN_OFFLINE = Any()
 
+    /** Cuándo se mostró por última vez el aviso «offline» de cada cámara (para no repetirlo seguido). */
+    private val avisadaOffline = mutableMapOf<String, Long>()
+
     /** Avisa qué cámaras en rojo se saltaron al pasar de [desde] a [hasta] (antes se saltaban sin decir nada). */
     private fun avisarSaltadas(desde: Int, hasta: Int) {
         val n = camaras.size
@@ -1376,8 +1379,8 @@ window.__cvMute = $silencio;
         var j = (desde + 1) % n
         val ahora = System.currentTimeMillis()
         while (j != hasta && saltadas.size < n) {
-            // las que fallaron recién ya se avisaron ("no respondió a tiempo"): no se repite el aviso
-            val t = sinSenal[camaras[j].nombre] ?: 0L
+            // se avisa cada cámara saltada, salvo que su aviso haya salido hace menos de 1 minuto
+            val t = avisadaOffline[camaras[j].nombre] ?: 0L
             if (estaSinSenal(camaras[j]) && ahora - t > 60_000L) saltadas += j
             j = (j + 1) % n
         }
@@ -1386,6 +1389,7 @@ window.__cvMute = $silencio;
         handler.removeCallbacksAndMessages(TOKEN_OFFLINE)
         saltadas.forEachIndexed { k, j ->
             val motivo = if (camaras.getOrNull(j)?.sinEnlace == true) "sin enlace por ahora" else "se reintenta en la próxima vuelta"
+            avisadaOffline[camaras[j].nombre] = ahora
             handler.postAtTime({ avisoRotulo("📴 Cámara Nº ${j + 1} offline · $motivo", 4500) }, TOKEN_OFFLINE,
                 android.os.SystemClock.uptimeMillis() + k * 4000L)
         }
@@ -1502,6 +1506,7 @@ window.__cvMute = $silencio;
         anotarSalto(cam.nombre, motivo)
         sinSenal[cam.nombre] = System.currentTimeMillis()
         fallidas[cam.nombre] = motivo
+        avisadaOffline[cam.nombre] = System.currentTimeMillis()
         avisoRotulo("📴 Cámara Nº ${slot.cam + 1} offline · $motivo")
         if (slot === reserva) {
             // moviéndose con el control: se prueba la siguiente en la misma dirección
