@@ -501,10 +501,10 @@ window.__cvMute = $silencio;
     private fun abrirAjustes() {
         val nombreRadio = radios.firstOrNull { it.url == urlRadio }?.nombre ?: "Apagada"
         val opciones = listOf<Pair<String, () -> Unit>>(
-            (if (mundo) "🇨🇱 Volver a cámaras de Chile" else "🌍 Cámaras del mundo (${camarasMundo.size})") to { cambiarModo() },
-            ((if (mundo) "🌍 Cámaras del mundo: ver lista (" else "🇨🇱 Cámaras Chile (") + camaras.size +
+            (if (mundo) "🇨🇱 Cámaras Chile (${camarasChile.size})" else "🌍 Cámaras del mundo (${camarasMundo.size})") to { cambiarModo() },
+            ((if (mundo) "🌍 Cámaras del mundo (" else "🇨🇱 Cámaras Chile (") + camaras.size +
                 camaras.count { marcadaRoja(it) }.let { if (it > 0) " · 🔴 $it sin señal" else "" } + ")") to { elegirCamara() },
-            (if (rotacionActiva) "⏸ Dejar fija la cámara actual · también con ⏯" else "▶ Rotar las cámaras (ahora está fija) · también con ⏯") to
+            (if (rotacionActiva) "⏸ Dejar cámara fija · también con ⏯" else "▶ Rotar cámaras · también con ⏯") to
                 { fijarRotacion(!rotacionActiva, avisar = true) },
             "Cambiar de cámara cada: ${textoIntervalo(segundosRotacion)}" to { elegirIntervalo() },
             "Calidad del video: ${NOMBRES_CALIDAD[OPCIONES_CALIDAD.indexOf(calidad).coerceAtLeast(0)]}" to { elegirCalidad() },
@@ -1044,12 +1044,12 @@ window.__cvMute = $silencio;
                 .map { (k, e) -> "${e.optInt("n")}×  $k\n      última vez ${fmt.format(java.util.Date(e.optLong("t")))} · ${e.optString("m")}" }
                 .toList()
         }.getOrDefault(emptyList())
-        val opciones = arrayOf("Fallas de la app (${app.size})", "Cámaras saltadas (${saltos.size})")
+        val opciones = arrayOf("Fallas de la app (${app.size})", "Fallas de cámaras (${saltos.size})")
         dialogo()
             .setTitle("Registro de fallas")
             .setItems(opciones) { _, cual ->
                 if (cual == 0) verRegistro("Fallas de la app", app.ifEmpty { listOf("Sin fallas.") }.joinToString("\n\n"))
-                else verRegistro("Cámaras saltadas", saltos.ifEmpty { listOf("Ninguna.") }.joinToString("\n\n"))
+                else verRegistro("Fallas de cámaras", saltos.ifEmpty { listOf("Ninguna.") }.joinToString("\n\n"))
             }
             .setNeutralButton("Borrar todo") { _, _ -> prefs.edit().remove("fallas").remove("saltos_cam").apply(); mostrarAviso("Registro borrado") }
             .setNegativeButton("Cerrar", null)
