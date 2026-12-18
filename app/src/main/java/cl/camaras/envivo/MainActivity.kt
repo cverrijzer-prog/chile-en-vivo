@@ -1081,7 +1081,7 @@ window.__cvMute = $silencio;
             val tele = salidaTele()
             val ve = if (tele.isNotEmpty() && orden.indexOf(tele) in 0 until orden.indexOf(recibe)) tele else recibe
             val rep = if (fpsYa > 0) "$ve / $fpsYa FPS" else ve
-            sb.append("(Orig. $t · Repro. $rep)")
+            sb.append("📡 $t  ·  👀 $rep")
             sb.setSpan(ForegroundColorSpan(VERDE), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
