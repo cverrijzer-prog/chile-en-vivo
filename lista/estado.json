@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-18 07:36",
+ "fecha": "2026-12-18 09:00",
  "listas": {
   "chile": [
    {
@@ -469,7 +469,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "La Parva - Base Manzanito en vivo",
-      "inicio": "2026-10-04T13:47:02+00:00"
+      "via": "transmisiones"
      }
     ],
     "ok": true,
@@ -836,13 +836,12 @@
     "fuentes": [
      {
       "id": "I0xMmp1pRrc",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "San Fernando de Chile EN VIVO Señal 24/7",
-      "via": "transmisiones"
+      "titulo": "San Fernando de Chile EN VIVO Señal 24/7"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1492,13 +1491,12 @@
     "fuentes": [
      {
       "id": "Sv9hcJ3k5h4",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "【4K】富士山ライブカメラ / 4K Live Camera Mt.FUJI　～河口湖～富士山パノラマロープウェイ",
-      "via": "transmisiones"
+      "titulo": "【4K】富士山ライブカメラ / 4K Live Camera Mt.FUJI　～河口湖～富士山パノラマロープウェイ"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -2110,5 +2108,162 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "_CxgXMmLx5s",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Coquimbo, Chile, Gentileza Universidad Católica del Norte"
+  },
+  {
+   "id": "HgBE7pmboHo",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Coquimbo, Chile"
+  },
+  {
+   "id": "edUNIkyl5fk",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Coquimbo, Chile"
+  },
+  {
+   "id": "6rr-CL3BfYc",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Directo Bahía Herradura Guayacán, Coquimbo"
+  },
+  {
+   "id": "npCAZJt09UQ",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Punta Arenas, Chile Live Cam en Vivo 24/7 - WWW.EXPLORAAUSTRALIS.COM"
+  },
+  {
+   "id": "w3OPOJ_7foQ",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "2ufdbrGXqHI",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "8-OkrSCsYCc",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "EN VIVO | Punta Arenas, Chile | Estrecho de Magallanes | LIVE CAM"
+  },
+  {
+   "id": "huOFhuu87yw",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "LIVE 24/7: James Webb Space Telescope Discoveries | JWST Universe Revealed | Documentary"
+  },
+  {
+   "id": "Ys5g-pV96hw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "🔴 LIVE NOW | James Webb Space Telescope (JWST) 4K | Deep Space, Galaxies, Nebulae, Stars &amp; Universe"
+  },
+  {
+   "id": "F2ht4Y7kfRc",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "8g0onZJIMk4",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "CNmskuo9sY8",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "tB8DfkK9MXM",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "HD Roma Circo Massimo Livecam / Rome Circus Maximus"
+  },
+  {
+   "id": "QtwFXpOVEb8",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "🔴Beach LIVE : Phuket. Thailand! Beach Live Cam & Relaxing Waves 🏖️ | 24/7 #beach #thailand #travel",
+   "via": "transmisiones"
+  },
+  {
+   "id": "1LGoHtexqFQ",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "🔴 Watch Phuket LIVE! 🌞 Relaxing Beach live Cam from Thailand’s Most Beautiful Shore #thailand #girl",
+   "via": "transmisiones"
+  },
+  {
+   "id": "Qcbs4V7tBuE",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "🌴 Karon Beach Live Cam | Stunning Phuket Beach Views in Real-Time! 🏝️🌊"
+  },
+  {
+   "id": "IVa59mpPJTg",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Sainamyen Road, Patong, Phuket, Thailand | Nida Massage | LCS | 01 May 26"
+  },
+  {
+   "id": "kCPppYpcY_s",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "🔴 LIVE NOW: Park Shore Waikiki Hotel Live Cam | Waikiki Beach, Honolulu",
+   "via": "transmisiones"
+  },
+  {
+   "id": "pSicEfZOFzw",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "4CK0CsimBHs",
+   "estado": "desconocido",
+   "embebible": null,
+   "titulo": ""
+  },
+  {
+   "id": "yW0OOEO9usE",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "MBnE7UNYuXg",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Live Camera Buenos Aires, Argentina/Obelisco - Tango"
+  },
+  {
+   "id": "nXB4AfGTzz4",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Buenos Aires en Directo (OBELISCO)",
+   "via": "transmisiones"
+  },
+  {
+   "id": "_JQqNa_8mxY",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Live Camera Buenos Aires, Argentina- Obelisco en vivo-"
+  },
+  {
+   "id": "vxzGD2OnnxY",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Live Camera Buenos Aires, Argentina/Obelisco - Tango"
+  }
+ ]
 }
