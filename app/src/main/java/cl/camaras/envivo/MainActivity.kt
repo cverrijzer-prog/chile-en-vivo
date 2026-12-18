@@ -1279,8 +1279,9 @@ window.__cvMute = $silencio;
         if (sig == activo.cam) { reserva.detener(); return } // dimos la vuelta completa
         avisarSaltadas(desde, sig) // se avisa mientras se ve la cámara actual, no en la que sigue
         reserva.silenciado = true
-        // la precarga (oculta) va liviana, en 720p, para no gastar memoria; sube al aparecer
-        reserva.cargar(sig, liviana = true)
+        // se precarga directamente en la calidad que se verá: YouTube no sube de calidad después de partir
+        // más baja (queda pegado en lo que pidió al arrancar). La memoria se cuida con el tope según la tele.
+        reserva.cargar(sig)
     }
 
     /** Momento del último cambio de cámara visible (lo usa el guardián). */
