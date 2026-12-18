@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-18 15:48",
+ "fecha": "2026-12-18 19:22",
  "listas": {
   "chile": [
    {
@@ -7,12 +7,13 @@
     "fuentes": [
      {
       "id": "BVKRAzTSnB0",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "The Atacama Large Millimeter/submillimeter Array (ALMA) and Starry sky LIVE, Chile"
+      "titulo": "The Atacama Large Millimeter/submillimeter Array (ALMA) and Starry sky LIVE, Chile",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -21,13 +22,16 @@
     "fuentes": [
      {
       "id": "sY-JbCjYKxk",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Marejadas UV || Mejillones || Chile en vivo",
-      "via": "transmisiones"
+      "titulo": ""
+     },
+     {
+      "canal": "@MarejadasUV",
+      "estado": "no_en_vivo"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -105,14 +109,14 @@
     "fuentes": [
      {
       "id": "sYKt3OzAAb0",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Herradura N-E · Webcam en vivo Coquimbo – Bahía y clima 24/7"
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 3
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Laguna del Inca · Portillo",
@@ -131,21 +135,16 @@
     "fuentes": [
      {
       "id": "hnDLmPivo2k",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Marejadas UV || Reñaca || Viña del Mar || Chile en vivo",
-      "via": "transmisiones"
+      "titulo": ""
      },
      {
-      "id": "hnDLmPivo2k",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Marejadas UV || Reñaca || Viña del Mar || Chile en vivo",
-      "via": "transmisiones",
-      "canal": "@MarejadasUV"
+      "canal": "@MarejadasUV",
+      "estado": "no_en_vivo"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -154,13 +153,16 @@
     "fuentes": [
      {
       "id": "e-odqwX3m90",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Marejadas UV || Av. Perú || Viña del Mar || Chile en vivo",
-      "via": "transmisiones"
+      "titulo": ""
+     },
+     {
+      "canal": "@MarejadasUV",
+      "estado": "no_en_vivo"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -169,10 +171,17 @@
     "fuentes": [
      {
       "id": "oQw-iYstJ_U",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
+     },
+     {
+      "id": "zEO1ToFqjdM",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Marejadas UV || Playa Acapulco || Viña del Mar || Chile en vivo",
-      "via": "transmisiones"
+      "titulo": "FONDEF MarejadasUV || Playa Acapulco || Viña del Mar || Chile",
+      "via": "transmisiones",
+      "canal": "@MarejadasUV"
      }
     ],
     "ok": true,
@@ -199,14 +208,14 @@
     "fuentes": [
      {
       "id": "3Ff62opLv3A",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Camara En Vivo - Viña del Mar"
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Avenida Álvarez · Viña del Mar",
@@ -227,13 +236,16 @@
     "fuentes": [
      {
       "id": "1PgVUorgg_4",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Marejadas UV || Playa Las Torpederas || Valparaíso || chile en vivo",
-      "via": "transmisiones"
+      "titulo": ""
+     },
+     {
+      "canal": "@MarejadasUV",
+      "estado": "no_en_vivo"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -361,27 +373,30 @@
     "fuentes": [
      {
       "id": "TFtUniwZs80",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Desembocadura Rio Maipo En Vivo"
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Anakena · Rapa Nui",
     "fuentes": [
      {
       "id": "Ba-cCVoMkXo",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Marejadas UV || Rapa Nui || Chile en vivo",
-      "inicio": "2026-12-12T02:43:31+00:00"
+      "titulo": ""
+     },
+     {
+      "canal": "@MarejadasUV",
+      "estado": "no_en_vivo"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -405,13 +420,12 @@
     "fuentes": [
      {
       "id": "4SjBn7MXbaQ",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "La Parva - Sector 3100 en vivo",
-      "via": "transmisiones"
+      "titulo": ""
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -645,28 +659,35 @@
     "fuentes": [
      {
       "id": "f-PZMxBJLjg",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Ledrium-PPH CAM"
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Costanera Center · Providencia",
     "fuentes": [
      {
-      "id": "tJirT0UxhY4",
-      "estado": "no_en_vivo",
+      "id": "GKZcU2yo1TE",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
+      "titulo": "Ledrium - Costanera Center, Sanhattan, Santiago, Chile, live cam, en vivo, en directo",
+      "via": "transmisiones"
+     },
+     {
+      "id": "tJirT0UxhY4",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1,
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0,
     "buscar": "Tobalaba"
    },
    {
@@ -674,29 +695,36 @@
     "fuentes": [
      {
       "id": "CeFQ33_otoo",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Ledrium - Canal San Carlos, Santiago, Chile, live cam, en vivo, en directo"
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1,
+    "caida": false,
+    "dias_caida": 0,
     "buscar": "Tobalaba"
    },
    {
     "nombre": "Tobalaba · Providencia",
     "fuentes": [
      {
-      "id": "AHdSInYAi9E",
+      "id": "u5KBkJVxtPk",
       "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+      "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo",
+      "via": "transmisiones"
+     },
+     {
+      "id": "AHdSInYAi9E",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1,
+    "caida": false,
+    "dias_caida": 0,
     "buscar": "Tobalaba"
    },
    {
@@ -719,14 +747,14 @@
     "fuentes": [
      {
       "id": "PM51WTnlimY",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Transmisión en vivo de Vicuña con Alameda"
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Monitoreo Sísmico · Santiago",
@@ -748,13 +776,12 @@
     "fuentes": [
      {
       "id": "bgmR3W4eXic",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "SantiagoCam — En Vivo Santiago / temblores Chile / cámara Santiago vivo / Quake cam monitor sismico",
-      "via": "transmisiones"
+      "titulo": "SantiagoCam — En Vivo Santiago / temblores Chile / cámara Santiago vivo / Quake cam monitor sismico"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -820,13 +847,16 @@
     "fuentes": [
      {
       "id": "wjJZComkQkU",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Marejadas UV || Pichilemu || Chile en vivo",
-      "inicio": "2026-12-12T02:22:48+00:00"
+      "titulo": ""
+     },
+     {
+      "canal": "@MarejadasUV",
+      "estado": "no_en_vivo"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -850,14 +880,14 @@
     "fuentes": [
      {
       "id": "nxE8W0zGaWE",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": false,
-      "titulo": "En Vivo / Live: Huequén, Curepto – Panoramic View from Firefighters Camera"
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Plaza de Armas · Curepto",
@@ -892,14 +922,14 @@
     "fuentes": [
      {
       "id": "HNnkVKix4q4",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": false,
-      "titulo": "Camaras En Vivo Talca, Aerodromo Panguilemo"
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Calle 5 Norte · Talca",
@@ -1168,12 +1198,13 @@
     "fuentes": [
      {
       "id": "OVcVOJYXUsc",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "MaunaKea East view & Meteor shower LIVE from Subaru telescope NAOJ, Hawaii"
+      "titulo": "MaunaKea East view & Meteor shower LIVE from Subaru telescope NAOJ, Hawaii",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -1361,14 +1392,14 @@
     "fuentes": [
      {
       "id": "EzZHE6jiGMo",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "🔴 LIVE NOW | James Webb Space Telescope (JWST) 4K | Deep Space, Galaxies, Nebulae, Stars &amp; Universe"
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 3
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "La Tierra en 4K · Estación Espacial ISS",
@@ -1468,15 +1499,15 @@
      },
      {
       "id": "Hc0s7dr0iUc",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
+      "titulo": ""
      },
      {
-      "id": "X83a8OkBV2s",
+      "id": "bFMSMAGmxSo",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ライブ】気象庁と防災庁が会見｜北海道・三陸沖後発地震注意情報発表へLIVE】(2026年12月日) ANN/テレ朝",
+      "titulo": "【ライブ】12/19 朝ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1604,21 +1635,21 @@
     "fuentes": [
      {
       "id": "JQ_jwk_7OVE",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "EarthCam Live:  Times Square North 4K"
+      "titulo": ""
      },
      {
       "id": "z-jYdOIKcTQ",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "EarthCam Live:  Times Square Crossroads (New York City, NY)"
+      "titulo": ""
      },
      {
       "id": "rnXIjl_Rzy4",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "EarthCam Live:  Times Square in 4K"
+      "titulo": ""
      },
      {
       "id": "ZxCeWQ3Lcig",
@@ -1715,15 +1746,15 @@
     "fuentes": [
      {
       "id": "5uY_xKu7RsI",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "PRAIA DE PONTA NEGRA AO VIVO! NATAL-RN / BRASIL - LIVE CAM NATAL"
+      "titulo": ""
      },
      {
       "id": "bcHzU8VQqGI",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Live Cam Natal - Ponta Negra Ao vivo"
+      "titulo": ""
      },
      {
       "id": "rVC9i3Jsfzw",
@@ -1935,9 +1966,9 @@
     "fuentes": [
      {
       "id": "8Pmo8orbQig",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "LIVE Table Mountain &amp; Bloubergstrand Beach Camera | 24/7 Cape Town South Africa Live Stream"
+      "titulo": ""
      },
      {
       "id": "UnuIU6uf00U",
@@ -1986,32 +2017,28 @@
     "nombre": "Cataratas del Iguazú · Argentina",
     "fuentes": [
      {
-      "id": "n_Nzz3-tPwg",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Transmisión en vivo de Parque Nacional Iguazú Oficial",
-      "via": "transmisiones",
-      "canal": "@parquenacionaliguazuoficial"
+      "canal": "@parquenacionaliguazuoficial",
+      "estado": "no_en_vivo"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Obelisco, Buenos Aires · Argentina",
     "fuentes": [
      {
       "id": "2nq8_KG003M",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Live Camera Buenos Aires, Argentina/Obelisco - Tango"
+      "titulo": ""
      },
      {
       "id": "4wu0KIsGPV4",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Buenos Aires, Argentina en Vivo"
+      "titulo": ""
      },
      {
       "canal": "@BuenosAiresPanorama",
@@ -2019,8 +2046,8 @@
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 3
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Río Paraná, Rosario · Argentina",
@@ -2051,34 +2078,34 @@
     "fuentes": [
      {
       "id": "JOa8wdefrqM",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Bahamas Live Webcam - Governor&#39;s Harbour 🌴☀️"
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 3
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Barra da Lagoa, Florianópolis · Brasil",
     "fuentes": [
      {
       "id": "BuaUxHlGGXA",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Câmera ao Vivo Florianópolis - Barra da lagoa"
+      "titulo": ""
      },
      {
       "id": "6Z72ptU1NyY",
-      "estado": "no_en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Mix de câmeras de Florianópolis"
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 3
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Auroras boreales, Rovaniemi (Laponia) · Finlandia",
@@ -2109,33 +2136,94 @@
     "ok": true,
     "caida": false,
     "dias_caida": 0
+   },
+   {
+    "nombre": "Playa de los Hoteles Solaris, Los Cabos · México",
+    "fuentes": [
+     {
+      "id": "DoRxExItSXc",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Cámara en Vivo Los Cabos - Vista desde Hoteles Solaris (Live Cam 24/7)",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Coliseo, Roma · Italia",
+    "fuentes": [
+     {
+      "id": "8KEV5CqZPVc",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": "Live Streaming Webcam Rome Colosseum Video"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Playa de Copacabana, Río de Janeiro · Brasil",
+    "fuentes": [
+     {
+      "id": "S5M3TbkUiKM",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": "📡 Copacabana Beach - Rio de Janeiro - Brazil HD Webcam Live"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
    }
   ]
  },
  "candidatos": [
   {
-   "id": "HnsBo8wDjF4",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Farellones, Santiago, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "vOPozNWDuow",
+   "id": "sY-JbCjYKxk",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "Ledrium - Providencia, Las Condes, Santiago, Chile, Live cam, en vivo, en directo"
+   "titulo": ""
   },
   {
-   "id": "edUNIkyl5fk",
+   "id": "hnDLmPivo2k",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Coquimbo, Chile"
+   "titulo": ""
   },
   {
-   "id": "95qfqkGEX-M",
+   "id": "e-odqwX3m90",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "El Calafate EN VIVO :  Cerro Calafate y Vista de la ciudad 24/7 Patagonia Clima y Paisajes"
+   "titulo": ""
+  },
+  {
+   "id": "oQw-iYstJ_U",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "1PgVUorgg_4",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "Ba-cCVoMkXo",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
+  },
+  {
+   "id": "wjJZComkQkU",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": ""
   }
  ]
 }
