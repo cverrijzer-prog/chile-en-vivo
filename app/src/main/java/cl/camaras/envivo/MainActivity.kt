@@ -1011,6 +1011,13 @@ window.__cvMute = $silencio;
     }
 
     /** "1920×1080" o "1440p" → SD, HD, FHD, 2K o 4K. */
+    /** Resolución con que la Shield sale hacia la tele (SD/HD/FHD/2K/4K); se lee cada vez, por si cambia la tele. */
+    private fun salidaTele(): String = runCatching {
+        @Suppress("DEPRECATION")
+        val m = windowManager.defaultDisplay.mode
+        etiquetaCalidad("${maxOf(m.physicalWidth, m.physicalHeight)}x${minOf(m.physicalWidth, m.physicalHeight)}")
+    }.getOrDefault("")
+
     private fun etiquetaCalidad(t: String): String {
         val wh = Regex("(\\d+)\\D+(\\d+)").find(t)?.destructured
         val ancho = wh?.component1()?.toIntOrNull()
@@ -1069,9 +1076,12 @@ window.__cvMute = $silencio;
             val fpsMax = maxOf(fpsDe(activo), cam0?.let { prefs.getInt("fps:" + it.nombre, 0) } ?: 0)
             val fpsYa = fpsDe(activo)
             val t = if (fpsMax > 0) "$transmite / $fpsMax FPS" else transmite
-            val rcb = (if (fpsYa > 0) "$recibe / $fpsYa FPS" else recibe) +
-                ""
-            sb.append("(transmite $t · recibe $rcb)")
+            // lo que de verdad se ve: lo menor entre lo que llega y la salida de la Shield hacia la tele
+            val orden = listOf("SD", "HD", "FHD", "2K", "4K")
+            val tele = salidaTele()
+            val ve = if (tele.isNotEmpty() && orden.indexOf(tele) in 0 until orden.indexOf(recibe)) tele else recibe
+            val rep = if (fpsYa > 0) "$ve / $fpsYa FPS" else ve
+            sb.append("(original $t · reproduciendo $rep)")
             sb.setSpan(ForegroundColorSpan(VERDE), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
