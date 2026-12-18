@@ -177,6 +177,17 @@ window.__cvMute = $silencio;
     private lateinit var textosRotulo: LinearLayout
     /** Aviso en rojo dentro del recuadro (por ejemplo, qué cámaras se saltaron). */
     private lateinit var txtAvisoRotulo: TextView
+    private lateinit var txtReloj: TextView
+    private val formatoReloj = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault())
+
+    /** Mini reloj del recuadro: se actualiza justo al cambiar cada segundo. */
+    private val relojRotulo = object : Runnable {
+        override fun run() {
+            val ahora = System.currentTimeMillis()
+            if (::txtReloj.isInitialized) txtReloj.text = formatoReloj.format(java.util.Date(ahora))
+            handler.postDelayed(this, 1000 - ahora % 1000)
+        }
+    }
     private lateinit var txtEstado: TextView
     private val prefs by lazy { getSharedPreferences("ajustes", Context.MODE_PRIVATE) }
 
@@ -380,9 +391,24 @@ window.__cvMute = $silencio;
                     o.setRoundRect(0, 0, v.width, v.height, dp(6f))
             }
         }
-        caja.addView(logo, LinearLayout.LayoutParams(dp(40f).toInt(), dp(40f).toInt()).apply {
+        // logo con un mini reloj (24 h, con segundos) debajo
+        val columnaLogo = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+        }
+        columnaLogo.addView(logo, LinearLayout.LayoutParams(dp(36f).toInt(), dp(36f).toInt()))
+        txtReloj = TextView(this).apply {
+            setTextColor(Color.WHITE)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.5f)
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+            includeFontPadding = false
+            setPadding(0, dp(2f).toInt(), 0, 0)
+        }
+        columnaLogo.addView(txtReloj)
+        caja.addView(columnaLogo, LinearLayout.LayoutParams(-2, -2).apply {
             leftMargin = dp(12f).toInt()
         })
+        handler.post(relojRotulo)
         rotulo = caja
         raiz.addView(caja, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply {
             val m = dp(20f).toInt(); setMargins(m, m, m, m)
