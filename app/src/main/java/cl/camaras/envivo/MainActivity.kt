@@ -207,9 +207,20 @@ window.__cvMute = $silencio;
     /** La calidad para una cámara: la de Ajustes, salvo que la cámara tenga un tope más bajo en la lista. */
     private fun calidadDe(indice: Int): String {
         val propia = camaras.getOrNull(indice)?.calidad.orEmpty()
-        if (propia.isEmpty()) return calidad
-        return if (calidad == "auto" || propia.toInt() < calidad.toInt()) propia else calidad
+        val elegida = if (propia.isEmpty()) calidad
+            else if (calidad == "auto" || propia.toInt() < calidad.toInt()) propia else calidad
+        // no se pide más de lo que la tele puede mostrar: con salida HD o Full HD, máximo 1080p
+        // (se lee cada vez: si a esta Shield le conectan una tele 4K, vuelve sola a pedir hasta 4K)
+        val tele = altoSalida()
+        return if (tele in 1..1080 && (elegida == "auto" || elegida.toInt() > 1080)) "1080" else elegida
     }
+
+    /** Alto (en píxeles) de la salida de la Shield hacia la tele; 0 si no se sabe. */
+    private fun altoSalida(): Int = runCatching {
+        @Suppress("DEPRECATION")
+        val m = windowManager.defaultDisplay.mode
+        minOf(m.physicalWidth, m.physicalHeight)
+    }.getOrDefault(0)
 
     private var ajuste: String
         get() = prefs.getString("ajuste", "cover") ?: "cover"
@@ -223,6 +234,11 @@ window.__cvMute = $silencio;
     // ---------------------------------------------------------------- ciclo de vida
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val anterior = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            runCatching { registrarFalla("La app se cerró por un error: ${e.javaClass.simpleName} ${e.message.orEmpty().take(80)}") }
+            anterior?.uncaughtException(t, e)
+        }
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         construirInterfaz()
@@ -497,7 +513,8 @@ window.__cvMute = $silencio;
             ("YouTube como: " + (if (youTubeComoAndroid()) "Android" else "Windows")) to { elegirModoYouTube() },
             ("HDR: " + (if (hdrPermitido()) "sí" else "no")) to { elegirHdr() },
             "Actualizar lista de cámaras" to { actualizarListaRemota(avisar = true) },
-            "Buscar actualización de la app (tienes v1.${Actualizador.versionActual})" to { buscarActualizacion(manual = true) }
+            "Buscar actualización de la app (tienes v1.${Actualizador.versionActual})" to { buscarActualizacion(manual = true) },
+            "Registro de fallas" to { verFallas() }
         )
         dialogo()
             .setTitle("Sr. Plex En Vivo")
@@ -935,6 +952,57 @@ window.__cvMute = $silencio;
     }
 
     /** Muestra una cámara directamente (al abrir la app o al moverse con el control). */
+    /** Último reinicio de los reproductores (los dos comparten el motor: llega un aviso por cada uno). */
+    private var ultimoMotorCaido = 0L
+
+    /**
+     * Se cayó el motor de video (el que reproduce YouTube y las páginas). Antes se reiniciaba toda la app
+     * (se cortaba la música y a veces Android la cerraba); ahora se rehacen solo los dos reproductores,
+     * la música sigue y se pasa a la cámara siguiente.
+     */
+    private fun motorCaido(porMemoria: Boolean) {
+        val ahora = System.currentTimeMillis()
+        if (ahora - ultimoMotorCaido < 3000) return
+        ultimoMotorCaido = ahora
+        val cam = activo.cam
+        val nombre = camaras.getOrNull(cam)?.nombre ?: "?"
+        val precarga = camaras.getOrNull(reserva.cam)?.nombre
+        registrarFalla("Se cayó el motor de video" + (if (porMemoria) " (falta de memoria)" else "") +
+            " · viendo «$nombre»" + (precarga?.let { " · precargando «$it»" } ?: ""))
+        for (viejo in listOf(activo, reserva)) {
+            runCatching { viejo.detenerTodo() }
+            raiz.removeView(viejo.vista)
+        }
+        reserva = Slot()
+        activo = Slot()
+        reserva.vista.alpha = 0f
+        raiz.addView(reserva.vista, 0, FrameLayout.LayoutParams(-1, -1))
+        raiz.addView(activo.vista, 1, FrameLayout.LayoutParams(-1, -1))
+        cambioPendiente = false
+        if (camaras.isEmpty()) return
+        val sig = if (rotacionActiva && cam >= 0) siguiente(cam) else cam.coerceAtLeast(0)
+        mostrarCamara(sig)
+        avisoRotulo("El video se reinició" + (if (porMemoria) " (falta de memoria)" else "") + " en «$nombre»")
+    }
+
+    /** Guarda las últimas fallas (fecha, qué pasó y con qué cámara) para verlas en el menú. */
+    private fun registrarFalla(texto: String) {
+        val fecha = java.text.SimpleDateFormat("dd-MM HH:mm", java.util.Locale.getDefault()).format(java.util.Date())
+        val lista = (prefs.getString("fallas", "") ?: "").split("\n").filter { it.isNotBlank() }
+        prefs.edit().putString("fallas", (listOf("$fecha · $texto") + lista).take(15).joinToString("\n")).commit()
+    }
+
+    private fun verFallas() {
+        val t = (prefs.getString("fallas", "") ?: "").ifBlank { "Sin fallas registradas." }
+        dialogo()
+            .setTitle("Registro de fallas")
+            .setMessage(t)
+            .setPositiveButton("Cerrar", null)
+            .setNeutralButton("Borrar") { _, _ -> prefs.edit().remove("fallas").apply() }
+            .setOnDismissListener { pantallaCompleta() }
+            .show().also { fondoTransparente(it) }
+    }
+
     private fun mostrarCamara(i: Int) {
         if (camaras.isEmpty()) return
         ultimoCambio = System.currentTimeMillis()
@@ -1140,8 +1208,8 @@ window.__cvMute = $silencio;
         if (sig == activo.cam) { reserva.detener(); return } // dimos la vuelta completa
         avisarSaltadas(desde, sig) // se avisa mientras se ve la cámara actual, no en la que sigue
         reserva.silenciado = true
-        // se precarga directamente en la calidad elegida (máxima): pocas cámaras pasan de 1080
-        reserva.cargar(sig)
+        // la precarga (oculta) va liviana, en 720p, para no gastar memoria; sube al aparecer
+        reserva.cargar(sig, liviana = true)
     }
 
     /** Momento del último cambio de cámara visible (lo usa el guardián). */
@@ -1395,8 +1463,12 @@ window.__cvMute = $silencio;
             textura.visibility = View.VISIBLE
             val selector = androidx.media3.exoplayer.trackselection.DefaultTrackSelector(this@MainActivity).apply {
                 // la mejor calidad que ofrezca la cámara
-                setParameters(if (liviana) buildUponParameters().setMaxVideoSize(1920, 1080)
-                              else buildUponParameters().setForceHighestSupportedBitrate(true))
+                val q = calidadDe(cam)
+                setParameters(when {
+                    liviana -> buildUponParameters().setMaxVideoSize(1280, 720)
+                    q != "auto" -> buildUponParameters().setMaxVideoSize(q.toInt() * 16 / 9, q.toInt())
+                    else -> buildUponParameters().setForceHighestSupportedBitrate(true)
+                })
             }
             selectorExo = selector
             val p = ExoPlayer.Builder(this@MainActivity).setTrackSelector(selector).build()
@@ -1632,7 +1704,8 @@ window.__cvMute = $silencio;
             }
             web.webViewClient = object : WebViewClient() {
                 override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
-                    handler.post { if (!isFinishing) recreate() }
+                    val porMemoria = !detail.didCrash()
+                    handler.post { if (!isFinishing) motorCaido(porMemoria) }
                     return true
                 }
                 override fun onPageFinished(view: WebView, url: String) {
@@ -1655,7 +1728,9 @@ window.__cvMute = $silencio;
             if (!liviana) return
             liviana = false
             web.evaluateJavascript("window.cvCalidad && cvCalidad('${calidadDe(cam)}');", null)
-            selectorExo?.let { it.setParameters(it.buildUponParameters().clearVideoSizeConstraints().setForceHighestSupportedBitrate(true)) }
+            val q = calidadDe(cam)
+            selectorExo?.let { it.setParameters(if (q != "auto") it.buildUponParameters().setMaxVideoSize(q.toInt() * 16 / 9, q.toInt())
+                else it.buildUponParameters().clearVideoSizeConstraints().setForceHighestSupportedBitrate(true)) }
         }
 
         fun cargar(indice: Int, liviana: Boolean = false) {
@@ -1664,6 +1739,12 @@ window.__cvMute = $silencio;
             fuente = 0
             inicioCarga = System.currentTimeMillis()
             cargarFuente()
+        }
+
+        /** Suelta todo (también el navegador): se usa al rehacer los reproductores. */
+        fun detenerTodo() {
+            detener()
+            runCatching { web.stopLoading(); web.destroy() }
         }
 
         fun detener() {
@@ -1806,9 +1887,9 @@ else nativo();
                 web.settings.userAgentString = uaEscritorio()
                 comoWindows()
             }
-            val tope = if (liviana && calidadDe(cam) != "720" && calidadDe(cam) != "480") "1080" else calidadDe(cam)
+            val tope = if (liviana && calidadDe(cam) != "480") "720" else calidadDe(cam)
             prepararCalidad(tope)
-            val config = "<script>window.CFG={mute:$silenciado,calidad:'${if (liviana && calidadDe(cam) != "720" && calidadDe(cam) != "480") "1080" else calidadDe(cam)}',ajuste:'$ajuste'};</script>"
+            val config = "<script>window.CFG={mute:$silenciado,calidad:'$tope',ajuste:'$ajuste'};</script>"
             val html = plantillaReproductor
                 .replace("<head>", "<head>$config")
                 .replace("</body>", "<script>$llamada;</script></body>")
