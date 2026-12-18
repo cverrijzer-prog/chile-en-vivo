@@ -496,6 +496,7 @@ window.__cvMute = $silencio;
             "Calidad del video: ${NOMBRES_CALIDAD[OPCIONES_CALIDAD.indexOf(calidad).coerceAtLeast(0)]}" to { elegirCalidad() },
             "Música: $nombreRadio" to { elegirRadio() },
             ("Imagen: " + (if (ajuste == "contain") "completa, con bordes" else "llenar la pantalla")) to { elegirAjuste() },
+            ("YouTube como: " + (if (youTubeComoAndroid()) "Android" else "computador")) to { elegirModoYouTube() },
             "Actualizar lista de cámaras" to { actualizarListaRemota(avisar = true) },
             "Buscar actualización de la app (tienes v1.${Actualizador.versionActual})" to { buscarActualizacion(manual = true) }
         )
@@ -709,6 +710,27 @@ window.__cvMute = $silencio;
                 d.dismiss()
                 mostrarAviso("Calidad: " + NOMBRES_CALIDAD[cual])
                 if (camaras.isNotEmpty() && activo.cam >= 0) mostrarCamara(activo.cam) // recarga con la nueva calidad
+            }
+            .setOnDismissListener { pantallaCompleta() }
+            .show().also { fondoTransparente(it) }
+    }
+
+    private fun youTubeComoAndroid() = prefs.getString("yt_como", "computador") == "android"
+
+    /** Cómo se presenta el reproductor ante YouTube en esta Shield. */
+    private fun elegirModoYouTube() {
+        val nombres = arrayOf(
+            "Computador (mejor calidad; recomendado)",
+            "Android (si en esta Shield las cámaras se van a negro cada tanto)"
+        )
+        val valores = arrayOf("computador", "android")
+        dialogo()
+            .setTitle("YouTube como")
+            .setSingleChoiceItems(nombres, if (youTubeComoAndroid()) 1 else 0) { d, cual ->
+                prefs.edit().putString("yt_como", valores[cual]).apply()
+                d.dismiss()
+                mostrarAviso("YouTube como " + (if (cual == 1) "Android" else "computador"))
+                if (camaras.isNotEmpty() && activo.cam >= 0) mostrarCamara(activo.cam)
             }
             .setOnDismissListener { pantallaCompleta() }
             .show().also { fondoTransparente(it) }
@@ -1705,10 +1727,14 @@ else nativo();
         private fun cargarReproductor(llamada: String) {
             modoWeb = false
             prepararSilencio()
-            // Como computador: al navegador de Android (celular) YouTube no le ofrece más de 1080p.
-            // PRUEBA v1.178: el reproductor de YouTube otra vez como Windows, para ver si vuelve el corte a los ~45 s
-            web.settings.userAgentString = UA_ESCRITORIO
-            comoWindows()
+            // Como computador (Windows) por defecto. En algunas Shield YouTube corta la imagen cada ~30 s así:
+            // en esas se elige "Android" desde el menú (se guarda en cada Shield por separado).
+            if (youTubeComoAndroid()) {
+                web.settings.userAgentString = WebSettings.getDefaultUserAgent(this@MainActivity)
+            } else {
+                web.settings.userAgentString = UA_ESCRITORIO
+                comoWindows()
+            }
             val tope = if (liviana && calidadDe(cam) != "720" && calidadDe(cam) != "480") "1080" else calidadDe(cam)
             prepararCalidad(tope)
             val config = "<script>window.CFG={mute:$silenciado,calidad:'${if (liviana && calidadDe(cam) != "720" && calidadDe(cam) != "480") "1080" else calidadDe(cam)}',ajuste:'$ajuste'};</script>"
