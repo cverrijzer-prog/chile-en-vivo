@@ -215,7 +215,7 @@ class MainActivity : Activity() {
         dialogo().setTitle("¿Salir de Sr. Plex Fotos?")
             .setPositiveButton("Salir") { _, _ -> finish() }
             .setNegativeButton("Seguir viendo", null)
-            .show()
+            .show().also { estiloMenu(it) }
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
@@ -1329,7 +1329,7 @@ class MainActivity : Activity() {
         dialogo().setTitle("Actualización disponible")
             .setMessage("Tienes la v1.${Actualizador.versionActual} y está disponible la v1.${v.numero}. ¿Descargarla e instalarla?")
             .setPositiveButton("Actualizar") { _, _ -> descargarEInstalar(v) }
-            .setNegativeButton("Ahora no", null).show()
+            .setNegativeButton("Ahora no", null).show().also { estiloMenu(it) }
     }
 
     private fun descargarEInstalar(v: Actualizador.Version) {
@@ -1337,7 +1337,7 @@ class MainActivity : Activity() {
             dialogo().setTitle("Falta un permiso")
                 .setMessage("Android tiene que permitir que Sr. Plex Fotos instale actualizaciones. En la pantalla que se abrirá, activa el permiso, vuelve con Atrás y elige otra vez «Buscar actualización». Esto se hace una sola vez.")
                 .setPositiveButton("Abrir ajustes") { _, _ -> Actualizador.pedirPermiso(this) }
-                .setNegativeButton("Cancelar", null).show()
+                .setNegativeButton("Cancelar", null).show().also { estiloMenu(it) }
             return
         }
         descargando = true
@@ -1492,6 +1492,26 @@ class MainActivity : Activity() {
     private fun estiloMenu(d: AlertDialog) {
         d.window?.decorView?.background?.mutate()?.alpha = 205
         d.window?.setDimAmount(0f)
+        // solo se marca donde está el cursor: si baja a los botones, la lista deja de verse marcada
+        // y el botón elegido queda con borde blanco (igual que en Sr. Plex En Vivo)
+        fun marca() = GradientDrawable().apply {
+            setColor(Color.argb(90, 255, 255, 255)); setStroke(dp(2), Color.WHITE); cornerRadius = dp(6).toFloat()
+        }
+        d.listView?.let { lista ->
+            val sel = marca()
+            lista.selector = sel
+            lista.setDrawSelectorOnTop(false)
+            lista.setOnFocusChangeListener { _, foco ->
+                lista.selector = if (foco) sel else android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
+                lista.invalidate()
+            }
+        }
+        for (b in intArrayOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL)) {
+            d.getButton(b)?.background = android.graphics.drawable.StateListDrawable().apply {
+                addState(intArrayOf(android.R.attr.state_focused), marca())
+                addState(intArrayOf(), android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+            }
+        }
     }
 
     /** Borde blanco y un leve zoom en el cuadro donde está el control. */
