@@ -880,6 +880,40 @@ window.__cvMute = $silencio;
         handler.postDelayed({ if (!isFinishing) abrirAjustes(volviendo = true) }, 150)
     }
 
+    /** Cámara cuya vista se está anotando en "Calidad por cámara" (una vista = desde que aparece hasta que cambia). */
+    private var vistaCalidad: String? = null
+    private var vistaMenor = false
+
+    /** Registro de calidad: por cámara, lo que transmite (📡), lo que se vio (👀) y cuántas veces se vio menor. */
+    private fun anotarCalidad(cam: Camara, transmite: String, ve: String, menor: Boolean) {
+        runCatching {
+            val j = org.json.JSONObject(prefs.getString("calidad_cam", "{}") ?: "{}")
+            val e = j.optJSONObject(cam.nombre) ?: org.json.JSONObject()
+            var cambio = false
+            if (vistaCalidad != cam.nombre) { vistaCalidad = cam.nombre; vistaMenor = false; e.put("n", e.optInt("n") + 1); cambio = true }
+            if (menor && !vistaMenor) { vistaMenor = true; e.put("m", e.optInt("m") + 1); cambio = true }
+            if (e.optString("tx") != transmite || e.optString("ve") != ve) { e.put("tx", transmite); e.put("ve", ve); cambio = true }
+            if (!cambio) return
+            j.put(cam.nombre, e)
+            prefs.edit().putString("calidad_cam", j.toString()).apply()
+        }
+    }
+
+    private fun textoCalidad(): List<String> = runCatching {
+        val j = org.json.JSONObject(prefs.getString("calidad_cam", "{}") ?: "{}")
+        j.keys().asSequence().map { k -> k to j.getJSONObject(k) }.toList()
+            .sortedWith(compareByDescending<Pair<String, org.json.JSONObject>> { it.second.optInt("m") }
+                .thenBy { p -> camaras.indexOfFirst { it.nombre == p.first }.let { if (it < 0) 9999 else it } })
+            .map { (k, e) ->
+                val i = camaras.indexOfFirst { it.nombre == k }
+                val num = if (i >= 0) "Nº ${i + 1} " else ""
+                val n = e.optInt("n"); val m = e.optInt("m")
+                val veces = if (n == 1) "1 vez" else "$n veces"
+                val estado = if (m > 0) "⚠️ menor que la emisión $m de $veces" else "igual que la emisión · $veces"
+                "$num$k\n      📡 ${e.optString("tx")} → 👀 ${e.optString("ve")} · $estado"
+            }
+    }.getOrDefault(emptyList())
+
     /**
      * Cámaras que necesitaron la página de YouTube (plan B, el dueño no deja verlas incrustadas): hasta
      * cuándo partir directo en ella. Queda guardado en el equipo (sobrevive a reinicios y actualizaciones).
@@ -1325,7 +1359,9 @@ window.__cvMute = $silencio;
         }.getOrDefault(emptyList())
         val cortes = (prefs.getString("cortes", "") ?: "").split("\n").filter { it.isNotBlank() }
         var abrio = false
-        val opciones = arrayOf("💥 Fallas de la app (${app.size})", "📷 Fallas de cámaras (${saltos.size})", "✂️ Cortes de video (${cortes.size})", "🧠 Estado de la Shield")
+        val calidades = textoCalidad()
+        val opciones = arrayOf("💥 Fallas de la app (${app.size})", "📷 Fallas de cámaras (${saltos.size})", "✂️ Cortes de video (${cortes.size})",
+            "📊 Calidad por cámara (${calidades.size})", "🧠 Estado de la Shield")
         dialogo()
             .setTitle("Registro de fallas")
             .setItems(opciones) { _, cual ->
@@ -1335,10 +1371,11 @@ window.__cvMute = $silencio;
                     0 -> verRegistro("Fallas de la app", app.ifEmpty { listOf("Sin fallas.") }.joinToString("\n\n"))
                     1 -> verRegistro("Fallas de cámaras", saltos.ifEmpty { listOf("Ninguna.") }.joinToString("\n\n"))
                     2 -> verRegistro("Cortes de video", cortes.ifEmpty { listOf("Ninguno.") }.joinToString("\n"))
+                    3 -> verRegistro("Calidad por cámara (📡 transmite → 👀 se vio)", calidades.ifEmpty { listOf("Todavía sin datos.") }.joinToString("\n\n"))
                     else -> verRegistro("Estado de la Shield", estadoShield())
                 }
             }
-            .setNeutralButton("Borrar todo") { _, _ -> prefs.edit().remove("fallas").remove("saltos_cam").remove("cortes").apply(); mostrarAviso("Registro borrado") }
+            .setNeutralButton("Borrar todo") { _, _ -> prefs.edit().remove("fallas").remove("saltos_cam").remove("cortes").remove("calidad_cam").apply(); vistaCalidad = null; mostrarAviso("Registro borrado") }
             .setNegativeButton("Cerrar", null)
             .setOnDismissListener { pantallaCompleta(); if (!abrio) volverAlMenu() }
             .show().also { d ->
@@ -1532,6 +1569,7 @@ window.__cvMute = $silencio;
             // en rojo si en la tele se ve menos de lo que transmite la cámara (resolución o cuadros)
             val menor = orden.indexOf(ve) in 0 until orden.indexOf(transmite) || (fpsYa in 1 until fpsMax)
             if (menor) sb.setSpan(ForegroundColorSpan(Color.rgb(255, 110, 110)), iniRep, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            if (activo.listo) anotarCalidad(cam, t, rep, menor)
             sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         txtRegion.text = sb
@@ -2424,7 +2462,10 @@ else nativo();
 
             // Plan B: si el reproductor incrustado de YouTube no sirve, abrimos la página móvil de YouTube.
             val alternativa = paginaAlternativa
-            if (!probandoPagina && alternativa != null) {
+            // si el enlace es una grabación u otra transmisión, la página de YouTube mostraría lo mismo:
+            // no se abre el plan B, se pasa directo al siguiente enlace de la cámara
+            val enlaceMalo = motivo.contains("grabación") || motivo.contains("otra transmisión")
+            if (!probandoPagina && alternativa != null && !enlaceMalo) {
                 probandoPagina = true
                 // se anota y se recuerda: las próximas veces esta cámara parte directo en la página, sin
                 // pasar de nuevo por el reproductor incrustado (antes saltaba entre uno y otro, con negro)
