@@ -539,16 +539,16 @@ window.__cvMute = $silencio;
             ("🌍 Cámaras del mundo (${camarasMundo.size}" + (if (mundo) rojas else "") + ")") to { if (!mundo) cambiarModo() else elegirCamara() },
             (if (rotacionActiva) "⏸ Dejar cámara fija · también con ⏯" else "▶ Rotar cámaras · también con ⏯") to
                 { fijarRotacion(!rotacionActiva, avisar = true); volverAlMenu() },
-            "Cambiar de cámara cada: ${textoIntervalo(segundosRotacion)}" to { elegirIntervalo() },
-            "Calidad del video: ${NOMBRES_CALIDAD[OPCIONES_CALIDAD.indexOf(calidad).coerceAtLeast(0)]}" to { elegirCalidad() },
-            ("Imagen: " + (if (ajuste == "contain") "formato imagen original" else "formato 16:9")) to { elegirAjuste() },
-            ("HDR: " + (if (hdrPermitido()) "sí" else "no")) to { elegirHdr() },
-            ("YouTube como: " + (if (youTubeComoAndroid()) "Android" else "Windows")) to { elegirModoYouTube() },
-            "Música: $nombreRadio" to { elegirRadio() },
-            "Actualizar lista de cámaras" to { actualizarListaRemota(avisar = true) },
-            "Registro de fallas" to { verFallas() },
-            "Posiciones del recuadro" to { verPosiciones() },
-            "Buscar actualización de la app (tienes v1.${Actualizador.versionActual})" to { buscarActualizacion(manual = true) }
+            "⏱️ Cambiar de cámara cada: ${textoIntervalo(segundosRotacion)}" to { elegirIntervalo() },
+            "📺 Calidad del video: ${NOMBRES_CALIDAD[OPCIONES_CALIDAD.indexOf(calidad).coerceAtLeast(0)]}" to { elegirCalidad() },
+            ("🖼️ Imagen: " + (if (ajuste == "contain") "formato imagen original" else "formato 16:9")) to { elegirAjuste() },
+            ("🌈 HDR: " + (if (hdrPermitido()) "sí" else "no")) to { elegirHdr() },
+            ("▶️ YouTube como: " + (if (youTubeComoAndroid()) "Android" else "Windows")) to { elegirModoYouTube() },
+            "🎵 Música: $nombreRadio" to { elegirRadio() },
+            "🔄 Actualizar lista de cámaras" to { actualizarListaRemota(avisar = true) },
+            "📝 Registro de fallas" to { verFallas() },
+            "📍 Posiciones del recuadro" to { verPosiciones() },
+            "⬆️ Buscar actualización de la app (tienes v1.${Actualizador.versionActual})" to { buscarActualizacion(manual = true) }
         )
         dialogo()
             .setTitle("Sr. Plex En Vivo")
@@ -839,7 +839,7 @@ window.__cvMute = $silencio;
     private fun hdrPermitido() = prefs.getBoolean("hdr", true)
 
     private fun elegirHdr() {
-        val nombres = arrayOf("Sí", "No")
+        val nombres = arrayOf("🌈 Sí", "🚫 No")
         dialogo()
             .setTitle("HDR en cámaras de YouTube")
             .setSingleChoiceItems(nombres, if (hdrPermitido()) 0 else 1) { d, cual ->
@@ -854,8 +854,8 @@ window.__cvMute = $silencio;
 
     private fun elegirModoYouTube() {
         val nombres = arrayOf(
-            "Windows",
-            "Android (recomendado)"
+            "🪟 Windows",
+            "🤖 Android (recomendado)"
         )
         val valores = arrayOf("computador", "android")
         dialogo()
@@ -871,14 +871,14 @@ window.__cvMute = $silencio;
     }
 
     private fun elegirAjuste() {
-        val nombres = arrayOf("Formato 16:9", "Formato imagen original")
+        val nombres = arrayOf("📺 Formato 16:9", "🖼️ Formato imagen original")
         val valores = arrayOf("cover", "contain")
         dialogo()
             .setTitle("Imagen")
             .setSingleChoiceItems(nombres, valores.indexOf(ajuste).coerceAtLeast(0)) { d, cual ->
                 ajuste = valores[cual]
                 d.dismiss()
-                mostrarAviso("Imagen: " + nombres[cual])
+                mostrarAviso("Imagen: " + nombres[cual].substringAfter(" "))
                 if (camaras.isNotEmpty() && activo.cam >= 0) mostrarCamara(activo.cam)
             }
             .setOnDismissListener { pantallaCompleta(); volverAlMenu() }
@@ -1197,7 +1197,7 @@ window.__cvMute = $silencio;
                 .toList()
         }.getOrDefault(emptyList())
         val cortes = (prefs.getString("cortes", "") ?: "").split("\n").filter { it.isNotBlank() }
-        val opciones = arrayOf("Fallas de la app (${app.size})", "Fallas de cámaras (${saltos.size})", "Cortes de video (${cortes.size})", "Estado de la Shield")
+        val opciones = arrayOf("💥 Fallas de la app (${app.size})", "📷 Fallas de cámaras (${saltos.size})", "✂️ Cortes de video (${cortes.size})", "🧠 Estado de la Shield")
         dialogo()
             .setTitle("Registro de fallas")
             .setItems(opciones) { _, cual ->
