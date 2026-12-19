@@ -55,8 +55,6 @@
       "youtube_canal": "@SOT" },
     { "nombre": "Playa Waikiki", "ciudad": "Honolulu", "pais": "US", "region": "América",
       "youtube": ["kCPppYpcY_s"] },
-    { "nombre": "Las Vegas Strip", "ciudad": "Las Vegas", "pais": "US", "region": "América",
-      "youtube": ["Y-dnxuExye0"] },
     { "nombre": "Ópera de Sídney", "ciudad": "Sídney", "pais": "AU", "region": "Oceanía",
       "youtube": ["5uZa3-RMFos", "jshwkG1ZpP8"], "youtube_canal": "@webcamsydney" },
     { "nombre": "Puente de la Bahía", "ciudad": "Sídney", "pais": "AU", "region": "Oceanía",
