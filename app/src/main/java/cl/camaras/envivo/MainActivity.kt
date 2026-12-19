@@ -80,13 +80,44 @@ class MainActivity : Activity() {
     'body *{visibility:hidden!important}' +
     'video.__cvsel{visibility:visible!important;position:fixed!important;top:0!important;left:0!important;' +
     'width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;' +
-    'z-index:2147483647!important;background:#000!important;object-fit:' + (window.__cvAjuste === 'contain' ? 'contain' : 'cover') + '!important;transform:none!important}' +
+    'z-index:2147483647!important;background:#000!important;transform:none!important}' +
     // los controles propios del video (círculo de play/carga, barra) que algunas páginas dejan encendidos
     'video::-webkit-media-controls,video::-webkit-media-controls-enclosure,video::-webkit-media-controls-panel,' +
     'video::-webkit-media-controls-overlay-play-button,video::-webkit-media-controls-start-playback-button,' +
     'video::-webkit-media-controls-overlay-enclosure{display:none!important;opacity:0!important;-webkit-appearance:none!important}';
   (document.head || document.documentElement).appendChild(css);
   var ultimo = -1, avances = 0, avisado = false, ticks = 0, quieto = 0;
+  // Deja el video elegido a pantalla completa. Los contenedores de la página de YouTube (bordes redondeados,
+  // "contain", transform…) encierran al video en un recuadro chico: se anulan con !important en línea,
+  // que le gana a las reglas de la página, y se repite porque YouTube los vuelve a dibujar.
+  function acomodar() {
+    var vids = document.querySelectorAll('video'), mejor = null, area = 0;
+    for (var i = 0; i < vids.length; i++) {
+      var v = vids[i];
+      var a = v.classList.contains('__cvsel') ? 1e12 : (v.videoWidth * v.videoHeight || v.clientWidth * v.clientHeight || 1);
+      if (a > area) { area = a; mejor = v; }
+    }
+    if (!mejor) return null;
+    if (!mejor.classList.contains('__cvsel')) {
+      for (var j = 0; j < vids.length; j++) vids[j].classList.remove('__cvsel');
+      mejor.classList.add('__cvsel');
+    }
+    mejor.style.setProperty('object-fit', window.__cvAjuste === 'contain' ? 'contain' : 'cover', 'important');
+    mejor.style.setProperty('border-radius', '0', 'important');
+    var p = mejor.parentElement;
+    while (p && p !== document.documentElement) {
+      var s = p.style;
+      s.setProperty('transform', 'none', 'important'); s.setProperty('filter', 'none', 'important');
+      s.setProperty('contain', 'none', 'important'); s.setProperty('will-change', 'auto', 'important');
+      s.setProperty('perspective', 'none', 'important'); s.setProperty('clip-path', 'none', 'important');
+      s.setProperty('border-radius', '0', 'important'); s.setProperty('overflow', 'visible', 'important');
+      p = p.parentElement;
+    }
+    return mejor;
+  }
+  // los primeros 30 s se acomoda cada 0,25 s, así parte a pantalla completa y no en un recuadro chico
+  var rapido = setInterval(acomodar, 250);
+  setTimeout(function(){ clearInterval(rapido); }, 30000);
   setInterval(function(){
     ticks++;
     var vids = document.querySelectorAll('video'), mejor = null, area = 0;
@@ -97,15 +128,7 @@ class MainActivity : Activity() {
     }
     if (!mejor) return;
     if (mejor.controls) { mejor.controls = false; mejor.removeAttribute('controls'); }
-    if (!mejor.classList.contains('__cvsel')) {
-      for (var j = 0; j < vids.length; j++) vids[j].classList.remove('__cvsel');
-      mejor.classList.add('__cvsel');
-      var p = mejor.parentElement;
-      while (p && p !== document.body) {
-        p.style.transform = 'none'; p.style.filter = 'none'; p.style.contain = 'none';
-        p.style.willChange = 'auto'; p.style.perspective = 'none'; p = p.parentElement;
-      }
-    }
+    mejor = acomodar() || mejor;
     var reproductorYT = document.getElementById('movie_player');
     var enAnuncio = !!(reproductorYT && (reproductorYT.classList.contains('ad-showing') || reproductorYT.classList.contains('ad-interrupting')));
     if (enAnuncio) {
@@ -128,7 +151,9 @@ class MainActivity : Activity() {
       if (pr && pr.catch) pr.catch(function(){ mejor.__cvForzado = true; mejor.muted = true; mejor.play().catch(function(){}); });
     }
     if (!mejor.paused && mejor.currentTime !== ultimo) { avances++; quieto = 0; }
-    else if (avisado && ++quieto === 12 && location.hostname.indexOf('youtube') >= 0 && mejor.readyState === 0) { location.reload(); }
+    else if (avisado && ++quieto === 12 && location.hostname.indexOf('youtube') >= 0 && mejor.readyState === 0) {
+      avisar('onCorte', '18000|la página de YouTube se recargó (el video se detuvo)'); location.reload();
+    }
     ultimo = mejor.currentTime;
     if (avances >= 2 && !avisado) { avisado = true; avisar('onState', 1); }
   }, 1500);
@@ -528,6 +553,21 @@ window.__cvMute = $silencio;
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN
         ) + TECLAS_PLAY
         if (event.keyCode !in propias) return super.dispatchKeyEvent(event)
+        // OK: toque corto abre la lista lateral; mantenerlo apretado (~1 s) hace lo mismo que ⏯
+        // (para controles sin ⏯, como el del Mi Box). Se decide al soltar o cuando ya pasó el segundo.
+        if (event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || event.keyCode == KeyEvent.KEYCODE_ENTER ||
+            event.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) {
+            val largo = event.eventTime - event.downTime >= 800
+            when {
+                event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 -> okUsado = false
+                event.action == KeyEvent.ACTION_DOWN && largo && !okUsado -> { okUsado = true; alternarRotacion() }
+                event.action == KeyEvent.ACTION_UP && !okUsado -> {
+                    okUsado = true
+                    if (largo) alternarRotacion() else elegirCamara(lateral = true)
+                }
+            }
+            return true
+        }
         if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0) return true
         when (event.keyCode) {
             // ▶ ⏩ ▲ (como subir de canal): siguiente · ◀ ⏪ ▼: anterior
@@ -542,6 +582,9 @@ window.__cvMute = $silencio;
         }
         return true
     }
+
+    /** El OK que se está apretando ya hizo su acción (lista lateral o ⏯). */
+    private var okUsado = true
 
     private fun dialogo() = AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
 
@@ -569,7 +612,7 @@ window.__cvMute = $silencio;
         val opciones = listOf<Pair<String, () -> Unit>>(
             ("🇨🇱 Cámaras Chile (${camarasChile.size}" + (if (!mundo) rojas else "") + ")") to { if (mundo) cambiarModo() else elegirCamara() },
             ("🌍 Cámaras del mundo (${camarasMundo.size}" + (if (mundo) rojas else "") + ")") to { if (!mundo) cambiarModo() else elegirCamara() },
-            (if (rotacionActiva) "⏸ Dejar cámara fija · también con ⏯" else "▶ Rotar cámaras · también con ⏯") to
+            (if (rotacionActiva) "⏸ Dejar cámara fija · también con ⏯ u OK sostenido" else "▶ Rotar cámaras · también con ⏯ u OK sostenido") to
                 { fijarRotacion(!rotacionActiva, avisar = true); volverAlMenu() },
             "⏱️ Cambiar de cámara cada: ${textoIntervalo(segundosRotacion)}" to { elegirIntervalo() },
             ("📺 Calidad del video: ${NOMBRES_CALIDAD[OPCIONES_CALIDAD.indexOf(calidad).coerceAtLeast(0)]}" + (if (modoLiviano()) " · máx. 720p" else "")) to { elegirCalidad() },
@@ -733,7 +776,7 @@ window.__cvMute = $silencio;
                 d.dismiss()
                 fijarRotacion(false, avisar = false)
                 if (cual != activo.cam) mostrarCamara(cual) else actualizarRotulo()
-                mostrarAviso("⏸ Cámara fija. Para volver a rotar: ⏯")
+                mostrarAviso("⏸ Cámara fija. Para volver a rotar: ⏯ o mantener OK")
             }
             .setOnDismissListener { pantallaCompleta(); if (!lateral && !elegida) volverAlMenu() }
         if (!lateral) constructor.setNegativeButton("Cerrar", null)
@@ -829,6 +872,10 @@ window.__cvMute = $silencio;
     private fun volverAlMenu() {
         handler.postDelayed({ if (!isFinishing) abrirAjustes(volviendo = true) }, 150)
     }
+
+    /** Cámaras que necesitaron la página de YouTube (plan B): hasta cuándo partir directo en ella. */
+    private val planBHasta = mutableMapOf<String, Long>()
+    private fun usaPlanB(c: Camara) = (planBHasta[c.nombre] ?: 0L) > System.currentTimeMillis()
 
     /** Opción del menú principal que se abrió por última vez: al volver de un submenú, el cursor queda ahí. */
     private var posMenu = 0
@@ -1962,6 +2009,14 @@ window.__cvMute = $silencio;
         }
 
         init {
+            // Plan B (página de YouTube): el arreglo de pantalla completa corre desde el primer instante,
+            // no recién cuando la página terminó de cargar (antes partía chica y con bordes redondeados).
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) runCatching {
+                WebViewCompat.addDocumentStartJavaScript(web,
+                    "if (window.top === window && location.hostname.indexOf('youtube.com') >= 0 && " +
+                    "/^\\/(watch|channel|live|@)/.test(location.pathname)) {" + JS_PANTALLA_COMPLETA + "}",
+                    setOf("https://www.youtube.com", "https://m.youtube.com"))
+            }
             // Resolución REAL: el alto del video que se está dibujando, leído dentro de cada página e
             // incluso dentro del reproductor de YouTube (que va en un marco aparte). Lo que YouTube "dice"
             // (getPlaybackQuality) es la calidad pedida, no la que llega, por eso no se usa.
@@ -2205,7 +2260,8 @@ window.__cvMute = $silencio;
             when (f) {
                 is Fuente.VideoYouTube -> {
                     paginaAlternativa = "https://www.youtube.com/watch?v=" + f.id
-                    cargarReproductor("playVideo('${f.id}')")
+                    if (usaPlanB(camara)) { probandoPagina = true; cargarWeb(paginaAlternativa!!) }
+                    else cargarReproductor("playVideo('${f.id}')")
                 }
                 is Fuente.CanalYouTube -> {
                     paginaAlternativa = "https://www.youtube.com/channel/" + f.id + "/live"
@@ -2217,7 +2273,8 @@ window.__cvMute = $silencio;
                         if (g != gen) return@post
                         if (id != null) {
                             paginaAlternativa = "https://www.youtube.com/watch?v=" + id
-                            cargarReproductor("playVideo('$id')")
+                            if (usaPlanB(camara)) { probandoPagina = true; cargarWeb(paginaAlternativa!!) }
+                            else cargarReproductor("playVideo('$id')")
                         } else {
                             fallo("no está transmitiendo ahora")
                         }
@@ -2342,10 +2399,15 @@ else nativo();
             val alternativa = paginaAlternativa
             if (!probandoPagina && alternativa != null) {
                 probandoPagina = true
+                // se anota y se recuerda: las próximas veces esta cámara parte directo en la página, sin
+                // pasar de nuevo por el reproductor incrustado (antes saltaba entre uno y otro, con negro)
+                if (planBHasta[camara.nombre] == null) registrarFalla("Nº ${cam + 1} ${camara.nombre}: se abrió la página de YouTube · $motivo")
+                planBHasta[camara.nombre] = System.currentTimeMillis() + 6 * 3600_000L
                 cargarWeb(alternativa)
                 vigilar(g)
                 return
             }
+            if (probandoPagina) planBHasta.remove(camara.nombre) // la página tampoco sirvió: la próxima vez se prueba todo
             (camara.fuentes.getOrNull(fuente) as? Fuente.BusquedaCanal)?.let {
                 BuscadorEnVivo.olvidar(it.canal, it.palabra)
             }
