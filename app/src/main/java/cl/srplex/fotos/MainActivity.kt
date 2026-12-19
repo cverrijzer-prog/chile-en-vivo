@@ -1202,7 +1202,7 @@ class MainActivity : Activity() {
                 pila.clear()
                 conectar()
             }
-            .setNeutralButton("⬆️ Buscar actualización (tienes v1.${Actualizador.versionActual})") { _, _ -> buscarActualizacion(true) }
+            .setNeutralButton("⬆️ Buscar actualización (tienes v${BuildConfig.VERSION_NAME})") { _, _ -> buscarActualizacion(true) }
         if (!primeraVez) d.setNegativeButton("Cancelar", null)
         else d.setOnCancelListener { if (pila.isEmpty()) finish() }
         estiloMenu(d.show())
@@ -1317,9 +1317,9 @@ class MainActivity : Activity() {
                 when {
                     nueva == null -> if (manual) mostrarAviso("No se pudo revisar si hay actualización", 5000)
                     nueva.numero <= Actualizador.versionActual ->
-                        if (manual) mostrarAviso("Ya tienes la última versión (v1.${Actualizador.versionActual})", 5000)
+                        if (manual) mostrarAviso("Ya tienes la última versión (v${BuildConfig.VERSION_NAME})", 5000)
                     manual -> confirmarActualizacion(nueva)
-                    else -> mostrarAviso("Hay una versión nueva (v1.${nueva.numero}). Menú → Ajustes → Buscar actualización", 8000)
+                    else -> mostrarAviso("Hay una versión nueva (v${Actualizador.nombreDe(nueva.numero)}). Menú → Ajustes → Buscar actualización", 8000)
                 }
             }
         }
@@ -1327,7 +1327,7 @@ class MainActivity : Activity() {
 
     private fun confirmarActualizacion(v: Actualizador.Version) {
         dialogo().setTitle("Actualización disponible")
-            .setMessage("Tienes la v1.${Actualizador.versionActual} y está disponible la v1.${v.numero}. ¿Descargarla e instalarla?")
+            .setMessage("Tienes la v${BuildConfig.VERSION_NAME} y está disponible la v${Actualizador.nombreDe(v.numero)}. ¿Descargarla e instalarla?")
             .setPositiveButton("Actualizar") { _, _ -> descargarEInstalar(v) }
             .setNegativeButton("Ahora no", null).show().also { estiloMenu(it) }
     }
@@ -1433,7 +1433,7 @@ class MainActivity : Activity() {
             append("\nSR. PLEX FOTOS\n")
             append("Usa: ${mb(usoApp)}\n")
             append("Abierta hace: ${duracionTexto(System.currentTimeMillis() - inicioApp)}\n")
-            append("Versión: v1.${Actualizador.versionActual}\n")
+            append("Versión: v${BuildConfig.VERSION_NAME}\n")
             append("\nHISTORIAL (cada 15 min: libre de la Shield · usada por la app)\n")
             append(lineas("memoria").ifEmpty { listOf("Todavía sin datos (se anota cada 15 minutos).") }.joinToString("\n"))
         }

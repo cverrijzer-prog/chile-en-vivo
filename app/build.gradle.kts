@@ -15,7 +15,9 @@ android {
         minSdk = 21
         targetSdk = 34
         versionCode = numeroVersion
-        versionName = "1.$numeroVersion"
+        // desde la compilación 36 es la versión 2 (2.0, 2.1, …); el número interno sigue correlativo
+        versionName = if (numeroVersion >= 36) "2.${numeroVersion - 36}" else "1.$numeroVersion"
+        buildConfigField("int", "BASE_V2", "36")
         buildConfigField("String", "REPO", "\"$repo\"")
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
     }
