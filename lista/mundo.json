@@ -47,8 +47,6 @@
       "youtube": ["-oiR7FxcwYU"] },
     { "nombre": "Maho Beach", "pais": "SX", "region": "América",
       "youtube_canal": "@SHOWMECaribbean", "titulo": "Maho" },
-    { "nombre": "Camp Nou", "ciudad": "Barcelona", "pais": "ES", "region": "Europa",
-      "youtube": ["RddrCtio25c", "QvBiyf0q-6M", "UGv8AWDVu0Y", "LmnEO9knt-w"] },
     { "nombre": "Circo Máximo", "ciudad": "Roma", "pais": "IT", "region": "Europa",
       "youtube_canal": "@CircoMassimoLiveCam" },
     { "nombre": "Marienplatz", "ciudad": "Múnich", "pais": "DE", "region": "Europa",
