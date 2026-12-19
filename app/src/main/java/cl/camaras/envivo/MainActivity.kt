@@ -608,13 +608,29 @@ window.__cvMute = $silencio;
         // del ancho justo de su texto más largo (como el recuadro de la cámara)
         ajustarAncho(d)
         // la opción marcada, bien visible sobre el verde: franja blanca translúcida con borde blanco
+        // solo se marca donde está el cursor: si baja a los botones, la lista deja de verse marcada
+        // y el botón elegido queda con el mismo borde blanco
+        fun marca() = GradientDrawable().apply {
+            setColor(Color.argb(90, 255, 255, 255))
+            setStroke(dp(2f).toInt(), Color.WHITE)
+            cornerRadius = dp(6f)
+        }
         d.listView?.let { lista ->
-            lista.selector = GradientDrawable().apply {
-                setColor(Color.argb(90, 255, 255, 255))
-                setStroke(dp(2f).toInt(), Color.WHITE)
-                cornerRadius = dp(6f)
-            }
+            val sel = marca()
+            lista.selector = sel
             lista.setDrawSelectorOnTop(false)
+            val previo = lista.onFocusChangeListener
+            lista.setOnFocusChangeListener { v, foco ->
+                previo?.onFocusChange(v, foco)
+                lista.selector = if (foco) sel else android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
+                lista.invalidate()
+            }
+        }
+        for (b in intArrayOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL)) {
+            d.getButton(b)?.background = android.graphics.drawable.StateListDrawable().apply {
+                addState(intArrayOf(android.R.attr.state_focused), marca())
+                addState(intArrayOf(), android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+            }
         }
     }
 
