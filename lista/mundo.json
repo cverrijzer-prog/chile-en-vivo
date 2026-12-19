@@ -47,8 +47,6 @@
       "youtube": ["nviU2HYj-Jc", "zKGzYuT5tg0", "aaJT8y3zfWs"] },
     { "nombre": "Monte Mario", "ciudad": "Roma", "pais": "IT", "region": "Europa",
       "youtube_canal": "@Webcam-Italia", "titulo": "Monte Mario" },
-    { "nombre": "Santorini", "pais": "GR", "region": "Europa",
-      "youtube": ["LxXohdU38PE"] },
     { "nombre": "Tower Bridge", "ciudad": "Londres", "pais": "GB", "region": "Europa",
       "youtube": ["KIl5xCRRff8"], "youtube_canal": "@LiveLondonCamera-UK" },
     { "nombre": "Times Square", "ciudad": "Nueva York", "pais": "US", "region": "América",
