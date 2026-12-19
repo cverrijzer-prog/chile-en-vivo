@@ -1171,14 +1171,14 @@ class MainActivity : Activity() {
         opcion({ "🎵 Música de la presentación: ${nombreRadio()}" }) { v -> elegirRadio { v.text = "🎵 Música de la presentación: ${nombreRadio()}" } }
         opcion({ "⏱ Cada foto dura: ${segundos()} segundos" }) { v -> elegirSegundos { v.text = "⏱ Cada foto dura: ${segundos()} segundos" } }
         opcion({ "🎬 Reproductor de videos: ${nombreReproductor()}" }) { v -> elegirReproductor { v.text = "🎬 Reproductor de videos: ${nombreReproductor()}" } }
-        opcion({ "🧾 Registro de fallas y estado de la Shield" }) { _ -> verFallas() }
-        val eLocal = campo("IP del PC de Plex en la casa", prefs.getString("local", "") ?: "", "por ejemplo 192.168.1.50")
-        val eRemota = campo("IP de Tailscale del PC de Plex (para ver fuera de casa)", prefs.getString("remota", "") ?: "", "por ejemplo 100.102.185.14")
-        val eCorreo = campo("Correo de Immich", prefs.getString("correo", "") ?: "", "el mismo con que entras a Immich",
+        opcion({ "📝 Registro de fallas y estado de la Shield" }) { _ -> verFallas() }
+        val eLocal = campo("🏠 IP del PC de Plex en la casa", prefs.getString("local", "") ?: "", "por ejemplo 192.168.1.50")
+        val eRemota = campo("🌐 IP de Tailscale del PC de Plex (para ver fuera de casa)", prefs.getString("remota", "") ?: "", "por ejemplo 100.102.185.14")
+        val eCorreo = campo("👤 Correo de Immich", prefs.getString("correo", "") ?: "", "el mismo con que entras a Immich",
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
-        val eContrasena = campo(if (token().isNotBlank()) "Contraseña de Immich (ya entraste; déjala vacía para seguir igual)" else "Contraseña de Immich",
+        val eContrasena = campo(if (token().isNotBlank()) "🔑 Contraseña de Immich (ya entraste; déjala vacía para seguir igual)" else "🔑 Contraseña de Immich",
             "", "contraseña", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
-        val eClave = campo("O bien, clave API de Immich (opcional)", clave(), "solo si no usas correo y contraseña",
+        val eClave = campo("🗝️ O bien, clave API de Immich (opcional)", clave(), "solo si no usas correo y contraseña",
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)
         caja.addView(TextView(this).apply {
             text = "La contraseña se usa solo para entrar; no queda guardada. Tip: desde la app Google TV del iPhone puedes escribir con el teclado del teléfono."
@@ -1202,7 +1202,7 @@ class MainActivity : Activity() {
                 pila.clear()
                 conectar()
             }
-            .setNeutralButton("Buscar actualización (tienes v1.${Actualizador.versionActual})") { _, _ -> buscarActualizacion(true) }
+            .setNeutralButton("⬆️ Buscar actualización (tienes v1.${Actualizador.versionActual})") { _, _ -> buscarActualizacion(true) }
         if (!primeraVez) d.setNegativeButton("Cancelar", null)
         else d.setOnCancelListener { if (pila.isEmpty()) finish() }
         estiloMenu(d.show())
@@ -1221,9 +1221,9 @@ class MainActivity : Activity() {
     // ---------------------------------------------------------------- reproductor de videos
 
     private val reproductores = listOf(
-        "exo" to "Android (recomendado)",
-        "vlc" to "VLC integrado (para formatos raros)",
-        "externo" to "Otra app (VLC, Kodi, MX Player…)"
+        "exo" to "🤖 Android (recomendado)",
+        "vlc" to "🟠 VLC integrado (para formatos raros)",
+        "externo" to "📦 Otra app (VLC, Kodi, MX Player…)"
     )
     private fun reproductorElegido() = prefs.getString("reproductor2", "exo") ?: "exo"
     private fun nombreReproductor() = reproductores.firstOrNull { it.first == reproductorElegido() }?.second ?: "Android"
@@ -1301,7 +1301,7 @@ class MainActivity : Activity() {
         val opciones = intArrayOf(5, 8, 10, 15, 20, 30, 60)
         val actual = opciones.indexOf(segundos()).coerceAtLeast(0)
         dialogo().setTitle("Cada foto dura")
-            .setSingleChoiceItems(opciones.map { "$it segundos" }.toTypedArray(), actual) { d, i ->
+            .setSingleChoiceItems(opciones.map { "⏱ $it segundos" }.toTypedArray(), actual) { d, i ->
                 prefs.edit().putInt("segundos", opciones[i]).apply(); d.dismiss(); listo()
             }.setNegativeButton("Cancelar", null).show().also { estiloMenu(it); ajustarAncho(it) }
     }
@@ -1453,7 +1453,7 @@ class MainActivity : Activity() {
 
     private fun verFallas() {
         val app = lineas("fallas"); val cortes = lineas("cortes")
-        val opciones = arrayOf("Fallas de la app (${app.size})", "Problemas con videos (${cortes.size})", "Estado de la Shield")
+        val opciones = arrayOf("💥 Fallas de la app (${app.size})", "🎬 Problemas con videos (${cortes.size})", "🧠 Estado de la Shield")
         dialogo().setTitle("Registro de fallas")
             .setItems(opciones) { _, cual ->
                 when (cual) {
