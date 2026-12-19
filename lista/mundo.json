@@ -61,8 +61,6 @@
       "youtube": ["VoKDW0yS8WY"] },
     { "nombre": "Playa Bloubergstrand", "ciudad": "Ciudad del Cabo", "pais": "ZA", "region": "África",
       "youtube_canal": "@TableMountainLiveStream" },
-    { "nombre": "Obelisco", "ciudad": "Buenos Aires", "pais": "AR", "region": "América",
-      "youtube": ["2nq8_KG003M", "4wu0KIsGPV4"], "youtube_canal": "@BuenosAiresPanorama" },
     { "nombre": "Río Paraná", "ciudad": "Rosario", "pais": "AR", "region": "América",
       "youtube_canal": "@RosarioEnVivo" },
     { "nombre": "Bahía de Cartagena", "ciudad": "Cartagena", "pais": "CO", "region": "América",
