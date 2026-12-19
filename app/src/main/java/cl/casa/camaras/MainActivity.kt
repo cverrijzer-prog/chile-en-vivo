@@ -92,6 +92,11 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val anterior = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            runCatching { registrarFalla("La app se cerró por un error: ${e.javaClass.simpleName} ${e.message.orEmpty().take(80)}") }
+            anterior?.uncaughtException(t, e)
+        }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         prefs = getSharedPreferences("ajustes", MODE_PRIVATE)
 
@@ -114,6 +119,7 @@ class MainActivity : Activity() {
         cargarRadios()
         handler.postDelayed(vigilante, 10_000)
         handler.postDelayed({ buscarActualizacion(manual = false) }, 8000)
+        handler.postDelayed(anotarMemoria, 60_000L)
     }
 
     override fun onStart() {
@@ -198,7 +204,7 @@ class MainActivity : Activity() {
             when {
                 local != null && responde(local, 1500) -> { elegido = local; texto = "${nombreSitio()}: conectado en la red local" }
                 remota != null -> { elegido = remota; texto = "${nombreSitio()}: conectado desde fuera" }
-                else -> { elegido = local; texto = "El NVR no responde. Reintentando…" }
+                else -> { elegido = local; texto = "El NVR no responde. Reintentando…"; registrarFalla("${nombreSitio()}: el NVR no responde") }
             }
             runOnUiThread {
                 if (!activo || miGeneracion != generacion) return@runOnUiThread
@@ -461,7 +467,7 @@ class MainActivity : Activity() {
                 listo()
             }
             .setNegativeButton("Cancelar", null)
-            .show()
+            .show().also { estiloMenu(it); ajustarAncho(it) }
     }
 
     /** Fondo de las opciones del menú: se ilumina cuando el control está encima. */
@@ -1053,7 +1059,7 @@ class MainActivity : Activity() {
                         abrirAjustes() // muestra los datos del NVR elegido
                     }
                     .setNegativeButton("Cancelar", null)
-                    .show()
+                    .show().also { estiloMenu(it); ajustarAncho(it) }
             }
         }, LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(4) })
 
@@ -1075,6 +1081,16 @@ class MainActivity : Activity() {
             isClickable = true
             background = fondoOpcion()
             setOnClickListener { v -> elegirVista { (v as TextView).text = "▦ Mosaico: ${nombreVista()}   (OK para cambiar)" } }
+        }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(4) })
+
+        caja.addView(TextView(this).apply {
+            text = "🧾 Registro de fallas y estado de la Shield"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setPadding(dp(8), dp(7), dp(8), dp(7)); minHeight = 0; minimumHeight = 0
+            isFocusable = true
+            isClickable = true
+            background = fondoOpcion()
+            setOnClickListener { verFallas() }
         }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(4) })
 
         val texto = InputType.TYPE_CLASS_TEXT
@@ -1115,6 +1131,95 @@ class MainActivity : Activity() {
             .setNegativeButton("Cancelar", null)
             .setNeutralButton("Buscar actualización (tienes v1.${Actualizador.versionActual})") { _, _ -> buscarActualizacion(manual = true) }
             .show().also { dialogoAjustes = it; estiloMenu(it) }
+    }
+
+    // ---------------------------------------------------------------- registro de fallas y estado de la Shield
+
+    private fun agregarLinea(clave: String, texto: String, max: Int) {
+        val hora = java.text.SimpleDateFormat("dd-MM HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date())
+        val lista = (prefs.getString(clave, "") ?: "").split("\n").filter { it.isNotBlank() }
+        prefs.edit().putString(clave, (listOf("$hora · $texto") + lista).take(max).joinToString("\n")).commit()
+    }
+    private fun lineas(clave: String) = (prefs.getString(clave, "") ?: "").split("\n").filter { it.isNotBlank() }
+    private fun registrarFalla(texto: String) = agregarLinea("fallas", texto, 30)
+
+    /** Última vez que se anotó cada cámara sin señal (para no llenar el registro con cada reintento). */
+    private val sinSenalAnotada = mutableMapOf<String, Long>()
+    private fun anotarSinSenal(camara: Int) {
+        val clave = "${sitio()}:$camara"
+        val ahora = System.currentTimeMillis()
+        if (ahora - (sinSenalAnotada[clave] ?: 0L) < 60_000L) return
+        sinSenalAnotada[clave] = ahora
+        agregarLinea("cortes", "${nombreSitio()} · Cámara Nº ${camara + 1} ${nombre(camara)} · sin señal (reintentando)", 60)
+    }
+
+    private val inicioApp = System.currentTimeMillis()
+    private fun mb(b: Long) = "${b / (1024 * 1024)} MB"
+    private fun duracionTexto(ms: Long): String { val m = ms / 60_000; return if (m < 60) "$m min" else "${m / 60} h ${m % 60} min" }
+
+    private fun estadoShield(): String {
+        val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+        val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+        val usoApp = runCatching { am.getProcessMemoryInfo(intArrayOf(android.os.Process.myPid()))[0].totalPss * 1024L }.getOrDefault(0L)
+        return buildString {
+            append("MEMORIA DE LA SHIELD\n")
+            append("Total: ${mb(mi.totalMem)} · Libre: ${mb(mi.availMem)} (${mi.availMem * 100 / mi.totalMem}%)\n")
+            append(if (mi.lowMemory) "⚠ Android está con POCA MEMORIA\n" else "Android con memoria suficiente\n")
+            append("\nSR. PLEX CÁMARAS\n")
+            append("Usa: ${mb(usoApp)}\n")
+            append("Abierta hace: ${duracionTexto(System.currentTimeMillis() - inicioApp)}\n")
+            append("Versión: v1.${Actualizador.versionActual} · viendo ${nombreSitio().lowercase()}\n")
+            append("\nHISTORIAL (cada 15 min: libre de la Shield · usada por la app)\n")
+            append(lineas("memoria").ifEmpty { listOf("Todavía sin datos (se anota cada 15 minutos).") }.joinToString("\n"))
+        }
+    }
+
+    private val anotarMemoria = object : Runnable {
+        override fun run() {
+            handler.postDelayed(this, 15 * 60_000L)
+            runCatching {
+                val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+                val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+                val usoApp = am.getProcessMemoryInfo(intArrayOf(android.os.Process.myPid()))[0].totalPss * 1024L
+                agregarLinea("memoria", "libre ${mb(mi.availMem)} · app ${mb(usoApp)}" + if (mi.lowMemory) " · ⚠ poca memoria" else "", 48)
+            }
+        }
+    }
+
+    private fun verFallas() {
+        val app = lineas("fallas"); val cortes = lineas("cortes")
+        val opciones = arrayOf("Fallas de la app (${app.size})", "Cámaras sin señal (${cortes.size})", "Estado de la Shield")
+        dialogo().setTitle("Registro de fallas")
+            .setItems(opciones) { _, cual ->
+                when (cual) {
+                    0 -> verRegistro("Fallas de la app", app.ifEmpty { listOf("Sin fallas.") }.joinToString("\n\n"))
+                    1 -> verRegistro("Cámaras sin señal", cortes.ifEmpty { listOf("Ninguna.") }.joinToString("\n"))
+                    else -> verRegistro("Estado de la Shield", estadoShield())
+                }
+            }
+            .setNeutralButton("Borrar todo") { _, _ -> prefs.edit().remove("fallas").remove("cortes").apply(); mostrarAviso("Registro borrado", 2500) }
+            .setNegativeButton("Cerrar", null)
+            .show().also { estiloMenu(it); ajustarAncho(it) }
+    }
+
+    private fun verRegistro(titulo: String, texto: String) {
+        val d = dialogo().setTitle(titulo).setMessage(texto)
+            .setPositiveButton("Volver") { _, _ -> verFallas() }
+            .show()
+        estiloMenu(d)
+        d.findViewById<TextView>(android.R.id.message)?.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        d.window?.setLayout(MATCH, MATCH)
+    }
+
+    /** Menú del ancho de su opción más larga (como en Sr. Plex En Vivo); tope 60% de la pantalla. */
+    private fun ajustarAncho(d: AlertDialog) {
+        val pintura = android.text.TextPaint().apply { textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 18f, resources.displayMetrics) }
+        val textos = mutableListOf<String>()
+        d.listView?.adapter?.let { a -> for (i in 0 until a.count) textos += a.getItem(i).toString() }
+        d.findViewById<TextView>(resources.getIdentifier("alertTitle", "id", "android"))?.text?.let { textos += it.toString() }
+        val largo = textos.maxOfOrNull { pintura.measureText(it) } ?: 0f
+        val ancho = (largo + dp(110)).coerceIn(dp(300).toFloat(), resources.displayMetrics.widthPixels * 0.6f)
+        d.window?.setLayout(ancho.toInt(), WRAP)
     }
 
     /** Igual que Chile en Vivo: el fondo original del menú con algo de transparencia, sin oscurecer las cámaras de atrás. */
@@ -1173,7 +1278,7 @@ class MainActivity : Activity() {
                 listo()
             }
             .setNegativeButton("Cancelar", null)
-            .show()
+            .show().also { estiloMenu(it); ajustarAncho(it) }
     }
 
     private fun iniciarRadio() {
@@ -1450,6 +1555,7 @@ class MainActivity : Activity() {
                 }
             }
             ponerEstado("Sin señal · reintentando…")
+            anotarSinSenal(camara)
             handler.removeCallbacks(reintento)
             handler.postDelayed(reintento, 5000)
             inicio = SystemClock.elapsedRealtime()
