@@ -889,11 +889,15 @@ window.__cvMute = $silencio;
         runCatching {
             val j = org.json.JSONObject(prefs.getString("calidad_cam", "{}") ?: "{}")
             val e = j.optJSONObject(cam.nombre) ?: org.json.JSONObject()
-            var cambio = false
-            if (vistaCalidad != cam.nombre) { vistaCalidad = cam.nombre; vistaMenor = false; e.put("n", e.optInt("n") + 1); cambio = true }
-            if (menor && !vistaMenor) { vistaMenor = true; e.put("m", e.optInt("m") + 1); cambio = true }
-            if (e.optString("tx") != transmite || e.optString("ve") != ve) { e.put("tx", transmite); e.put("ve", ve); cambio = true }
-            if (!cambio) return
+            if (vistaCalidad != cam.nombre) {
+                // se cierra la vista anterior: cuenta como "menor" solo si al final se seguía viendo menor
+                // (los primeros segundos, mientras YouTube sube la calidad, no cuentan)
+                vistaCalidad?.let { ant -> if (vistaMenor) j.optJSONObject(ant)?.let { it.put("m", it.optInt("m") + 1) } }
+                vistaCalidad = cam.nombre
+                e.put("n", e.optInt("n") + 1)
+            }
+            vistaMenor = menor
+            e.put("tx", transmite); e.put("ve", ve)
             j.put(cam.nombre, e)
             prefs.edit().putString("calidad_cam", j.toString()).apply()
         }
@@ -921,7 +925,7 @@ window.__cvMute = $silencio;
     private val planBHasta: MutableMap<String, Long> by lazy {
         val m = mutableMapOf<String, Long>()
         runCatching {
-            val j = org.json.JSONObject(prefs.getString("plan_b", "{}") ?: "{}")
+            val j = org.json.JSONObject(prefs.getString("plan_b2", "{}") ?: "{}")
             val ahora = System.currentTimeMillis()
             j.keys().forEach { k -> j.optLong(k).takeIf { it > ahora }?.let { m[k] = it } }
         }
@@ -930,7 +934,7 @@ window.__cvMute = $silencio;
     private fun usaPlanB(c: Camara) = (planBHasta[c.nombre] ?: 0L) > System.currentTimeMillis()
     private fun recordarPlanB(c: Camara) {
         planBHasta[c.nombre] = System.currentTimeMillis() + 24 * 3600_000L
-        runCatching { prefs.edit().putString("plan_b", org.json.JSONObject(planBHasta as Map<*, *>).toString()).apply() }
+        runCatching { prefs.edit().putString("plan_b2", org.json.JSONObject(planBHasta as Map<*, *>).toString()).apply() }
     }
 
     /** Opción del menú principal que se abrió por última vez: al volver de un submenú, el cursor queda ahí. */
@@ -2470,7 +2474,9 @@ else nativo();
                 // se anota y se recuerda: las próximas veces esta cámara parte directo en la página, sin
                 // pasar de nuevo por el reproductor incrustado (antes saltaba entre uno y otro, con negro)
                 if (!usaPlanB(camara)) registrarFalla("Nº ${cam + 1} ${camara.nombre}: se abrió la página de YouTube · $motivo")
-                recordarPlanB(camara)
+                // se recuerda solo si el reproductor incrustado no está permitido; si solo tardó en cargar
+                // (equipo lento, calidad alta), la próxima vez se vuelve a probar el reproductor normal
+                if (motivo.contains("no permite") || motivo.contains("bloqueó")) recordarPlanB(camara)
                 cargarWeb(alternativa)
                 vigilar(g)
                 return
