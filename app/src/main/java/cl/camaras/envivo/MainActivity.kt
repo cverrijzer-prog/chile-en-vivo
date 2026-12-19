@@ -581,7 +581,7 @@ window.__cvMute = $silencio;
             "🔄 Actualizar lista de cámaras" to { actualizarListaRemota(avisar = true) },
             "📝 Registro de fallas" to { verFallas() },
             "📍 Posiciones del recuadro" to { verPosiciones() },
-            "⬆️ Buscar actualización de la app (tienes v1.${Actualizador.versionActual})" to { buscarActualizacion(manual = true) }
+            "⬆️ Buscar actualización de la app (tienes v${BuildConfig.VERSION_NAME})" to { buscarActualizacion(manual = true) }
         )
         dialogo()
             .setTitle("Sr. Plex En Vivo")
@@ -982,9 +982,9 @@ window.__cvMute = $silencio;
                 when {
                     nueva == null -> if (manual) mostrarAviso("No se pudo revisar si hay actualización")
                     nueva.numero <= Actualizador.versionActual ->
-                        if (manual) mostrarAviso("Ya tienes la última versión (v1.${Actualizador.versionActual})")
+                        if (manual) mostrarAviso("Ya tienes la última versión (v${BuildConfig.VERSION_NAME})")
                     manual -> confirmarActualizacion(nueva)
-                    else -> mostrarAviso("Hay una versión nueva (v1.${nueva.numero}). OK → Buscar actualización")
+                    else -> mostrarAviso("Hay una versión nueva (v${Actualizador.nombreDe(nueva.numero)}). OK → Buscar actualización")
                 }
             }
         }
@@ -993,7 +993,7 @@ window.__cvMute = $silencio;
     private fun confirmarActualizacion(v: Actualizador.Version) {
         dialogo()
             .setTitle("Actualización disponible")
-            .setMessage("Tienes la v1.${Actualizador.versionActual} y está disponible la v1.${v.numero}. ¿Descargarla e instalarla?")
+            .setMessage("Tienes la v${BuildConfig.VERSION_NAME} y está disponible la v${Actualizador.nombreDe(v.numero)}. ¿Descargarla e instalarla?")
             .setPositiveButton("Actualizar") { _, _ -> descargarEInstalar(v) }
             .setNegativeButton("Ahora no", null)
             .setOnDismissListener { pantallaCompleta() }
@@ -1201,7 +1201,7 @@ window.__cvMute = $silencio;
             append("Usa: ${mb(usoApp)}\n")
             append("Abierta hace: ${duracion(ahora - inicioApp)}\n")
             append("Última limpieza: hace ${duracion(ahora - ultimaLimpieza)} (cada 1 hora)\n")
-            append("Versión: v1.${Actualizador.versionActual} · YouTube como ${if (youTubeComoAndroid()) "Android" else "Windows"}\n")
+            append("Versión: v${BuildConfig.VERSION_NAME} · YouTube como ${if (youTubeComoAndroid()) "Android" else "Windows"}\n")
             append("Modo liviano: ${textoLiviano()} · memoria del equipo ${memoriaTotalMb} MB\n")
             append("\nHISTORIAL (cada 15 min: libre de la Shield · usada por la app)\n")
             append(hist.ifEmpty { listOf("Todavía sin datos (se anota cada 15 minutos).") }.joinToString("\n"))

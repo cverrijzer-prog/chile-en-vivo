@@ -18,7 +18,9 @@ android {
         minSdk = 21
         targetSdk = 34
         versionCode = numeroVersion
-        versionName = "1.$numeroVersion"
+        // desde la compilación 230 es la versión 2 (2.0, 2.1, …); el número interno sigue correlativo
+        versionName = if (numeroVersion >= 230) "2.${numeroVersion - 230}" else "1.$numeroVersion"
+        buildConfigField("int", "BASE_V2", "230")
         // Casi todos los Android TV usan ARM; así la APK pesa la mitad.
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
         buildConfigField("String", "URL_LISTA", "\"$urlLista\"")
