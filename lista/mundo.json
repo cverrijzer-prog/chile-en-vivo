@@ -114,6 +114,8 @@
     { "nombre": "Coliseo, Roma · Italia", "region": "Europa",
       "youtube": ["8KEV5CqZPVc"] },
     { "nombre": "Playa de Copacabana, Río de Janeiro · Brasil", "region": "América",
-      "youtube": ["S5M3TbkUiKM"] }
+      "youtube": ["S5M3TbkUiKM"] },
+    { "nombre": "Muelle de Los Muertos, Puerto Vallarta · México", "region": "América",
+      "youtube": ["9P2yrNh0oJ4"] }
   ]
 }
