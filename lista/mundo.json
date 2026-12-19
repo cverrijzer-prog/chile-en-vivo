@@ -47,8 +47,6 @@
       "youtube": ["-oiR7FxcwYU"] },
     { "nombre": "Maho Beach", "pais": "SX", "region": "América",
       "youtube_canal": "@SHOWMECaribbean", "titulo": "Maho" },
-    { "nombre": "Circo Máximo", "ciudad": "Roma", "pais": "IT", "region": "Europa",
-      "youtube_canal": "@CircoMassimoLiveCam" },
     { "nombre": "Marienplatz", "ciudad": "Múnich", "pais": "DE", "region": "Europa",
       "youtube": ["VAS9A0LRGHA"], "rotulo": "arriba-derecha" },
     { "nombre": "Torre de Tokio", "ciudad": "Tokio", "pais": "JP", "region": "Asia",
