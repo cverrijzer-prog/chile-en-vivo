@@ -157,6 +157,8 @@
       "youtube": ["ZnY8VXENFDc"], "rotulo": "abajo-izquierda" },
     { "nombre": "Calle Sargento Aldea · Puerto Aysén", "region": "Región de Aysén",
       "web": "https://tv.tustreaming.cl/player.php?id=rlntv" },
+    { "nombre": "Montañas de la Patagonia · Aysén", "region": "Región de Aysén",
+      "youtube": ["aA543eknXL4"] },
     { "nombre": "Estrecho de Magallanes · Punta Arenas", "region": "Región de Magallanes",
       "youtube": ["QSCEP6y1Pac", "AmarzvUZgZQ"] },
     { "nombre": "Canal Beagle · Puerto Williams", "region": "Región de Magallanes",
