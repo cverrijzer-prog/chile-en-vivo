@@ -1099,6 +1099,9 @@ window.__cvMute = $silencio;
         prefs.edit().putString("fallas", (listOf("$fecha · $texto") + lista).take(15).joinToString("\n")).commit()
     }
 
+    /** Reinicios del reproductor en modo Windows (para pasar solo a Android si se repiten). */
+    private var reiniciosWindows: List<Long> = emptyList()
+
     /** Anota un corte de video (negro o detenido) de la cámara a la vista: hora, cámara, duración y causa. */
     private fun registrarCorte(indice: Int, ms: Long, motivo: String) {
         val cam = camaras.getOrNull(indice) ?: return
@@ -2208,7 +2211,21 @@ else nativo();
             handler.post {
                 if (slot !== activo || slot.cam < 0 || !slot.listo) return@post
                 val ms = v.substringBefore('|').toLongOrNull() ?: 0L
-                registrarCorte(slot.cam, ms, v.substringAfter('|', "corte"))
+                val motivo = v.substringAfter('|', "corte")
+                registrarCorte(slot.cam, ms, motivo)
+                // en modo Windows, si YouTube detiene el video y hay que reiniciarlo 2 veces en pocos minutos,
+                // esta Shield pasa sola a modo Android (en algunas Shield YouTube corta el disfraz cada minuto)
+                if (!youTubeComoAndroid() && motivo.contains("reinició")) {
+                    val ahora = System.currentTimeMillis()
+                    reiniciosWindows = reiniciosWindows.filter { ahora - it < 5 * 60_000L } + ahora
+                    if (reiniciosWindows.size >= 2) {
+                        reiniciosWindows = emptyList()
+                        prefs.edit().putString("yt_como2", "android").apply()
+                        registrarFalla("YouTube como Windows se cortaba en esta Shield: se pasó a Android")
+                        mostrarAviso("YouTube como Android (Windows se cortaba en esta Shield)", 8000)
+                        if (activo.cam >= 0) mostrarCamara(activo.cam)
+                    }
+                }
             }
         }
 

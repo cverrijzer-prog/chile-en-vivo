@@ -92,13 +92,13 @@
       }
       if (!partio) return;
       var parado = ahora - okDesde;
-      if (parado >= 18000 && recargas < 20) {
+      if (parado >= 8000 && recargas < 20) {
         // dos recargas seguidas sin volver a reproducir: la transmisión está congelada en su origen
         if (++seguidas > 2) { seguidas = 0; report('onCongelada', 1); return; }
         recargas++; okDesde = ahora; partio = false; report('onCorte', parado + '|el reproductor se reinició (estaba detenido)'); build(opts); return;
       }
-      if (parado >= 6000) { if (!empujado) { empujado = true; report('onCorte', parado + '|se detuvo y la app le dio play'); } try { player.playVideo(); } catch (x) {} }
-    }, 3000);
+      if (parado >= 1000) { if (!empujado) { empujado = true; report('onCorte', parado + '|se detuvo y la app le dio play'); } try { player.playVideo(); } catch (x) {} }
+    }, 1000);
     dimensionar();
     var vars = {
       autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3,
