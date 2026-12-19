@@ -130,6 +130,8 @@
     { "nombre": "Volcán Popocatépetl, Puebla · México", "region": "América",
       "youtube": ["S2EdzALBofQ"] },
     { "nombre": "Puente Zakim, Boston · Estados Unidos", "region": "América",
-      "youtube": ["BC5PHegM-HM"] }
+      "youtube": ["BC5PHegM-HM"] },
+    { "nombre": "Amboseli y Kilimanjaro, Kimana · Kenia", "region": "África",
+      "youtube": ["i12eS_2YV-s"] }
   ]
 }
