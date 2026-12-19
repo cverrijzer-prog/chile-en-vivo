@@ -223,7 +223,38 @@ window.__cvMute = $silencio;
         // no se pide más de lo que la tele puede mostrar: con salida HD o Full HD, máximo 1080p
         // (se lee cada vez: si a esta Shield le conectan una tele 4K, vuelve sola a pedir hasta 4K)
         val tele = altoSalida()
-        return if (tele in 1..1080 && (elegida == "auto" || elegida.toInt() > 1080)) "1080" else elegida
+        val tope = if (modoLiviano()) 720 else if (tele in 1..1080) 1080 else 0
+        return if (tope > 0 && (elegida == "auto" || elegida.toInt() > tope)) tope.toString() else elegida
+    }
+
+    /** Memoria total del equipo en MB (Shield ~3000; Mi Box S ~1800). */
+    private val memoriaTotalMb: Long by lazy {
+        runCatching {
+            val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+            val mi = android.app.ActivityManager.MemoryInfo(); am.getMemoryInfo(mi); mi.totalMem / (1024 * 1024)
+        }.getOrDefault(0L)
+    }
+
+    /** "auto" (según la memoria del equipo), "si" o "no". */
+    private var preferenciaLiviano: String
+        get() = prefs.getString("liviano", "auto") ?: "auto"
+        set(v) { prefs.edit().putString("liviano", v).apply() }
+
+    /**
+     * Modo liviano, para equipos con poca memoria (Mi Box y similares): calidad máxima 720p y la cámara
+     * siguiente se precarga solo unos segundos antes del cambio, así no hay dos videos andando todo el rato.
+     */
+    private fun modoLiviano(): Boolean = when (preferenciaLiviano) {
+        "si" -> true
+        "no" -> false
+        else -> memoriaTotalMb in 1..2500 ||
+            runCatching { (getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager).isLowRamDevice }.getOrDefault(false)
+    }
+
+    private fun textoLiviano(): String = when (preferenciaLiviano) {
+        "si" -> "siempre"
+        "no" -> "nunca"
+        else -> "automático (" + (if (modoLiviano()) "activo" else "apagado") + ")"
     }
 
     /** Alto (en píxeles) de la salida de la Shield hacia la tele; 0 si no se sabe. */
@@ -541,7 +572,8 @@ window.__cvMute = $silencio;
             (if (rotacionActiva) "⏸ Dejar cámara fija · también con ⏯" else "▶ Rotar cámaras · también con ⏯") to
                 { fijarRotacion(!rotacionActiva, avisar = true); volverAlMenu() },
             "⏱️ Cambiar de cámara cada: ${textoIntervalo(segundosRotacion)}" to { elegirIntervalo() },
-            "📺 Calidad del video: ${NOMBRES_CALIDAD[OPCIONES_CALIDAD.indexOf(calidad).coerceAtLeast(0)]}" to { elegirCalidad() },
+            ("📺 Calidad del video: ${NOMBRES_CALIDAD[OPCIONES_CALIDAD.indexOf(calidad).coerceAtLeast(0)]}" + (if (modoLiviano()) " · máx. 720p" else "")) to { elegirCalidad() },
+            "⚡ Modo liviano: ${textoLiviano()}" to { elegirLiviano() },
             ("🖼️ Imagen: " + (if (ajuste == "contain") "formato imagen original" else "formato 16:9")) to { elegirAjuste() },
             ("🌈 HDR: " + (if (hdrPermitido()) "sí" else "no")) to { elegirHdr() },
             ("▶️ YouTube como: " + (if (youTubeComoAndroid()) "Android" else "Windows")) to { elegirModoYouTube() },
@@ -847,6 +879,21 @@ window.__cvMute = $silencio;
     /** Cómo se presenta el reproductor ante YouTube en esta Shield. */
     /** HDR en las cámaras de YouTube: cada Shield lo guarda (sí en teles con HDR, no en las que lo ven lavado). */
     private fun hdrPermitido() = prefs.getBoolean("hdr", true)
+
+    private fun elegirLiviano() {
+        val nombres = arrayOf("🤖 Automático (según la memoria del equipo)", "⚡ Siempre", "🚀 Nunca")
+        val valores = arrayOf("auto", "si", "no")
+        dialogo()
+            .setTitle("Modo liviano (máx. 720p, precarga corta)")
+            .setSingleChoiceItems(nombres, valores.indexOf(preferenciaLiviano).coerceAtLeast(0)) { d, cual ->
+                preferenciaLiviano = valores[cual]
+                d.dismiss()
+                mostrarAviso("Modo liviano: " + textoLiviano())
+                if (camaras.isNotEmpty() && activo.cam >= 0) mostrarCamara(activo.cam)
+            }
+            .setOnDismissListener { pantallaCompleta(); volverAlMenu() }
+            .show().also { fondoTransparente(it); ajustarAncho(it) }
+    }
 
     private fun elegirHdr() {
         val nombres = arrayOf("🌈 Sí", "🚫 No")
@@ -1155,6 +1202,7 @@ window.__cvMute = $silencio;
             append("Abierta hace: ${duracion(ahora - inicioApp)}\n")
             append("Última limpieza: hace ${duracion(ahora - ultimaLimpieza)} (cada 1 hora)\n")
             append("Versión: v1.${Actualizador.versionActual} · YouTube como ${if (youTubeComoAndroid()) "Android" else "Windows"}\n")
+            append("Modo liviano: ${textoLiviano()} · memoria del equipo ${memoriaTotalMb} MB\n")
             append("\nHISTORIAL (cada 15 min: libre de la Shield · usada por la app)\n")
             append(hist.ifEmpty { listOf("Todavía sin datos (se anota cada 15 minutos).") }.joinToString("\n"))
         }
@@ -1290,7 +1338,7 @@ window.__cvMute = $silencio;
         rotacionActiva = rotar
         if (rotar) {
             ultimoCambio = System.currentTimeMillis()
-            if (activo.listo) { programarRotacion(); precargar() }
+            if (activo.listo) { programarRotacion(); programarPrecarga() }
             if (avisar) mostrarAviso("▶ Las cámaras vuelven a rotar cada " + textoIntervalo(segundosRotacion))
         } else {
             handler.removeCallbacks(this.rotar)
@@ -1459,8 +1507,10 @@ window.__cvMute = $silencio;
     private fun programarPrecarga() {
         handler.removeCallbacks(precargaDiferida)
         if (!rotacionActiva) { reserva.detener(); return }
-        // se precarga apenas parte la visible: tiene todo el tiempo de la rotación para quedar lista
-        handler.postDelayed(precargaDiferida, 1_000L)
+        // se precarga apenas parte la visible: tiene todo el tiempo de la rotación para quedar lista.
+        // En modo liviano, solo 12 s antes del cambio (así no hay dos videos andando todo el rato).
+        val espera = if (modoLiviano()) maxOf(1_000L, segundosRotacion * 1000L - 12_000L) else 1_000L
+        handler.postDelayed(precargaDiferida, espera)
     }
 
     /** Empieza a cargar, oculta y en silencio, la cámara que viene después de la visible. */
@@ -2562,7 +2612,7 @@ else nativo();
                     // La cámara visible sigue igual; solo se corrige su posición y se rehace la precarga.
                     activo.cam = nuevoIndice
                     reserva.detener()
-                    if (activo.listo) precargar()
+                    if (activo.listo) programarPrecarga()
                 }
             }
         }
