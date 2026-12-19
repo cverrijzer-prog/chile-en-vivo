@@ -273,6 +273,7 @@ window.__cvMute = $silencio;
         handler.postDelayed({ buscarActualizacion(manual = false) }, 8000)
         handler.postDelayed(guardian, 2000)
         handler.postDelayed(limpiezaFija, 60_000L)
+        handler.postDelayed(anotarMemoria, 60_000L)
     }
 
     override fun onStart() {
@@ -1103,6 +1104,52 @@ window.__cvMute = $silencio;
     /** Reinicios del reproductor en modo Windows (para pasar solo a Android si se repiten). */
     private var reiniciosWindows: List<Long> = emptyList()
 
+    /** Momento en que se abrió la app (para el estado de la Shield). */
+    private val inicioApp = System.currentTimeMillis()
+
+    private fun mb(b: Long) = "${b / (1024 * 1024)} MB"
+
+    private fun duracion(ms: Long): String {
+        val m = ms / 60_000; return if (m < 60) "$m min" else "${m / 60} h ${m % 60} min"
+    }
+
+    /** Memoria de la Shield y de la app, tiempo abierta, última limpieza y el historial de memoria libre. */
+    private fun estadoShield(): String {
+        val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+        val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+        val usoApp = runCatching { am.getProcessMemoryInfo(intArrayOf(android.os.Process.myPid()))[0].totalPss * 1024L }.getOrDefault(0L)
+        val ahora = System.currentTimeMillis()
+        val hist = (prefs.getString("memoria", "") ?: "").split("\n").filter { it.isNotBlank() }
+        return buildString {
+            append("MEMORIA DE LA SHIELD\n")
+            append("Total: ${mb(mi.totalMem)} · Libre: ${mb(mi.availMem)} (${mi.availMem * 100 / mi.totalMem}%)\n")
+            append(if (mi.lowMemory) "⚠ Android está con POCA MEMORIA\n" else "Android con memoria suficiente\n")
+            append("\nSR. PLEX EN VIVO\n")
+            append("Usa: ${mb(usoApp)}\n")
+            append("Abierta hace: ${duracion(ahora - inicioApp)}\n")
+            append("Última limpieza: hace ${duracion(ahora - ultimaLimpieza)} (cada 1 hora)\n")
+            append("Versión: v1.${Actualizador.versionActual} · YouTube como ${if (youTubeComoAndroid()) "Android" else "Windows"}\n")
+            append("\nHISTORIAL (cada 15 min: libre de la Shield · usada por la app)\n")
+            append(hist.ifEmpty { listOf("Todavía sin datos (se anota cada 15 minutos).") }.joinToString("\n"))
+        }
+    }
+
+    /** Cada 15 minutos se anota la memoria libre de la Shield y la que usa la app (últimas 48 = 12 horas). */
+    private val anotarMemoria = object : Runnable {
+        override fun run() {
+            handler.postDelayed(this, 15 * 60_000L)
+            runCatching {
+                val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+                val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+                val usoApp = am.getProcessMemoryInfo(intArrayOf(android.os.Process.myPid()))[0].totalPss * 1024L
+                val hora = java.text.SimpleDateFormat("dd-MM HH:mm", java.util.Locale.getDefault()).format(java.util.Date())
+                val linea = "$hora · libre ${mb(mi.availMem)} · app ${mb(usoApp)}" + if (mi.lowMemory) " · ⚠ poca memoria" else ""
+                val lista = (prefs.getString("memoria", "") ?: "").split("\n").filter { it.isNotBlank() }
+                prefs.edit().putString("memoria", (listOf(linea) + lista).take(48).joinToString("\n")).apply()
+            }
+        }
+    }
+
     /** Anota un corte de video (negro o detenido) de la cámara a la vista: hora, cámara, duración y causa. */
     private fun registrarCorte(indice: Int, ms: Long, motivo: String) {
         val cam = camaras.getOrNull(indice) ?: return
@@ -1134,14 +1181,15 @@ window.__cvMute = $silencio;
                 .toList()
         }.getOrDefault(emptyList())
         val cortes = (prefs.getString("cortes", "") ?: "").split("\n").filter { it.isNotBlank() }
-        val opciones = arrayOf("Fallas de la app (${app.size})", "Fallas de cámaras (${saltos.size})", "Cortes de video (${cortes.size})")
+        val opciones = arrayOf("Fallas de la app (${app.size})", "Fallas de cámaras (${saltos.size})", "Cortes de video (${cortes.size})", "Estado de la Shield")
         dialogo()
             .setTitle("Registro de fallas")
             .setItems(opciones) { _, cual ->
                 when (cual) {
                     0 -> verRegistro("Fallas de la app", app.ifEmpty { listOf("Sin fallas.") }.joinToString("\n\n"))
                     1 -> verRegistro("Fallas de cámaras", saltos.ifEmpty { listOf("Ninguna.") }.joinToString("\n\n"))
-                    else -> verRegistro("Cortes de video", cortes.ifEmpty { listOf("Ninguno.") }.joinToString("\n"))
+                    2 -> verRegistro("Cortes de video", cortes.ifEmpty { listOf("Ninguno.") }.joinToString("\n"))
+                    else -> verRegistro("Estado de la Shield", estadoShield())
                 }
             }
             .setNeutralButton("Borrar todo") { _, _ -> prefs.edit().remove("fallas").remove("saltos_cam").remove("cortes").apply(); mostrarAviso("Registro borrado") }
