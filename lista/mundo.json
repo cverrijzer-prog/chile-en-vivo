@@ -128,6 +128,8 @@
     { "nombre": "Puente de Londres y río Támesis, Londres · Inglaterra", "region": "Europa",
       "youtube": ["P-NlDyi02LM"] },
     { "nombre": "Volcán Popocatépetl, Puebla · México", "region": "América",
-      "youtube": ["S2EdzALBofQ"] }
+      "youtube": ["S2EdzALBofQ"] },
+    { "nombre": "Puente Zakim, Boston · Estados Unidos", "region": "América",
+      "youtube": ["BC5PHegM-HM"] }
   ]
 }
