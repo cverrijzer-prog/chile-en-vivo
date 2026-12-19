@@ -2162,6 +2162,9 @@ window.__cvMute = $silencio;
         var anuncioDesde = 0L
         fun enAnuncio() = System.currentTimeMillis() < anuncioHasta
 
+        /** Está mostrando una página (plan B de YouTube, IPCamLive, HLS) en vez del reproductor incrustado. */
+        fun enPagina() = modoWeb
+
         private fun cargarWeb(url: String) {
             modoWeb = true
             prepararSilencio()
@@ -2331,7 +2334,9 @@ else nativo();
                 ponerResolucion(slot, q)
                 // la cámara en pantalla que ya recibe imagen real se muestra sin esperar a YouTube; la precarga
                 // sí espera su confirmación, para no entrar a medio acomodar (más chica o en negro)
-                if (q.startsWith("R") && slot === activo && slot.cam >= 0 && !slot.listo) slot.empezo()
+                // en la página de YouTube (plan B, para las que no se pueden incrustar) no hay otra confirmación:
+                // la imagen real basta, también para la precarga
+                if (q.startsWith("R") && (slot === activo || slot.enPagina()) && slot.cam >= 0 && !slot.listo) slot.empezo()
             }
         }
 
@@ -2356,7 +2361,8 @@ else nativo();
                 else -> "error $codigo de YouTube"
             }
             handler.post {
-                if (!slot.listo && slot.cam >= 0) slot.fallo(motivo)
+                // un error tardío del reproductor incrustado no debe cortar el plan B (la página de YouTube)
+                if (!slot.listo && slot.cam >= 0 && !slot.enPagina()) slot.fallo(motivo)
             }
         }
     }
