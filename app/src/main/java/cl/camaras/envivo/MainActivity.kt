@@ -642,8 +642,8 @@ window.__cvMute = $silencio;
         sb.append("   ").append(c.nombre).append("\n")
         val ini2 = sb.length
         // segunda línea, más chica
-        if (c.region.isNotBlank()) {
-            sb.append(c.region)
+        if (c.lugar().isNotBlank()) {
+            sb.append(c.lugar())
             sb.setSpan(ForegroundColorSpan(Color.argb(170, 255, 255, 255)), ini2, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         if (marcadaRoja(c)) {
@@ -1354,7 +1354,7 @@ window.__cvMute = $silencio;
         txtNumero.setTextColor(when { estaSinSenal(cam) -> ROJO; activo.listo -> VERDE; else -> Color.WHITE })
         txtNumero.visibility = View.VISIBLE
         val fija = if (rotacionActiva) "" else "⏸ fija"
-        val base = listOf(cam.region, fija).filter { it.isNotBlank() }.joinToString("  ·  ")
+        val base = listOf(cam.lugar(), fija).filter { it.isNotBlank() }.joinToString("  ·  ")
         val sb = android.text.SpannableStringBuilder(base)
         if (activo.resolucion.isNotEmpty()) {
             // la resolución en vivo, en su propia línea (debajo de la región), en verde y negrita

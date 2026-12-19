@@ -25,7 +25,21 @@ sealed class Fuente {
 data class Camara(val nombre: String, val region: String, val fuentes: List<Fuente>, val calidad: String = "",
                   val rotulo: String = "arriba-izquierda",
                   /** "sin_enlace": true → cámara sin transmisión por ahora: queda en la lista (con su número) pero se salta. */
-                  val sinEnlace: Boolean = false)
+                  val sinEnlace: Boolean = false,
+                  /** Mundo: ciudad y país (código de 2 letras, p. ej. "MX") para la 2ª línea «Ciudad · 🇲🇽 · Continente». */
+                  val ciudad: String = "", val pais: String = "")
+
+/** Bandera del país a partir de su código de 2 letras ("MX" → 🇲🇽). */
+fun bandera(iso: String): String {
+    val c = iso.trim().uppercase()
+    if (c.length != 2 || !c.all { it in 'A'..'Z' }) return ""
+    return String(Character.toChars(0x1F1E6 + (c[0] - 'A'))) + String(Character.toChars(0x1F1E6 + (c[1] - 'A')))
+}
+
+/** Segunda línea de la cámara: en el mundo «Ciudad · 🇲🇽 · Continente»; en Chile, la región. */
+fun Camara.lugar(): String =
+    if (ciudad.isBlank() && pais.isBlank()) region
+    else listOf(ciudad, bandera(pais), region).filter { it.isNotBlank() }.joinToString("  ·  ")
 
 val POSICIONES_ROTULO = listOf("arriba-izquierda", "arriba-derecha", "abajo-izquierda", "abajo-derecha")
 
@@ -93,7 +107,9 @@ object ListaCamaras {
                     fuentes = fuentes,
                     calidad = o.optString("calidad", "").takeIf { it in listOf("1080", "720", "480") } ?: "",
                     rotulo = o.optString("rotulo", "").trim().lowercase().takeIf { it in POSICIONES_ROTULO } ?: "arriba-izquierda",
-                    sinEnlace = sinEnlace
+                    sinEnlace = sinEnlace,
+                    ciudad = o.optString("ciudad", "").trim(),
+                    pais = o.optString("pais", "").trim()
                 )
             }
         }
