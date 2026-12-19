@@ -151,8 +151,15 @@ class MainActivity : Activity() {
       if (pr && pr.catch) pr.catch(function(){ mejor.__cvForzado = true; mejor.muted = true; mejor.play().catch(function(){}); });
     }
     if (!mejor.paused && mejor.currentTime !== ultimo) { avances++; quieto = 0; }
-    else if (avisado && ++quieto === 12 && location.hostname.indexOf('youtube') >= 0 && mejor.readyState === 0) {
-      avisar('onCorte', '18000|la página de YouTube se recargó (el video se detuvo)'); location.reload();
+    else if (avisado && location.hostname.indexOf('youtube') >= 0) {
+      quieto++;
+      // detenido ~9 s: se salta al momento en vivo (muchas veces basta)
+      if (quieto === 6) try {
+        var sk = mejor.seekable; if (sk && sk.length) mejor.currentTime = Math.max(0, sk.end(sk.length - 1) - 2);
+        var pp = mejor.play(); if (pp && pp.catch) pp.catch(function(){});
+      } catch (e) {}
+      // detenido ~18 s: se recarga la página, aunque el video no esté vacío (antes quedaba en negro para siempre)
+      if (quieto === 12) { avisar('onCorte', '18000|la página de YouTube se recargó (el video se detuvo)'); location.reload(); }
     }
     ultimo = mejor.currentTime;
     if (avances >= 2 && !avisado) { avisado = true; avisar('onState', 1); }
