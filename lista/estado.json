@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-19 09:06",
+ "fecha": "2026-12-19 15:36",
  "listas": {
   "chile": [
    {
@@ -38,12 +38,13 @@
     "fuentes": [
      {
       "id": "145NS0R_Pxk",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Plaza de Armas, Vallenar"
+      "titulo": "Plaza de Armas, Vallenar",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -67,10 +68,9 @@
     "fuentes": [
      {
       "id": "S_sn92oY6Q8",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "Cámara en #Coquimbo Chile | Quinta Compañía de Bomberos de Coquimbo",
-      "via": "transmisiones"
+      "titulo": "Cámara en #Coquimbo Chile | Quinta Compañía de Bomberos de Coquimbo"
      },
      {
       "id": "Z8TVqb_8QVk",
@@ -80,9 +80,9 @@
       "via": "transmisiones"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Muelle 1 · Coquimbo",
@@ -385,13 +385,20 @@
     "nombre": "Anakena · Rapa Nui",
     "fuentes": [
      {
+      "id": "huV5ksw3kOM",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Marejadas UV || Rapa Nui || Chile en vivo",
+      "via": "transmisiones"
+     },
+     {
       "canal": "@MarejadasUV",
       "estado": "no_en_vivo"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Escuela de Ski · La Parva",
@@ -1443,10 +1450,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "1JNlppmPEBs",
+      "id": "htvnlpTamEQ",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ライブ】12/19 夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
+      "titulo": "【ライブ】12/19 深夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1590,10 +1597,10 @@
     "nombre": "Maho Beach",
     "fuentes": [
      {
-      "id": "iSeH45R-8R0",
+      "id": "_9IHvvcIkEg",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "✈️  Maho Beach St Maarten | Princess Juliana Airport Beach 24/7 | Tortuga Cam",
+      "titulo": "✈️ LIVE December 19 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -1937,47 +1944,23 @@
  },
  "candidatos": [
   {
-   "id": "CcnwQ-XWcsE",
+   "id": "PaUWO3CBfhs",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Marejadas UV || Mejillones || Chile en vivo"
-  },
-  {
-   "id": "F57ENlfm-ww",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Marejadas UV || Reñaca || Viña del Mar || Chile en vivo"
-  },
-  {
-   "id": "L6sKrygE9TE",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "2024/01/13 AM Marejadas UV || Av. Perú || Viña del Mar || Chile en vivo"
-  },
-  {
-   "id": "h6pofSoxyhI",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "FONDEF Marejadas UV || Playa Acapulco || Viña del Mar || Chile en vivo"
-  },
-  {
-   "id": "Cc1xkZehXyY",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Marejadas UV || Playa Acapulco || Viña del Mar || Chile en vivo"
-  },
-  {
-   "id": "VyNAou6xlzg",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "2024/01/14 PM Marejadas UV || Playa Las Torpederas || Valparaíso || Chile en vivo"
-  },
-  {
-   "id": "huV5ksw3kOM",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "Marejadas UV || Rapa Nui || Chile en vivo",
+   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
    "via": "transmisiones"
+  },
+  {
+   "id": "JyLMYAvWKwg",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Puerto Montt En Vivo"
+  },
+  {
+   "id": "pIvrz_Oxjwc",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Puerto Montt (En Vivo)"
   },
   {
    "id": "edUNIkyl5fk",
@@ -1986,27 +1969,150 @@
    "titulo": "Cámara en Vivo y Directo desde Coquimbo, Chile"
   },
   {
-   "id": "6rr-CL3BfYc",
-   "estado": "desconocido",
+   "id": "gm2py1uPQ64",
+   "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Cámara en Directo Bahía Herradura Guayacán, Coquimbo"
+   "titulo": "Ledrium - Farellones, Santiago, Chile, Live cam, en vivo, en directo"
   },
   {
-   "id": "npCAZJt09UQ",
+   "id": "aA543eknXL4",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "Punta Arenas, Chile Live Cam en Vivo 24/7 - WWW.EXPLORAAUSTRALIS.COM"
+   "titulo": "Aysén cámara en VIVO - Región de Aysén - Patagonia - Chile - Live stream - ライブカメラ"
   },
   {
-   "id": "w3OPOJ_7foQ",
+   "id": "7mz0yp5nA2k",
    "estado": "no_existe",
    "embebible": null
   },
   {
-   "id": "jJjUGDJFN8k",
+   "id": "h-Cu_KAb6tI",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Apoquindo/Tobalaba, Las Condes, Santigo, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "r5NI-XqLobs",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "EN VIVO | Ciudad de Punta Arenas, Chile tras el terremoto 7.5 en Magallanes"
+   "titulo": "Ledrium - Providencia, Las Condes, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "ZRBlY_0QkAI",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Lago Llanquihue | Ensenada | Puerto Varas | X Región | Chile"
+  },
+  {
+   "id": "ZXqTUdnpDbw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Lago Llanquihue",
+   "via": "transmisiones"
+  },
+  {
+   "id": "34ZWST1C0bk",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "The Tower of Pisa Live Cam  |  Italy |   |  Future Planet  |",
+   "via": "transmisiones"
+  },
+  {
+   "id": "-HC4-nHo4tE",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "54_skPGLNhA",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Live Webcam from the Colosseum in Rome"
+  },
+  {
+   "id": "8KEV5CqZPVc",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Live Streaming Webcam Rome Colosseum Video"
+  },
+  {
+   "id": "2nq8_KG003M",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Live Camera Buenos Aires, Argentina/Obelisco - Tango"
+  },
+  {
+   "id": "_JQqNa_8mxY",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Live Camera Buenos Aires, Argentina- Obelisco en vivo-"
+  },
+  {
+   "id": "6upX3DOqbtw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Obelisco de la ciudad de Buenos Aires en directo de AlertasTransito",
+   "via": "transmisiones"
+  },
+  {
+   "id": "UBTpYGj4cik",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "🔴 Niagara Falls LIVE Cam"
+  },
+  {
+   "id": "ru7qJHV4m8Y",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Niagara Falls Ontario Live Cam - Niagara Falls live webcam - Horseshoe Falls live webcam"
+  },
+  {
+   "id": "2JQl30G5m8I",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "The Giza Pyramids In Egypt 🇪🇬 Travel VLOG"
+  },
+  {
+   "id": "nzhqu7lmcDY",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Giza Pyramids Egypt live stream"
+  },
+  {
+   "id": "KfJuipWeN2w",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Camara en vivo por Montevideo, Uruguay",
+   "via": "transmisiones"
+  },
+  {
+   "id": "F3AmosgI4XM",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Transmisión en vivo de Mar del Plata WebCam"
+  },
+  {
+   "id": "2m7zN52U-tU",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Mar del Plata en vivo!!! MardelplataWebCam de @SanzyOrdoquimdp"
+  },
+  {
+   "id": "yBc6hEB3MNU",
+   "estado": "desconocido",
+   "embebible": null,
+   "titulo": ""
+  },
+  {
+   "id": "VwbEWxHdDt8",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Cámara en vivo 24/7 desde Puerto Caldera, Costa Rica"
+  },
+  {
+   "id": "fhswwMsEAZw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Cámara en vivo desde Costanera y Patagonia, Monte Hermoso"
   }
  ]
 }
