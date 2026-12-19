@@ -85,6 +85,11 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val anterior = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            runCatching { registrarFalla("La app se cerró por un error: ${e.javaClass.simpleName} ${e.message.orEmpty().take(80)}") }
+            anterior?.uncaughtException(t, e)
+        }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         prefs = getSharedPreferences("ajustes", MODE_PRIVATE)
         val raiz = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
@@ -103,6 +108,8 @@ class MainActivity : Activity() {
         setContentView(raiz)
         cargarRadios()
         handler.postDelayed({ buscarActualizacion(manual = false) }, 10_000)
+        handler.postDelayed(anotarMemoria, 60_000L)
+        handler.post(relojBanner)
     }
 
     override fun onStart() {
@@ -169,6 +176,7 @@ class MainActivity : Activity() {
                     if (pila.isEmpty()) abrir(PantallaInicio())
                 } else {
                     mostrarAviso(error ?: "Error", 8000)
+                    registrarFalla("Sin conexión con Immich: ${error ?: "error"}")
                     abrirAjustes(primeraVez = pila.isEmpty())
                 }
             }
@@ -355,7 +363,7 @@ class MainActivity : Activity() {
                 r.onSuccess { l ->
                     if (l.isEmpty()) mostrarAviso("El álbum está vacío", 3000)
                     else { ocultarAviso(); abrir(PantallaGrilla(g.titulo, null, l.toMutableList(), l.size, conMeses = true, conAnios = false, mixto = true)) }
-                }.onFailure { mostrarAviso("No se pudo abrir el álbum (${it.message})", 6000) }
+                }.onFailure { mostrarAviso("No se pudo abrir el álbum (${it.message})", 6000); registrarFalla("No se pudo abrir el álbum «${g.titulo}»: ${it.message}") }
             }
         }
     }
@@ -843,6 +851,7 @@ class MainActivity : Activity() {
                         if (pos > 1000) handler.postDelayed({ if (video === v) v.saltar(pos) }, 800)
                         video = v
                         mostrarAviso("Este video se abrió con VLC ($motivo)", 3000)
+                        registrarCorte("Video del ${fechaBonita(f.fecha)} se pasó a VLC: $motivo")
                     }
                     p.addListener(object : Player.Listener {
                         override fun onPlaybackStateChanged(estado: Int) {
@@ -1162,6 +1171,7 @@ class MainActivity : Activity() {
         opcion({ "🎵 Música de la presentación: ${nombreRadio()}" }) { v -> elegirRadio { v.text = "🎵 Música de la presentación: ${nombreRadio()}" } }
         opcion({ "⏱ Cada foto dura: ${segundos()} segundos" }) { v -> elegirSegundos { v.text = "⏱ Cada foto dura: ${segundos()} segundos" } }
         opcion({ "🎬 Reproductor de videos: ${nombreReproductor()}" }) { v -> elegirReproductor { v.text = "🎬 Reproductor de videos: ${nombreReproductor()}" } }
+        opcion({ "🧾 Registro de fallas y estado de la Shield" }) { _ -> verFallas() }
         val eLocal = campo("IP del PC de Plex en la casa", prefs.getString("local", "") ?: "", "por ejemplo 192.168.1.50")
         val eRemota = campo("IP de Tailscale del PC de Plex (para ver fuera de casa)", prefs.getString("remota", "") ?: "", "por ejemplo 100.102.185.14")
         val eCorreo = campo("Correo de Immich", prefs.getString("correo", "") ?: "", "el mismo con que entras a Immich",
@@ -1205,7 +1215,7 @@ class MainActivity : Activity() {
         dialogo().setTitle("Música de la presentación")
             .setSingleChoiceItems(nombres.toTypedArray(), actual) { d, i ->
                 prefs.edit().putString("radio", urls[i]).apply(); d.dismiss(); listo()
-            }.setNegativeButton("Cancelar", null).show()
+            }.setNegativeButton("Cancelar", null).show().also { estiloMenu(it); ajustarAncho(it) }
     }
 
     // ---------------------------------------------------------------- reproductor de videos
@@ -1223,7 +1233,7 @@ class MainActivity : Activity() {
         dialogo().setTitle("Reproductor de videos")
             .setSingleChoiceItems(reproductores.map { it.second }.toTypedArray(), actual) { d, i ->
                 prefs.edit().putString("reproductor2", reproductores[i].first).apply(); d.dismiss(); listo()
-            }.setNegativeButton("Cancelar", null).show()
+            }.setNegativeButton("Cancelar", null).show().also { estiloMenu(it); ajustarAncho(it) }
     }
 
     private val libVlc by lazy {
@@ -1293,7 +1303,7 @@ class MainActivity : Activity() {
         dialogo().setTitle("Cada foto dura")
             .setSingleChoiceItems(opciones.map { "$it segundos" }.toTypedArray(), actual) { d, i ->
                 prefs.edit().putInt("segundos", opciones[i]).apply(); d.dismiss(); listo()
-            }.setNegativeButton("Cancelar", null).show()
+            }.setNegativeButton("Cancelar", null).show().also { estiloMenu(it); ajustarAncho(it) }
     }
 
     // ================================================================ actualización en línea
@@ -1393,6 +1403,91 @@ class MainActivity : Activity() {
         addState(intArrayOf(), GradientDrawable().apply { setColor(0x33FFFFFF); cornerRadius = dp(6).toFloat() })
     }
 
+    // ================================================================ registro de fallas y estado de la Shield
+
+    private fun agregarLinea(clave: String, texto: String, max: Int) {
+        val hora = java.text.SimpleDateFormat("dd-MM HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date())
+        val lista = (prefs.getString(clave, "") ?: "").split("\n").filter { it.isNotBlank() }
+        prefs.edit().putString(clave, (listOf("$hora · $texto") + lista).take(max).joinToString("\n")).commit()
+    }
+    private fun lineas(clave: String) = (prefs.getString(clave, "") ?: "").split("\n").filter { it.isNotBlank() }
+
+    /** Fallas de la app: cierres, conexión con Immich, álbumes que no abren. */
+    private fun registrarFalla(texto: String) = agregarLinea("fallas", texto, 30)
+
+    /** Problemas con videos (por ejemplo, cuando hay que pasarlos a VLC). */
+    private fun registrarCorte(texto: String) = agregarLinea("cortes", texto, 60)
+
+    private val inicioApp = System.currentTimeMillis()
+    private fun mb(b: Long) = "${b / (1024 * 1024)} MB"
+    private fun duracionTexto(ms: Long): String { val m = ms / 60_000; return if (m < 60) "$m min" else "${m / 60} h ${m % 60} min" }
+
+    private fun estadoShield(): String {
+        val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+        val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+        val usoApp = runCatching { am.getProcessMemoryInfo(intArrayOf(android.os.Process.myPid()))[0].totalPss * 1024L }.getOrDefault(0L)
+        return buildString {
+            append("MEMORIA DE LA SHIELD\n")
+            append("Total: ${mb(mi.totalMem)} · Libre: ${mb(mi.availMem)} (${mi.availMem * 100 / mi.totalMem}%)\n")
+            append(if (mi.lowMemory) "⚠ Android está con POCA MEMORIA\n" else "Android con memoria suficiente\n")
+            append("\nSR. PLEX FOTOS\n")
+            append("Usa: ${mb(usoApp)}\n")
+            append("Abierta hace: ${duracionTexto(System.currentTimeMillis() - inicioApp)}\n")
+            append("Versión: v1.${Actualizador.versionActual}\n")
+            append("\nHISTORIAL (cada 15 min: libre de la Shield · usada por la app)\n")
+            append(lineas("memoria").ifEmpty { listOf("Todavía sin datos (se anota cada 15 minutos).") }.joinToString("\n"))
+        }
+    }
+
+    private val anotarMemoria = object : Runnable {
+        override fun run() {
+            handler.postDelayed(this, 15 * 60_000L)
+            runCatching {
+                val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+                val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+                val usoApp = am.getProcessMemoryInfo(intArrayOf(android.os.Process.myPid()))[0].totalPss * 1024L
+                agregarLinea("memoria", "libre ${mb(mi.availMem)} · app ${mb(usoApp)}" + if (mi.lowMemory) " · ⚠ poca memoria" else "", 48)
+            }
+        }
+    }
+
+    private fun verFallas() {
+        val app = lineas("fallas"); val cortes = lineas("cortes")
+        val opciones = arrayOf("Fallas de la app (${app.size})", "Problemas con videos (${cortes.size})", "Estado de la Shield")
+        dialogo().setTitle("Registro de fallas")
+            .setItems(opciones) { _, cual ->
+                when (cual) {
+                    0 -> verRegistro("Fallas de la app", app.ifEmpty { listOf("Sin fallas.") }.joinToString("\n\n"))
+                    1 -> verRegistro("Problemas con videos", cortes.ifEmpty { listOf("Ninguno.") }.joinToString("\n"))
+                    else -> verRegistro("Estado de la Shield", estadoShield())
+                }
+            }
+            .setNeutralButton("Borrar todo") { _, _ -> prefs.edit().remove("fallas").remove("cortes").apply(); mostrarAviso("Registro borrado", 2500) }
+            .setNegativeButton("Cerrar", null)
+            .show().also { estiloMenu(it); ajustarAncho(it) }
+    }
+
+    /** Un registro en pantalla completa; «Volver» regresa a elegir. */
+    private fun verRegistro(titulo: String, texto: String) {
+        val d = dialogo().setTitle(titulo).setMessage(texto)
+            .setPositiveButton("Volver") { _, _ -> verFallas() }
+            .show()
+        estiloMenu(d)
+        d.findViewById<TextView>(android.R.id.message)?.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        d.window?.setLayout(MATCH, MATCH)
+    }
+
+    /** Menú del ancho de su opción más larga (como en Sr. Plex En Vivo); tope 60% de la pantalla. */
+    private fun ajustarAncho(d: AlertDialog) {
+        val pintura = android.text.TextPaint().apply { textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 18f, resources.displayMetrics) }
+        val textos = mutableListOf<String>()
+        d.listView?.adapter?.let { a -> for (i in 0 until a.count) textos += a.getItem(i).toString() }
+        d.findViewById<TextView>(resources.getIdentifier("alertTitle", "id", "android"))?.text?.let { textos += it.toString() }
+        val largo = textos.maxOfOrNull { pintura.measureText(it) } ?: 0f
+        val ancho = (largo + dp(110)).coerceIn(dp(300).toFloat(), resources.displayMetrics.widthPixels * 0.6f)
+        d.window?.setLayout(ancho.toInt(), WRAP)
+    }
+
     /** Igual que Chile en Vivo: el fondo original del menú con algo de transparencia, sin oscurecer lo de atrás. */
     private fun estiloMenu(d: AlertDialog) {
         d.window?.decorView?.background?.mutate()?.alpha = 205
@@ -1441,6 +1536,18 @@ class MainActivity : Activity() {
      * Recuadro de información, abajo a la derecha (visor y presentación), igual al de Chile en Vivo:
      * la fecha en negrita, debajo el lugar y la resolución (en verde), y el logo de la app al final.
      */
+    /** Relojes de los recuadros (24 h con segundos), se actualizan cada segundo. */
+    private val relojes = mutableListOf<TextView>()
+    private val formatoReloj = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault())
+    private val relojBanner = object : Runnable {
+        override fun run() {
+            val ahora = System.currentTimeMillis()
+            val t = formatoReloj.format(java.util.Date(ahora))
+            relojes.forEach { it.text = t }
+            handler.postDelayed(this, 1000 - ahora % 1000)
+        }
+    }
+
     inner class Banner {
         private val txtFecha = TextView(this@MainActivity).apply {
             setTextColor(Color.WHITE)
@@ -1460,12 +1567,9 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             addView(txtFecha); addView(txtDetalle)
         }
-        val vista = LinearLayout(this@MainActivity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(13), dp(9), dp(13), dp(9))
-            background = GradientDrawable().apply { setColor(Color.argb(120, 0, 0, 0)); cornerRadius = dp(8).toFloat() }
-            addView(textos)
+        private val columnaLogo = LinearLayout(this@MainActivity).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
             addView(ImageView(this@MainActivity).apply {
                 setImageResource(R.mipmap.ic_srplex_fotos)
                 scaleType = ImageView.ScaleType.CENTER_CROP
@@ -1474,7 +1578,25 @@ class MainActivity : Activity() {
                     override fun getOutline(v: View, o: android.graphics.Outline) =
                         o.setRoundRect(0, 0, v.width, v.height, dp(6).toFloat())
                 }
-            }, LinearLayout.LayoutParams(dp(40), dp(40)).apply { leftMargin = dp(12) })
+            }, LinearLayout.LayoutParams(dp(36), dp(36)))
+            addView(TextView(this@MainActivity).apply {
+                setTextColor(Color.WHITE)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.5f)
+                typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+                includeFontPadding = false
+                isSingleLine = true
+                gravity = Gravity.CENTER_HORIZONTAL
+                setPadding(0, dp(2), 0, 0)
+                relojes += this
+            }, LinearLayout.LayoutParams(MATCH, WRAP))
+        }
+        val vista = LinearLayout(this@MainActivity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(13), dp(9), dp(13), dp(9))
+            background = GradientDrawable().apply { setColor(Color.argb(120, 0, 0, 0)); cornerRadius = dp(8).toFloat() }
+            addView(textos)
+            addView(columnaLogo, LinearLayout.LayoutParams(dp(58), WRAP).apply { leftMargin = dp(12) })
         }
         fun ubicacion() = FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.END).apply {
             setMargins(dp(20), dp(20), dp(24), dp(24))
