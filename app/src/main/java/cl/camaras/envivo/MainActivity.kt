@@ -402,10 +402,13 @@ window.__cvMute = $silencio;
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.5f)
             typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
             includeFontPadding = false
+            isSingleLine = true
+            gravity = Gravity.CENTER_HORIZONTAL
             setPadding(0, dp(2f).toInt(), 0, 0)
         }
-        columnaLogo.addView(txtReloj)
-        caja.addView(columnaLogo, LinearLayout.LayoutParams(-2, -2).apply {
+        columnaLogo.addView(txtReloj, LinearLayout.LayoutParams(-1, -2))
+        // ancho fijo, para que el reloj siempre quepa completo (hh:mm:ss)
+        caja.addView(columnaLogo, LinearLayout.LayoutParams(dp(58f).toInt(), -2).apply {
             leftMargin = dp(12f).toInt()
         })
         handler.post(relojRotulo)
