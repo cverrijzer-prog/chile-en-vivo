@@ -31,8 +31,6 @@
       "youtube": ["nigtvuOspmM"] },
     { "nombre": "Starbase SpaceX", "ciudad": "Texas", "pais": "US", "region": "América",
       "youtube_canal": "@NASASpaceflight", "titulo": "Starbase" },
-    { "nombre": "Cabo Cañaveral", "ciudad": "Florida", "pais": "US", "region": "América",
-      "youtube_canal": "@NASASpaceflight", "titulo": "Space Coast" },
     { "nombre": "Cruce de Shibuya", "ciudad": "Tokio", "pais": "JP", "region": "Asia",
       "youtube": ["dfVK7ld38Ys", "Hc0s7dr0iUc"], "youtube_canal": "@ANNnewsCH", "titulo": "渋谷" },
     { "nombre": "Monte Fuji", "pais": "JP", "region": "Asia",
