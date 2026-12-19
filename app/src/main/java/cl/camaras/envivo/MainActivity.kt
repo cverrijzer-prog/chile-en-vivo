@@ -2174,7 +2174,18 @@ window.__cvMute = $silencio;
                         var pct = '';
                         try { var vq = null; for (var q = 0; q < vs.length; q++) if (!vs[q].paused && vs[q].videoHeight === h) vq = vs[q];
                           var pq = vq && vq.getVideoPlaybackQuality ? vq.getVideoPlaybackQuality() : null;
-                          if (pq) pct = pq.totalVideoFrames + '/' + pq.droppedVideoFrames; } catch (e) {}
+                          if (pq) pct = pq.totalVideoFrames + '/' + pq.droppedVideoFrames;
+                          // la página de YouTube para Android (plan B) no tiene "estadísticas para nerds": los
+                          // cuadros por segundo se calculan con los cuadros dibujados entre dos revisiones
+                          if (pq && !/\d\s*$/.test(extra)) {
+                            var ahoraF = Date.now(), prev = window.__cvFr;
+                            window.__cvFr = { t: ahoraF, n: pq.totalVideoFrames };
+                            if (prev && ahoraF > prev.t && pq.totalVideoFrames > prev.n) {
+                              var est = (pq.totalVideoFrames - prev.n) * 1000 / (ahoraF - prev.t), comunes = [15, 24, 25, 30, 50, 60], cerca = 30;
+                              for (var c = 0; c < comunes.length; c++) if (Math.abs(comunes[c] - est) < Math.abs(cerca - est)) cerca = comunes[c];
+                              if (est > 5) extra = (extra + ' ' + cerca).trim();
+                            }
+                          } } catch (e) {}
                         var r = 'R' + w + 'x' + h + '|' + extra + '|' + pct;
                         if (h > 0 && r !== ult && window.Android && Android.onCalidad) { ult = r; Android.onCalidad(r); }
                       } catch (e) {} })(); })();
