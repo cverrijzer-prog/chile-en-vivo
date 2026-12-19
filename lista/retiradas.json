@@ -1,0 +1,56 @@
+{
+  "_ayuda": "Cámaras retiradas de lista/camaras.json (19-12-2026) para volver a agregarlas cuando se recuperen. La app no lee este archivo.",
+  "camaras": [
+    {
+      "nombre": "La Herradura · Coquimbo",
+      "region": "Región de Coquimbo",
+      "sin_enlace": true,
+      "nota": "Sin transmisión: seguir buscando un enlace en vivo de La Herradura hasta encontrarlo"
+    },
+    {
+      "nombre": "Valenzuela Puelma · La Reina",
+      "region": "Región Metropolitana",
+      "youtube": [
+        "f-PZMxBJLjg"
+      ],
+      "sin_enlace": true,
+      "nota": "Sin transmisión: seguir buscando un enlace en vivo de Valenzuela Puelma (La Reina) hasta encontrarlo"
+    },
+    {
+      "nombre": "Canal San Carlos · Providencia",
+      "buscar": "Tobalaba",
+      "region": "Región Metropolitana",
+      "youtube_canal": "UCDMqTaUZsY3ElB4xWpO8tFA",
+      "titulo": "San Carlos"
+    },
+    {
+      "nombre": "Monitoreo Sísmico 2 · Santiago",
+      "region": "Región Metropolitana",
+      "youtube": [
+        "bgmR3W4eXic"
+      ]
+    },
+    {
+      "nombre": "Corralco · Malalcahuello",
+      "region": "Región de La Araucanía",
+      "web": "https://g3.ipcamlive.com/player/player.php?alias=hotel"
+    },
+    {
+      "nombre": "Vista desde Hotel Corralco · Malalcahuello",
+      "region": "Región de La Araucanía",
+      "web": "https://g3.ipcamlive.com/player/player.php?alias=vista1600&autoplay=1&disabletimelapseplayer=1&disablestorageplayer=1"
+    },
+    {
+      "nombre": "Pistas Corralco · Malalcahuello",
+      "region": "Región de La Araucanía",
+      "web": "https://g3.ipcamlive.com/player/player.php?alias=zcbski&autoplay=1&disabletimelapseplayer=1&disablestorageplayer=1"
+    },
+    {
+      "nombre": "Montañas de la Patagonia · Aysén",
+      "region": "Región de Aysén",
+      "youtube": [
+        "aA543eknXL4"
+      ]
+    }
+  ]
+}
