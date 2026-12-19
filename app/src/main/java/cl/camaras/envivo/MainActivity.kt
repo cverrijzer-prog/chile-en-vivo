@@ -885,7 +885,7 @@ window.__cvMute = $silencio;
     private var vistaMenor = false
 
     /** Registro de calidad: por cámara, lo que transmite (📡), lo que se vio (👀) y cuántas veces se vio menor. */
-    private fun anotarCalidad(cam: Camara, transmite: String, ve: String, menor: Boolean) {
+    private fun anotarCalidad(cam: Camara, transmite: String, ve: String, menor: Boolean, tope: String) {
         runCatching {
             val j = org.json.JSONObject(prefs.getString("calidad_cam", "{}") ?: "{}")
             val e = j.optJSONObject(cam.nombre) ?: org.json.JSONObject()
@@ -897,7 +897,7 @@ window.__cvMute = $silencio;
                 e.put("n", e.optInt("n") + 1)
             }
             vistaMenor = menor
-            e.put("tx", transmite); e.put("ve", ve)
+            e.put("tx", transmite); e.put("ve", ve); e.put("tope", tope)
             j.put(cam.nombre, e)
             prefs.edit().putString("calidad_cam", j.toString()).apply()
         }
@@ -913,7 +913,10 @@ window.__cvMute = $silencio;
                 val num = if (i >= 0) "Nº ${i + 1} " else ""
                 val n = e.optInt("n"); val m = e.optInt("m")
                 val veces = if (n == 1) "1 vez" else "$n veces"
-                val estado = if (m > 0) "⚠️ menor que la emisión $m de $veces" else "igual que la emisión · $veces"
+                val tope = e.optString("tope")
+                val estado = if (m > 0) "⚠️ menor de lo posible $m de $veces"
+                    else if (tope.isNotEmpty()) "limitada por el tope de calidad o la tele ($tope) · $veces"
+                    else "igual que la emisión · $veces"
                 "$num$k\n      📡 ${e.optString("tx")} → 👀 ${e.optString("ve")} · $estado"
             }
     }.getOrDefault(emptyList())
@@ -1573,7 +1576,15 @@ window.__cvMute = $silencio;
             // en rojo si en la tele se ve menos de lo que transmite la cámara (resolución o cuadros)
             val menor = orden.indexOf(ve) in 0 until orden.indexOf(transmite) || (fpsYa in 1 until fpsMax)
             if (menor) sb.setSpan(ForegroundColorSpan(Color.rgb(255, 110, 110)), iniRep, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            if (activo.listo) anotarCalidad(cam, t, rep, menor)
+            if (activo.listo) {
+                // para el registro: se compara con lo máximo que se podía ver (la emisión, limitada por el tope de
+                // calidad elegido y por la tele). Verse en FHD con tope 1080p no es una falla.
+                val tope = when (calidadDe(activo.cam)) { "2160" -> "4K"; "1440" -> "2K"; "1080" -> "FHD"; "720" -> "HD"; "480" -> "SD"; else -> "" }
+                val posibles = listOf(transmite, tope, tele).filter { orden.indexOf(it) >= 0 }
+                val esperado = posibles.minByOrNull { orden.indexOf(it) } ?: transmite
+                val bajo = orden.indexOf(ve) in 0 until orden.indexOf(esperado) || (fpsYa in 1 until fpsMax)
+                anotarCalidad(cam, t, rep, bajo, if (esperado != transmite) esperado else "")
+            }
             sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         txtRegion.text = sb
