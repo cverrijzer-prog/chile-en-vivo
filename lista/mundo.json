@@ -67,8 +67,6 @@
       "youtube": ["LAo1ww3zkkQ"] },
     { "nombre": "Playa Solaris", "ciudad": "Los Cabos", "pais": "MX", "region": "América",
       "youtube": ["DoRxExItSXc"] },
-    { "nombre": "Playa de Copacabana", "ciudad": "Río de Janeiro", "pais": "BR", "region": "América",
-      "youtube": ["S5M3TbkUiKM"] },
     { "nombre": "Muelle de Los Muertos", "ciudad": "Puerto Vallarta", "pais": "MX", "region": "América",
       "youtube": ["9P2yrNh0oJ4"] },
     { "nombre": "Main Street", "ciudad": "Canmore", "pais": "CA", "region": "América",
@@ -85,8 +83,6 @@
       "youtube": ["S2EdzALBofQ"] },
     { "nombre": "Puente Zakim", "ciudad": "Boston", "pais": "US", "region": "América",
       "youtube": ["BC5PHegM-HM"] },
-    { "nombre": "Amboseli y Kilimanjaro", "ciudad": "Kimana", "pais": "KE", "region": "África",
-      "youtube": ["i12eS_2YV-s"] },
     { "nombre": "Aeropuerto de Miami", "ciudad": "Miami", "pais": "US", "region": "América",
       "youtube": ["q2Dxx5704fQ"] }
   ]
