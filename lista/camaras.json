@@ -52,7 +52,7 @@
     { "nombre": "Desembocadura Río Maipo · San Antonio", "region": "Región de Valparaíso",
       "youtube": ["3xJf92yBv9E", "TFtUniwZs80"] },
     { "nombre": "Anakena · Rapa Nui", "region": "Región de Valparaíso",
-      "youtube_canal": "@MarejadasUV", "sin_enlace": true, "nota": "Las transmisiones de Marejadas UV muestran un camping de España (Cap Blanc): buscar la transmisión vigente de este lugar y confirmar la imagen", "titulo": "Anakena", "rotulo": "abajo-derecha" },
+      "youtube": ["huV5ksw3kOM"], "youtube_canal": "@MarejadasUV", "titulo": "Anakena", "rotulo": "abajo-derecha" },
     { "nombre": "Escuela de Ski · La Parva", "region": "Región Metropolitana",
       "youtube": ["SFWOHB7eJRM"] },
     { "nombre": "Sector 3100 · La Parva", "region": "Región Metropolitana",
