@@ -529,7 +529,8 @@ window.__cvMute = $silencio;
             .show().also { fondoTransparente(it) }
     }
 
-    private fun abrirAjustes() {
+    private fun abrirAjustes(volviendo: Boolean = false) {
+        if (!volviendo) posMenu = 0
         val nombreRadio = radios.firstOrNull { it.url == urlRadio }?.nombre ?: "Apagada"
         // orden fijo: Chile y Mundo siempre en el mismo lugar. La colección que se está viendo abre su lista;
         // la otra cambia a esa colección.
@@ -566,7 +567,7 @@ window.__cvMute = $silencio;
                     v.ellipsize = android.text.TextUtils.TruncateAt.END
                     return v
                 }
-            }) { _, cual -> opciones[cual].second() }
+            }) { _, cual -> posMenu = cual; opciones[cual].second() }
             .setNegativeButton("Cerrar", null)
             .setOnDismissListener { pantallaCompleta() }
             .show()
@@ -574,6 +575,9 @@ window.__cvMute = $silencio;
                 fondoTransparente(d)
                 // ancho justo para la opción más larga (sin dejar espacio de sobra a la derecha)
                 ajustarAncho(d, opcionesSp = 15f, extra = 70f)
+                // al volver de un submenú, el cursor queda en la opción de la que se venía
+                val pos = posMenu.coerceIn(0, opciones.size - 1)
+                d.listView?.let { l -> l.post { l.requestFocus(); l.setSelection(pos) } }
             }
     }
 
@@ -680,6 +684,7 @@ window.__cvMute = $silencio;
         val nombres: Array<CharSequence> = camaras.mapIndexed { i, c -> filaCamara(i, c) }.toTypedArray()
         val caidas = camaras.count { marcadaRoja(it) }
         var marcadaCam = activo.cam.coerceAtLeast(0)
+        var elegida = false
         val titulo = if (lateral) (if (mundo) "Cámaras disponibles Mundo" else "Cámaras disponibles Chile")
         else (if (mundo) "Cámaras del mundo" else "Cámaras Chile") + (if (caidas > 0) " · $caidas sin señal" else "")
         val constructor = dialogo()
@@ -692,12 +697,13 @@ window.__cvMute = $silencio;
                     if (cual != activo.cam) mostrarCamara(cual) else actualizarRotulo()
                     return@setSingleChoiceItems
                 }
+                elegida = true
                 d.dismiss()
                 fijarRotacion(false, avisar = false)
                 if (cual != activo.cam) mostrarCamara(cual) else actualizarRotulo()
                 mostrarAviso("⏸ Cámara fija. Para volver a rotar: ⏯")
             }
-            .setOnDismissListener { pantallaCompleta() }
+            .setOnDismissListener { pantallaCompleta(); if (!lateral && !elegida) volverAlMenu() }
         if (!lateral) constructor.setNegativeButton("Cerrar", null)
         val dlg = constructor.create()
         if (lateral) {
@@ -789,8 +795,12 @@ window.__cvMute = $silencio;
 
     /** Después de elegir algo en un submenú (o salir con Atrás), se vuelve al menú principal. */
     private fun volverAlMenu() {
-        handler.postDelayed({ if (!isFinishing) abrirAjustes() }, 150)
+        handler.postDelayed({ if (!isFinishing) abrirAjustes(volviendo = true) }, 150)
     }
+
+    /** Opción del menú principal que se abrió por última vez: al volver de un submenú, el cursor queda ahí. */
+    private var posMenu = 0
+    private var posFallas = 0
 
     private fun elegirIntervalo() {
         val etiquetas = OPCIONES_SEGUNDOS.map { "Cada " + textoIntervalo(it) }.toTypedArray()
@@ -1197,10 +1207,13 @@ window.__cvMute = $silencio;
                 .toList()
         }.getOrDefault(emptyList())
         val cortes = (prefs.getString("cortes", "") ?: "").split("\n").filter { it.isNotBlank() }
+        var abrio = false
         val opciones = arrayOf("💥 Fallas de la app (${app.size})", "📷 Fallas de cámaras (${saltos.size})", "✂️ Cortes de video (${cortes.size})", "🧠 Estado de la Shield")
         dialogo()
             .setTitle("Registro de fallas")
             .setItems(opciones) { _, cual ->
+                abrio = true
+                posFallas = cual
                 when (cual) {
                     0 -> verRegistro("Fallas de la app", app.ifEmpty { listOf("Sin fallas.") }.joinToString("\n\n"))
                     1 -> verRegistro("Fallas de cámaras", saltos.ifEmpty { listOf("Ninguna.") }.joinToString("\n\n"))
@@ -1210,8 +1223,11 @@ window.__cvMute = $silencio;
             }
             .setNeutralButton("Borrar todo") { _, _ -> prefs.edit().remove("fallas").remove("saltos_cam").remove("cortes").apply(); mostrarAviso("Registro borrado") }
             .setNegativeButton("Cerrar", null)
-            .setOnDismissListener { pantallaCompleta() }
-            .show().also { fondoTransparente(it) }
+            .setOnDismissListener { pantallaCompleta(); if (!abrio) volverAlMenu() }
+            .show().also { d ->
+                fondoTransparente(d)
+                d.listView?.let { l -> l.post { l.requestFocus(); l.setSelection(posFallas) } }
+            }
     }
 
     /** Las esquinas que se cambiaron en esta Shield (Chile y Mundo), para sacarles foto y dejarlas fijas en la lista. */
@@ -1227,7 +1243,7 @@ window.__cvMute = $silencio;
         }
         val texto = (lineas(camarasChile, "CHILE") + lineas(camarasMundo, "MUNDO")).joinToString("\n")
             .ifBlank { "No hay posiciones cambiadas en esta Shield: todas usan la de la lista." }
-        verRegistro("Posiciones del recuadro (esta Shield)", texto) { abrirAjustes() }
+        verRegistro("Posiciones del recuadro (esta Shield)", texto) { abrirAjustes(volviendo = true) }
     }
 
     /** Un registro completo en pantalla completa (con ▲▼ se recorre); Atrás vuelve a elegir. */
@@ -1235,8 +1251,8 @@ window.__cvMute = $silencio;
         val d = dialogo()
             .setTitle(titulo)
             .setMessage(texto)
-            .setPositiveButton("Volver") { _, _ -> volver() }
-            .setOnDismissListener { pantallaCompleta() }
+            .setPositiveButton("Volver", null)
+            .setOnDismissListener { pantallaCompleta(); handler.postDelayed({ if (!isFinishing) volver() }, 150) }
             .show()
         fondoTransparente(d)
         d.findViewById<TextView>(android.R.id.message)?.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
