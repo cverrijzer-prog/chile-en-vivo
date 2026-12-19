@@ -873,9 +873,24 @@ window.__cvMute = $silencio;
         handler.postDelayed({ if (!isFinishing) abrirAjustes(volviendo = true) }, 150)
     }
 
-    /** Cámaras que necesitaron la página de YouTube (plan B): hasta cuándo partir directo en ella. */
-    private val planBHasta = mutableMapOf<String, Long>()
+    /**
+     * Cámaras que necesitaron la página de YouTube (plan B, el dueño no deja verlas incrustadas): hasta
+     * cuándo partir directo en ella. Queda guardado en el equipo (sobrevive a reinicios y actualizaciones).
+     */
+    private val planBHasta: MutableMap<String, Long> by lazy {
+        val m = mutableMapOf<String, Long>()
+        runCatching {
+            val j = org.json.JSONObject(prefs.getString("plan_b", "{}") ?: "{}")
+            val ahora = System.currentTimeMillis()
+            j.keys().forEach { k -> j.optLong(k).takeIf { it > ahora }?.let { m[k] = it } }
+        }
+        m
+    }
     private fun usaPlanB(c: Camara) = (planBHasta[c.nombre] ?: 0L) > System.currentTimeMillis()
+    private fun recordarPlanB(c: Camara) {
+        planBHasta[c.nombre] = System.currentTimeMillis() + 24 * 3600_000L
+        runCatching { prefs.edit().putString("plan_b", org.json.JSONObject(planBHasta as Map<*, *>).toString()).apply() }
+    }
 
     /** Opción del menú principal que se abrió por última vez: al volver de un submenú, el cursor queda ahí. */
     private var posMenu = 0
@@ -2401,13 +2416,14 @@ else nativo();
                 probandoPagina = true
                 // se anota y se recuerda: las próximas veces esta cámara parte directo en la página, sin
                 // pasar de nuevo por el reproductor incrustado (antes saltaba entre uno y otro, con negro)
-                if (planBHasta[camara.nombre] == null) registrarFalla("Nº ${cam + 1} ${camara.nombre}: se abrió la página de YouTube · $motivo")
-                planBHasta[camara.nombre] = System.currentTimeMillis() + 6 * 3600_000L
+                if (!usaPlanB(camara)) registrarFalla("Nº ${cam + 1} ${camara.nombre}: se abrió la página de YouTube · $motivo")
+                recordarPlanB(camara)
                 cargarWeb(alternativa)
                 vigilar(g)
                 return
             }
-            if (probandoPagina) planBHasta.remove(camara.nombre) // la página tampoco sirvió: la próxima vez se prueba todo
+            // si la página falla una vez (lenta, sin señal) el recuerdo se mantiene: la próxima vez se vuelve a
+            // probar la página, no el reproductor incrustado (que esta cámara no permite)
             (camara.fuentes.getOrNull(fuente) as? Fuente.BusquedaCanal)?.let {
                 BuscadorEnVivo.olvidar(it.canal, it.palabra)
             }
