@@ -864,7 +864,7 @@ window.__cvMute = $silencio;
 
     private fun elegirModoYouTube() {
         val nombres = arrayOf(
-            "🪟 Windows",
+            "💻 Windows",
             "🤖 Android (recomendado)"
         )
         val valores = arrayOf("computador", "android")
