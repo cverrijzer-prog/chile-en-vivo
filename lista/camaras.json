@@ -10,8 +10,6 @@
       "youtube": ["145NS0R_Pxk"], "rotulo": "arriba-derecha" },
     { "nombre": "El Faro · La Serena", "region": "Región de Coquimbo",
       "youtube": ["43S_KOp2glo"] },
-    { "nombre": "Torre Bomberos · Coquimbo", "region": "Región de Coquimbo",
-      "youtube": ["S_sn92oY6Q8", "Z8TVqb_8QVk"], "rotulo": "arriba-derecha" },
     { "nombre": "Muelle 1 · Coquimbo", "region": "Región de Coquimbo",
       "hls": "https://ucncamcq.ucn.cl:8181/memfs/62e76aea-0f11-4c9f-ac40-3bb6da9ff5dd.m3u8" },
     { "nombre": "Muelle 2 · Coquimbo", "region": "Región de Coquimbo",
