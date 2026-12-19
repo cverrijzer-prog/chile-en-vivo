@@ -272,6 +272,7 @@ window.__cvMute = $silencio;
         actualizarListaRemota(avisar = true)
         handler.postDelayed({ buscarActualizacion(manual = false) }, 8000)
         handler.postDelayed(guardian, 2000)
+        handler.postDelayed(limpiezaFija, 60_000L)
     }
 
     override fun onStart() {
@@ -1183,6 +1184,7 @@ window.__cvMute = $silencio;
         ultimoCambio = System.currentTimeMillis()
         cambioPendiente = false
         navegando = 0
+        refrescando = false
         handler.removeCallbacks(rotar) // el tiempo empieza a contar cuando la cámara ya se ve
         reserva.detener()
         activo.silenciado = urlRadio.isNotEmpty()
@@ -1383,7 +1385,7 @@ window.__cvMute = $silencio;
 
     /** Empieza a cargar, oculta y en silencio, la cámara que viene después de la visible. */
     private fun precargar(desde: Int = activo.cam) {
-        if (navegando != 0) return // se está cargando la que se eligió con el control
+        if (navegando != 0 || refrescando) return // se está cargando la elegida con el control, o la limpieza
         if (!rotacionActiva) { reserva.detener(); return } // cámara fija: no hace falta precargar
         if (camaras.size < 2 || desde < 0) return
         val sig = siguiente(desde)
@@ -1483,6 +1485,41 @@ window.__cvMute = $silencio;
         }
     }
 
+    /** Cada 1 hora se cambia el reproductor oculto por uno nuevo: libera la memoria que YouTube va acumulando. */
+    private val LIMPIEZA_MS = 60 * 60_000L
+    private var ultimaLimpieza = System.currentTimeMillis()
+
+    /** Se está recargando la misma cámara (fija) en un reproductor nuevo, para la limpieza. */
+    private var refrescando = false
+
+    /** Reemplaza el reproductor oculto (reserva) por uno recién creado. No se ve: está detrás. */
+    private fun renovarReserva() {
+        val viejo = reserva
+        runCatching { viejo.detenerTodo() }
+        raiz.removeView(viejo.vista)
+        reserva = Slot()
+        reserva.vista.alpha = 0f
+        raiz.addView(reserva.vista, 0, FrameLayout.LayoutParams(-1, -1))
+        ultimaLimpieza = System.currentTimeMillis()
+        registrarFalla("Limpieza automática de memoria (reproductor renovado)")
+    }
+
+    /** Con cámara fija no hay cambios de cámara: cada 1 hora la misma se carga en un reproductor nuevo y se cambia. */
+    private val limpiezaFija = object : Runnable {
+        override fun run() {
+            handler.postDelayed(this, 60_000L)
+            if (rotacionActiva || refrescando || navegando != 0 || cambioPendiente) return
+            if (System.currentTimeMillis() - ultimaLimpieza < LIMPIEZA_MS || activo.cam < 0 || !activo.listo) return
+            // primero un reproductor nuevo para la reserva, y en él se vuelve a cargar la misma cámara
+            renovarReserva()
+            refrescando = true
+            if (!cambioPendiente) momentoPendiente = System.currentTimeMillis()
+            cambioPendiente = true
+            reserva.silenciado = true
+            reserva.cargar(activo.cam)
+        }
+    }
+
     private fun intercambiar() {
         navegando = 0
         ultimoCambio = System.currentTimeMillis()
@@ -1516,6 +1553,8 @@ window.__cvMute = $silencio;
             activo.vista.alpha = 1f
             viejo.vista.alpha = 0f
             viejo.detener()
+            if (refrescando || System.currentTimeMillis() - ultimaLimpieza > LIMPIEZA_MS) renovarReserva()
+            refrescando = false
             programarPrecarga()
         }, DURACION_FUNDIDO + 100)
     }
@@ -1590,6 +1629,12 @@ window.__cvMute = $silencio;
     }
 
     private fun camaraFallida(slot: Slot, motivo: String) {
+        // falló la recarga de limpieza (cámara fija): se sigue viendo la actual, sin marcarla caída
+        if (slot === reserva && refrescando) {
+            refrescando = false; cambioPendiente = false
+            reserva.detener()
+            return
+        }
         val cam = camaras.getOrNull(slot.cam) ?: return
         anotarSalto(cam.nombre, motivo)
         sinSenal[cam.nombre] = System.currentTimeMillis()
