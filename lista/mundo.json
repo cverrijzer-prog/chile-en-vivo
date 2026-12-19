@@ -126,6 +126,8 @@
     { "nombre": "Times Square Norte, Nueva York · Estados Unidos", "region": "América",
       "youtube": ["ZxCeWQ3Lcig"] },
     { "nombre": "Puente de Londres y río Támesis, Londres · Inglaterra", "region": "Europa",
-      "youtube": ["P-NlDyi02LM"] }
+      "youtube": ["P-NlDyi02LM"] },
+    { "nombre": "Volcán Popocatépetl, Puebla · México", "region": "América",
+      "youtube": ["S2EdzALBofQ"] }
   ]
 }
