@@ -47,8 +47,6 @@
       "youtube": ["-oiR7FxcwYU"] },
     { "nombre": "Maho Beach", "pais": "SX", "region": "América",
       "youtube_canal": "@SHOWMECaribbean", "titulo": "Maho" },
-    { "nombre": "Ocho Ríos", "pais": "JM", "region": "América",
-      "youtube_canal": "UCfS5_X4LiZJV5vq6z7itypA", "titulo": "Ocho Rios" },
     { "nombre": "Ponta Negra", "ciudad": "Natal", "pais": "BR", "region": "América",
       "youtube": ["5uY_xKu7RsI", "bcHzU8VQqGI"], "youtube_canal": "@LiveCamNatal" },
     { "nombre": "Camp Nou", "ciudad": "Barcelona", "pais": "ES", "region": "Europa",
