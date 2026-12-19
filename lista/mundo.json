@@ -27,8 +27,6 @@
       "youtube": ["fQJRrJkDKo8"], "rotulo": "abajo-izquierda" },
     { "nombre": "La Tierra en 4K", "ciudad": "Estación Espacial ISS", "region": "Espacio",
       "youtube": ["fO9e9jnhYK8"], "youtube_canal": "@Sen" },
-    { "nombre": "Transmisión NASA", "ciudad": "Estación Espacial ISS", "region": "Espacio",
-      "youtube_canal": "@NASA", "titulo": "Space Station" },
     { "nombre": "La Tierra desde el Meteosat-12", "ciudad": "Satélite", "region": "Espacio",
       "youtube": ["nigtvuOspmM"] },
     { "nombre": "Starbase SpaceX", "ciudad": "Texas", "pais": "US", "region": "América",
