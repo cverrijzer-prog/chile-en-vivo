@@ -258,11 +258,11 @@ class MainActivity : Activity() {
     // ocupan un bloque de 2×2 o 3×3 de esa grilla.
 
     private val VISTAS = listOf(
-        "auto" to "Todas las cámaras (3×3)",
-        "1+7" to "1 grande + 7 chicas (todas)",
-        "1+5" to "1 grande + 5 chicas",
-        "4" to "4 cámaras (2×2), van rotando",
-        "1" to "1 cámara a la vez, van rotando"
+        "auto" to "▦ Todas las cámaras (3×3)",
+        "1+7" to "◧ 1 grande + 7 chicas (todas)",
+        "1+5" to "◧ 1 grande + 5 chicas",
+        "4" to "⊞ 4 cámaras (2×2), van rotando",
+        "1" to "🔁 1 cámara a la vez, van rotando"
     )
 
     /** Un cuadro de la grilla: columna, fila, tamaño (en cuadros), cámara (0 = botón). */
@@ -277,7 +277,7 @@ class MainActivity : Activity() {
         val v = prefs.getString("vista", "auto") ?: "auto"
         return if (VISTAS.any { it.first == v }) v else "auto"
     }
-    private fun nombreVista() = VISTAS.first { it.first == vista() }.second
+    private fun nombreVista() = VISTAS.first { it.first == vista() }.second.substringAfter(" ")
     private fun conGrande() = vista() == "1+7" || vista() == "1+5"
     private fun rotaPaginas() = vista() == "1" || vista() == "4"
 
@@ -1052,7 +1052,7 @@ class MainActivity : Activity() {
             setOnClickListener {
                 val sitios = arrayOf("casa", "trabajo")
                 dialogo().setTitle("¿Qué cámaras quieres ver?")
-                    .setSingleChoiceItems(sitios.map { nombreSitio(it) }.toTypedArray(), sitios.indexOf(sitio())) { d, i ->
+                    .setSingleChoiceItems(sitios.map { (if (it == "trabajo") "🏢 " else "🏠 ") + nombreSitio(it) }.toTypedArray(), sitios.indexOf(sitio())) { d, i ->
                         d.dismiss()
                         dialogoAjustes?.dismiss()
                         cambiarSitio(sitios[i])
@@ -1084,7 +1084,7 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(4) })
 
         caja.addView(TextView(this).apply {
-            text = "🧾 Registro de fallas y estado de la Shield"
+            text = "📝 Registro de fallas y estado de la Shield"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             setPadding(dp(8), dp(7), dp(8), dp(7)); minHeight = 0; minimumHeight = 0
             isFocusable = true
@@ -1094,19 +1094,19 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(4) })
 
         val texto = InputType.TYPE_CLASS_TEXT
-        val eLocal = campo("IP del NVR en su red local (ej. 192.168.1.64)", prefs.getString(k("local"), "") ?: "",
+        val eLocal = campo("🏠 IP del NVR en su red local (ej. 192.168.1.64)", prefs.getString(k("local"), "") ?: "",
             texto or InputType.TYPE_TEXT_VARIATION_URI)
-        val eRemota = campo("Dirección para ver desde fuera (IP de Tailscale o dominio DDNS; puede llevar :puerto)",
+        val eRemota = campo("🌐 Dirección para ver desde fuera (IP de Tailscale o dominio DDNS; puede llevar :puerto)",
             prefs.getString(k("remota"), "") ?: "", texto or InputType.TYPE_TEXT_VARIATION_URI)
-        val ePuerto = campo("Puerto RTSP", prefs.getInt(k("puerto"), 554).toString(), InputType.TYPE_CLASS_NUMBER)
-        val ePuertoWeb = campo("Puerto web del NVR (HTTP, para ver lo grabado acelerado)", prefs.getInt(k("puerto_web"), 80).toString(), InputType.TYPE_CLASS_NUMBER)
-        val eUsuario = campo("Usuario del NVR", prefs.getString(k("usuario"), "") ?: "", texto)
-        val eClave = campo("Clave del NVR", prefs.getString(k("clave"), "") ?: "",
+        val ePuerto = campo("🔢 Puerto RTSP", prefs.getInt(k("puerto"), 554).toString(), InputType.TYPE_CLASS_NUMBER)
+        val ePuertoWeb = campo("🔢 Puerto web del NVR (HTTP, para ver lo grabado acelerado)", prefs.getInt(k("puerto_web"), 80).toString(), InputType.TYPE_CLASS_NUMBER)
+        val eUsuario = campo("👤 Usuario del NVR", prefs.getString(k("usuario"), "") ?: "", texto)
+        val eClave = campo("🔑 Clave del NVR", prefs.getString(k("clave"), "") ?: "",
             texto or InputType.TYPE_TEXT_VARIATION_PASSWORD)
-        val eCantidad = campo("Número de cámaras", cantidad().toString(), InputType.TYPE_CLASS_NUMBER)
-        val eSegundos = campo("Segundos en cada cámara al rotar solas", segundosRotacion().toString(),
+        val eCantidad = campo("📷 Número de cámaras", cantidad().toString(), InputType.TYPE_CLASS_NUMBER)
+        val eSegundos = campo("⏱️ Segundos en cada cámara al rotar solas", segundosRotacion().toString(),
             InputType.TYPE_CLASS_NUMBER)
-        val eNombres = campo("Nombres de las cámaras, en orden y separados por coma (opcional)",
+        val eNombres = campo("🏷️ Nombres de las cámaras, en orden y separados por coma (opcional)",
             prefs.getString(k("nombres"), "") ?: "", texto)
 
         val scroll = ScrollView(this).apply { addView(caja) }
@@ -1129,7 +1129,7 @@ class MainActivity : Activity() {
                 if (activo && configurado()) conectar()
             }
             .setNegativeButton("Cancelar", null)
-            .setNeutralButton("Buscar actualización (tienes v1.${Actualizador.versionActual})") { _, _ -> buscarActualizacion(manual = true) }
+            .setNeutralButton("⬆️ Buscar actualización (tienes v1.${Actualizador.versionActual})") { _, _ -> buscarActualizacion(manual = true) }
             .show().also { dialogoAjustes = it; estiloMenu(it) }
     }
 
@@ -1188,7 +1188,7 @@ class MainActivity : Activity() {
 
     private fun verFallas() {
         val app = lineas("fallas"); val cortes = lineas("cortes")
-        val opciones = arrayOf("Fallas de la app (${app.size})", "Cámaras sin señal (${cortes.size})", "Estado de la Shield")
+        val opciones = arrayOf("💥 Fallas de la app (${app.size})", "📵 Cámaras sin señal (${cortes.size})", "🧠 Estado de la Shield")
         dialogo().setTitle("Registro de fallas")
             .setItems(opciones) { _, cual ->
                 when (cual) {
