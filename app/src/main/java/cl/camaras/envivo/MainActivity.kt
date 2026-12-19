@@ -385,7 +385,7 @@ window.__cvMute = $silencio;
         caja.addView(textos)
         // el logo de la app, al final del recuadro (a la derecha), del alto de las dos líneas
         val logo = ImageView(this).apply {
-            setImageResource(R.mipmap.ic_launcher)
+            setImageResource(R.mipmap.ic_srplex)
             scaleType = ImageView.ScaleType.CENTER_CROP
             clipToOutline = true
             outlineProvider = object : android.view.ViewOutlineProvider() {

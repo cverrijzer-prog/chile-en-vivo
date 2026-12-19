@@ -8,8 +8,8 @@
 
     <application
         android:label="Sr. Plex En Vivo"
-        android:icon="@mipmap/ic_launcher"
-        android:banner="@drawable/banner"
+        android:icon="@mipmap/ic_srplex"
+        android:banner="@drawable/banner_srplex"
         android:hardwareAccelerated="true"
         android:usesCleartextTraffic="true"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
