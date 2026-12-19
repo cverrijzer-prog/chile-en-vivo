@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-19 07:25",
+ "fecha": "2026-12-19 09:06",
  "listas": {
   "chile": [
    {
@@ -38,13 +38,12 @@
     "fuentes": [
      {
       "id": "145NS0R_Pxk",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Plaza de Armas, Vallenar",
-      "via": "transmisiones"
+      "titulo": "Plaza de Armas, Vallenar"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -417,7 +416,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "La Parva - Sector 3100 en vivo",
-      "inicio": "2026-10-06T17:05:01+00:00"
+      "via": "transmisiones"
      }
     ],
     "ok": true,
@@ -1404,7 +1403,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "EUMETSAT Earth view - Europe",
-      "inicio": "2026-05-06T14:46:36+00:00"
+      "via": "transmisiones"
      }
     ],
     "ok": true,
@@ -1936,5 +1935,78 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "CcnwQ-XWcsE",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Marejadas UV || Mejillones || Chile en vivo"
+  },
+  {
+   "id": "F57ENlfm-ww",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Marejadas UV || Reñaca || Viña del Mar || Chile en vivo"
+  },
+  {
+   "id": "L6sKrygE9TE",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "2024/01/13 AM Marejadas UV || Av. Perú || Viña del Mar || Chile en vivo"
+  },
+  {
+   "id": "h6pofSoxyhI",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "FONDEF Marejadas UV || Playa Acapulco || Viña del Mar || Chile en vivo"
+  },
+  {
+   "id": "Cc1xkZehXyY",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Marejadas UV || Playa Acapulco || Viña del Mar || Chile en vivo"
+  },
+  {
+   "id": "VyNAou6xlzg",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "2024/01/14 PM Marejadas UV || Playa Las Torpederas || Valparaíso || Chile en vivo"
+  },
+  {
+   "id": "huV5ksw3kOM",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "Marejadas UV || Rapa Nui || Chile en vivo",
+   "via": "transmisiones"
+  },
+  {
+   "id": "edUNIkyl5fk",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Coquimbo, Chile"
+  },
+  {
+   "id": "6rr-CL3BfYc",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Directo Bahía Herradura Guayacán, Coquimbo"
+  },
+  {
+   "id": "npCAZJt09UQ",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Punta Arenas, Chile Live Cam en Vivo 24/7 - WWW.EXPLORAAUSTRALIS.COM"
+  },
+  {
+   "id": "w3OPOJ_7foQ",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "jJjUGDJFN8k",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "EN VIVO | Ciudad de Punta Arenas, Chile tras el terremoto 7.5 en Magallanes"
+  }
+ ]
 }
