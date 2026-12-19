@@ -2332,7 +2332,9 @@ window.__cvMute = $silencio;
             // En la página de YouTube nos presentamos como computador, para que no elija la calidad de celular.
             web.settings.userAgentString =
                 // la página de YouTube (plan B) como computador: en modo celular entrega muy baja calidad
-                if (url.contains("youtube.com/")) uaEscritorio() else WebSettings.getDefaultUserAgent(this@MainActivity)
+                // …pero solo con "YouTube como Windows": en modo Android el equipo se presenta como Android, y si la
+                // página dice ser computador YouTube nota que no calza y corta el video cada cierto rato
+                if (url.contains("youtube.com/") && !youTubeComoAndroid()) uaEscritorio() else WebSettings.getDefaultUserAgent(this@MainActivity)
             web.loadUrl(url)
         }
 
