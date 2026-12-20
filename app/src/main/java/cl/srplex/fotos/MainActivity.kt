@@ -73,6 +73,8 @@ class MainActivity : Activity() {
     private fun aniosDe(i: Immich) = aniosCache[modo] ?: i.anios(modo).also { aniosCache[modo] = it }
     private var descargando = false
     private var radio: ExoPlayer? = null
+    /** true mientras hay una presentación (la música suena solo ahí). */
+    private var conMusica = false
     /** La última foto que se vio en la presentación: al volver, la grilla y el visor quedan en esa. */
     private var ultimaVista: String? = null
     private var conectando = false
@@ -986,6 +988,7 @@ class MainActivity : Activity() {
 
         override fun alEntrar() {
             raiz.requestFocus()
+            conMusica = true
             iniciarRadio()
             if (fotos.isEmpty()) {
                 if (azar) traerAzar { mostrarActual() } else mostrarAviso("No hay fotos para mostrar", 4000)
@@ -995,6 +998,7 @@ class MainActivity : Activity() {
 
         override fun alSalir() {
             handler.removeCallbacks(siguiente)
+            conMusica = false
             detenerRadio()
         }
 
@@ -1439,7 +1443,10 @@ class MainActivity : Activity() {
         val actual = urls.indexOf(urlRadio()).coerceAtLeast(0)
         dialogo().setTitle("Música de la presentación")
             .setSingleChoiceItems(nombres.toTypedArray(), actual) { d, i ->
-                prefs.edit().putString("radio", urls[i]).apply(); d.dismiss(); listo()
+                prefs.edit().putString("radio", urls[i]).apply(); d.dismiss()
+                // si la presentación está sonando, cambia al tiro (antes recién cambiaba en la próxima)
+                if (conMusica) iniciarRadio() else mostrarAviso("Sonará en la presentación: ${nombreRadio()}", 3000)
+                listo()
             }.setNegativeButton("Cancelar", null).show().also { estiloMenu(it); ajustarAncho(it) }
     }
 
