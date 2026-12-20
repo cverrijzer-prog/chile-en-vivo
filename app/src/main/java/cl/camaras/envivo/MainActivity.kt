@@ -307,6 +307,14 @@ window.__cvMute = $silencio;
 
     // ---------------------------------------------------------------- ciclo de vida
 
+    /** Salir de verdad: la quita de recientes y cierra el proceso para liberar memoria. */
+    private fun salirDelTodo() {
+        finishAndRemoveTask()
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            android.os.Process.killProcess(android.os.Process.myPid())
+        }, 400)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val anterior = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
@@ -604,7 +612,7 @@ window.__cvMute = $silencio;
     private fun confirmarSalida() {
         dialogo()
             .setTitle("¿Salir de Sr. Plex En Vivo?")
-            .setPositiveButton("Salir") { _, _ -> finish() }
+            .setPositiveButton("Salir") { _, _ -> salirDelTodo() }
             .setNegativeButton("Seguir viendo", null)
             .setNeutralButton("Menú principal") { _, _ -> abrirAjustes() }
             .show().also { fondoTransparente(it) }
