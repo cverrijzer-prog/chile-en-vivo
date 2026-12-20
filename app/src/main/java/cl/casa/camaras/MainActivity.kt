@@ -90,6 +90,14 @@ class MainActivity : Activity() {
 
     // ---------------------------------------------------------------- ciclo de vida
 
+    /** Salir de verdad: la quita de recientes y cierra el proceso para liberar memoria. */
+    private fun salirDelTodo() {
+        finishAndRemoveTask()
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            android.os.Process.killProcess(android.os.Process.myPid())
+        }, 400)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val anterior = Thread.getDefaultUncaughtExceptionHandler()
@@ -1019,7 +1027,7 @@ class MainActivity : Activity() {
                 tragarSoltarAtras = true
                 dialogo()
                     .setTitle("¿Salir de Sr. Plex Cámaras?")
-                    .setPositiveButton("Salir") { _, _ -> finish() }
+                    .setPositiveButton("Salir") { _, _ -> salirDelTodo() }
                     .setNegativeButton("Seguir viendo", null)
                     .setNeutralButton("☰ Menú") { _, _ -> abrirAjustes() }
                     .show().also { estiloMenu(it) }
