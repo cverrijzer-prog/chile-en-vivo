@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-20 09:08",
+ "fecha": "2026-12-20 15:36",
  "listas": {
   "chile": [
    {
@@ -231,7 +231,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "El Quisco  Playa En Vivo",
-      "via": "transmisiones"
+      "inicio": "2026-12-13T16:26:55+00:00"
      }
     ],
     "ok": true,
@@ -246,7 +246,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "Caleta de pescadores  El Quisco En Vivo",
-      "via": "transmisiones"
+      "inicio": "2026-12-13T16:29:39+00:00"
      }
     ],
     "ok": true,
@@ -922,20 +922,6 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Torre Catedral · Linares",
-    "fuentes": [
-     {
-      "id": "0cphIAjiRJA",
-      "estado": "desconocido",
-      "embebible": true,
-      "titulo": "Linares en vivo"
-     }
-    ],
-    "ok": false,
-    "caida": false,
-    "dias_caida": 0
-   },
-   {
     "nombre": "Acceso Nevados de Chillán · Chillán",
     "fuentes": [
      {
@@ -1074,35 +1060,6 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Estrecho de Magallanes · Punta Arenas",
-    "fuentes": [
-     {
-      "id": "vVjbNvqRHp8",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "19/12/2026 - 2/2 - 🔴 LIVE Punta Arenas Chile | Estrecho de Magallanes | Patagonia Live Cam 24/7",
-      "via": "transmisiones"
-     },
-     {
-      "id": "QSCEP6y1Pac",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "18/12/2026 - 2/2 - 🔴 LIVE Punta Arenas Chile | Estrecho de Magallanes | Patagonia Live Cam 24/7",
-      "via": "transmisiones"
-     },
-     {
-      "id": "AmarzvUZgZQ",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "15/12/2026 -1/2 - 🔴 LIVE Punta Arenas Chile | Estrecho de Magallanes | Patagonia Live Cam 24/7",
-      "via": "transmisiones"
-     }
-    ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 5
-   },
-   {
     "nombre": "Canal Beagle · Puerto Williams",
     "fuentes": [
      {
@@ -1187,7 +1144,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "🔴 EL BOLSÓN EN VIVO 24/7 | Cámara en vivo, clima y música | Patagonia Argentina",
-      "inicio": "2026-12-05T18:09:53+00:00"
+      "via": "transmisiones"
      }
     ],
     "ok": true,
@@ -1340,10 +1297,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "6SpO9npXLQU",
+      "id": "Uj2Knom2-Sk",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ジャングルの夜明けLIVE】癒しの熱帯アマゾン インコの群れや夜の川に響くカエルと昆虫の声　#ネグロ川 #ブラジル【ライブ】ANN/テレ朝",
+      "titulo": "【ライブ】12/20 深夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1487,10 +1444,10 @@
     "nombre": "Maho Beach",
     "fuentes": [
      {
-      "id": "iSeH45R-8R0",
+      "id": "z-pQugTnPxY",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "✈️  Maho Beach St Maarten | Princess Juliana Airport Beach 24/7 | Tortuga Cam",
+      "titulo": "✈️ LIVE December 20 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -1834,10 +1791,158 @@
  },
  "candidatos": [
   {
-   "id": "J12L7D0cU4s",
+   "id": "PaUWO3CBfhs",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Transmisión en vivo de Vicuña con Alameda"
+   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
+   "via": "transmisiones"
+  },
+  {
+   "id": "QWUCjsgA_Ug",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
+   "via": "transmisiones"
+  },
+  {
+   "id": "npCAZJt09UQ",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Punta Arenas, Chile Live Cam en Vivo 24/7 - WWW.EXPLORAAUSTRALIS.COM"
+  },
+  {
+   "id": "VIwU4KnF2bI",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Farellones, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "E15kgiiM70Y",
+   "estado": "no_en_vivo",
+   "embebible": false,
+   "titulo": "Viña del Mar EN VIVO 🇨🇱 Cámara urbana | Chile Live Webcam"
+  },
+  {
+   "id": "8xjhs8ZBIZo",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "2op3_aYG6ho",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "ZRBlY_0QkAI",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Lago Llanquihue | Ensenada | Puerto Varas | X Región | Chile"
+  },
+  {
+   "id": "ZXqTUdnpDbw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Lago Llanquihue",
+   "via": "transmisiones"
+  },
+  {
+   "id": "dDCZfzMWB6o",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "EN VIVO | SAN MARCOS DE ARICA V/S DEPORTES IQUIQUE | Sábado 7 febrero 2026 #CopaChile"
+  },
+  {
+   "id": "r5Ih7Q33pOk",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "En vivo desde COYHAIQUE CHILE",
+   "via": "transmisiones"
+  },
+  {
+   "id": "34ZWST1C0bk",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "The Tower of Pisa Live Cam  |  Italy |   |  Future Planet  |",
+   "via": "transmisiones"
+  },
+  {
+   "id": "-HC4-nHo4tE",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "54_skPGLNhA",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Live Webcam from the Colosseum in Rome"
+  },
+  {
+   "id": "8KEV5CqZPVc",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Live Streaming Webcam Rome Colosseum Video"
+  },
+  {
+   "id": "SqTZNXHsHSg",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Webcam Rio de Janeiro Copacabana Posto 6"
+  },
+  {
+   "id": "EA3MDUTIgJI",
+   "estado": "desconocido",
+   "embebible": null,
+   "titulo": ""
+  },
+  {
+   "id": "_JQqNa_8mxY",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Live Camera Buenos Aires, Argentina- Obelisco en vivo-"
+  },
+  {
+   "id": "2nq8_KG003M",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Live Camera Buenos Aires, Argentina/Obelisco - Tango"
+  },
+  {
+   "id": "2JQl30G5m8I",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "The Giza Pyramids In Egypt 🇪🇬 Travel VLOG"
+  },
+  {
+   "id": "nzhqu7lmcDY",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Giza Pyramids Egypt live stream"
+  },
+  {
+   "id": "KfJuipWeN2w",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Camara en vivo por Montevideo, Uruguay",
+   "via": "transmisiones"
+  },
+  {
+   "id": "fhswwMsEAZw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Cámara en vivo desde Costanera y Patagonia, Monte Hermoso"
+  },
+  {
+   "id": "96ONzU9uV0o",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "EN VIVO   MIRA EL CALAFATE EN  DIRECTO   LIVE CAM"
+  },
+  {
+   "id": "FqgTC1hW2TE",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "NECOCHEA EN VIVO, Mirá la mejor playa Argentina en vivo. 24/7 CAM 2 4K",
+   "via": "transmisiones"
   }
  ]
 }
