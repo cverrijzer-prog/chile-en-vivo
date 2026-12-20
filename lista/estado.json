@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-20 15:36",
+ "fecha": "2026-12-20 15:46",
  "listas": {
   "chile": [
    {
@@ -1791,90 +1791,41 @@
  },
  "candidatos": [
   {
-   "id": "PaUWO3CBfhs",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
-   "via": "transmisiones"
-  },
-  {
-   "id": "QWUCjsgA_Ug",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
-   "via": "transmisiones"
-  },
-  {
-   "id": "npCAZJt09UQ",
+   "id": "r5NI-XqLobs",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "Punta Arenas, Chile Live Cam en Vivo 24/7 - WWW.EXPLORAAUSTRALIS.COM"
+   "titulo": "Ledrium - Providencia, Las Condes, Santiago, Chile, Live cam, en vivo, en directo"
   },
   {
-   "id": "VIwU4KnF2bI",
+   "id": "h-Cu_KAb6tI",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Ledrium - Farellones, Santiago, Chile, Live cam, en vivo, en directo"
+   "titulo": "Ledrium - Apoquindo/Tobalaba, Las Condes, Santigo, Chile, Live cam, en vivo, en directo"
   },
   {
-   "id": "E15kgiiM70Y",
-   "estado": "no_en_vivo",
-   "embebible": false,
-   "titulo": "Viña del Mar EN VIVO 🇨🇱 Cámara urbana | Chile Live Webcam"
-  },
-  {
-   "id": "8xjhs8ZBIZo",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "2op3_aYG6ho",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "ZRBlY_0QkAI",
+   "id": "2m7zN52U-tU",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "Lago Llanquihue | Ensenada | Puerto Varas | X Región | Chile"
+   "titulo": "Mar del Plata en vivo!!! MardelplataWebCam de @SanzyOrdoquimdp"
   },
   {
-   "id": "ZXqTUdnpDbw",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Lago Llanquihue",
-   "via": "transmisiones"
-  },
-  {
-   "id": "dDCZfzMWB6o",
+   "id": "FzPSGFfMu34",
    "estado": "desconocido",
-   "embebible": true,
-   "titulo": "EN VIVO | SAN MARCOS DE ARICA V/S DEPORTES IQUIQUE | Sábado 7 febrero 2026 #CopaChile"
+   "embebible": null,
+   "titulo": ""
   },
   {
-   "id": "r5Ih7Q33pOk",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "En vivo desde COYHAIQUE CHILE",
-   "via": "transmisiones"
-  },
-  {
-   "id": "34ZWST1C0bk",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "The Tower of Pisa Live Cam  |  Italy |   |  Future Planet  |",
-   "via": "transmisiones"
-  },
-  {
-   "id": "-HC4-nHo4tE",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "54_skPGLNhA",
+   "id": "ceunQrvo2tQ",
    "estado": "desconocido",
+   "embebible": null,
+   "titulo": ""
+  },
+  {
+   "id": "FqgTC1hW2TE",
+   "estado": "en_vivo",
    "embebible": true,
-   "titulo": "Live Webcam from the Colosseum in Rome"
+   "titulo": "NECOCHEA EN VIVO, Mirá la mejor playa Argentina en vivo. 24/7 CAM 2 4K",
+   "via": "transmisiones"
   },
   {
    "id": "8KEV5CqZPVc",
@@ -1883,66 +1834,10 @@
    "titulo": "Live Streaming Webcam Rome Colosseum Video"
   },
   {
-   "id": "SqTZNXHsHSg",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Webcam Rio de Janeiro Copacabana Posto 6"
-  },
-  {
-   "id": "EA3MDUTIgJI",
-   "estado": "desconocido",
-   "embebible": null,
-   "titulo": ""
-  },
-  {
-   "id": "_JQqNa_8mxY",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Live Camera Buenos Aires, Argentina- Obelisco en vivo-"
-  },
-  {
-   "id": "2nq8_KG003M",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Live Camera Buenos Aires, Argentina/Obelisco - Tango"
-  },
-  {
-   "id": "2JQl30G5m8I",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "The Giza Pyramids In Egypt 🇪🇬 Travel VLOG"
-  },
-  {
-   "id": "nzhqu7lmcDY",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Giza Pyramids Egypt live stream"
-  },
-  {
-   "id": "KfJuipWeN2w",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Camara en vivo por Montevideo, Uruguay",
-   "via": "transmisiones"
-  },
-  {
-   "id": "fhswwMsEAZw",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Cámara en vivo desde Costanera y Patagonia, Monte Hermoso"
-  },
-  {
    "id": "96ONzU9uV0o",
    "estado": "desconocido",
    "embebible": true,
    "titulo": "EN VIVO   MIRA EL CALAFATE EN  DIRECTO   LIVE CAM"
-  },
-  {
-   "id": "FqgTC1hW2TE",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "NECOCHEA EN VIVO, Mirá la mejor playa Argentina en vivo. 24/7 CAM 2 4K",
-   "via": "transmisiones"
   }
  ]
 }
