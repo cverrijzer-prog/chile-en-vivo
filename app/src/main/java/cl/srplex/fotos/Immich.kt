@@ -94,6 +94,23 @@ class Immich(val base: String, private val clave: String, private val token: Str
         return lista to (siguiente != null && siguiente != JSONObject.NULL && siguiente.toString().isNotBlank())
     }
 
+    /**
+     * Búsqueda inteligente de Immich (CLIP): describe con palabras lo que se busca ("disfrazada de pollo").
+     * Se puede limitar a personas y a fotos o videos. Devuelve los más parecidos primero.
+     */
+    fun buscarInteligente(texto: String, personas: List<String>, tipo: String?, tamano: Int = 150): List<Foto> {
+        fun cuerpo(conIdioma: Boolean) = JSONObject().put("query", texto).put("page", 1).put("size", tamano).put("withExif", true).also { c ->
+            if (personas.isNotEmpty()) c.put("personIds", JSONArray(personas))
+            tipo?.let { c.put("type", it) }
+            if (conIdioma) c.put("language", "es")
+        }
+        // "language" ayuda a los modelos multilingües; si esta versión de Immich no lo acepta, se repite sin él
+        val texto2 = try { pedir("POST", "/search/smart", cuerpo(true), espera = 60_000) }
+            catch (e: ErrorImmich) { if (e.codigo == 400) pedir("POST", "/search/smart", cuerpo(false), espera = 60_000) else throw e }
+        val items = JSONObject(texto2).getJSONObject("assets").optJSONArray("items") ?: JSONArray()
+        return (0 until items.length()).map { Foto.de(items.getJSONObject(it)) }
+    }
+
     /** Fotos al azar (para la presentación tipo marco de fotos). */
     fun azar(cantidad: Int = 200): List<Foto> {
         val cuerpo = JSONObject().put("size", cantidad).put("type", "IMAGE").put("withExif", true)

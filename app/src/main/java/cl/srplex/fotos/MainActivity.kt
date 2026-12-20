@@ -240,6 +240,8 @@ class MainActivity : Activity() {
         }
         if (event.action == KeyEvent.ACTION_DOWN) {
             if (k == KeyEvent.KEYCODE_MENU || k == KeyEvent.KEYCODE_SETTINGS) { abrirAjustes(false); return true }
+            // botón de búsqueda del control (si lo tiene): búsqueda por voz directa
+            if (k == KeyEvent.KEYCODE_SEARCH && event.repeatCount == 0) { escucharBusqueda(); return true }
             if (pila.lastOrNull()?.tecla(k, event) == true) return true
         }
         return super.dispatchKeyEvent(event)
@@ -316,6 +318,7 @@ class MainActivity : Activity() {
                 "👤" to "Personas" to { abrir(PantallaGrupos("Personas")) },
                 "📍" to "Lugares" to { abrir(PantallaGrupos("Lugares")) },
                 "📁" to "Álbumes" to { abrir(PantallaGrupos("Álbumes")) },
+                "🔍" to "Buscar" to { abrirBuscador() },
                 "⚙" to "Ajustes" to { abrirAjustes(false) }
             )
             var primero: View? = null
@@ -394,6 +397,118 @@ class MainActivity : Activity() {
                 }
             }
         }
+    }
+
+    // ================================================================ buscador con inteligencia artificial
+    //
+    // Se dice o escribe una frase ("video de Amanda disfrazada de pollo"). La app saca de la frase:
+    // las personas con nombre en Immich (Amanda), si es foto o video, y el resto ("disfrazada de pollo")
+    // va a la búsqueda inteligente de Immich (CLIP), que corre en el PC de Plex.
+
+    private val PEDIR_VOZ = 4711
+
+    private fun abrirBuscador(textoInicial: String = "") {
+        val campo = EditText(this).apply {
+            setText(textoInicial); hint = "ej. video de Amanda disfrazada de pollo"; isSingleLine = true
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
+        }
+        val caja = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(24), dp(6), dp(24), 0)
+            addView(TextView(this@MainActivity).apply {
+                text = "Describe lo que buscas: quién aparece, qué pasa, si es foto o video. 🎤 para dictarlo."
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            })
+            addView(campo, LinearLayout.LayoutParams(MATCH, WRAP))
+        }
+        val d = dialogo().setTitle("🔍 Buscar con inteligencia artificial")
+            .setView(caja)
+            .setPositiveButton("Buscar") { _, _ -> buscarFrase(campo.text.toString()) }
+            .setNeutralButton("🎤 Hablar") { _, _ -> escucharBusqueda() }
+            .setNegativeButton("Cancelar", null)
+            .show()
+        estiloMenu(d)
+        campo.setOnEditorActionListener { _, _, _ -> d.dismiss(); buscarFrase(campo.text.toString()); true }
+    }
+
+    /** Dictado con el micrófono (el reconocimiento de voz de Google que trae la Shield). */
+    private fun escucharBusqueda() {
+        val i = android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "es-CL")
+            .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "¿Qué foto o video buscas?")
+        try { startActivityForResult(i, PEDIR_VOZ) }
+        catch (e: Exception) { mostrarAviso("Este equipo no tiene dictado por voz: escríbelo", 4000); abrirBuscador() }
+    }
+
+    @Deprecated("")
+    override fun onActivityResult(codigo: Int, resultado: Int, datos: android.content.Intent?) {
+        super.onActivityResult(codigo, resultado, datos)
+        if (codigo != PEDIR_VOZ || resultado != RESULT_OK) return
+        val frase = datos?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty()
+        if (frase.isNotBlank()) buscarFrase(frase)
+    }
+
+    private fun sinTildes(t: String) = java.text.Normalizer.normalize(t.lowercase(), java.text.Normalizer.Form.NFD)
+        .replace(Regex("\\p{Mn}+"), "")
+
+    /** Palabras de relleno que no describen la imagen. */
+    private val relleno = setOf("por", "favor", "busca", "buscar", "buscame", "busqueme", "encuentra", "encuentrame",
+        "muestra", "muestrame", "quiero", "ver", "un", "una", "unos", "unas", "el", "la", "los", "las", "donde",
+        "aparezca", "aparece", "aparecen", "aparezcan", "salga", "sale", "salen", "esta", "este", "esten",
+        "video", "videos", "foto", "fotos", "fotografia", "fotografias", "imagen", "imagenes", "que", "hay")
+
+    private fun buscarFrase(frase: String) {
+        val i = api ?: return
+        val f = frase.trim()
+        if (f.isEmpty()) return
+        mostrarAviso("🔍 Buscando «$f»…", 0)
+        hilos.execute {
+            val r = runCatching {
+                val norm = sinTildes(f)
+                val palabras = Regex("[a-z0-9ñ]+").findAll(norm).map { it.value }.toList()
+                val tipo = when {
+                    palabras.any { it.startsWith("video") } -> "VIDEO"
+                    palabras.any { it.startsWith("foto") || it.startsWith("imagen") } -> "IMAGE"
+                    else -> null
+                }
+                // personas nombradas en la frase (nombre completo o solo el primer nombre)
+                val gente = runCatching { i.personas() }.getOrDefault(emptyList())
+                val nombradas = gente.filter { g ->
+                    val n = sinTildes(g.titulo).trim()
+                    n.isNotEmpty() && (Regex("\\b${Regex.escape(n)}\\b").containsMatchIn(norm) ||
+                        Regex("\\b${Regex.escape(n.substringBefore(' '))}\\b").containsMatchIn(norm))
+                }
+                val quitar = nombradas.flatMap { sinTildes(it.titulo).split(' ') }.toSet()
+                var resto = palabras.filter { it !in quitar && it !in relleno }
+                // conectores sueltos al principio ("de", "con", "y", "a") no describen nada
+                while (resto.isNotEmpty() && resto.first() in setOf("de", "con", "y", "a", "en", "del", "al")) resto = resto.drop(1)
+                val descripcion = resto.joinToString(" ")
+                val ids = nombradas.mapNotNull { it.id.ifBlank { null } }
+                val fotos = if (descripcion.isNotBlank()) i.buscarInteligente(descripcion, ids, tipo)
+                    else if (ids.isNotEmpty()) {
+                        val filtro = org.json.JSONObject().put("personIds", org.json.JSONArray(ids))
+                        tipo?.let { filtro.put("type", it) }
+                        i.buscar(filtro, 1, 200).first
+                    } else emptyList()
+                Triple(fotos, nombradas.map { it.titulo }, descripcion)
+            }
+            runOnUiThread {
+                r.onFailure { mostrarAviso("No se pudo buscar: ${it.message?.take(80)}", 6000); anotarFallaBusqueda(f, it) }
+                r.onSuccess { (fotos, nombres, descripcion) ->
+                    if (fotos.isEmpty()) mostrarAviso("No encontré nada para «$f»", 5000)
+                    else {
+                        val partes = listOfNotNull(nombres.takeIf { it.isNotEmpty() }?.joinToString(", "), descripcion.ifBlank { null })
+                        mostrarAviso("Encontré ${fotos.size}: los más parecidos primero", 4000)
+                        abrir(PantallaGrilla("🔍 " + partes.joinToString(" · ").ifBlank { f }, null, fotos.toMutableList(), fotos.size, mixto = true))
+                    }
+                }
+            }
+        }
+    }
+
+    private fun anotarFallaBusqueda(frase: String, e: Throwable) {
+        runCatching { registrarFalla("Búsqueda «$frase»: ${e.message?.take(150)}") }
     }
 
     // ================================================================ años, personas, lugares
