@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-20 09:00",
+ "fecha": "2026-12-20 09:08",
  "listas": {
   "chile": [
    {
@@ -1834,65 +1834,10 @@
  },
  "candidatos": [
   {
-   "id": "ErUOGtBXhgY",
+   "id": "J12L7D0cU4s",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "Vfq9583ZvIY",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Metro Tobalaba/Los Leones, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "NAMxg1jlx6k",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Apoquindo/Tobalaba, Las Condes, Santigo, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "2ZZ0I-JPP10",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "HlxaX-2dFPA",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "qUyWwv4FHms",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "Ne96OPBwXto",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "npCAZJt09UQ",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Punta Arenas, Chile Live Cam en Vivo 24/7 - WWW.EXPLORAAUSTRALIS.COM"
-  },
-  {
-   "id": "w3OPOJ_7foQ",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "2ufdbrGXqHI",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "FFq-Ry7WC8o",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "PUNTA ARENAS | LIVE CAM"
+   "titulo": "Transmisión en vivo de Vicuña con Alameda"
   }
  ]
 }
