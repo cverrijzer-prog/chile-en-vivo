@@ -84,6 +84,12 @@
     { "nombre": "Volcán Popocatépetl", "ciudad": "Puebla", "pais": "MX", "region": "América",
       "youtube": ["S2EdzALBofQ"], "rotulo": "abajo-derecha" },
     { "nombre": "Aeropuerto de Miami", "ciudad": "Miami", "pais": "US", "region": "América",
-      "youtube": ["q2Dxx5704fQ"] }
+      "youtube": ["q2Dxx5704fQ"] },
+    { "nombre": "Playa de Necochea", "ciudad": "Necochea", "pais": "AR", "region": "América",
+      "youtube": ["FqgTC1hW2TE"] },
+    { "nombre": "Coliseo", "ciudad": "Roma", "pais": "IT", "region": "Europa",
+      "youtube": ["8KEV5CqZPVc"] },
+    { "nombre": "Lago Argentino", "ciudad": "El Calafate", "pais": "AR", "region": "América",
+      "youtube": ["96ONzU9uV0o"] }
   ]
 }
