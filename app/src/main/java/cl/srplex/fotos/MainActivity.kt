@@ -1149,40 +1149,59 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24), dp(4), dp(24), dp(4))
         }
+        // De a dos por fila para que todo quepa en una pantalla.
+        var columna: LinearLayout = caja
+        fun fila(): Pair<LinearLayout, LinearLayout> {
+            val f = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            caja.addView(f, LinearLayout.LayoutParams(MATCH, WRAP))
+            fun col(izq: Boolean) = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }.also {
+                f.addView(it, LinearLayout.LayoutParams(0, WRAP, 1f).apply { if (izq) rightMargin = dp(10) else leftMargin = dp(10) })
+            }
+            return col(true) to col(false)
+        }
         fun campo(titulo: String, valor: String, pista: String, tipo: Int = InputType.TYPE_CLASS_TEXT): EditText {
-            caja.addView(TextView(this).apply {
-                text = titulo; setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f); setPadding(0, dp(5), 0, 0)
+            columna.addView(TextView(this).apply {
+                text = titulo; setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); setPadding(0, dp(4), 0, 0)
             })
             val e = EditText(this).apply { setText(valor); hint = pista; inputType = tipo; isSingleLine = true
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); minHeight = 0; minimumHeight = 0; setPadding(paddingLeft, dp(4), paddingRight, dp(6)) }
-            caja.addView(e, LinearLayout.LayoutParams(MATCH, WRAP))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f); minHeight = 0; minimumHeight = 0; setPadding(paddingLeft, dp(2), paddingRight, dp(5)) }
+            columna.addView(e, LinearLayout.LayoutParams(MATCH, WRAP))
             return e
         }
-        fun opcion(texto: () -> String, accion: (TextView) -> Unit) {
-            caja.addView(TextView(this).apply {
+        fun opcion(destino: LinearLayout, texto: () -> String, accion: (TextView) -> Unit) {
+            destino.addView(TextView(this).apply {
                 text = texto()
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-                setPadding(dp(8), dp(7), dp(8), dp(7)); minHeight = 0; minimumHeight = 0
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                setPadding(dp(8), dp(6), dp(8), dp(6)); minHeight = 0; minimumHeight = 0
+                isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END
                 isFocusable = true; isClickable = true
                 background = fondoOpcion()
                 setOnClickListener { v -> accion(v as TextView) }
-            }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(4) })
+            }, LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(3) })
         }
-        opcion({ "🎵 Música de la presentación: ${nombreRadio()}" }) { v -> elegirRadio { v.text = "🎵 Música de la presentación: ${nombreRadio()}" } }
-        opcion({ "⏱ Cada foto dura: ${segundos()} segundos" }) { v -> elegirSegundos { v.text = "⏱ Cada foto dura: ${segundos()} segundos" } }
-        opcion({ "🎬 Reproductor de videos: ${nombreReproductor()}" }) { v -> elegirReproductor { v.text = "🎬 Reproductor de videos: ${nombreReproductor()}" } }
-        opcion({ "📝 Registro de fallas y estado de la Shield" }) { _ -> verFallas() }
-        val eLocal = campo("🏠 IP del PC de Plex en la casa", prefs.getString("local", "") ?: "", "por ejemplo 192.168.1.50")
-        val eRemota = campo("🌐 IP de Tailscale del PC de Plex (para ver fuera de casa)", prefs.getString("remota", "") ?: "", "por ejemplo 100.102.185.14")
-        val eCorreo = campo("👤 Correo de Immich", prefs.getString("correo", "") ?: "", "el mismo con que entras a Immich",
+        var par = fila()
+        opcion(par.first, { "🎵 Música: ${nombreRadio()}" }) { v -> elegirRadio { v.text = "🎵 Música: ${nombreRadio()}" } }
+        opcion(par.second, { "⏱ Cada foto: ${segundos()} s" }) { v -> elegirSegundos { v.text = "⏱ Cada foto: ${segundos()} s" } }
+        par = fila()
+        opcion(par.first, { "🎬 Videos: ${nombreReproductor()}" }) { v -> elegirReproductor { v.text = "🎬 Videos: ${nombreReproductor()}" } }
+        opcion(par.second, { "📝 Registro de fallas y estado" }) { _ -> verFallas() }
+        par = fila(); columna = par.first
+        val eLocal = campo("🏠 IP del PC de Plex (casa)", prefs.getString("local", "") ?: "", "ej. 192.168.1.50")
+        columna = par.second
+        val eRemota = campo("🌐 IP de Tailscale (fuera de casa)", prefs.getString("remota", "") ?: "", "ej. 100.102.185.14")
+        par = fila(); columna = par.first
+        val eCorreo = campo("👤 Correo de Immich", prefs.getString("correo", "") ?: "", "el de Immich",
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
-        val eContrasena = campo(if (token().isNotBlank()) "🔑 Contraseña de Immich (ya entraste; déjala vacía para seguir igual)" else "🔑 Contraseña de Immich",
-            "", "contraseña", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        columna = par.second
+        val eContrasena = campo("🔑 Contraseña de Immich",
+            "", if (token().isNotBlank()) "ya entraste; vacía = sigue igual" else "contraseña",
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        columna = caja
         val eClave = campo("🗝️ O bien, clave API de Immich (opcional)", clave(), "solo si no usas correo y contraseña",
-            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
         caja.addView(TextView(this).apply {
-            text = "La contraseña se usa solo para entrar; no queda guardada. Tip: desde la app Google TV del iPhone puedes escribir con el teclado del teléfono."
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); setPadding(0, dp(5), 0, 0)
+            text = "La contraseña no queda guardada. Tip: con la app Google TV del iPhone escribes con el teclado del teléfono."
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f); setPadding(0, dp(4), 0, 0)
         })
         val d = dialogo()
             .setTitle(if (primeraVez) "Configurar Sr. Plex Fotos" else "Ajustes de Sr. Plex Fotos")
@@ -1205,7 +1224,10 @@ class MainActivity : Activity() {
             .setNeutralButton("⬆️ Actualizar (v${BuildConfig.VERSION_NAME})") { _, _ -> buscarActualizacion(true) }
         if (!primeraVez) d.setNegativeButton("Cancelar", null)
         else d.setOnCancelListener { if (pila.isEmpty()) finish() }
-        estiloMenu(d.show())
+        d.show().also {
+            estiloMenu(it)
+            it.window?.setLayout((resources.displayMetrics.widthPixels * 0.72f).toInt(), WRAP)
+        }
     }
 
     private fun elegirRadio(listo: () -> Unit) {
