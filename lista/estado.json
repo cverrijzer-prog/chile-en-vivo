@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-20 07:26",
+ "fecha": "2026-12-20 09:00",
  "listas": {
   "chile": [
    {
@@ -386,7 +386,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "La Parva - Sector 3100 en vivo",
-      "inicio": "2026-10-06T17:05:01+00:00"
+      "via": "transmisiones"
      }
     ],
     "ok": true,
@@ -1300,7 +1300,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "EUMETSAT Earth view - Europe",
-      "inicio": "2026-05-06T14:46:36+00:00"
+      "via": "transmisiones"
      }
     ],
     "ok": true,
@@ -1832,5 +1832,67 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "ErUOGtBXhgY",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "Vfq9583ZvIY",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Metro Tobalaba/Los Leones, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "NAMxg1jlx6k",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Apoquindo/Tobalaba, Las Condes, Santigo, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "2ZZ0I-JPP10",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "HlxaX-2dFPA",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "qUyWwv4FHms",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "Ne96OPBwXto",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "npCAZJt09UQ",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Punta Arenas, Chile Live Cam en Vivo 24/7 - WWW.EXPLORAAUSTRALIS.COM"
+  },
+  {
+   "id": "w3OPOJ_7foQ",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "2ufdbrGXqHI",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "FFq-Ry7WC8o",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "PUNTA ARENAS | LIVE CAM"
+  }
+ ]
 }
