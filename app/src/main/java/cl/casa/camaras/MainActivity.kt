@@ -428,6 +428,13 @@ class MainActivity : Activity() {
                 else abrirCompleto(camara)
             }
             visor.marco.setOnLongClickListener { abrirAjustes(); true }
+            // de a una cámara: imagen completa, sin marco ni etiqueta azul
+            if (lado == 1) {
+                visor.marco.setPadding(0, 0, 0, 0); visor.marco.background = null
+                visor.etiqueta.setBackgroundColor(0x99000000.toInt())
+            } else if (visor.marco.background == null) {
+                visor.marco.setPadding(dp(1), dp(1), dp(1), dp(1)); visor.marco.background = borde(visor.marco.hasFocus())
+            }
             if (c.grande) grande = visor.marco
             nuevos.remove(visor); nuevos += visor
         }
@@ -1517,7 +1524,7 @@ class MainActivity : Activity() {
             marco.setOnFocusChangeListener { v, tiene ->
                 if (v.background != null) v.background = borde(tiene)
                 // la etiqueta de la elegida se resalta en azul suave
-                etiqueta.setBackgroundColor(if (tiene) 0xE02F6DB5.toInt() else 0x99000000.toInt())
+                etiqueta.setBackgroundColor(if (tiene && columnasActual > 1) 0xE02F6DB5.toInt() else 0x99000000.toInt())
             }
             marco.addView(video, FrameLayout.LayoutParams(MATCH, MATCH))
 
