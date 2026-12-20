@@ -371,7 +371,32 @@ class MainActivity : Activity() {
         pagina = ((p % total) + total) % total
         construirMosaico()
         if (enfocarUltima) visores.lastOrNull()?.marco?.requestFocus()
-        if (total > 1) mostrarAviso("Página ${pagina + 1} de $total", 2500)
+        handler.removeCallbacks(avisoCalidad)
+        if (total > 1) {
+            if (vistaEfectiva() == "1") { intentosCalidad = 0; mostrarAviso(textoCamaraDe(), 3000); handler.postDelayed(avisoCalidad, 700) }
+            else mostrarAviso("Página ${pagina + 1} de $total", 2500)
+        }
+    }
+
+    /** De a una cámara: "Cámara 3 de 7 · Patio" y, apenas llega el video, la calidad que transmite. */
+    private fun textoCamaraDe(): String {
+        val total = paginas()
+        val camara = visores.firstOrNull()?.camara ?: (pagina + 1)
+        val base = "Cámara ${pagina + 1} de $total · ${nombre(camara)}"
+        val t = visores.firstOrNull()?.pista()
+        if (t == null || t.width <= 0) return base
+        val c = t.codec ?: ""
+        val codec = when { c.contains("265") || c.contains("HEVC") -> "H.265"; c.contains("264") -> "H.264"; else -> "" }
+        return "$base · ${t.width}×${t.height}" + (if (codec.isNotEmpty()) " · $codec" else "")
+    }
+    private var intentosCalidad = 0
+    private val avisoCalidad: Runnable = object : Runnable {
+        override fun run() {
+            if (!activo || completo != null || vistaEfectiva() != "1") return
+            val t = visores.firstOrNull()?.pista()
+            if (t != null && t.width > 0) { mostrarAviso(textoCamaraDe(), 3500); return }
+            if (++intentosCalidad < 12) handler.postDelayed(this, 500)
+        }
     }
 
     private val botonesMosaico = mutableListOf<View>()
