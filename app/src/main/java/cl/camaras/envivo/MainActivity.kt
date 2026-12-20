@@ -39,6 +39,7 @@ import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import java.net.HttpURLConnection
+import kotlin.math.roundToInt
 import java.net.URL
 import kotlin.concurrent.thread
 
@@ -484,7 +485,9 @@ window.__cvMute = $silencio;
         caja.addView(columnaLogo, LinearLayout.LayoutParams(dp(58f).toInt(), -2).apply {
             leftMargin = dp(12f).toInt()
         })
+        caja.addView(crearClima(), LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(6f).toInt() })
         handler.post(relojRotulo)
+        handler.postDelayed(actualizarClima, 4000)
         rotulo = caja
         raiz.addView(caja, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply {
             val m = dp(20f).toInt(); setMargins(m, m, m, m)
@@ -637,6 +640,7 @@ window.__cvMute = $silencio;
             ("▶️ YouTube como: " + (if (youTubeComoAndroid()) "Android" else "Windows")) to { elegirModoYouTube() },
             "🎵 Música: $nombreRadio" to { elegirRadio() },
             "🔄 Actualizar lista de cámaras" to { actualizarListaRemota(avisar = true) },
+            ("🌤️ Clima: " + textoClima()) to { elegirClima() },
             "📝 Registro de fallas" to { verFallas() }
         )
         dialogo()
@@ -1012,6 +1016,211 @@ window.__cvMute = $silencio;
             .show().also { fondoTransparente(it); ajustarAncho(it) }
     }
 
+    // ---------------------------------------------------------------- clima (a la derecha del logo y el reloj)
+    //
+    // Clima de la ciudad donde está el equipo: la ubicación sale de la conexión a internet (ipwho.is,
+    // y si falla get.geojs.io) o de la ciudad escrita a mano; el pronóstico, de Open-Meteo. Ninguno pide clave.
+
+    private lateinit var columnaClima: LinearLayout
+    private lateinit var txtCiudadClima: TextView
+    private lateinit var txtHoyIcono: TextView
+    private lateinit var txtHoyTemp: TextView
+    private lateinit var txtHoyExtra: TextView
+    private lateinit var txtMananaIcono: TextView
+    private lateinit var txtMananaTemp: TextView
+    private lateinit var txtMananaExtra: TextView
+
+    private fun climaActivo() = prefs.getBoolean("clima", true)
+    private fun ciudadManual() = prefs.getString("clima_ciudad", "")?.trim().orEmpty()
+    private fun textoClima() = when {
+        !climaActivo() -> "no"
+        ciudadManual().isNotEmpty() -> ciudadManual()
+        else -> "sí (ubicación automática)"
+    }
+
+    private fun crearClima(): View {
+        fun texto(sp: Float, color: Int = Color.WHITE, negrita: Boolean = false) = TextView(this).apply {
+            setTextColor(color)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, sp)
+            if (negrita) typeface = Typeface.DEFAULT_BOLD
+            includeFontPadding = false
+            isSingleLine = true
+            gravity = Gravity.CENTER_HORIZONTAL
+            setShadowLayer(4f, 0f, 1f, Color.BLACK)
+        }
+        val gris = Color.argb(210, 255, 255, 255)
+        txtCiudadClima = texto(9.5f, gris)
+        txtHoyIcono = texto(15f); txtHoyTemp = texto(12f, negrita = true); txtHoyExtra = texto(9f, gris)
+        txtMananaIcono = texto(15f); txtMananaTemp = texto(10.5f); txtMananaExtra = texto(9f, Color.rgb(150, 200, 255))
+        fun dia(titulo: String, icono: TextView, temp: TextView, extra: TextView) = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            addView(texto(9f, gris).apply { text = titulo })
+            addView(icono, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(1f).toInt() })
+            addView(temp)
+            addView(extra)
+        }
+        val dias = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(dia("Hoy", txtHoyIcono, txtHoyTemp, txtHoyExtra), LinearLayout.LayoutParams(dp(40f).toInt(), -2))
+            addView(dia("Mañana", txtMananaIcono, txtMananaTemp, txtMananaExtra), LinearLayout.LayoutParams(dp(46f).toInt(), -2))
+        }
+        columnaClima = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            // línea fina a la izquierda que lo separa del logo
+            setPadding(dp(8f).toInt(), 0, 0, 0)
+            background = object : android.graphics.drawable.Drawable() {
+                val pintura = android.graphics.Paint().apply { color = Color.argb(70, 255, 255, 255) }
+                override fun draw(c: android.graphics.Canvas) { c.drawRect(0f, bounds.height() * 0.1f, dp(1f), bounds.height() * 0.9f, pintura) }
+                override fun setAlpha(a: Int) {}
+                override fun setColorFilter(f: android.graphics.ColorFilter?) {}
+                @Deprecated("") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
+            }
+            addView(txtCiudadClima)
+            addView(dias)
+            visibility = View.GONE // aparece cuando llega el pronóstico
+        }
+        return columnaClima
+    }
+
+    private val actualizarClima: Runnable = object : Runnable {
+        override fun run() {
+            handler.removeCallbacks(this)
+            if (!climaActivo()) { if (::columnaClima.isInitialized) columnaClima.visibility = View.GONE; return }
+            Thread { runCatching { buscarClima() }.onFailure { anotarClima("sin datos: ${it.javaClass.simpleName}") } }.start()
+            handler.postDelayed(this, 60 * 60_000L) // cada 1 hora
+        }
+    }
+    private fun anotarClima(texto: String) { prefs.edit().putString("clima_estado", texto).apply() }
+
+    private fun leerJson(url: String): org.json.JSONObject {
+        val con = URL(url).openConnection() as HttpURLConnection
+        con.connectTimeout = 8000; con.readTimeout = 8000
+        con.setRequestProperty("User-Agent", "SrPlexEnVivo")
+        try { return org.json.JSONObject(con.inputStream.bufferedReader().readText()) } finally { con.disconnect() }
+    }
+
+    /** Latitud, longitud y nombre de la ciudad (se guarda un día, para no preguntar a cada rato). */
+    private fun ubicacion(): Triple<Double, Double, String>? {
+        val manual = ciudadManual()
+        val clave = if (manual.isNotEmpty()) "m:$manual" else "auto"
+        val guardada = prefs.getString("clima_ubic", "") ?: ""
+        val partes = guardada.split("|")
+        if (partes.size == 5 && partes[0] == clave && System.currentTimeMillis() - (partes[1].toLongOrNull() ?: 0) < 24 * 3600_000L)
+            return Triple(partes[2].toDouble(), partes[3].toDouble(), partes[4])
+        val r: Triple<Double, Double, String>? = if (manual.isNotEmpty()) {
+            val q = java.net.URLEncoder.encode(manual, "UTF-8")
+            val res = leerJson("https://geocoding-api.open-meteo.com/v1/search?name=$q&count=1&language=es").optJSONArray("results")
+            res?.optJSONObject(0)?.let { Triple(it.getDouble("latitude"), it.getDouble("longitude"), it.optString("name", manual)) }
+        } else {
+            runCatching {
+                val j = leerJson("https://ipwho.is/?lang=es")
+                if (j.optBoolean("success", false)) Triple(j.getDouble("latitude"), j.getDouble("longitude"), j.optString("city")) else null
+            }.getOrNull() ?: runCatching {
+                val j = leerJson("https://get.geojs.io/v1/ip/geo.json")
+                Triple(j.getString("latitude").toDouble(), j.getString("longitude").toDouble(), j.optString("city"))
+            }.getOrNull()
+        }
+        if (r != null) prefs.edit().putString("clima_ubic", "$clave|${System.currentTimeMillis()}|${r.first}|${r.second}|${r.third.replace("|", " ")}").apply()
+        return r
+    }
+
+    /** Código del tiempo (WMO) → ícono. De noche, cielo despejado = luna. */
+    private fun iconoClima(codigo: Int, deDia: Boolean = true) = when (codigo) {
+        0 -> if (deDia) "☀️" else "🌙"
+        1 -> if (deDia) "🌤️" else "🌙"
+        2 -> if (deDia) "⛅" else "☁️"
+        3 -> "☁️"
+        45, 48 -> "🌫️"
+        in 51..57 -> "🌦️"
+        in 61..67, in 80..82 -> "🌧️"
+        in 71..77, 85, 86 -> "❄️"
+        in 95..99 -> "⛈️"
+        else -> "🌡️"
+    }
+
+    private fun buscarClima() {
+        val (lat, lon, ciudad) = ubicacion() ?: run { anotarClima("no se encontró la ubicación"); return }
+        val j = leerJson("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
+            "&current=temperature_2m,weather_code,is_day&hourly=temperature_2m" +
+            "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+            "&timezone=auto&forecast_days=2")
+        val actual = j.getJSONObject("current")
+        val diario = j.getJSONObject("daily")
+        val horas = j.getJSONObject("hourly")
+        val ahora = actual.getString("time") // hora local del lugar, "2026-12-20T14:30"
+        val tempAhora = actual.getDouble("temperature_2m").roundToInt()
+        val hoyIcono = iconoClima(actual.getInt("weather_code"), actual.optInt("is_day", 1) == 1)
+        // la máxima de hoy se muestra solo si todavía no llega (hay una hora más tarde con esa temperatura)
+        val maxHoy = diario.getJSONArray("temperature_2m_max").getDouble(0).roundToInt()
+        val tiempos = horas.getJSONArray("time"); val temps = horas.getJSONArray("temperature_2m")
+        var falta = false
+        for (i in 0 until tiempos.length()) {
+            val t = tiempos.getString(i)
+            if (t.take(10) == ahora.take(10) && t > ahora && temps.optDouble(i).roundToInt() >= maxHoy) { falta = true; break }
+        }
+        val mostrarMax = falta && maxHoy > tempAhora
+        val manIcono = iconoClima(diario.getJSONArray("weather_code").getInt(1))
+        val manMin = diario.getJSONArray("temperature_2m_min").getDouble(1).roundToInt()
+        val manMax = diario.getJSONArray("temperature_2m_max").getDouble(1).roundToInt()
+        val lluvia = diario.optJSONArray("precipitation_probability_max")?.optInt(1, 0) ?: 0
+        anotarClima("$ciudad · ahora $tempAhora° · mañana $manMin°/$manMax° · lluvia $lluvia% · ${ahora.takeLast(5)}")
+        runOnUiThread {
+            if (!::columnaClima.isInitialized || !climaActivo()) return@runOnUiThread
+            txtCiudadClima.text = "📍 " + ciudad.ifBlank { "Mi ciudad" }
+            txtHoyIcono.text = hoyIcono
+            txtHoyTemp.text = "$tempAhora°"
+            txtHoyExtra.text = if (mostrarMax) "máx $maxHoy°" else ""
+            txtHoyExtra.visibility = if (mostrarMax) View.VISIBLE else View.GONE
+            txtMananaIcono.text = manIcono
+            txtMananaTemp.text = "$manMin° / $manMax°"
+            txtMananaExtra.text = "💧$lluvia%"
+            txtMananaExtra.visibility = if (lluvia > 30) View.VISIBLE else View.GONE
+            columnaClima.visibility = View.VISIBLE
+        }
+    }
+
+    private fun elegirClima() {
+        val nombres = arrayOf("🌤️ Sí, ubicación automática", "✍️ Escribir la ciudad a mano", "🚫 No mostrar el clima")
+        val actual = when { !climaActivo() -> 2; ciudadManual().isNotEmpty() -> 1; else -> 0 }
+        var escribiendo = false
+        dialogo()
+            .setTitle("Clima en el recuadro")
+            .setSingleChoiceItems(nombres, actual) { d, cual ->
+                when (cual) {
+                    0 -> prefs.edit().putBoolean("clima", true).putString("clima_ciudad", "").apply()
+                    1 -> escribiendo = true
+                    else -> prefs.edit().putBoolean("clima", false).apply()
+                }
+                d.dismiss()
+                if (cual == 1) escribirCiudad()
+                else {
+                    if (cual == 2) columnaClima.visibility = View.GONE
+                    handler.post(actualizarClima)
+                }
+            }
+            .setOnDismissListener { if (!escribiendo) { pantallaCompleta(); volverAlMenu() } }
+            .show().also { fondoTransparente(it) }
+    }
+
+    private fun escribirCiudad() {
+        val campo = android.widget.EditText(this).apply {
+            setText(ciudadManual()); hint = "ej. Puente Alto"; isSingleLine = true
+        }
+        val caja = FrameLayout(this).apply { setPadding(dp(24f).toInt(), dp(8f).toInt(), dp(24f).toInt(), 0); addView(campo) }
+        dialogo()
+            .setTitle("¿De qué ciudad mostrar el clima?")
+            .setView(caja)
+            .setPositiveButton("Guardar") { _, _ ->
+                prefs.edit().putBoolean("clima", true).putString("clima_ciudad", campo.text.toString().trim()).apply()
+                handler.post(actualizarClima)
+            }
+            .setNegativeButton("Cancelar", null)
+            .setOnDismissListener { pantallaCompleta(); volverAlMenu() }
+            .show().also { fondoTransparente(it) }
+    }
+
     private fun elegirHdr() {
         val nombres = arrayOf("🌈 Sí", "🚫 No")
         dialogo()
@@ -1320,6 +1529,7 @@ window.__cvMute = $silencio;
             append("Última limpieza: hace ${duracion(ahora - ultimaLimpieza)} (cada 1 hora)\n")
             append("Versión: v${BuildConfig.VERSION_NAME} · YouTube como ${if (youTubeComoAndroid()) "Android" else "Windows"}\n")
             append("Modo liviano: ${textoLiviano()} · memoria del equipo ${memoriaTotalMb} MB\n")
+            append("Clima: ${textoClima()} · ${prefs.getString("clima_estado", "todavía sin datos")}\n")
             append("\nHISTORIAL (cada 15 min: libre de la Shield · usada por la app)\n")
             append(hist.ifEmpty { listOf("Todavía sin datos (se anota cada 15 minutos).") }.joinToString("\n"))
         }
