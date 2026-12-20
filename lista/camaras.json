@@ -126,8 +126,6 @@
       "youtube": ["_XuPs-R6IE4"] },
     { "nombre": "Vista Panorámica · Talca", "region": "Región del Maule",
       "youtube": ["d54kwYg3zqM"] },
-    { "nombre": "Torre Catedral · Linares", "region": "Región del Maule",
-      "youtube": ["0cphIAjiRJA"] },
     { "nombre": "Acceso Nevados de Chillán · Chillán", "region": "Región de Ñuble",
       "web": "https://g0.ipcamlive.com/player/player.php?alias=cambikepark&autoplay=1&disabletimelapseplayer=1&disablestorageplayer=1" },
     { "nombre": "Nevados de Chillán · Chillán", "region": "Región de Ñuble",
@@ -148,8 +146,6 @@
       "youtube": ["ZnY8VXENFDc"], "rotulo": "abajo-izquierda" },
     { "nombre": "Calle Sargento Aldea · Puerto Aysén", "region": "Región de Aysén",
       "web": "https://tv.tustreaming.cl/player.php?id=rlntv" },
-    { "nombre": "Estrecho de Magallanes · Punta Arenas", "region": "Región de Magallanes",
-      "youtube": ["vVjbNvqRHp8", "QSCEP6y1Pac", "AmarzvUZgZQ"] },
     { "nombre": "Canal Beagle · Puerto Williams", "region": "Región de Magallanes",
       "youtube": ["aayN5gdk1O0"], "rotulo": "abajo-izquierda" }
   ],

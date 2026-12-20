@@ -2702,7 +2702,7 @@ else nativo();
                 probandoPagina = true
                 // se anota y se recuerda: las próximas veces esta cámara parte directo en la página, sin
                 // pasar de nuevo por el reproductor incrustado (antes saltaba entre uno y otro, con negro)
-                if (!usaPlanB(camara)) registrarFalla("Nº ${cam + 1} ${camara.nombre}: se abrió la página de YouTube · $motivo")
+                // abrir la página de YouTube (el dueño no permite verla fuera) no es una falla: no se anota
                 // se recuerda solo si el reproductor incrustado no está permitido; si solo tardó en cargar
                 // (equipo lento, calidad alta), la próxima vez se vuelve a probar el reproductor normal
                 if (motivo.contains("no permite") || motivo.contains("bloqueó")) recordarPlanB(camara)
