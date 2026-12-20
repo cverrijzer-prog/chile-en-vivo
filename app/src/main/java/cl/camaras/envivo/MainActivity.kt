@@ -629,9 +629,7 @@ window.__cvMute = $silencio;
             ("▶️ YouTube como: " + (if (youTubeComoAndroid()) "Android" else "Windows")) to { elegirModoYouTube() },
             "🎵 Música: $nombreRadio" to { elegirRadio() },
             "🔄 Actualizar lista de cámaras" to { actualizarListaRemota(avisar = true) },
-            "📝 Registro de fallas" to { verFallas() },
-            "📍 Posiciones del recuadro" to { verPosiciones() },
-            "⬆️ Buscar actualización de la app (tienes v${BuildConfig.VERSION_NAME})" to { buscarActualizacion(manual = true) }
+            "📝 Registro de fallas" to { verFallas() }
         )
         dialogo()
             .setTitle("Sr. Plex En Vivo")
@@ -650,6 +648,7 @@ window.__cvMute = $silencio;
                     return v
                 }
             }) { _, cual -> posMenu = cual; opciones[cual].second() }
+            .setNeutralButton("⬆️ Buscar actualización (v${BuildConfig.VERSION_NAME})") { _, _ -> buscarActualizacion(manual = true) }
             .setNegativeButton("Cerrar", null)
             .setOnDismissListener { pantallaCompleta() }
             .show()
@@ -1368,7 +1367,7 @@ window.__cvMute = $silencio;
         var abrio = false
         val calidades = textoCalidad()
         val opciones = arrayOf("💥 Fallas de la app (${app.size})", "📷 Fallas de cámaras (${saltos.size})", "✂️ Cortes de video (${cortes.size})",
-            "📊 Calidad por cámara (${calidades.size})", "🧠 Estado de la Shield")
+            "📊 Calidad por cámara (${calidades.size})", "🧠 Estado de la Shield", "📍 Posiciones del recuadro")
         dialogo()
             .setTitle("Registro de fallas")
             .setItems(opciones) { _, cual ->
@@ -1379,7 +1378,8 @@ window.__cvMute = $silencio;
                     1 -> verRegistro("Fallas de cámaras", saltos.ifEmpty { listOf("Ninguna.") }.joinToString("\n\n"))
                     2 -> verRegistro("Cortes de video", cortes.ifEmpty { listOf("Ninguno.") }.joinToString("\n"))
                     3 -> verRegistro("Calidad por cámara (📡 transmite → 👀 se vio)", calidades.ifEmpty { listOf("Todavía sin datos.") }.joinToString("\n\n"))
-                    else -> verRegistro("Estado de la Shield", estadoShield())
+                    4 -> verRegistro("Estado de la Shield", estadoShield())
+                    else -> verPosiciones()
                 }
             }
             .setNeutralButton("Borrar todo") { _, _ -> prefs.edit().remove("fallas").remove("saltos_cam").remove("cortes").remove("calidad_cam").apply(); vistaCalidad = null; mostrarAviso("Registro borrado") }
@@ -1404,7 +1404,7 @@ window.__cvMute = $silencio;
         }
         val texto = (lineas(camarasChile, "CHILE") + lineas(camarasMundo, "MUNDO")).joinToString("\n")
             .ifBlank { "No hay posiciones cambiadas en esta Shield: todas usan la de la lista." }
-        verRegistro("Posiciones del recuadro (esta Shield)", texto) { abrirAjustes(volviendo = true) }
+        verRegistro("Posiciones del recuadro (esta Shield)", texto) { verFallas() }
     }
 
     /** Un registro completo en pantalla completa (con ▲▼ se recorre); Atrás vuelve a elegir. */
