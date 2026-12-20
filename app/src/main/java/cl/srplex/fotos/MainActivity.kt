@@ -1202,7 +1202,7 @@ class MainActivity : Activity() {
                 pila.clear()
                 conectar()
             }
-            .setNeutralButton("⬆️ Buscar actualización (tienes v${BuildConfig.VERSION_NAME})") { _, _ -> buscarActualizacion(true) }
+            .setNeutralButton("⬆️ Actualizar (v${BuildConfig.VERSION_NAME})") { _, _ -> buscarActualizacion(true) }
         if (!primeraVez) d.setNegativeButton("Cancelar", null)
         else d.setOnCancelListener { if (pila.isEmpty()) finish() }
         estiloMenu(d.show())
@@ -1507,10 +1507,23 @@ class MainActivity : Activity() {
             }
         }
         for (b in intArrayOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL)) {
-            d.getButton(b)?.background = android.graphics.drawable.StateListDrawable().apply {
-                addState(intArrayOf(android.R.attr.state_focused), marca())
-                addState(intArrayOf(), android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+            d.getButton(b)?.apply {
+                background = android.graphics.drawable.StateListDrawable().apply {
+                    addState(intArrayOf(android.R.attr.state_focused), marca())
+                    addState(intArrayOf(), android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+                }
+                // botones más chicos, para que quepan en una sola fila
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                isAllCaps = false
+                minWidth = 0; minimumWidth = 0
+                setPadding(dp(10), paddingTop, dp(10), paddingBottom)
             }
+        }
+        // los botones siempre en una fila horizontal (si no caben, Android los apila y se pierden abajo)
+        (d.getButton(AlertDialog.BUTTON_POSITIVE)?.parent as? LinearLayout)?.let { fila ->
+            runCatching { fila.javaClass.getMethod("setAllowStacking", Boolean::class.javaPrimitiveType).invoke(fila, false) }
+            fila.orientation = LinearLayout.HORIZONTAL
+            fila.requestLayout()
         }
     }
 
