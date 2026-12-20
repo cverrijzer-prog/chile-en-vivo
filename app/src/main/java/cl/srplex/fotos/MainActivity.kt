@@ -1168,7 +1168,7 @@ class MainActivity : Activity() {
             columna.addView(TextView(this).apply {
                 text = titulo; setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); setPadding(0, dp(4), 0, 0)
             })
-            val e = EditText(this).apply { setText(valor); hint = pista; inputType = tipo; isSingleLine = true
+            val e = EditText(this).apply { setText(valor); hint = pista; isSingleLine = true; inputType = tipo
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f); minHeight = 0; minimumHeight = 0; setPadding(paddingLeft, dp(2), paddingRight, dp(5)) }
             columna.addView(e, LinearLayout.LayoutParams(MATCH, WRAP))
             return e
