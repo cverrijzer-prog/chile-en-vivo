@@ -258,7 +258,9 @@ class MainActivity : Activity() {
     // ocupan un bloque de 2×2 o 3×3 de esa grilla.
 
     private val VISTAS = listOf(
-        "auto" to "▦ Todas las cámaras (3×3)",
+        "auto" to "▦ Automática: todas si caben, si no 3×3 rotando",
+        "9" to "▦ 9 cámaras (3×3), van rotando",
+        "16" to "▦ 16 cámaras (4×4), van rotando",
         "1+7" to "◧ 1 grande + 7 chicas (todas)",
         "1+5" to "◧ 1 grande + 5 chicas",
         "4" to "⊞ 4 cámaras (2×2), van rotando",
@@ -278,14 +280,21 @@ class MainActivity : Activity() {
         return if (VISTAS.any { it.first == v }) v else "auto"
     }
     private fun nombreVista() = VISTAS.first { it.first == vista() }.second.substringAfter(" ")
-    private fun conGrande() = vista() == "1+7" || vista() == "1+5"
-    private fun rotaPaginas() = vista() == "1" || vista() == "4"
+    /** "auto" muestra todas (con los botones) si caben en 3×3; si son más de 7, rota de a 9. */
+    private fun vistaEfectiva(): String {
+        val v = vista()
+        return if (v == "auto" && cantidad() > 7) "9" else v
+    }
+    private fun conGrande() = vistaEfectiva() == "1+7" || vistaEfectiva() == "1+5"
+    private fun rotaPaginas() = vistaEfectiva() in listOf("1", "4", "9", "16")
 
     private fun paginas(): Int {
         val n = cantidad()
-        return when (vista()) {
+        return when (vistaEfectiva()) {
             "1" -> n
             "4" -> if (n <= 4) 1 else ceil(n / 4.0).toInt()
+            "9" -> if (n <= 9) 1 else ceil(n / 9.0).toInt()
+            "16" -> if (n <= 16) 1 else ceil(n / 16.0).toInt()
             else -> 1
         }
     }
@@ -295,8 +304,15 @@ class MainActivity : Activity() {
         val n = cantidad()
         if (destacada !in 1..n) destacada = 1
         fun cam(i: Int) = ((i % n) + n) % n + 1 // vuelve a empezar: la pantalla siempre llena
-        return when (vista()) {
+        return when (vistaEfectiva()) {
             "1" -> 1 to listOf(Celda(0, 0, 1, cam(pagina), alta = true))
+            "9", "16" -> {
+                val lado = if (vistaEfectiva() == "9") 3 else 4
+                val porPagina = lado * lado
+                // con pocas cámaras se achica la grilla para no repetir cuadros
+                val l = if (n < porPagina) maxOf(1, ceil(sqrt(n.toDouble())).toInt()) else lado
+                l to (0 until minOf(l * l, porPagina)).map { i -> Celda(i % l, i / l, 1, cam(pagina * porPagina + i), alta = false) }
+            }
             "4" -> 2 to (0 until minOf(4, n)).map { i -> Celda(i % 2, i / 2, 1, cam(pagina * 4 + i), alta = false) }
             "1+5" -> {
                 val otras = (1 until n).map { cam(destacada - 1 + it) }.take(5)
@@ -1024,90 +1040,88 @@ class MainActivity : Activity() {
             setPadding(dp(24), dp(4), dp(24), dp(4))
         }
 
-        fun campo(titulo: String, valor: String, tipo: Int): EditText {
-            caja.addView(TextView(this).apply {
+        // Los datos van de a dos por fila para que todo quepa en una pantalla.
+        var columna: LinearLayout = caja
+        fun fila(): Pair<LinearLayout, LinearLayout> {
+            val f = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            caja.addView(f, LinearLayout.LayoutParams(MATCH, WRAP))
+            fun col(izq: Boolean) = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }.also {
+                f.addView(it, LinearLayout.LayoutParams(0, WRAP, 1f).apply { if (izq) rightMargin = dp(10) else leftMargin = dp(10) })
+            }
+            return col(true) to col(false)
+        }
+        fun campo(titulo: String, valor: String, tipo: Int, pista: String = ""): EditText {
+            columna.addView(TextView(this).apply {
                 text = titulo
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-                setPadding(0, dp(5), 0, 0)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                setPadding(0, dp(4), 0, 0)
             })
             val e = EditText(this).apply {
                 setText(valor)
+                hint = pista
                 inputType = tipo
                 isSingleLine = true
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); minHeight = 0; minimumHeight = 0; setPadding(paddingLeft, dp(4), paddingRight, dp(6))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f); minHeight = 0; minimumHeight = 0; setPadding(paddingLeft, dp(2), paddingRight, dp(5))
             }
-            caja.addView(e, LinearLayout.LayoutParams(MATCH, WRAP))
+            columna.addView(e, LinearLayout.LayoutParams(MATCH, WRAP))
             return e
+        }
+        fun opcion(destino: LinearLayout, texto: String, alHacerOk: (TextView) -> Unit) {
+            destino.addView(TextView(this).apply {
+                text = texto
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                setPadding(dp(8), dp(6), dp(8), dp(6)); minHeight = 0; minimumHeight = 0
+                isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END
+                isFocusable = true
+                isClickable = true
+                background = fondoOpcion()
+                setOnClickListener { alHacerOk(this) }
+            }, LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(3) })
         }
 
         var dialogoAjustes: AlertDialog? = null
-        caja.addView(TextView(this).apply {
-            text = "📍 Viendo: ${nombreSitio()}   (OK para cambiar)"
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setPadding(dp(8), dp(7), dp(8), dp(7)); minHeight = 0; minimumHeight = 0
-            isFocusable = true
-            isClickable = true
-            background = fondoOpcion()
-            setOnClickListener {
-                val sitios = arrayOf("casa", "trabajo")
-                dialogo().setTitle("¿Qué cámaras quieres ver?")
-                    .setSingleChoiceItems(sitios.map { (if (it == "trabajo") "🏢 " else "🏠 ") + nombreSitio(it) }.toTypedArray(), sitios.indexOf(sitio())) { d, i ->
-                        d.dismiss()
-                        dialogoAjustes?.dismiss()
-                        cambiarSitio(sitios[i])
-                        abrirAjustes() // muestra los datos del NVR elegido
-                    }
-                    .setNegativeButton("Cancelar", null)
-                    .show().also { estiloMenu(it); ajustarAncho(it) }
-            }
-        }, LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(4) })
-
-        caja.addView(TextView(this).apply {
-            text = "🎵 Sonido: ${nombreRadioActual()}   (OK para cambiar)"
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            setPadding(dp(8), dp(7), dp(8), dp(7)); minHeight = 0; minimumHeight = 0
-            isFocusable = true
-            isClickable = true
-            background = fondoOpcion()
-            setOnClickListener { v -> elegirRadio { (v as TextView).text = "🎵 Sonido: ${nombreRadioActual()}   (OK para cambiar)" } }
-        }, LinearLayout.LayoutParams(MATCH, WRAP))
-
-        caja.addView(TextView(this).apply {
-            text = "▦ Mosaico: ${nombreVista()}   (OK para cambiar)"
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            setPadding(dp(8), dp(7), dp(8), dp(7)); minHeight = 0; minimumHeight = 0
-            isFocusable = true
-            isClickable = true
-            background = fondoOpcion()
-            setOnClickListener { v -> elegirVista { (v as TextView).text = "▦ Mosaico: ${nombreVista()}   (OK para cambiar)" } }
-        }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(4) })
-
-        caja.addView(TextView(this).apply {
-            text = "📝 Registro de fallas y estado de la Shield"
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            setPadding(dp(8), dp(7), dp(8), dp(7)); minHeight = 0; minimumHeight = 0
-            isFocusable = true
-            isClickable = true
-            background = fondoOpcion()
-            setOnClickListener { verFallas() }
-        }, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(4) })
+        val (o1, o2) = fila()
+        val (o3, o4) = fila()
+        opcion(o1, "📍 Viendo: ${nombreSitio()}") {
+            val sitios = arrayOf("casa", "trabajo")
+            dialogo().setTitle("¿Qué cámaras quieres ver?")
+                .setSingleChoiceItems(sitios.map { (if (it == "trabajo") "🏢 " else "🏠 ") + nombreSitio(it) }.toTypedArray(), sitios.indexOf(sitio())) { d, i ->
+                    d.dismiss()
+                    dialogoAjustes?.dismiss()
+                    cambiarSitio(sitios[i])
+                    abrirAjustes() // muestra los datos del NVR elegido
+                }
+                .setNegativeButton("Cancelar", null)
+                .show().also { estiloMenu(it); ajustarAncho(it) }
+        }
+        opcion(o2, "🎵 Sonido: ${nombreRadioActual()}") { v -> elegirRadio { v.text = "🎵 Sonido: ${nombreRadioActual()}" } }
+        opcion(o3, "▦ Mosaico: ${nombreVista()}") { v -> elegirVista { v.text = "▦ Mosaico: ${nombreVista()}" } }
+        opcion(o4, "📝 Registro de fallas y estado") { verFallas() }
 
         val texto = InputType.TYPE_CLASS_TEXT
-        val eLocal = campo("🏠 IP del NVR en su red local (ej. 192.168.1.64)", prefs.getString(k("local"), "") ?: "",
-            texto or InputType.TYPE_TEXT_VARIATION_URI)
-        val eRemota = campo("🌐 Dirección para ver desde fuera (IP de Tailscale o dominio DDNS; puede llevar :puerto)",
-            prefs.getString(k("remota"), "") ?: "", texto or InputType.TYPE_TEXT_VARIATION_URI)
+        var par = fila()
+        columna = par.first
+        val eLocal = campo("🏠 IP del NVR en la red local", prefs.getString(k("local"), "") ?: "",
+            texto or InputType.TYPE_TEXT_VARIATION_URI, "ej. 192.168.1.64")
+        columna = par.second
+        val eRemota = campo("🌐 Desde fuera", prefs.getString(k("remota"), "") ?: "",
+            texto or InputType.TYPE_TEXT_VARIATION_URI, "IP de Tailscale o DDNS (:puerto)")
+        par = fila(); columna = par.first
         val ePuerto = campo("🔢 Puerto RTSP", prefs.getInt(k("puerto"), 554).toString(), InputType.TYPE_CLASS_NUMBER)
-        val ePuertoWeb = campo("🔢 Puerto web del NVR (HTTP, para ver lo grabado acelerado)", prefs.getInt(k("puerto_web"), 80).toString(), InputType.TYPE_CLASS_NUMBER)
-        val eUsuario = campo("👤 Usuario del NVR", prefs.getString(k("usuario"), "") ?: "", texto)
-        val eClave = campo("🔑 Clave del NVR", prefs.getString(k("clave"), "") ?: "",
+        columna = par.second
+        val ePuertoWeb = campo("🔢 Puerto web (ver lo grabado)", prefs.getInt(k("puerto_web"), 80).toString(), InputType.TYPE_CLASS_NUMBER)
+        par = fila(); columna = par.first
+        val eUsuario = campo("👤 Usuario", prefs.getString(k("usuario"), "") ?: "", texto)
+        columna = par.second
+        val eClave = campo("🔑 Clave", prefs.getString(k("clave"), "") ?: "",
             texto or InputType.TYPE_TEXT_VARIATION_PASSWORD)
-        val eCantidad = campo("📷 Número de cámaras", cantidad().toString(), InputType.TYPE_CLASS_NUMBER)
-        val eSegundos = campo("⏱️ Segundos en cada cámara al rotar solas", segundosRotacion().toString(),
-            InputType.TYPE_CLASS_NUMBER)
-        val eNombres = campo("🏷️ Nombres de las cámaras, en orden y separados por coma (opcional)",
-            prefs.getString(k("nombres"), "") ?: "", texto)
+        par = fila(); columna = par.first
+        val eCantidad = campo("📷 Nº de cámaras", cantidad().toString(), InputType.TYPE_CLASS_NUMBER)
+        columna = par.second
+        val eSegundos = campo("⏱️ Segundos al rotar", segundosRotacion().toString(), InputType.TYPE_CLASS_NUMBER)
+        columna = caja
+        val eNombres = campo("🏷️ Nombres de las cámaras (opcional)", prefs.getString(k("nombres"), "") ?: "", texto,
+            "en orden, separados por coma")
 
         val scroll = ScrollView(this).apply { addView(caja) }
         AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
@@ -1130,7 +1144,11 @@ class MainActivity : Activity() {
             }
             .setNegativeButton("Cancelar", null)
             .setNeutralButton("⬆️ Actualizar (v${BuildConfig.VERSION_NAME})") { _, _ -> buscarActualizacion(manual = true) }
-            .show().also { dialogoAjustes = it; estiloMenu(it) }
+            .show().also {
+                dialogoAjustes = it; estiloMenu(it)
+                // más ancho para las dos columnas
+                it.window?.setLayout((resources.displayMetrics.widthPixels * 0.72f).toInt(), WRAP)
+            }
     }
 
     // ---------------------------------------------------------------- registro de fallas y estado de la Shield
