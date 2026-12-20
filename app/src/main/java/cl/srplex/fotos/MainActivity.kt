@@ -920,16 +920,14 @@ class MainActivity : Activity() {
                 return false
             }
             when (codigo) {
-                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_NEXT -> {
+                // abajo = siguiente y arriba = anterior, igual que derecha e izquierda
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_MEDIA_NEXT -> {
                     if (i < fotos.size - 1) { i++; mostrar() } else mostrarAviso("Es la última", 1500)
                     return true
                 }
-                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_PREVIOUS -> {
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_MEDIA_PREVIOUS -> {
                     if (i > 0) { i--; mostrar() } else mostrarAviso("Es la primera", 1500)
                     return true
-                }
-                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
-                    info.alpha = 1f; handler.removeCallbacks(ocultarInfo); handler.postDelayed(ocultarInfo, 5000); return true
                 }
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY -> {
                     val f = fotos.getOrNull(i) ?: return true
@@ -1031,15 +1029,14 @@ class MainActivity : Activity() {
 
         override fun tecla(codigo: Int, evento: KeyEvent): Boolean {
             when (codigo) {
-                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_NEXT -> { avanzar(1); return true }
-                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { avanzar(-1); return true }
+                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_MEDIA_NEXT -> { avanzar(1); return true }
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { avanzar(-1); return true }
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
                     pausada = !pausada
                     if (pausada) { handler.removeCallbacks(siguiente); mostrarAviso("⏸ En pausa", 2000) }
                     else { mostrarAviso("▶", 1200); handler.postDelayed(siguiente, 1500) }
                     return true
                 }
-                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> return true
             }
             return false
         }
