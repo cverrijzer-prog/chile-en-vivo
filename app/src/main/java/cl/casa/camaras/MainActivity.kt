@@ -266,7 +266,7 @@ class MainActivity : Activity() {
     // ocupan un bloque de 2×2 o 3×3 de esa grilla.
 
     private val VISTAS = listOf(
-        "auto" to "▦ Automática: todas si caben, si no 3×3 rotando",
+        "auto" to "✋ Selección manual (sin rotar)",
         "9" to "▦ 9 cámaras (3×3), van rotando",
         "16" to "▦ 16 cámaras (4×4), van rotando",
         "1+7" to "◧ 1 grande + 7 chicas (todas)",
@@ -288,11 +288,12 @@ class MainActivity : Activity() {
         return if (VISTAS.any { it.first == v }) v else "auto"
     }
     private fun nombreVista() = VISTAS.first { it.first == vista() }.second.substringAfter(" ")
-    /** "auto" muestra todas (con los botones) si caben en 3×3; si son más de 7, rota de a 9. */
+    /** Selección manual: todas en 3×3 si caben (hasta 7 + botones); si son más, 4×4 por páginas que no rotan solas. */
     private fun vistaEfectiva(): String {
         val v = vista()
-        return if (v == "auto" && cantidad() > 7) "9" else v
+        return if (v == "auto" && cantidad() > 7) "manual16" else v
     }
+    private fun manualPaginas() = vistaEfectiva() == "manual16"
     private fun conGrande() = vistaEfectiva() == "1+7" || vistaEfectiva() == "1+5"
     private fun rotaPaginas() = vistaEfectiva() in listOf("1", "4", "9", "16")
 
@@ -303,6 +304,7 @@ class MainActivity : Activity() {
             "4" -> if (n <= 4) 1 else ceil(n / 4.0).toInt()
             "9" -> if (n <= 9) 1 else ceil(n / 9.0).toInt()
             "16" -> if (n <= 16) 1 else ceil(n / 16.0).toInt()
+            "manual16" -> ceil((n + 2) / 16.0).toInt() // + los dos botones
             else -> 1
         }
     }
@@ -314,6 +316,11 @@ class MainActivity : Activity() {
         fun cam(i: Int) = ((i % n) + n) % n + 1 // vuelve a empezar: la pantalla siempre llena
         return when (vistaEfectiva()) {
             "1" -> 1 to listOf(Celda(0, 0, 1, cam(pagina), alta = true))
+            "manual16" -> 4 to (0 until 16).map { i ->
+                val g = pagina * 16 + i
+                if (g < n) Celda(i % 4, i / 4, 1, g + 1, alta = false)
+                else Celda(i % 4, i / 4, 1, 0, false, boton = g - n) // 0 y 1: botones; después "Sin cámara"
+            }
             "9", "16" -> {
                 // grilla fija y sin repetir: los cuadros que sobran llevan los botones o dicen "Sin cámara"
                 val lado = if (vistaEfectiva() == "9") 3 else 4
@@ -371,6 +378,12 @@ class MainActivity : Activity() {
         pagina = ((p % total) + total) % total
         construirMosaico()
         if (enfocarUltima) visores.lastOrNull()?.marco?.requestFocus()
+        // si el cursor quedó fuera (p. ej. una página solo con botones), que quede en algo visible
+        grilla.post {
+            val f = currentFocus
+            if (f == null || (visores.none { it.marco === f } && !botonesMosaico.contains(f)))
+                (visores.firstOrNull()?.marco ?: botonesMosaico.firstOrNull { it.isFocusable })?.requestFocus()
+        }
         handler.removeCallbacks(avisoCalidad)
         if (total > 1) {
             if (vistaEfectiva() == "1") { intentosCalidad = 0; mostrarAviso(textoCamaraDe(), 3000); handler.postDelayed(avisoCalidad, 700) }
@@ -1059,9 +1072,17 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            if (completo == null && rotaPaginas() && paginas() > 1) {
+            if (completo == null && (rotaPaginas() || manualPaginas()) && paginas() > 1) {
                 val idx = visores.indexOfFirst { it.marco === currentFocus }
+                // fila y columna del cuadro con el cursor (cámara o botón)
+                val foco = currentFocus
+                val lp = foco?.layoutParams as? FrameLayout.LayoutParams
+                val enGrilla = foco != null && lp != null && (idx >= 0 || botonesMosaico.contains(foco))
+                val arriba = enGrilla && lp!!.topMargin == 0
+                val abajo = enGrilla && lp!!.topMargin + foco!!.height >= grilla.height - 2
                 when {
+                    k == KeyEvent.KEYCODE_DPAD_DOWN && abajo -> { irPagina(pagina + 1); return true }
+                    k == KeyEvent.KEYCODE_DPAD_UP && arriba -> { irPagina(pagina - 1, enfocarUltima = true); return true }
                     k == KeyEvent.KEYCODE_CHANNEL_UP || k == KeyEvent.KEYCODE_MEDIA_NEXT -> { irPagina(pagina + 1); return true }
                     k == KeyEvent.KEYCODE_CHANNEL_DOWN || k == KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { irPagina(pagina - 1); return true }
                     k == KeyEvent.KEYCODE_DPAD_RIGHT && idx >= 0 &&
