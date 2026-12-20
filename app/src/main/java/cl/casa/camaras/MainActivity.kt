@@ -121,6 +121,17 @@ class MainActivity : Activity() {
         raiz.addView(aviso, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {
             setMargins(dp(16), dp(16), dp(16), dp(16))
         })
+        // 🔁 chico en la esquina mientras el mosaico rota solo
+        indicadorRotacion = TextView(this).apply {
+            text = "🔁"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setPadding(dp(6), dp(3), dp(6), dp(3))
+            background = GradientDrawable().apply { setColor(0x99000000.toInt()); cornerRadius = dp(6).toFloat() }
+            visibility = View.GONE
+        }
+        raiz.addView(indicadorRotacion, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.END).apply {
+            setMargins(dp(10), dp(10), dp(10), dp(10))
+        })
         setContentView(raiz)
 
         libVLC = LibVLC(this, arrayListOf("--rtsp-tcp", "--no-stats", "--no-sub-autodetect-file"))
@@ -266,14 +277,25 @@ class MainActivity : Activity() {
     // ocupan un bloque de 2×2 o 3×3 de esa grilla.
 
     private val VISTAS = listOf(
-        "auto" to "✋ Selección manual (sin rotar)",
-        "9" to "▦ 9 cámaras (3×3), van rotando",
-        "16" to "▦ 16 cámaras (4×4), van rotando",
-        "1+7" to "◧ 1 grande + 7 chicas (todas)",
+        // todas parten quietas; la rotación se activa con OK sostenido, ▶⏸ del control o el menú
+        "auto" to "✋ Selección manual",
+        "4" to "⊞ Cámaras 2×2",
+        "9" to "▦ Cámaras 3×3",
+        "16" to "▦ Cámaras 4×4",
         "1+5" to "◧ 1 grande + 5 chicas",
-        "4" to "⊞ 4 cámaras (2×2), van rotando",
-        "1" to "🔁 1 cámara a la vez, van rotando"
+        "1+7" to "◧ 1 grande + 7 chicas"
     )
+    /** true: el mosaico pasa de página (o de cámara grande) solo. */
+    private var rotandoMosaico = false
+    private fun puedeRotarMosaico() = conGrande() || (rotaPaginas() && paginas() > 1)
+    private fun alternarRotarMosaico() {
+        if (!puedeRotarMosaico()) { rotandoMosaico = false; mostrarAviso("Todas las cámaras caben en esta pantalla", 2500); indicadorRotacion.visibility = View.GONE; return }
+        rotandoMosaico = !rotandoMosaico
+        mostrarAviso(if (rotandoMosaico) "🔁 Rotando cada ${segundosRotacion()} s" else "⏸ Quieto", 2500)
+        indicadorRotacion.visibility = if (rotandoMosaico) View.VISIBLE else View.GONE
+        programarPagina()
+    }
+    private lateinit var indicadorRotacion: TextView
 
     /** Un cuadro de la grilla: columna, fila, tamaño (en cuadros), cámara (0 = botón). */
     private data class Celda(val col: Int, val fila: Int, val tam: Int, val camara: Int, val alta: Boolean,
@@ -295,7 +317,8 @@ class MainActivity : Activity() {
     }
     private fun manualPaginas() = vistaEfectiva() == "manual16"
     private fun conGrande() = vistaEfectiva() == "1+7" || vistaEfectiva() == "1+5"
-    private fun rotaPaginas() = vistaEfectiva() in listOf("1", "4", "9", "16")
+    /** Vistas con varias páginas (se cambian con el cursor en los bordes o rotando). */
+    private fun rotaPaginas() = vistaEfectiva() in listOf("4", "9", "16", "manual16")
 
     private fun paginas(): Int {
         val n = cantidad()
@@ -304,7 +327,7 @@ class MainActivity : Activity() {
             "4" -> if (n <= 4) 1 else ceil(n / 4.0).toInt()
             "9" -> if (n <= 9) 1 else ceil(n / 9.0).toInt()
             "16" -> if (n <= 16) 1 else ceil(n / 16.0).toInt()
-            "manual16" -> ceil((n + 2) / 16.0).toInt() // + los dos botones
+            "manual16" -> ceil(n / 16.0).toInt()
             else -> 1
         }
     }
@@ -319,7 +342,7 @@ class MainActivity : Activity() {
             "manual16" -> 4 to (0 until 16).map { i ->
                 val g = pagina * 16 + i
                 if (g < n) Celda(i % 4, i / 4, 1, g + 1, alta = false)
-                else Celda(i % 4, i / 4, 1, 0, false, boton = g - n) // 0 y 1: botones; después "Sin cámara"
+                else Celda(i % 4, i / 4, 1, 0, false, boton = g - n) // 0: "Rotar solas"; después "Sin cámara"
             }
             "9", "16" -> {
                 // grilla fija y sin repetir: los cuadros que sobran llevan los botones o dicen "Sin cámara"
@@ -348,8 +371,8 @@ class MainActivity : Activity() {
                 for (i in chicas.size until 7) lista += Celda(pos[i].first, pos[i].second, 1, 0, false, boton = i - chicas.size)
                 4 to lista
             }
-            else -> { // todas: cámaras + "Rotar solas" + "Ajustes"
-                val celdas = n + 2
+            else -> { // todas: cámaras + "Rotar solas" (los ajustes van en el botón de menú)
+                val celdas = n + 1
                 val lado = maxOf(1, ceil(sqrt(celdas.toDouble())).toInt())
                 lado to (0 until lado * lado).map { i ->
                     val c = i % lado; val f = i / lado
@@ -362,6 +385,7 @@ class MainActivity : Activity() {
     private val pasarPagina = Runnable {
         if (!activo || completo != null) return@Runnable
         when {
+            !rotandoMosaico -> {}
             conGrande() -> cambiarDestacada(destacada % cantidad() + 1)
             rotaPaginas() && paginas() > 1 -> irPagina(pagina + 1)
         }
@@ -369,7 +393,7 @@ class MainActivity : Activity() {
 
     private fun programarPagina() {
         handler.removeCallbacks(pasarPagina)
-        if (activo && completo == null && (conGrande() || (rotaPaginas() && paginas() > 1)))
+        if (activo && completo == null && rotandoMosaico && puedeRotarMosaico())
             handler.postDelayed(pasarPagina, segundosRotacion() * 1000L)
     }
 
@@ -441,7 +465,6 @@ class MainActivity : Activity() {
             if (c.camara == 0) {
                 val b = when (c.boton) {
                     0 -> boton("▶\nRotar solas") { iniciarRotacion() }
-                    1 -> boton("⚙\nAjustes") { abrirAjustes() }
                     else -> sinCamara()
                 }
                 botonesMosaico += b
@@ -465,7 +488,7 @@ class MainActivity : Activity() {
                 if (conGrande() && !c.grande) cambiarDestacada(camara) // OK en una chica: pasa a la grande
                 else abrirCompleto(camara)
             }
-            visor.marco.setOnLongClickListener { abrirAjustes(); true }
+            visor.marco.setOnLongClickListener { menuCamara(camara); true }
             // de a una cámara: imagen completa, sin marco ni etiqueta azul
             if (lado == 1) {
                 visor.marco.setPadding(0, 0, 0, 0); visor.marco.background = null
@@ -530,17 +553,35 @@ class MainActivity : Activity() {
         precargaGrande = null
     }
 
-    private fun elegirVista(listo: () -> Unit) {
+    /** OK sostenido sobre una cámara. */
+    private fun menuCamara(camara: Int) {
+        val opciones = mutableListOf<Pair<String, () -> Unit>>(
+            "🔲 Ver en grande" to { abrirCompleto(camara) },
+            "🔁 Rotar desde esta (de a una)" to {
+                if (host != null) { rotando = true; rotacionPausada = false; abrirCompleto(camara) }
+            }
+        )
+        if (puedeRotarMosaico())
+            opciones += (if (rotandoMosaico) "⏸ Detener el mosaico" else "🔁 Rotar el mosaico") to { alternarRotarMosaico() }
+        dialogo().setTitle(nombre(camara))
+            .setItems(opciones.map { it.first }.toTypedArray()) { _, i -> opciones[i].second() }
+            .setNegativeButton("Cerrar", null)
+            .show().also { estiloMenu(it); ajustarAncho(it) }
+    }
+
+    private fun elegirVista(listo: () -> Unit, alCerrar: () -> Unit = {}) {
         val actual = VISTAS.indexOfFirst { it.first == vista() }.coerceAtLeast(0)
         dialogo().setTitle("Vista de mosaico")
             .setSingleChoiceItems(VISTAS.map { it.second }.toTypedArray(), actual) { d, i ->
                 prefs.edit().putString("vista", VISTAS[i].first).apply()
                 d.dismiss()
                 pagina = 0
+                rotandoMosaico = false; indicadorRotacion.visibility = View.GONE
                 if (completo == null) construirMosaico()
                 listo()
             }
             .setNegativeButton("Cancelar", null)
+            .setOnDismissListener { alCerrar() }
             .show().also { estiloMenu(it); ajustarAncho(it) }
     }
 
@@ -1072,7 +1113,11 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            if (completo == null && (rotaPaginas() || manualPaginas()) && paginas() > 1) {
+            if (completo == null && event.repeatCount == 0 && (k == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ||
+                    k == KeyEvent.KEYCODE_MEDIA_PLAY || k == KeyEvent.KEYCODE_MEDIA_PAUSE)) {
+                alternarRotarMosaico(); return true
+            }
+            if (completo == null && rotaPaginas() && paginas() > 1) {
                 val idx = visores.indexOfFirst { it.marco === currentFocus }
                 // fila y columna del cuadro con el cursor (cámara o botón)
                 val foco = currentFocus
@@ -1162,21 +1207,34 @@ class MainActivity : Activity() {
         var dialogoAjustes: AlertDialog? = null
         val (o1, o2) = fila()
         val (o3, o4) = fila()
+        val (o5, o6) = fila()
+        // al abrir un submenú, el menú se esconde y vuelve igual al cerrarlo (no quedan dos menús encima)
+        val volver = { dialogoAjustes?.show(); Unit }
         opcion(o1, "📍 Viendo: ${nombreSitio()}") {
             val sitios = arrayOf("casa", "trabajo")
+            var cambiado = false
+            dialogoAjustes?.hide()
             dialogo().setTitle("¿Qué cámaras quieres ver?")
                 .setSingleChoiceItems(sitios.map { (if (it == "trabajo") "🏢 " else "🏠 ") + nombreSitio(it) }.toTypedArray(), sitios.indexOf(sitio())) { d, i ->
+                    cambiado = true
                     d.dismiss()
                     dialogoAjustes?.dismiss()
                     cambiarSitio(sitios[i])
                     abrirAjustes() // muestra los datos del NVR elegido
                 }
                 .setNegativeButton("Cancelar", null)
+                .setOnDismissListener { if (!cambiado) volver() }
                 .show().also { estiloMenu(it); ajustarAncho(it) }
         }
-        opcion(o2, "🎵 Sonido: ${nombreRadioActual()}") { v -> elegirRadio { v.text = "🎵 Sonido: ${nombreRadioActual()}" } }
-        opcion(o3, "▦ Mosaico: ${nombreVista()}") { v -> elegirVista { v.text = "▦ Mosaico: ${nombreVista()}" } }
-        opcion(o4, "📝 Registro de fallas y estado") { verFallas() }
+        opcion(o2, "🎵 Sonido: ${nombreRadioActual()}") { v ->
+            dialogoAjustes?.hide(); elegirRadio({ v.text = "🎵 Sonido: ${nombreRadioActual()}" }, volver)
+        }
+        opcion(o3, "▦ Mosaico: ${nombreVista()}") { v ->
+            dialogoAjustes?.hide(); elegirVista({ v.text = "▦ Mosaico: ${nombreVista()}" }, volver)
+        }
+        opcion(o4, "📝 Registro de fallas y estado") { dialogoAjustes?.dismiss(); verFallas() }
+        opcion(o5, "🔁 Rotar solas (de a una)") { dialogoAjustes?.dismiss(); iniciarRotacion() }
+        opcion(o6, if (rotandoMosaico) "⏸ Detener el mosaico" else "🔁 Rotar el mosaico") { dialogoAjustes?.dismiss(); alternarRotarMosaico() }
 
         val texto = InputType.TYPE_CLASS_TEXT
         var par = fila()
@@ -1316,7 +1374,7 @@ class MainActivity : Activity() {
         d.listView?.adapter?.let { a -> for (i in 0 until a.count) textos += a.getItem(i).toString() }
         d.findViewById<TextView>(resources.getIdentifier("alertTitle", "id", "android"))?.text?.let { textos += it.toString() }
         val largo = textos.maxOfOrNull { pintura.measureText(it) } ?: 0f
-        val ancho = (largo + dp(110)).coerceIn(dp(300).toFloat(), resources.displayMetrics.widthPixels * 0.6f)
+        val ancho = (largo + dp(110)).coerceIn(dp(300).toFloat(), resources.displayMetrics.widthPixels * 0.7f)
         d.window?.setLayout(ancho.toInt(), WRAP)
     }
 
@@ -1396,7 +1454,7 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun elegirRadio(listo: () -> Unit) {
+    private fun elegirRadio(listo: () -> Unit, alCerrar: () -> Unit = {}) {
         val nombres = listOf("🔈 Sonido de las cámaras", "🔇 Sin sonido") + radios.map { "🎵 " + it.first }
         val urls = listOf("", "-") + radios.map { it.second }
         val actual = urls.indexOf(urlRadio()).coerceAtLeast(0)
@@ -1409,6 +1467,7 @@ class MainActivity : Activity() {
                 listo()
             }
             .setNegativeButton("Cancelar", null)
+            .setOnDismissListener { alCerrar() }
             .show().also { estiloMenu(it); ajustarAncho(it) }
     }
 
