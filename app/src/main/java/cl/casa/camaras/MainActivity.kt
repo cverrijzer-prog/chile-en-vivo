@@ -315,11 +315,16 @@ class MainActivity : Activity() {
         return when (vistaEfectiva()) {
             "1" -> 1 to listOf(Celda(0, 0, 1, cam(pagina), alta = true))
             "9", "16" -> {
+                // grilla fija y sin repetir: los cuadros que sobran llevan los botones o dicen "Sin cámara"
                 val lado = if (vistaEfectiva() == "9") 3 else 4
                 val porPagina = lado * lado
-                // con pocas cámaras se achica la grilla para no repetir cuadros
-                val l = if (n < porPagina) maxOf(1, ceil(sqrt(n.toDouble())).toInt()) else lado
-                l to (0 until minOf(l * l, porPagina)).map { i -> Celda(i % l, i / l, 1, cam(pagina * porPagina + i), alta = false) }
+                val desde = pagina * porPagina
+                var vacio = 0
+                lado to (0 until porPagina).map { i ->
+                    val numero = desde + i + 1
+                    if (numero <= n) Celda(i % lado, i / lado, 1, numero, alta = false)
+                    else Celda(i % lado, i / lado, 1, 0, false, boton = vacio++)
+                }
             }
             "4" -> 2 to (0 until minOf(4, n)).map { i -> Celda(i % 2, i / 2, 1, cam(pagina * 4 + i), alta = false) }
             "1+5" -> {
@@ -399,7 +404,7 @@ class MainActivity : Activity() {
                 val b = when (c.boton) {
                     0 -> boton("▶\nRotar solas") { iniciarRotacion() }
                     1 -> boton("⚙\nAjustes") { abrirAjustes() }
-                    else -> View(this)
+                    else -> sinCamara()
                 }
                 botonesMosaico += b
                 grilla.addView(b, params(c))
@@ -502,10 +507,23 @@ class MainActivity : Activity() {
         addState(intArrayOf(), GradientDrawable().apply { setColor(0x33FFFFFF); cornerRadius = dp(6).toFloat() })
     }
 
+    /** Cuadro vacío del mosaico (no se puede elegir). */
+    private fun sinCamara(): View = FrameLayout(this).apply {
+        setPadding(dp(1), dp(1), dp(1), dp(1))
+        background = borde(false)
+        addView(TextView(context).apply {
+            text = "Sin cámara"
+            gravity = Gravity.CENTER
+            setTextColor(0xFF5A5F66.toInt())
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setBackgroundColor(0xFF15181C.toInt())
+        }, FrameLayout.LayoutParams(MATCH, MATCH))
+    }
+
     private fun boton(texto: String, accion: () -> Unit): View = FrameLayout(this).apply {
         isFocusable = true
         isClickable = true
-        setPadding(dp(3), dp(3), dp(3), dp(3))
+        setPadding(dp(1), dp(1), dp(1), dp(1))
         background = borde(false)
         setOnFocusChangeListener { v, tiene -> v.background = borde(tiene) }
         setOnClickListener { accion() }
@@ -519,8 +537,9 @@ class MainActivity : Activity() {
     }
 
     private fun borde(enfocado: Boolean) = GradientDrawable().apply {
+        // la elegida: línea gris fina (no blanca); las demás, separación negra fina
         setColor(Color.BLACK)
-        setStroke(dp(3), if (enfocado) Color.WHITE else 0xFF202020.toInt())
+        setStroke(dp(1), if (enfocado) 0xFFA0A4AA.toInt() else Color.BLACK)
     }
 
     // ---------------------------------------------------------------- pantalla completa
@@ -1067,8 +1086,8 @@ class MainActivity : Activity() {
             val e = EditText(this).apply {
                 setText(valor)
                 hint = pista
-                inputType = tipo
                 isSingleLine = true
+                inputType = tipo // después de isSingleLine: si no, la clave se ve en claro
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f); minHeight = 0; minimumHeight = 0; setPadding(paddingLeft, dp(2), paddingRight, dp(5))
             }
             columna.addView(e, LinearLayout.LayoutParams(MATCH, WRAP))
@@ -1493,9 +1512,13 @@ class MainActivity : Activity() {
         init {
             marco.isFocusable = true
             marco.isClickable = true
-            marco.setPadding(dp(3), dp(3), dp(3), dp(3))
+            marco.setPadding(dp(1), dp(1), dp(1), dp(1))
             marco.background = borde(false)
-            marco.setOnFocusChangeListener { v, tiene -> if (v.background != null) v.background = borde(tiene) }
+            marco.setOnFocusChangeListener { v, tiene ->
+                if (v.background != null) v.background = borde(tiene)
+                // la etiqueta de la elegida se resalta en azul suave
+                etiqueta.setBackgroundColor(if (tiene) 0xE02F6DB5.toInt() else 0x99000000.toInt())
+            }
             marco.addView(video, FrameLayout.LayoutParams(MATCH, MATCH))
 
             estado.setTextColor(Color.LTGRAY)
