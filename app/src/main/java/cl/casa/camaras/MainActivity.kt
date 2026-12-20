@@ -514,7 +514,7 @@ class MainActivity : Activity() {
         addView(TextView(context).apply {
             text = "Sin cámara"
             gravity = Gravity.CENTER
-            setTextColor(0xFF5A5F66.toInt())
+            setTextColor(0xFF3E4248.toInt())
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             setBackgroundColor(0xFF15181C.toInt())
         }, FrameLayout.LayoutParams(MATCH, MATCH))
@@ -530,7 +530,7 @@ class MainActivity : Activity() {
         addView(TextView(context).apply {
             text = texto
             gravity = Gravity.CENTER
-            setTextColor(Color.LTGRAY)
+            setTextColor(0xFF7C8188.toInt())
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
             setBackgroundColor(0xFF101418.toInt())
         }, FrameLayout.LayoutParams(MATCH, MATCH))
