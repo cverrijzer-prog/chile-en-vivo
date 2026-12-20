@@ -111,6 +111,17 @@ class Immich(val base: String, private val clave: String, private val token: Str
         return (0 until items.length()).map { Foto.de(items.getJSONObject(it)) }
     }
 
+    /** Ficha completa de una foto o video (con su ubicación: ciudad, región y país). */
+    fun detalle(id: String): JSONObject = JSONObject(pedir("GET", "/assets/$id"))
+
+    /** Fotos y videos que se ven parecidos a [id] (misma búsqueda inteligente, pero partiendo de una imagen). */
+    fun parecidos(id: String, tipo: String?, tamano: Int = 150): List<Foto> {
+        val c = JSONObject().put("queryAssetId", id).put("page", 1).put("size", tamano).put("withExif", true)
+        tipo?.let { c.put("type", it) }
+        val items = JSONObject(pedir("POST", "/search/smart", c, espera = 60_000)).getJSONObject("assets").optJSONArray("items") ?: JSONArray()
+        return (0 until items.length()).map { Foto.de(items.getJSONObject(it)) }.filter { it.id != id }
+    }
+
     /** Fotos al azar (para la presentación tipo marco de fotos). */
     fun azar(cantidad: Int = 200): List<Foto> {
         val cuerpo = JSONObject().put("size", cantidad).put("type", "IMAGE").put("withExif", true)

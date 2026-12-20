@@ -239,7 +239,12 @@ class MainActivity : Activity() {
             return true
         }
         if (event.action == KeyEvent.ACTION_DOWN) {
-            if (k == KeyEvent.KEYCODE_MENU || k == KeyEvent.KEYCODE_SETTINGS) { abrirAjustes(false); return true }
+            if (k == KeyEvent.KEYCODE_MENU || k == KeyEvent.KEYCODE_SETTINGS) {
+                // viendo una foto o video, el botón de menú ofrece "Más como este" (y desde ahí, Ajustes)
+                val p = pila.lastOrNull()
+                if (k == KeyEvent.KEYCODE_MENU && p is PantallaVisor) p.masComoEste() else abrirAjustes(false)
+                return true
+            }
             // botón de búsqueda del control (si lo tiene): búsqueda por voz directa
             if (k == KeyEvent.KEYCODE_SEARCH && event.repeatCount == 0) { escucharBusqueda(); return true }
             if (pila.lastOrNull()?.tecla(k, event) == true) return true
@@ -1068,6 +1073,90 @@ class MainActivity : Activity() {
         }
         override fun alSalir() { detenerVideo(); handler.removeCallbacks(ocultarInfo) }
         override fun destruir() { detenerVideo() }
+
+        /** Botón de menú en el visor: buscar más del mismo lugar, parecidos o del mismo día. */
+        fun masComoEste() {
+            val f = fotos.getOrNull(i) ?: return
+            val opciones = listOf(
+                "📍 Mismo lugar" to { elegirTipo(f) { t -> buscarMismoLugar(f, t) } },
+                "🧠 Parecidos (IA)" to { elegirTipo(f) { t -> buscarParecidos(f, t) } },
+                "📅 Mismo día" to { elegirTipo(f) { t -> buscarMismoDia(f, t) } },
+                "⚙ Ajustes" to { abrirAjustes(false) }
+            )
+            dialogo().setTitle("🔍 Más como " + if (f.video) "este video" else "esta foto")
+                .setItems(opciones.map { it.first }.toTypedArray()) { _, n -> opciones[n].second() }
+                .setNegativeButton("Cerrar", null)
+                .show().also { estiloMenu(it); ajustarAncho(it) }
+        }
+    }
+
+    // ================================================================ "más como este" (desde el visor)
+
+    /** Si es un video, pregunta si buscar solo videos o fotos y videos; si es foto, busca de todo. */
+    private fun elegirTipo(f: Foto, luego: (String?) -> Unit) {
+        if (!f.video) { luego(null); return }
+        val tipos = listOf("🎬 Solo videos" to "VIDEO", "📷🎬 Fotos y videos" to null)
+        dialogo().setTitle("¿Qué buscar?")
+            .setItems(tipos.map { it.first }.toTypedArray()) { _, n -> luego(tipos[n].second) }
+            .setNegativeButton("Cancelar", null)
+            .show().also { estiloMenu(it); ajustarAncho(it) }
+    }
+
+    /** Busca en segundo plano y abre el resultado en una grilla. */
+    private fun buscarYMostrar(aviso: String, titulo: String, tipo: String?, buscar: (Immich) -> List<Foto>) {
+        val i = api ?: return
+        mostrarAviso(aviso, 0)
+        hilos.execute {
+            val r = runCatching { buscar(i) }
+            runOnUiThread {
+                r.onFailure { mostrarAviso(it.message?.takeIf { m -> m.startsWith("🙁") } ?: "No se pudo buscar: ${it.message?.take(80)}", 6000) }
+                r.onSuccess { lista ->
+                    if (lista.isEmpty()) mostrarAviso("No encontré más", 4000)
+                    else {
+                        ocultarAviso()
+                        abrir(PantallaGrilla(titulo, null, lista.toMutableList(), lista.size, conMeses = true, conAnios = false, mixto = tipo == null))
+                    }
+                }
+            }
+        }
+    }
+
+    private fun buscarMismoLugar(f: Foto, tipo: String?) =
+        buscarYMostrar("📍 Buscando del mismo lugar…", "📍 " + f.lugar.ifBlank { "Mismo lugar" }, tipo) { i ->
+            val exif = i.detalle(f.id).optJSONObject("exifInfo")
+            fun campo(k: String) = exif?.optString(k).orEmpty().takeIf { it.isNotBlank() && it != "null" }
+            val ciudad = campo("city") ?: throw Exception("🙁 Esta foto no tiene ubicación (GPS). Prueba «Parecidos (IA)».")
+            val filtro = org.json.JSONObject().put("city", ciudad)
+            campo("state")?.let { filtro.put("state", it) }
+            campo("country")?.let { filtro.put("country", it) }
+            tipo?.let { filtro.put("type", it) }
+            val (p1, hayMas) = i.buscar(filtro, 1, 250)
+            if (hayMas) p1 + i.buscar(filtro, 2, 250).first else p1
+        }
+
+    private fun buscarParecidos(f: Foto, tipo: String?) =
+        buscarYMostrar("🧠 Buscando parecidos…", "🧠 Parecidos", tipo) { i ->
+            try { i.parecidos(f.id, tipo) }
+            catch (e: Immich.ErrorImmich) {
+                if (e.codigo == 400) throw Exception("🙁 Esta versión de Immich no permite buscar parecidos. Usa «Mismo lugar».") else throw e
+            }
+        }
+
+    private fun buscarMismoDia(f: Foto, tipo: String?) {
+        val dia = f.fecha.take(10)
+        if (dia.length < 10) { mostrarAviso("Esta foto no tiene fecha", 4000); return }
+        buscarYMostrar("📅 Buscando del mismo día…", "📅 " + dia.split("-").reversed().joinToString("-"), tipo) { i ->
+            // la fecha guardada es hora local: se pide un margen de un día y se filtra por el día local
+            val fmt = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+            val base = fmt.parse(dia)!!.time
+            val desde = fmt.format(java.util.Date(base - 86_400_000L))
+            val hasta = fmt.format(java.util.Date(base + 2 * 86_400_000L))
+            val filtro = org.json.JSONObject()
+                .put("takenAfter", "${desde}T00:00:00.000Z").put("takenBefore", "${hasta}T00:00:00.000Z")
+            tipo?.let { filtro.put("type", it) }
+            val (p1, hayMas) = i.buscar(filtro, 1, 500)
+            (if (hayMas) p1 + i.buscar(filtro, 2, 500).first else p1).filter { it.fecha.startsWith(dia) }
+        }
     }
 
     // ================================================================ presentación con música
