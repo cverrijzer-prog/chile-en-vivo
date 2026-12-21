@@ -1657,7 +1657,7 @@ window.__cvMute = $silencio;
             else -> when (cam.fuentes.firstOrNull()) {
                 is Fuente.Hls -> "HLS"; is Fuente.Web -> "Web"; null -> "—"; else -> "YouTube"
             }
-        }
+        }.let { if (it.startsWith("YouTube")) "$it · ${if (youTubeComoAndroid()) "Android" else "Windows"}" else it }
         val fps = fpsDe(activo)
         val codec = activo.formato.replace(Regex("\\s*\\d+\\s*$"), "").trim().ifEmpty { "—" }
         val emite = activo.original.ifEmpty { activo.resolucion }.let { r -> Regex("(\\d+)\\D+(\\d+)").find(r)?.destructured?.let { "${minOf(it.component1().toInt(), it.component2().toInt())}p" } ?: r }
