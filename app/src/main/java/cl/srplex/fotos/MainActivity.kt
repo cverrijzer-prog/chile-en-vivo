@@ -1177,10 +1177,10 @@ class MainActivity : Activity() {
 
     // ================================================================ "más como este" (desde el visor)
 
-    /** Si es un video, pregunta si buscar solo videos o fotos y videos; si es foto, busca de todo. */
+    /** Pregunta qué buscar: solo videos, solo fotos o todo (desde una foto o un video). */
     private fun elegirTipo(f: Foto, luego: (String?) -> Unit) {
-        if (!f.video) { luego(null); return }
-        val tipos = listOf("🎬 Solo videos" to "VIDEO", "📷🎬 Fotos y videos" to null)
+        val tipos = if (f.video) listOf("🎬 Solo videos" to "VIDEO", "📷🎬 Fotos y videos" to null)
+            else listOf("🎬 Solo videos" to "VIDEO", "📷 Solo fotos" to "IMAGE", "📷🎬 Todo" to null)
         dialogo().setTitle("¿Qué buscar?")
             .setItems(tipos.map { it.first }.toTypedArray()) { _, n -> luego(tipos[n].second) }
             .setNegativeButton("Cancelar", null)
@@ -1223,7 +1223,8 @@ class MainActivity : Activity() {
         buscarYMostrar("🧠 Buscando parecidos…", "🧠 Parecidos", tipo) { i ->
             try { i.parecidos(f.id, tipo) }
             catch (e: Immich.ErrorImmich) {
-                if (e.codigo == 400) throw Exception("🙁 Esta versión de Immich no permite buscar parecidos. Usa «Mismo lugar».") else throw e
+                // lo normal es que Immich aún no analice esta foto con IA (la búsqueda inteligente sigue procesando)
+                if (e.codigo == 400 || e.codigo == 404) throw Exception("🧠 Immich todavía está analizando esta foto con IA. Prueba más tarde, o usa «Mismo lugar» / «Mismo día».") else throw e
             }
         }
 
@@ -1935,6 +1936,10 @@ class MainActivity : Activity() {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
         typeface = Typeface.DEFAULT_BOLD
         setPadding(dp(40), dp(24), dp(40), dp(12))
+        // franja fija: fondo propio y siempre por encima de las miniaturas (al bajar, pasan por debajo
+        // y no tapan el título ni el mes y año)
+        setBackgroundColor(Color.BLACK)
+        translationZ = 30f
     }
 
     private fun fondoOpcion() = StateListDrawable().apply {
