@@ -1653,11 +1653,9 @@ window.__cvMute = $silencio;
 
     private fun textoNerd(): CharSequence {
         val cam = camaras.getOrNull(activo.cam) ?: return "Sin cámara"
-        val fuente = when {
-            activo.enPagina() -> "YouTube (página)"
-            else -> when (cam.fuentes.firstOrNull()) {
-                is Fuente.Hls -> "HLS"; is Fuente.Web -> "Web"; null -> "—"; else -> "YouTube"
-            }
+        val fuente = when (cam.fuentes.firstOrNull()) {
+            is Fuente.Hls -> "HLS"; is Fuente.Web -> "Web"; null -> "—"
+            else -> if (activo.enPagina()) "YouTube (página)" else "YouTube"
         }.let { if (it.startsWith("YouTube")) "$it · ${if (youTubeComoAndroid()) "Android" else "Windows"}" else it }
         val fps = fpsDe(activo)
         val codec = activo.formato.replace(Regex("\\s*\\d+\\s*$"), "").trim().ifEmpty { "—" }
@@ -2623,6 +2621,45 @@ window.__cvMute = $silencio;
             }
         }
 
+        private var scriptCalidadPagina: ScriptHandler? = null
+
+        /**
+         * Plan B (página de YouTube): la página para Android elige sola 240p/360p. Sin disfrazar nada, se le pide
+         * la calidad como lo haría uno en ⚙ → Calidad: se guarda como preferida y, cuando el video parte, se le
+         * pide al reproductor la más alta disponible (hasta 4K, o hasta el tope elegido en el menú).
+         */
+        private fun pedirCalidadPagina(esYouTube: Boolean) {
+            if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
+            runCatching {
+                scriptCalidadPagina?.remove(); scriptCalidadPagina = null
+                if (!esYouTube) return
+                val tope = if (liviana && calidadDe(cam) != "480") "720" else calidadDe(cam)
+                val q = when (tope) { "1080" -> 1080; "720" -> 720; "480" -> 480; "1440" -> 1440; else -> 2160 }
+                scriptCalidadPagina = WebViewCompat.addDocumentStartJavaScript(web, """
+                    if (location.hostname.indexOf('youtube') >= 0) (function () {
+                      try { var a = Date.now();
+                        localStorage.setItem('yt-player-quality', JSON.stringify({ data: JSON.stringify({ quality: $q, previousQuality: $q }),
+                          expiration: a + 31536000000, creation: a })); } catch (e) {}
+                      var orden = ['tiny','small','medium','large','hd720','hd1080','hd1440','hd2160','highres'];
+                      var max = orden.indexOf(${org.json.JSONObject.quote(when (q) { 480 -> "large"; 720 -> "hd720"; 1080 -> "hd1080"; 1440 -> "hd1440"; else -> "hd2160" })});
+                      var veces = 0;
+                      (function pedir() {
+                        if (++veces > 30) return; setTimeout(pedir, 2000);
+                        try { var p = document.getElementById('movie_player'); if (!p || !p.getAvailableQualityLevels) return;
+                          var niveles = p.getAvailableQualityLevels() || [], mejor = '';
+                          for (var i = 0; i < niveles.length; i++) { var k = orden.indexOf(niveles[i]);
+                            if (k >= 0 && k <= max && (mejor === '' || k > orden.indexOf(mejor))) mejor = niveles[i]; }
+                          if (!mejor) return;
+                          if (p.getPlaybackQuality && p.getPlaybackQuality() === mejor) { veces = 30; return; }
+                          if (p.setPlaybackQualityRange) p.setPlaybackQualityRange(mejor, mejor);
+                          if (p.setPlaybackQuality) p.setPlaybackQuality(mejor);
+                        } catch (e) {}
+                      })();
+                    })();
+                """.trimIndent(), setOf("*"))
+            }
+        }
+
         /** Deja instalado el silencio (o sonido) para las próximas páginas que cargue este reproductor. */
         private fun prepararSilencio() {
             if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
@@ -2937,6 +2974,7 @@ window.__cvMute = $silencio;
                 // …pero solo con "YouTube como Windows": en modo Android el equipo se presenta como Android, y si la
                 // página dice ser computador YouTube nota que no calza y corta el video cada cierto rato
                 if (url.contains("youtube.com/") && !youTubeComoAndroid()) uaEscritorio() else WebSettings.getDefaultUserAgent(this@MainActivity)
+            pedirCalidadPagina(url.contains("youtube.com/"))
             web.loadUrl(url)
         }
 
