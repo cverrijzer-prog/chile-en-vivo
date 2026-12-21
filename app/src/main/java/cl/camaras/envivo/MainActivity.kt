@@ -1722,7 +1722,8 @@ window.__cvMute = $silencio;
             num.text = (((i % n) + n) % n + 1).toString()
             num.setTextColor(if (estaSinSenal(cam)) ROJO else VERDE)
             nombre.text = cam.nombre
-            region.text = cam.region
+            // igual que el banner: en Chile la región; en el mundo «Ciudad · 🇲🇽 · Continente»
+            region.text = cam.lugar()
         }
         handler.removeCallbacks(cerrarMiniSolo)
         handler.postDelayed(cerrarMiniSolo, 8000)
