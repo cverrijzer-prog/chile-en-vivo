@@ -438,10 +438,85 @@ class MainActivity : Activity() {
             .show()
         estiloMenu(d)
         campo.setOnEditorActionListener { _, _, _ -> d.dismiss(); buscarFrase(campo.text.toString()); true }
+        // escribiendo desde el celular no hay Enter: a los 3 s de dejar de escribir, busca solo
+        val buscarSolo = Runnable {
+            val t = campo.text.toString().trim()
+            if (d.isShowing && t.length >= 3) { d.dismiss(); buscarFrase(t) }
+        }
+        campo.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) {
+                handler.removeCallbacks(buscarSolo)
+                if ((s?.toString()?.trim()?.length ?: 0) >= 3) handler.postDelayed(buscarSolo, 3000)
+            }
+        })
+        d.setOnDismissListener { handler.removeCallbacks(buscarSolo) }
     }
 
-    /** Dictado con el micrófono (el reconocimiento de voz de Google que trae la Shield). */
+    private val PEDIR_MICROFONO = 4712
+    private var reconocedor: android.speech.SpeechRecognizer? = null
+
+    /**
+     * Dictado con el micrófono del control, escuchando desde la propia app (como YouTube). La ventana genérica
+     * de Google se queda esperando en algunas Shield; queda solo como respaldo.
+     */
     private fun escucharBusqueda() {
+        if (!android.speech.SpeechRecognizer.isRecognitionAvailable(this)) { dictadoGoogle(); return }
+        if (android.os.Build.VERSION.SDK_INT >= 23 &&
+            checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), PEDIR_MICROFONO)
+            return
+        }
+        runCatching { reconocedor?.destroy() }
+        val r = android.speech.SpeechRecognizer.createSpeechRecognizer(this)
+        reconocedor = r
+        r.setRecognitionListener(object : android.speech.RecognitionListener {
+            override fun onReadyForSpeech(p: Bundle?) { mostrarAviso("🎤 Escuchando… di qué buscas", 0) }
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(v: Float) {}
+            override fun onBufferReceived(b: ByteArray?) {}
+            override fun onEndOfSpeech() { mostrarAviso("🎤 Entendiendo…", 0) }
+            override fun onEvent(t: Int, p: Bundle?) {}
+            override fun onPartialResults(p: Bundle?) {
+                p?.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                    ?.takeIf { it.isNotBlank() }?.let { mostrarAviso("🎤 «$it»", 0) }
+            }
+            override fun onResults(p: Bundle?) {
+                val frase = p?.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+                runCatching { r.destroy() }; reconocedor = null
+                if (frase.isNotBlank()) buscarFrase(frase) else { mostrarAviso("No te escuché. Inténtalo de nuevo o escríbelo", 4000) }
+            }
+            override fun onError(e: Int) {
+                runCatching { r.destroy() }; reconocedor = null
+                val msg = when (e) {
+                    android.speech.SpeechRecognizer.ERROR_NO_MATCH, android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "No te escuché. Inténtalo de nuevo o escríbelo"
+                    android.speech.SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Falta el permiso de micrófono para Sr. Plex Fotos"
+                    android.speech.SpeechRecognizer.ERROR_NETWORK, android.speech.SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "Sin conexión para entender la voz"
+                    else -> "El dictado no respondió (error $e). Escríbelo"
+                }
+                mostrarAviso(msg, 4000)
+            }
+        })
+        val i = android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "es-CL")
+            .putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            .putExtra(android.speech.RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+        mostrarAviso("🎤 Preparando el micrófono…", 0)
+        runCatching { r.startListening(i) }.onFailure { mostrarAviso("El dictado no partió. Escríbelo", 4000) }
+    }
+
+    @Deprecated("")
+    override fun onRequestPermissionsResult(codigo: Int, permisos: Array<out String>, resultados: IntArray) {
+        super.onRequestPermissionsResult(codigo, permisos, resultados)
+        if (codigo != PEDIR_MICROFONO) return
+        if (resultados.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) escucharBusqueda()
+        else mostrarAviso("Sin permiso de micrófono: puedes escribir la búsqueda", 5000)
+    }
+
+    /** Respaldo: la ventana de dictado de Google. */
+    private fun dictadoGoogle() {
         val i = android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "es-CL")
