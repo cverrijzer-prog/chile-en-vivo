@@ -333,6 +333,7 @@ window.__cvMute = $silencio;
         // v1.85: todas las cámaras pasan a la calidad original (máxima). Una sola vez.
         if (!prefs.getBoolean("calidad_maxima_v185", false))
             prefs.edit().putString("calidad", "auto").putBoolean("calidad_maxima_v185", true).apply()
+        migrarNombres()
         aplicarLista(cargarListaLocal())
         aplicarMundo(cargarMundoLocal())
         if (camaras.isEmpty()) {
@@ -1523,6 +1524,9 @@ window.__cvMute = $silencio;
     /** Memoria de la Shield y de la app, tiempo abierta, última limpieza y el historial de memoria libre. */
     // ---------------------------------------------------------------- internet, vista nerd y lista mini
 
+    /** Ancho fijo del recuadro: lo que ocupa «📡 FHD · 👀 FHD · 📶 15,5 Mbps» más un pequeño margen. */
+    private val ANCHO_ROTULO get() = spPx(190f).toFloat()
+
     private fun spPx(v: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, v, resources.displayMetrics).toInt()
 
     /** Megabits por segundo que está recibiendo la app (promedio de ~10 s); -1 = todavía no se sabe. */
@@ -1577,9 +1581,9 @@ window.__cvMute = $silencio;
             val p = dp(12f).toInt(); setPadding(p, dp(9f).toInt(), p, dp(9f).toInt())
             visibility = View.GONE
         }
-        // un poco más abajo: muchas cámaras ponen su fecha y hora arriba a la derecha
-        raiz.addView(txtNerd, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply {
-            val m = dp(20f).toInt(); setMargins(m, dp(72f).toInt(), m, m)
+        // al centro a la derecha (la lista mini va al centro a la izquierda)
+        raiz.addView(txtNerd, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_VERTICAL or Gravity.END).apply {
+            rightMargin = dp(20f).toInt()
         })
         listaMini = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -2066,15 +2070,14 @@ window.__cvMute = $silencio;
         }
         txtRegion.text = sb
         txtRegion.visibility = if (sb.isEmpty()) View.GONE else View.VISIBLE
-        // ancho exacto del texto más largo: el recuadro se ajusta a cada cámara (no hereda el ancho de la anterior)
+        // ancho fijo (el de la línea de calidad con internet): el recuadro queda parejo con todas las cámaras;
+        // solo si algún texto no cabe, se agranda lo justo
         val anchoBase = maxOf(
+            ANCHO_ROTULO,
             android.text.Layout.getDesiredWidth(txtNombre.text, txtNombre.paint),
             if (sb.isEmpty()) 0f else android.text.Layout.getDesiredWidth(sb, txtRegion.paint)
         )
-        // el aviso en rojo no ensancha el recuadro más de la cuenta: si es largo, usa dos líneas
-        val anchoAviso = if (txtAvisoRotulo.visibility == View.VISIBLE)
-            minOf(android.text.Layout.getDesiredWidth(txtAvisoRotulo.text, txtAvisoRotulo.paint), maxOf(anchoBase, dp(320f))) else 0f
-        val ancho = maxOf(anchoBase, anchoAviso).toInt() + dp(2f).toInt()
+        val ancho = anchoBase.toInt() + dp(2f).toInt()
         textosRotulo.layoutParams = (textosRotulo.layoutParams as LinearLayout.LayoutParams).apply { width = ancho }
         txtNombre.requestLayout()
         txtRegion.requestLayout(); txtAvisoRotulo.requestLayout()
@@ -2190,6 +2193,68 @@ window.__cvMute = $silencio;
     /** Solo el nombre de la cámara (lo que va antes del « · »), p. ej. «Reñaca» de «Reñaca · Viña del Mar». */
     private fun nombreCorto(c: Camara?) = c?.nombre?.trim().orEmpty()
 
+    /** «📴 Cámara 58 · Country Club · Talca · offline», en una línea: si no cabe, el nombre se corta con «…». */
+    private fun textoOffline(i: Int): String {
+        val ini = "📴 Cámara ${i + 1} · "; val fin = " · offline"
+        val completo = nombreCorto(camaras.getOrNull(i))
+        val p = txtAvisoRotulo.paint
+        if (p.measureText(ini + completo + fin) <= ANCHO_ROTULO) return ini + completo + fin
+        var nombre = completo
+        while (nombre.length > 3 && p.measureText(ini + nombre + "…" + fin) > ANCHO_ROTULO) nombre = nombre.dropLast(1)
+        return ini + nombre.trimEnd(' ', '·') + "…" + fin
+    }
+
+    /** Nombres de cámaras que se acortaron (21-12): lo guardado con el nombre antiguo pasa al nuevo. */
+    private val NOMBRES_NUEVOS = mapOf(
+        "Observatorio ALMA · San Pedro de Atacama" to "ALMA · San Pedro",
+        "Plaza de Armas · Vallenar" to "Plaza · Vallenar",
+        "Avenida Perú · Viña del Mar" to "Av. Perú · Viña",
+        "Playa Acapulco · Viña del Mar" to "Acapulco · Viña",
+        "Avenida Álvarez · Viña del Mar" to "Av. Álvarez · Viña",
+        "Las Torpederas · Valparaíso" to "Torpederas · Valpo",
+        "Vista Panorámica · Valparaíso" to "Panorámica · Valpo",
+        "Avenida Ramón Barros Luco · San Antonio" to "Barros Luco · S. Antonio",
+        "Desembocadura Río Maipo · San Antonio" to "Río Maipo · S. Antonio",
+        "Mirador de Fabres · La Parva" to "Fabres · La Parva",
+        "Plaza Comercial · La Parva" to "Plaza · La Parva",
+        "Sector Liebre · El Colorado" to "Liebre · El Colorado",
+        "Vista Piscina · Valle Nevado" to "Piscina · Valle Nevado",
+        "La Góndola · Valle Nevado" to "Góndola · Valle Nevado",
+        "Hotel Puerta del Sol · Valle Nevado" to "Puerta del Sol · V. Nevado",
+        "Restaurant El Alemán · Farellones" to "El Alemán · Farellones",
+        "Restaurant El Alemán Vista 2 · Farellones" to "El Alemán 2 · Farellones",
+        "Costanera Center · Providencia" to "Costanera · Providencia",
+        "Luis Thayer Ojeda · Providencia" to "Thayer Ojeda · Provid.",
+        "Plaza Baquedano · Santiago" to "Baquedano · Santiago",
+        "Monitoreo Sísmico · Santiago" to "Sismógrafo · Santiago",
+        "Peñalolén Norte · Santiago" to "Norte · Peñalolén",
+        "Peñalolén Sur · Santiago" to "Sur · Peñalolén",
+        "Torre de Bomberos · San Fernando" to "Bomberos · S. Fernando",
+        "Plaza de Armas · Curepto" to "Plaza · Curepto",
+        "Acceso Nevados de Chillán · Chillán" to "Acceso Nevados · Chillán",
+        "Nevados de Chillán · Chillán" to "Nevados · Chillán",
+        "Vista Panorámica · Concepción" to "Panorámica · Concepción",
+        "San Pedro de la Paz · Concepción" to "Vista · San Pedro de la Paz",
+        "Vista Lago Villarrica · Pucón" to "Lago Villarrica · Pucón",
+        "Cono Volcán Osorno · Osorno" to "Cono · Volcán Osorno",
+        "Base del Centro de Ski · Volcán Osorno" to "Centro de Ski · V. Osorno",
+        "Calle Sargento Aldea · Puerto Aysén" to "Sgto. Aldea · Pto. Aysén",
+        "Canal Beagle · Puerto Williams" to "Beagle · Pto. Williams",
+        "La Tierra desde el Meteosat-12" to "Tierra · Meteosat-12",
+        "Monitoreo Sísmico 2 · Santiago" to "Sismógrafo 2 · Santiago"
+    )
+
+    private fun migrarNombres() {
+        if (prefs.getBoolean("nombres_21_12", false)) return
+        val ed = prefs.edit()
+        val todo = prefs.all
+        for ((viejo, nuevo) in NOMBRES_NUEVOS) for (pre in listOf("rotulo:", "orig:", "fps:")) {
+            when (val v = todo[pre + viejo]) { is String -> ed.putString(pre + nuevo, v); is Int -> ed.putInt(pre + nuevo, v); else -> continue }
+            ed.remove(pre + viejo)
+        }
+        ed.putBoolean("nombres_21_12", true).apply()
+    }
+
     /** Cuándo se mostró por última vez el aviso «offline» de cada cámara (para no repetirlo seguido). */
     private val avisadaOffline = mutableMapOf<String, Long>()
 
@@ -2212,7 +2277,7 @@ window.__cvMute = $silencio;
         saltadas.forEachIndexed { k, j ->
             val motivo = if (camaras.getOrNull(j)?.sinEnlace == true) "sin enlace por ahora" else "se reintenta en la próxima vuelta"
             avisadaOffline[camaras[j].nombre] = ahora
-            handler.postAtTime({ avisoRotulo("📴 Cámara Nº ${j + 1} ${nombreCorto(camaras.getOrNull(j))} offline · $motivo", 4500) }, TOKEN_OFFLINE,
+            handler.postAtTime({ avisoRotulo(textoOffline(j), 4500) }, TOKEN_OFFLINE,
                 android.os.SystemClock.uptimeMillis() + k * 4000L)
         }
     }
@@ -2373,7 +2438,7 @@ window.__cvMute = $silencio;
         sinSenal[cam.nombre] = System.currentTimeMillis()
         fallidas[cam.nombre] = motivo
         avisadaOffline[cam.nombre] = System.currentTimeMillis()
-        avisoRotulo("📴 Cámara Nº ${slot.cam + 1} ${nombreCorto(cam)} offline · $motivo")
+        avisoRotulo(textoOffline(slot.cam))
         if (slot === reserva) {
             // moviéndose con el control: se prueba la siguiente en la misma dirección
             if (navegando != 0) {
