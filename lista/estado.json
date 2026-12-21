@@ -1,9 +1,9 @@
 {
- "fecha": "2026-12-20 22:23",
+ "fecha": "2026-12-21 07:44",
  "listas": {
   "chile": [
    {
-    "nombre": "Observatorio ALMA · San Pedro de Atacama",
+    "nombre": "ALMA · San Pedro",
     "fuentes": [
      {
       "id": "BVKRAzTSnB0",
@@ -33,7 +33,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Plaza de Armas · Vallenar",
+    "nombre": "Plaza · Vallenar",
     "fuentes": [
      {
       "id": "145NS0R_Pxk",
@@ -114,7 +114,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Avenida Perú · Viña del Mar",
+    "nombre": "Av. Perú · Viña",
     "fuentes": [
      {
       "id": "Bvm7S1sWBtE",
@@ -129,7 +129,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Playa Acapulco · Viña del Mar",
+    "nombre": "Acapulco · Viña",
     "fuentes": [
      {
       "id": "ud-ZgLL870Y",
@@ -180,21 +180,21 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Avenida Álvarez · Viña del Mar",
+    "nombre": "Av. Álvarez · Viña",
     "fuentes": [
      {
-      "id": "Jk5mwfdzSJI",
-      "estado": "no_en_vivo",
+      "id": "H3QULytmc7A",
+      "estado": "desconocido",
       "embebible": false,
-      "titulo": "Viña del Mar EN VIVO 🇨🇱 Cámara urbana | Chile Live Webcam"
+      "titulo": ""
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
-    "nombre": "Las Torpederas · Valparaíso",
+    "nombre": "Torpederas · Valpo",
     "fuentes": [
      {
       "id": "bk2M2KvdKo8",
@@ -209,7 +209,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Vista Panorámica · Valparaíso",
+    "nombre": "Panorámica · Valpo",
     "fuentes": [
      {
       "id": "5jPpMkg5daM",
@@ -235,7 +235,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Vista Caleta · El Quisco",
@@ -249,7 +249,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Playa Grande · Cartagena",
@@ -281,7 +281,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Avenida Ramón Barros Luco · San Antonio",
+    "nombre": "Barros Luco · S. Antonio",
     "fuentes": [
      {
       "id": "L_9_RR-3O_s",
@@ -326,7 +326,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Desembocadura Río Maipo · San Antonio",
+    "nombre": "Río Maipo · S. Antonio",
     "fuentes": [
      {
       "id": "3xJf92yBv9E",
@@ -384,7 +384,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "La Parva - Sector 3100 en vivo",
-      "inicio": "2026-10-06T17:05:01+00:00"
+      "via": "transmisiones"
      }
     ],
     "ok": true,
@@ -407,7 +407,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Mirador de Fabres · La Parva",
+    "nombre": "Fabres · La Parva",
     "fuentes": [
      {
       "id": "6VuSjlG3qnE",
@@ -422,7 +422,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Plaza Comercial · La Parva",
+    "nombre": "Plaza · La Parva",
     "fuentes": [
      {
       "id": "rV6JR-lvNQk",
@@ -527,7 +527,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Sector Liebre · El Colorado",
+    "nombre": "Liebre · El Colorado",
     "fuentes": [
      {
       "id": "TaTjmsSgCs0",
@@ -542,7 +542,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Vista Piscina · Valle Nevado",
+    "nombre": "Piscina · Valle Nevado",
     "fuentes": [
      {
       "id": "uyt8JsITTac",
@@ -557,7 +557,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Restaurant El Alemán · Farellones",
+    "nombre": "El Alemán · Farellones",
     "fuentes": [
      {
       "id": "XMSj64qslWc",
@@ -572,7 +572,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Hotel Puerta del Sol · Valle Nevado",
+    "nombre": "Puerta del Sol · V. Nevado",
     "fuentes": [
      {
       "id": "tmS73xQ4zVc",
@@ -587,7 +587,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Restaurant El Alemán Vista 2 · Farellones",
+    "nombre": "El Alemán 2 · Farellones",
     "fuentes": [
      {
       "id": "1omhYOneDOQ",
@@ -602,7 +602,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "La Góndola · Valle Nevado",
+    "nombre": "Góndola · Valle Nevado",
     "fuentes": [
      {
       "id": "nFhaQUonFJE",
@@ -617,7 +617,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Costanera Center · Providencia",
+    "nombre": "Costanera · Providencia",
     "fuentes": [
      {
       "id": "GKZcU2yo1TE",
@@ -669,11 +669,11 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 2,
+    "dias_caida": 3,
     "buscar": "Tobalaba"
    },
    {
-    "nombre": "Luis Thayer Ojeda · Providencia",
+    "nombre": "Thayer Ojeda · Provid.",
     "fuentes": [
      {
       "id": "ZO2eb-uc9Yc",
@@ -688,7 +688,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Plaza Baquedano · Santiago",
+    "nombre": "Baquedano · Santiago",
     "fuentes": [
      {
       "id": "wcx2OdBV2c8",
@@ -705,10 +705,10 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 2
+    "dias_caida": 1
    },
    {
-    "nombre": "Monitoreo Sísmico · Santiago",
+    "nombre": "Sismógrafo · Santiago",
     "fuentes": [
      {
       "id": "hls6fsRT7AE",
@@ -719,6 +719,20 @@
      }
     ],
     "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Sismógrafo 2 · Santiago",
+    "fuentes": [
+     {
+      "id": "swjFr0ohV3g",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -738,7 +752,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Peñalolén Norte · Santiago",
+    "nombre": "Norte · Peñalolén",
     "fuentes": [
      {
       "id": "GBdpo-YnMq0",
@@ -753,7 +767,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Peñalolén Sur · Santiago",
+    "nombre": "Sur · Peñalolén",
     "fuentes": [
      {
       "id": "S-idVvyEN6g",
@@ -795,7 +809,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Torre de Bomberos · San Fernando",
+    "nombre": "Bomberos · S. Fernando",
     "fuentes": [
      {
       "id": "I0xMmp1pRrc",
@@ -829,7 +843,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Plaza de Armas · Curepto",
+    "nombre": "Plaza · Curepto",
     "fuentes": [
      {
       "id": "9PXWbKh2Ig0",
@@ -919,7 +933,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Acceso Nevados de Chillán · Chillán",
+    "nombre": "Acceso Nevados · Chillán",
     "fuentes": [
      {
       "web": "https://g0.ipcamlive.com/player/player.php?alias=cambikepark&autoplay=1&disabletimelapseplayer=1&disablestorageplayer=1",
@@ -931,7 +945,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Nevados de Chillán · Chillán",
+    "nombre": "Nevados · Chillán",
     "fuentes": [
      {
       "web": "https://g3.ipcamlive.com/player/player.php?alias=plazatata&autoplay=1&disabletimelapseplayer=1&disablestorageplayer=1",
@@ -943,7 +957,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Vista Panorámica · Concepción",
+    "nombre": "Panorámica · Concepción",
     "fuentes": [
      {
       "id": "RhdmP5017VM",
@@ -958,7 +972,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "San Pedro de la Paz · Concepción",
+    "nombre": "Vista · San Pedro de la Paz",
     "fuentes": [
      {
       "id": "ObSkuOhIqLU",
@@ -973,7 +987,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Vista Lago Villarrica · Pucón",
+    "nombre": "Lago Villarrica · Pucón",
     "fuentes": [
      {
       "id": "iwbRrjxWL1Y",
@@ -1015,7 +1029,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Base del Centro de Ski · Volcán Osorno",
+    "nombre": "Centro de Ski · V. Osorno",
     "fuentes": [
      {
       "id": "2bammq8s89w",
@@ -1030,7 +1044,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Cono Volcán Osorno · Osorno",
+    "nombre": "Cono · Volcán Osorno",
     "fuentes": [
      {
       "id": "ZnY8VXENFDc",
@@ -1045,7 +1059,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Calle Sargento Aldea · Puerto Aysén",
+    "nombre": "Sgto. Aldea · Pto. Aysén",
     "fuentes": [
      {
       "web": "https://tv.tustreaming.cl/player.php?id=rlntv",
@@ -1057,7 +1071,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "Canal Beagle · Puerto Williams",
+    "nombre": "Beagle · Pto. Williams",
     "fuentes": [
      {
       "id": "aayN5gdk1O0",
@@ -1096,6 +1110,21 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "Namibia: Live stream in the Namib Desert",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Aldea de Santa Claus",
+    "fuentes": [
+     {
+      "id": "LfY3ThzoXlw",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Live @ Santa Claus Village",
       "via": "transmisiones"
      }
     ],
@@ -1224,6 +1253,21 @@
     "dias_caida": 0
    },
    {
+    "nombre": "Árbol de Monument Square",
+    "fuentes": [
+     {
+      "id": "NxuzhLeRuyQ",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Monument Square Tree Cam Presented By Hood® Eggnog",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
     "nombre": "La Tierra en 4K",
     "fuentes": [
      {
@@ -1234,10 +1278,10 @@
       "via": "transmisiones"
      },
      {
-      "id": "fO9e9jnhYK8",
+      "id": "W-fzWtfTkO0",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Live 4K video of Earth and space: 24/7 Livestream of Earth by Sen’s 4K video cameras on the ISS",
+      "titulo": "Orbital: Live 4K Coverage of Crew-13 Dragon Space Station Relocation",
       "via": "transmisiones",
       "canal": "@Sen"
      }
@@ -1247,7 +1291,7 @@
     "dias_caida": 0
    },
    {
-    "nombre": "La Tierra desde el Meteosat-12",
+    "nombre": "Tierra · Meteosat-12",
     "fuentes": [
      {
       "id": "nigtvuOspmM",
@@ -1294,10 +1338,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "WmbH4gqADlo",
+      "id": "Xnpen9KKTMc",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【私的訓練で陸自隊員死亡】暴行する様子を動画で撮影/衛生隊員が駐屯地で病院搬送を勧めるも自宅へ/など【ニュースまとめ】(2026年12月18日～20日) ANN/テレ朝 LIVE",
+      "titulo": "【ジャングルの夜明けLIVE】癒しの熱帯アマゾン インコの群れや夜の川に響くカエルと昆虫の声　#ネグロ川 #ブラジル【ライブ】ANN/テレ朝",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1423,6 +1467,21 @@
     "dias_caida": 0
    },
    {
+    "nombre": "Stora Torg",
+    "fuentes": [
+     {
+      "id": "v7wWIO7brSM",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Stora torg, Kristianstad",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
     "nombre": "Eagle Beach",
     "fuentes": [
      {
@@ -1441,10 +1500,10 @@
     "nombre": "Maho Beach",
     "fuentes": [
      {
-      "id": "z-pQugTnPxY",
+      "id": "iSeH45R-8R0",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "✈️ LIVE December 20 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
+      "titulo": "✈️  Maho Beach St Maarten | Princess Juliana Airport Beach 24/7 | Tortuga Cam",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -1655,15 +1714,14 @@
     "fuentes": [
      {
       "id": "9P2yrNh0oJ4",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "Los Muertos Pier Cam – El Dorado, Puerto Vallarta, México 🇲🇽",
-      "via": "transmisiones"
+      "titulo": "Los Muertos Pier Cam – El Dorado, Puerto Vallarta, México 🇲🇽"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Main Street",
