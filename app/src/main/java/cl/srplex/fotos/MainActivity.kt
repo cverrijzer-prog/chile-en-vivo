@@ -2464,12 +2464,12 @@ class MainActivity : Activity() {
             // ancho fijo = lo que mide un texto de referencia con la letra real del banner (elegido por Cristian);
             // el lugar se resume si no cabe; los MP siempre se ven
             val pinta = android.text.TextPaint(txtDetalle.paint)
-            val anchoFijo = pinta.measureText("📷 La Romana, Rep. Dominicana  ·  ") +
+            val anchoFijo = pinta.measureText("📷 La Romana, Rep. Dom.  ·  ") +
                 android.text.TextPaint(pinta).apply { isFakeBoldText = true }.measureText("9 MP")
             val finTxt = res?.takeIf { it.isNotBlank() }?.let { "  ·  $it" } ?: ""
             val pintaRes = android.text.TextPaint(pinta).apply { isFakeBoldText = true }
             val libre = anchoFijo - pinta.measureText("📷 ") - pintaRes.measureText(finTxt) - dp(4)
-            var l = lugar.trim()
+            var l = abreviarPais(lugar.trim())
             if (l.isNotEmpty() && pinta.measureText(l) > libre) l = l.substringBefore(",").trim()
             if (l.isNotEmpty() && pinta.measureText(l) > libre) {
                 while (l.length > 2 && pinta.measureText("$l…") > libre) l = l.dropLast(1)
@@ -2496,6 +2496,24 @@ class MainActivity : Activity() {
         if (f.video || f.ancho <= 0 || f.alto <= 0) return null
         val mp = f.ancho.toLong() * f.alto / 1_000_000.0
         return "${"%.0f".format(mp.coerceAtLeast(1.0))} MP"
+    }
+
+    /** Países largos abreviados en el banner («República Dominicana» → «Rep. Dom.»). */
+    private val PAISES_CORTOS = mapOf(
+        "República Dominicana" to "Rep. Dom.", "Dominican Republic" to "Rep. Dom.",
+        "Estados Unidos" to "EE. UU.", "United States" to "EE. UU.", "United States of America" to "EE. UU.",
+        "Reino Unido" to "R. Unido", "United Kingdom" to "R. Unido", "Emiratos Árabes Unidos" to "EAU",
+        "United Arab Emirates" to "EAU", "Países Bajos" to "P. Bajos", "Netherlands" to "P. Bajos",
+        "Nueva Zelanda" to "N. Zelanda", "New Zealand" to "N. Zelanda", "Sudáfrica" to "Sudáfrica",
+        "Bosnia y Herzegovina" to "Bosnia", "Trinidad y Tobago" to "Trinidad", "Costa Rica" to "C. Rica",
+        "Puerto Rico" to "P. Rico", "Arabia Saudita" to "A. Saudita", "Saudi Arabia" to "A. Saudita"
+    )
+
+    private fun abreviarPais(lugar: String): String {
+        val i = lugar.lastIndexOf(',')
+        if (i < 0) return lugar
+        val pais = lugar.substring(i + 1).trim()
+        return PAISES_CORTOS[pais]?.let { lugar.substring(0, i).trim() + ", " + it } ?: lugar
     }
 
     /** Videos: «3840×2160 · H.265» → «4K» (SD/HD/FHD/2K/4K). */
