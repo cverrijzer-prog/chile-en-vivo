@@ -116,6 +116,7 @@ class MainActivity : Activity() {
             setMargins(dp(24), dp(20), dp(24), dp(20))
         })
         crearPanelesLado(raiz)
+        ubicarAviso()
         setContentView(raiz)
         cargarRadios()
         handler.postDelayed({ buscarActualizacion(manual = false) }, 10_000)
@@ -206,6 +207,8 @@ class MainActivity : Activity() {
         open fun tecla(codigo: Int, evento: KeyEvent): Boolean = false
         /** Se abrió o cerró la vista nerd o la lista mini (el banner se esconde mientras estén a la vista). */
         open fun panelesCambiaron() {}
+        /** Se eligió otra esquina para el banner. */
+        open fun bannerMovido() {}
     }
 
     private fun abrir(p: Pantalla) {
@@ -1160,6 +1163,7 @@ class MainActivity : Activity() {
         override fun alSalir() { detenerVideo(); handler.removeCallbacks(ocultarInfo); cerrarPaneles() }
         override fun destruir() { detenerVideo() }
         override fun panelesCambiaron() { banner.vista.visibility = if (panelesVisibles()) View.INVISIBLE else View.VISIBLE }
+        override fun bannerMovido() = banner.reubicar()
 
         /** Botón de menú en el visor: buscar más del mismo lugar, parecidos o del mismo día. */
         fun masComoEste() { fotos.getOrNull(i)?.let { menuMasComoEste(it) } }
@@ -1359,6 +1363,7 @@ class MainActivity : Activity() {
 
         override fun destruir() { handler.removeCallbacks(siguiente) }
         override fun panelesCambiaron() { banner.vista.visibility = if (panelesVisibles()) View.INVISIBLE else View.VISIBLE }
+        override fun bannerMovido() = banner.reubicar()
 
         /** Menú del control: «Más como este» con la foto en pantalla; la presentación se detiene mientras tanto. */
         fun masComoEste() {
@@ -1516,6 +1521,7 @@ class MainActivity : Activity() {
         opcion(par.second, { "📝 Registro de fallas y estado" }) { _ -> verFallas() }
         par = fila()
         opcion(par.first, { "🌤️ Clima: ${textoClima()}" }) { v -> elegirClima { v.text = "🌤️ Clima: ${textoClima()}" } }
+        opcion(par.second, { "📌 Banner: ${nombrePosBanner()}" }) { v -> elegirPosBanner { v.text = "📌 Banner: ${nombrePosBanner()}" } }
         par = fila(); columna = par.first
         val eLocal = campo("🏠 IP del PC de Plex (casa)", prefs.getString("local", "") ?: "", "ej. 192.168.1.50")
         columna = par.second
@@ -1853,6 +1859,41 @@ class MainActivity : Activity() {
             runCatching { p.detachViews() }
             p.release()
         }
+    }
+
+    // ---- posición del banner (cada Shield recuerda la suya)
+
+    private val POS_BANNER = listOf("arriba-izquierda" to "↖ Arriba a la izquierda", "arriba-derecha" to "↗ Arriba a la derecha",
+        "abajo-izquierda" to "↙ Abajo a la izquierda", "abajo-derecha" to "↘ Abajo a la derecha")
+
+    private fun posBanner() = prefs.getString("banner_pos", "abajo-derecha") ?: "abajo-derecha"
+
+    private fun nombrePosBanner() = (POS_BANNER.firstOrNull { it.first == posBanner() }?.second ?: "↘ Abajo a la derecha")
+        .drop(2).replaceFirstChar { it.lowercase() }
+
+    private fun gravedadBanner(): Int {
+        val p = posBanner()
+        return (if (p.startsWith("arriba")) Gravity.TOP else Gravity.BOTTOM) or (if (p.endsWith("izquierda")) Gravity.START else Gravity.END)
+    }
+
+    /** Los avisos van arriba a la derecha, salvo que ahí esté el banner: entonces abajo a la derecha. */
+    private fun ubicarAviso() {
+        if (!::aviso.isInitialized) return
+        (aviso.layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
+            lp.gravity = (if (posBanner() == "arriba-derecha") Gravity.BOTTOM else Gravity.TOP) or Gravity.END
+            aviso.layoutParams = lp
+        }
+    }
+
+    private fun elegirPosBanner(listo: () -> Unit) {
+        val actual = POS_BANNER.indexOfFirst { it.first == posBanner() }.coerceAtLeast(0)
+        dialogo().setTitle("¿Dónde va el banner?")
+            .setSingleChoiceItems(POS_BANNER.map { it.second }.toTypedArray(), actual) { d, i ->
+                prefs.edit().putString("banner_pos", POS_BANNER[i].first).apply(); d.dismiss()
+                ubicarAviso()
+                pila.forEach { it.bannerMovido() }
+                listo()
+            }.setNegativeButton("Cancelar", null).show().also { estiloMenu(it); ajustarAncho(it) }
     }
 
     private fun elegirSegundos(listo: () -> Unit) {
@@ -2407,9 +2448,10 @@ class MainActivity : Activity() {
             addView(columnaLogo, LinearLayout.LayoutParams(dp(58), WRAP).apply { leftMargin = dp(12) })
             addView(crearClima(), LinearLayout.LayoutParams(WRAP, WRAP).apply { leftMargin = dp(6) })
         }
-        fun ubicacion() = FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.END).apply {
-            setMargins(dp(20), dp(20), dp(24), dp(24))
+        fun ubicacion() = FrameLayout.LayoutParams(WRAP, WRAP, gravedadBanner()).apply {
+            setMargins(dp(24), dp(24), dp(24), dp(24))
         }
+        fun reubicar() { vista.layoutParams = ubicacion() }
         fun mostrar(f: Foto) {
             txtFecha.text = fechaBonita(f.fecha)
             lugar = f.lugar
