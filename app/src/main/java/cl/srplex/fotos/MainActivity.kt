@@ -246,7 +246,9 @@ class MainActivity : Activity() {
             if (k == KeyEvent.KEYCODE_MENU || k == KeyEvent.KEYCODE_SETTINGS) {
                 // viendo una foto o video, el botón de menú ofrece "Más como este" (y desde ahí, Ajustes)
                 val p = pila.lastOrNull()
-                if (k == KeyEvent.KEYCODE_MENU && p is PantallaVisor) p.masComoEste() else abrirAjustes(false)
+                if (k == KeyEvent.KEYCODE_MENU && p is PantallaVisor) p.masComoEste()
+                else if (k == KeyEvent.KEYCODE_MENU && p is PantallaPresentacion) p.masComoEste()
+                else abrirAjustes(false)
                 return true
             }
             // botón de búsqueda del control (si lo tiene): búsqueda por voz directa
@@ -1160,19 +1162,26 @@ class MainActivity : Activity() {
         override fun panelesCambiaron() { banner.vista.visibility = if (panelesVisibles()) View.INVISIBLE else View.VISIBLE }
 
         /** Botón de menú en el visor: buscar más del mismo lugar, parecidos o del mismo día. */
-        fun masComoEste() {
-            val f = fotos.getOrNull(i) ?: return
-            val opciones = listOf(
-                "📍 Mismo lugar" to { elegirTipo(f) { t -> buscarMismoLugar(f, t) } },
-                "🧠 Parecidos (IA)" to { elegirTipo(f) { t -> buscarParecidos(f, t) } },
-                "📅 Mismo día" to { elegirTipo(f) { t -> buscarMismoDia(f, t) } },
-                "⚙ Ajustes" to { abrirAjustes(false) }
-            )
-            dialogo().setTitle("🔍 Más como " + if (f.video) "este video" else "esta foto")
-                .setItems(opciones.map { it.first }.toTypedArray()) { _, n -> opciones[n].second() }
-                .setNegativeButton("Cerrar", null)
-                .show().also { estiloMenu(it); ajustarAncho(it) }
-        }
+        fun masComoEste() { fotos.getOrNull(i)?.let { menuMasComoEste(it) } }
+    }
+
+    /**
+     * «Más como este» para una foto o video (desde el visor o la presentación). [alCerrar] corre si se cierra
+     * sin elegir nada (la presentación sigue).
+     */
+    private fun menuMasComoEste(f: Foto, alCerrar: (() -> Unit)? = null) {
+        var eligio = false
+        val opciones = listOf(
+            "📍 Mismo lugar" to { elegirTipo(f) { t -> buscarMismoLugar(f, t) } },
+            "🧠 Parecidos (IA)" to { elegirTipo(f) { t -> buscarParecidos(f, t) } },
+            "📅 Mismo día" to { elegirTipo(f) { t -> buscarMismoDia(f, t) } },
+            "⚙ Ajustes" to { abrirAjustes(false) }
+        )
+        dialogo().setTitle("🔍 Más como " + if (f.video) "este video" else "esta foto")
+            .setItems(opciones.map { it.first }.toTypedArray()) { _, n -> eligio = true; opciones[n].second() }
+            .setNegativeButton("Cerrar", null)
+            .setOnDismissListener { if (!eligio) alCerrar?.invoke() }
+            .show().also { estiloMenu(it); ajustarAncho(it) }
     }
 
     // ================================================================ "más como este" (desde el visor)
@@ -1350,6 +1359,13 @@ class MainActivity : Activity() {
 
         override fun destruir() { handler.removeCallbacks(siguiente) }
         override fun panelesCambiaron() { banner.vista.visibility = if (panelesVisibles()) View.INVISIBLE else View.VISIBLE }
+
+        /** Menú del control: «Más como este» con la foto en pantalla; la presentación se detiene mientras tanto. */
+        fun masComoEste() {
+            val f = fotos.getOrNull(i) ?: return
+            handler.removeCallbacks(siguiente)
+            menuMasComoEste(f) { if (!pausada) { handler.removeCallbacks(siguiente); handler.postDelayed(siguiente, segundos() * 1000L) } }
+        }
     }
 
     /** Dos imágenes superpuestas: la nueva aparece con un fundido sobre la anterior. */
