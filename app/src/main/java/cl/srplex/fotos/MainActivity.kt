@@ -2461,9 +2461,11 @@ class MainActivity : Activity() {
         fun ponerRes(texto: String?) { res = etiquetaVideo(texto); pintar() }
         private fun pintar() {
             val sb = android.text.SpannableStringBuilder()
-            // ancho fijo (un poco más que el de En Vivo): el lugar se resume si no cabe; los MP siempre se ven
-            val anchoFijo = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 210f, resources.displayMetrics)
+            // ancho fijo = lo que mide un texto de referencia con la letra real del banner (elegido por Cristian);
+            // el lugar se resume si no cabe; los MP siempre se ven
             val pinta = android.text.TextPaint(txtDetalle.paint)
+            val anchoFijo = pinta.measureText("📷 La Romana, Rep. Dominicana  ·  ") +
+                android.text.TextPaint(pinta).apply { isFakeBoldText = true }.measureText("9 MP")
             val finTxt = res?.takeIf { it.isNotBlank() }?.let { "  ·  $it" } ?: ""
             val pintaRes = android.text.TextPaint(pinta).apply { isFakeBoldText = true }
             val libre = anchoFijo - pinta.measureText("📷 ") - pintaRes.measureText(finTxt) - dp(4)
