@@ -2017,9 +2017,10 @@ window.__cvMute = $silencio;
             val tele = salidaTele()
             val ve = if (tele.isNotEmpty() && orden.indexOf(tele) in 0 until orden.indexOf(recibe)) tele else recibe
             val rep = if (fpsYa > 0) "$ve / $fpsYa FPS" else ve
-            sb.append("📡 $t  ·  ")
+            // en el recuadro solo la calidad (sin FPS, para que quepa el internet); el registro sí guarda los FPS
+            sb.append("📡 $transmite  ·  ")
             val iniRep = sb.length
-            sb.append("👀 $rep")
+            sb.append("👀 $ve")
             sb.setSpan(ForegroundColorSpan(VERDE), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             // internet que está usando la app, con color según lo que necesita esa calidad
             val finVe = sb.length
@@ -2042,8 +2043,6 @@ window.__cvMute = $silencio;
                 anotarCalidad(cam, t, rep, bajo, if (esperado != transmite) esperado else "")
             }
             sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            // la línea de calidad, un poco más chica que la región para que no se alargue tanto
-            sb.setSpan(android.text.style.AbsoluteSizeSpan(spPx(10.5f)), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         txtRegion.text = sb
         txtRegion.visibility = if (sb.isEmpty()) View.GONE else View.VISIBLE
