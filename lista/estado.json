@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-21 07:44",
+ "fecha": "2026-12-21 09:00",
  "listas": {
   "chile": [
    {
@@ -1355,13 +1355,12 @@
     "fuentes": [
      {
       "id": "Sv9hcJ3k5h4",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "【4K】富士山ライブカメラ / 4K Live Camera Mt.FUJI　～河口湖～富士山パノラマロープウェイ",
-      "via": "transmisiones"
+      "titulo": "【4K】富士山ライブカメラ / 4K Live Camera Mt.FUJI　～河口湖～富士山パノラマロープウェイ"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1887,5 +1886,42 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "7wSw0irrS8I",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "EL QUISCO EN VIVO"
+  },
+  {
+   "id": "eXsmuv-oXTM",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "EN VIVO | Circuito Nacional de Voley Playa | Final en El Quisco"
+  },
+  {
+   "id": "ErUOGtBXhgY",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "JxJ76MjyqSM",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Tobalaba, Apoquindo, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "lD1nI8WFtp4",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Metro Tobalaba/Los Leones, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "AY9iiCm4ops",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Apoquindo / Tobalaba, Las Condes, Santigo, Chile, Live cam, en vivo, en directo"
+  }
+ ]
 }
