@@ -71,6 +71,17 @@
         "AmarzvUZgZQ"
       ],
       "nota": "Los enlaces muestran grabaciones, no en vivo (retirada 20-12-2026)"
+    },
+    {
+      "nombre": "Temple Bar",
+      "ciudad": "Dublín",
+      "pais": "IE",
+      "region": "Europa",
+      "youtube": [
+        "G1w9LI-yq0g",
+        "3nyPER2kzqk"
+      ],
+      "nota": "Retirada 21-12-2026: EarthCam se congela en comerciales o salta sola a otra cámara (Camping Cap Blanc, Altea)"
     }
   ]
 }
