@@ -1617,8 +1617,9 @@ window.__cvMute = $silencio;
                 setTextColor(Color.argb(200, 255, 255, 255)); isSingleLine = true
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
             }
-            textos.addView(nombre); textos.addView(region)
-            fila.addView(num); fila.addView(textos)
+            textos.addView(nombre, LinearLayout.LayoutParams(-1, -2)); textos.addView(region, LinearLayout.LayoutParams(-1, -2))
+            // el texto usa todo el ancho que queda en la fila (si no, se queda con el ancho del nombre anterior)
+            fila.addView(num); fila.addView(textos, LinearLayout.LayoutParams(0, -2, 1f))
             filasMini.add(Triple(num, nombre, region)); filasMiniVista.add(fila)
             listaMini.addView(fila, LinearLayout.LayoutParams(-1, -2).apply { topMargin = if (k == 0) 0 else dp(5f).toInt() })
         }
@@ -1690,6 +1691,8 @@ window.__cvMute = $silencio;
     private fun abrirListaMini() {
         if (camaras.isEmpty()) return
         selMini = activo.cam.coerceIn(0, camaras.size - 1)
+        // una o la otra: al abrir la lista mini se cierra la vista nerd
+        if (txtNerd.visibility == View.VISIBLE) { txtNerd.visibility = View.GONE; handler.removeCallbacks(refrescoNerd) }
         listaMini.visibility = View.VISIBLE
         traerPanelesAlFrente()
         verRotulo()
