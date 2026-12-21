@@ -1571,7 +1571,27 @@ window.__cvMute = $silencio;
     }
 
     /** Registro de fallas: primero se elige cuál ver; cada uno se abre en pantalla completa. */
+    /** Borra del registro las cámaras que ya no están en ninguna lista (retiradas) y las limpiezas de memoria. */
+    private fun limpiarRegistroRetiradas() = runCatching {
+        if (camarasChile.isEmpty() || camarasMundo.isEmpty()) return@runCatching
+        val nombres = (camarasChile + camarasMundo).map { it.nombre }.toSet()
+        val ed = prefs.edit()
+        for (clave in listOf("saltos_cam", "calidad_cam")) {
+            val j = org.json.JSONObject(prefs.getString(clave, "{}") ?: "{}")
+            j.keys().asSequence().toList().filter { it !in nombres }.forEach { j.remove(it) }
+            ed.putString(clave, j.toString())
+        }
+        val cortes = (prefs.getString("cortes", "") ?: "").split("\n").filter { it.isNotBlank() }
+            .filter { l -> nombres.any { l.contains(it) } }
+        ed.putString("cortes", cortes.joinToString("\n"))
+        val fallas = (prefs.getString("fallas", "") ?: "").split("\n").filter { it.isNotBlank() }
+            .filterNot { it.contains("Limpieza automática de memoria") }
+        ed.putString("fallas", fallas.joinToString("\n"))
+        ed.apply()
+    }
+
     private fun verFallas() {
+        limpiarRegistroRetiradas()
         val app = (prefs.getString("fallas", "") ?: "").split("\n").filter { it.isNotBlank() }
         val fmt = java.text.SimpleDateFormat("dd-MM HH:mm", java.util.Locale.getDefault())
         val saltos = runCatching {
@@ -1974,7 +1994,7 @@ window.__cvMute = $silencio;
         reserva.vista.alpha = 0f
         raiz.addView(reserva.vista, 0, FrameLayout.LayoutParams(-1, -1))
         ultimaLimpieza = System.currentTimeMillis()
-        registrarFalla("Limpieza automática de memoria (reproductor renovado)")
+        // ya no se anota como falla: la última limpieza se ve en «Estado de la Shield»
     }
 
     /** Con cámara fija no hay cambios de cámara: cada 1 hora la misma se carga en un reproductor nuevo y se cambia. */
