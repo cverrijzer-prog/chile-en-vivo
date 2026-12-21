@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-20 15:46",
+ "fecha": "2026-12-20 22:23",
  "listas": {
   "chile": [
    {
@@ -228,30 +228,28 @@
     "fuentes": [
      {
       "id": "GtLPp39wiuA",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "El Quisco  Playa En Vivo",
-      "inicio": "2026-12-13T16:26:55+00:00"
+      "titulo": "El Quisco  Playa En Vivo"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Vista Caleta · El Quisco",
     "fuentes": [
      {
       "id": "MK6QY4DAkJk",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "Caleta de pescadores  El Quisco En Vivo",
-      "inicio": "2026-12-13T16:29:39+00:00"
+      "titulo": "Caleta de pescadores  El Quisco En Vivo"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Playa Grande · Cartagena",
@@ -386,7 +384,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "La Parva - Sector 3100 en vivo",
-      "via": "transmisiones"
+      "inicio": "2026-10-06T17:05:01+00:00"
      }
     ],
     "ok": true,
@@ -801,15 +799,14 @@
     "fuentes": [
      {
       "id": "I0xMmp1pRrc",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "San Fernando de Chile EN VIVO Señal 24/7",
-      "via": "transmisiones"
+      "titulo": "San Fernando de Chile EN VIVO Señal 24/7"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Huaquén · Curepto",
@@ -1297,10 +1294,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "Uj2Knom2-Sk",
+      "id": "WmbH4gqADlo",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ライブ】12/20 深夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
+      "titulo": "【私的訓練で陸自隊員死亡】暴行する様子を動画で撮影/衛生隊員が駐屯地で病院搬送を勧めるも自宅へ/など【ニュースまとめ】(2026年12月18日～20日) ANN/テレ朝 LIVE",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1786,58 +1783,51 @@
     "ok": true,
     "caida": false,
     "dias_caida": 0
+   },
+   {
+    "nombre": "Playa de Necochea",
+    "fuentes": [
+     {
+      "id": "FqgTC1hW2TE",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "NECOCHEA EN VIVO, Mirá la mejor playa Argentina en vivo. 24/7 CAM 2 4K",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Coliseo",
+    "fuentes": [
+     {
+      "id": "8KEV5CqZPVc",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": "Live Streaming Webcam Rome Colosseum Video"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Lago Argentino",
+    "fuentes": [
+     {
+      "id": "96ONzU9uV0o",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": "EN VIVO   MIRA EL CALAFATE EN  DIRECTO   LIVE CAM"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
    }
   ]
  },
- "candidatos": [
-  {
-   "id": "r5NI-XqLobs",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Ledrium - Providencia, Las Condes, Santiago, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "h-Cu_KAb6tI",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Apoquindo/Tobalaba, Las Condes, Santigo, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "2m7zN52U-tU",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Mar del Plata en vivo!!! MardelplataWebCam de @SanzyOrdoquimdp"
-  },
-  {
-   "id": "FzPSGFfMu34",
-   "estado": "desconocido",
-   "embebible": null,
-   "titulo": ""
-  },
-  {
-   "id": "ceunQrvo2tQ",
-   "estado": "desconocido",
-   "embebible": null,
-   "titulo": ""
-  },
-  {
-   "id": "FqgTC1hW2TE",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "NECOCHEA EN VIVO, Mirá la mejor playa Argentina en vivo. 24/7 CAM 2 4K",
-   "via": "transmisiones"
-  },
-  {
-   "id": "8KEV5CqZPVc",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Live Streaming Webcam Rome Colosseum Video"
-  },
-  {
-   "id": "96ONzU9uV0o",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "EN VIVO   MIRA EL CALAFATE EN  DIRECTO   LIVE CAM"
-  }
- ]
+ "candidatos": []
 }
