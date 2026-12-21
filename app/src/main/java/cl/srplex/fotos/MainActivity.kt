@@ -2074,8 +2074,9 @@ class MainActivity : Activity() {
             setPadding(dp(12), dp(9), dp(12), dp(9))
             visibility = View.GONE
         }
-        raiz.addView(txtNerd, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {
-            setMargins(dp(20), dp(72), dp(20), dp(20))
+        // al centro a la derecha (la lista mini va al centro a la izquierda)
+        raiz.addView(txtNerd, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.CENTER_VERTICAL or Gravity.END).apply {
+            rightMargin = dp(20)
         })
         colMini = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
