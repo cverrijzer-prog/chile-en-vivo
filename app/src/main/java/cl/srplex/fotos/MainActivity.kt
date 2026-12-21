@@ -1423,6 +1423,13 @@ class MainActivity : Activity() {
             .setTitle(if (primeraVez) "Configurar Sr. Plex Fotos" else "Ajustes de Sr. Plex Fotos")
             .setView(android.widget.ScrollView(this).apply { addView(caja) })
             .setPositiveButton("Guardar") { _, _ ->
+                // si no cambió nada de la conexión, solo se cierra el menú (así no se corta la presentación)
+                val sinCambios = !primeraVez && pila.isNotEmpty() && eContrasena.text.isEmpty() &&
+                    eLocal.text.toString().trim() == (prefs.getString("local", "") ?: "") &&
+                    eRemota.text.toString().trim() == (prefs.getString("remota", "") ?: "") &&
+                    eClave.text.toString().trim() == clave() &&
+                    eCorreo.text.toString().trim() == (prefs.getString("correo", "") ?: "")
+                if (sinCambios) return@setPositiveButton
                 prefs.edit()
                     .putString("local", eLocal.text.toString().trim())
                     .putString("remota", eRemota.text.toString().trim())
