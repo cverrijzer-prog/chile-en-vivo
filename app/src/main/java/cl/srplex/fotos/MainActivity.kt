@@ -115,6 +115,7 @@ class MainActivity : Activity() {
         raiz.addView(aviso, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {
             setMargins(dp(24), dp(20), dp(24), dp(20))
         })
+        crearPanelesLado(raiz)
         setContentView(raiz)
         cargarRadios()
         handler.postDelayed({ buscarActualizacion(manual = false) }, 10_000)
@@ -203,6 +204,8 @@ class MainActivity : Activity() {
         open fun destruir() {}
         /** Teclas del control. true = ya la usó. */
         open fun tecla(codigo: Int, evento: KeyEvent): Boolean = false
+        /** Se abrió o cerró la vista nerd o la lista mini (el banner se esconde mientras estén a la vista). */
+        open fun panelesCambiaron() {}
     }
 
     private fun abrir(p: Pantalla) {
@@ -231,6 +234,7 @@ class MainActivity : Activity() {
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val k = event.keyCode
+        if (miniAbierta()) { teclaMini(event); return true }
         if (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_ESCAPE) {
             if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) {
                 val p = pila.lastOrNull()
@@ -931,7 +935,8 @@ class MainActivity : Activity() {
             }
             // fecha, lugar y resolución en el recuadro de arriba (los videos ponen su resolución apenas se sabe)
             banner.mostrar(f)
-            info.text = "${i + 1} de ${fotos.size}" + if (f.video) "\n🎬 ◀ ▶ retroceder o adelantar · OK pausa · Atrás volver" else "\nOK: presentación desde aquí"
+            refrescarNerd(f)
+            info.text = "${i + 1} de ${fotos.size}" + if (f.video) "\n🎬 ◀ ▶ retroceder o adelantar · OK pausa · Atrás volver" else "\nOK: presentación · ▶ detalles · ◀ lista"
             info.alpha = 1f
             handler.removeCallbacks(ocultarInfo)
             handler.postDelayed(ocultarInfo, 5000)
@@ -1043,12 +1048,15 @@ class MainActivity : Activity() {
                 return false
             }
             when (codigo) {
-                // abajo = siguiente y arriba = anterior, igual que derecha e izquierda
-                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_MEDIA_NEXT -> {
+                // → vista nerd · ← lista mini (en videos, ← → siguen retrocediendo y adelantando)
+                KeyEvent.KEYCODE_DPAD_RIGHT -> { alternarNerd(fotos.getOrNull(i)); return true }
+                KeyEvent.KEYCODE_DPAD_LEFT -> { abrirMini(fotos, i) { n -> i = n; mostrar() }; return true }
+                // abajo = siguiente y arriba = anterior
+                KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_MEDIA_NEXT -> {
                     if (i < fotos.size - 1) { i++; mostrar() } else mostrarAviso("Es la última", 1500)
                     return true
                 }
-                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_MEDIA_PREVIOUS -> {
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_MEDIA_PREVIOUS -> {
                     if (i > 0) { i--; mostrar() } else mostrarAviso("Es la primera", 1500)
                     return true
                 }
@@ -1071,8 +1079,9 @@ class MainActivity : Activity() {
             ultimaVista = null
             raiz.requestFocus()
         }
-        override fun alSalir() { detenerVideo(); handler.removeCallbacks(ocultarInfo) }
+        override fun alSalir() { detenerVideo(); handler.removeCallbacks(ocultarInfo); cerrarPaneles() }
         override fun destruir() { detenerVideo() }
+        override fun panelesCambiaron() { banner.vista.visibility = if (panelesVisibles()) View.INVISIBLE else View.VISIBLE }
 
         /** Botón de menú en el visor: buscar más del mismo lugar, parecidos o del mismo día. */
         fun masComoEste() {
@@ -1197,13 +1206,14 @@ class MainActivity : Activity() {
             if (fotos.isEmpty()) {
                 if (azar) traerAzar { mostrarActual() } else mostrarAviso("No hay fotos para mostrar", 4000)
             } else mostrarActual()
-            mostrarAviso("Presentación · ◀ ▶ cambiar · OK pausa · Atrás salir", 4000)
+            mostrarAviso("Presentación · ▲ ▼ cambiar · OK pausa · ▶ detalles · ◀ lista · Atrás salir", 4000)
         }
 
         override fun alSalir() {
             handler.removeCallbacks(siguiente)
             conMusica = false
             detenerRadio()
+            cerrarPaneles()
         }
 
         private fun traerAzar(luego: () -> Unit) {
@@ -1221,6 +1231,7 @@ class MainActivity : Activity() {
             val f = fotos.getOrNull(i) ?: return
             if (!azar) ultimaVista = f.id
             banner.mostrar(f)
+            refrescarNerd(f)
             fondo.mostrar(a.nitida(f))
             // deja listas (ya decodificadas, al tamaño de la pantalla) las dos que vienen
             for (d in 1..2) fotos.getOrNull(i + d)?.let { pedirGrande(a.nitida(it)).preload(anchoPantalla, altoPantalla) }
@@ -1238,8 +1249,18 @@ class MainActivity : Activity() {
 
         override fun tecla(codigo: Int, evento: KeyEvent): Boolean {
             when (codigo) {
-                KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_MEDIA_NEXT -> { avanzar(1); return true }
-                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { avanzar(-1); return true }
+                KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_MEDIA_NEXT -> { avanzar(1); return true }
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { avanzar(-1); return true }
+                // → vista nerd · ← lista mini (la presentación se detiene mientras está abierta)
+                KeyEvent.KEYCODE_DPAD_RIGHT -> { alternarNerd(fotos.getOrNull(i)); return true }
+                KeyEvent.KEYCODE_DPAD_LEFT -> {
+                    if (fotos.isEmpty()) return true
+                    handler.removeCallbacks(siguiente)
+                    abrirMini(fotos, i, alCerrar = { if (!pausada) { handler.removeCallbacks(siguiente); handler.postDelayed(siguiente, segundos() * 1000L) } }) { n ->
+                        i = n; mostrarActual()
+                    }
+                    return true
+                }
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
                     pausada = !pausada
                     if (pausada) { handler.removeCallbacks(siguiente); mostrarAviso("⏸ En pausa", 2000) }
@@ -1251,6 +1272,7 @@ class MainActivity : Activity() {
         }
 
         override fun destruir() { handler.removeCallbacks(siguiente) }
+        override fun panelesCambiaron() { banner.vista.visibility = if (panelesVisibles()) View.INVISIBLE else View.VISIBLE }
     }
 
     /** Dos imágenes superpuestas: la nueva aparece con un fundido sobre la anterior. */
@@ -2022,6 +2044,177 @@ class MainActivity : Activity() {
             val t = formatoReloj.format(java.util.Date(ahora))
             relojes.forEach { it.text = t }
             handler.postDelayed(this, 1000 - ahora % 1000)
+        }
+    }
+
+    // ================================================================ vista nerd y lista mini
+
+    private lateinit var txtNerd: TextView
+    private lateinit var colMini: LinearLayout
+    private val imgsMini = mutableListOf<ImageView>()
+    private var nerdActivo = false
+    private var nerdId = ""
+    private val detalles = HashMap<String, CharSequence>()
+    private var miniFotos: List<Foto> = emptyList()
+    private var miniSel = 0
+    private var miniElegir: ((Int) -> Unit)? = null
+    private var miniAlCerrar: (() -> Unit)? = null
+
+    private fun panelOscuro() = GradientDrawable().apply { setColor(Color.argb(150, 10, 14, 20)); cornerRadius = dp(8).toFloat() }
+
+    private fun crearPanelesLado(raiz: FrameLayout) {
+        txtNerd = TextView(this).apply {
+            setTextColor(Color.rgb(230, 230, 230))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+            typeface = Typeface.MONOSPACE
+            setLineSpacing(0f, 1.1f)
+            background = panelOscuro()
+            setPadding(dp(8), dp(6), dp(8), dp(6))
+            visibility = View.GONE
+        }
+        raiz.addView(txtNerd, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {
+            setMargins(dp(20), dp(20), dp(20), dp(20))
+        })
+        colMini = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            background = panelOscuro()
+            setPadding(dp(5), dp(5), dp(5), dp(5))
+            visibility = View.GONE
+        }
+        val ancho = (anchoPantallaReal() * 0.12f).toInt()
+        repeat(3) { k ->
+            val w = if (k == 1) ancho else (ancho * 0.8f).toInt()
+            val img = ImageView(this).apply {
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                clipToOutline = true
+                outlineProvider = object : android.view.ViewOutlineProvider() {
+                    override fun getOutline(v: View, o: android.graphics.Outline) = o.setRoundRect(0, 0, v.width, v.height, dp(4).toFloat())
+                }
+                alpha = if (k == 1) 1f else 0.55f
+                if (k == 1) { background = GradientDrawable().apply { setStroke(dp(2), AZUL); cornerRadius = dp(4).toFloat() }; setPadding(dp(2), dp(2), dp(2), dp(2)) }
+            }
+            imgsMini.add(img)
+            colMini.addView(img, LinearLayout.LayoutParams(w, w * 3 / 4).apply { topMargin = if (k == 0) 0 else dp(4) })
+        }
+        raiz.addView(colMini, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.CENTER_VERTICAL or Gravity.START).apply { leftMargin = dp(20) })
+    }
+
+    private fun anchoPantallaReal() = resources.displayMetrics.widthPixels
+
+    private fun panelesVisibles() = (::txtNerd.isInitialized && txtNerd.visibility == View.VISIBLE) || miniAbierta()
+
+    private fun avisarPaneles() = pila.lastOrNull()?.panelesCambiaron()
+
+    private fun cerrarPaneles() {
+        if (!::txtNerd.isInitialized) return
+        nerdActivo = false; txtNerd.visibility = View.GONE
+        handler.removeCallbacks(cerrarMiniSolo); colMini.visibility = View.GONE
+        miniElegir = null; miniAlCerrar = null
+    }
+
+    // ---- vista nerd: → la abre y la cierra; se va actualizando con cada foto
+
+    private fun alternarNerd(f: Foto?) {
+        nerdActivo = !nerdActivo
+        if (nerdActivo) { txtNerd.bringToFront(); refrescarNerd(f) } else txtNerd.visibility = View.GONE
+        avisarPaneles()
+    }
+
+    private fun refrescarNerd(f: Foto?) {
+        if (!nerdActivo || f == null) return
+        nerdId = f.id
+        txtNerd.visibility = View.VISIBLE
+        detalles[f.id]?.let { txtNerd.text = it; return }
+        txtNerd.text = textoNerd(f, null)
+        val a = api ?: return
+        hilos.execute {
+            val d = runCatching { a.detalle(f.id) }.getOrNull()
+            runOnUiThread {
+                val t = textoNerd(f, d)
+                if (d != null) detalles[f.id] = t
+                if (nerdId == f.id && nerdActivo) txtNerd.text = t
+            }
+        }
+    }
+
+    private fun textoNerd(f: Foto, d: org.json.JSONObject?): CharSequence {
+        fun limpio(v: String?) = v?.takeIf { it.isNotBlank() && it != "null" }
+        val exif = d?.optJSONObject("exifInfo")
+        val nombre = limpio(d?.optString("originalFileName")) ?: (if (f.video) "Video" else "Foto")
+        val fecha = f.fecha.take(10).split("-").reversed().joinToString("-")
+        val equipo = listOfNotNull(limpio(exif?.optString("make")), limpio(exif?.optString("model")))
+            .distinct().joinToString(" ").let { m -> if (m.startsWith("Apple ")) m.removePrefix("Apple ") else m }
+        val lugar = limpio(exif?.optString("city")) ?: f.lugar.substringBefore(",").ifBlank { null }
+        val w = exif?.optInt("exifImageWidth")?.takeIf { it > 0 } ?: f.ancho
+        val h = exif?.optInt("exifImageHeight")?.takeIf { it > 0 } ?: f.alto
+        val bytes = exif?.optLong("fileSizeInByte") ?: 0L
+        val tam = if (bytes > 0) String.format(java.util.Locale("es", "CL"), "%.1f MB", bytes / 1048576.0) else null
+        val personas = d?.optJSONArray("people")?.let { arr ->
+            (0 until arr.length()).mapNotNull { limpio(arr.optJSONObject(it)?.optString("name")) }
+        }.orEmpty()
+        val carpeta = limpio(d?.optString("originalPath"))?.let { r ->
+            r.removePrefix("/mnt/fotos/").substringBeforeLast("/").substringAfterLast("/").ifBlank { null }
+        }
+        val sb = android.text.SpannableStringBuilder()
+        sb.append(nombre)
+        sb.setSpan(android.text.style.ForegroundColorSpan(Color.rgb(93, 202, 165)), 0, sb.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        sb.append("\n" + listOfNotNull(fecha, equipo.ifBlank { null }).joinToString(" · "))
+        sb.append("\n" + listOfNotNull(lugar, if (w > 0 && h > 0) "${w}×${h}" else null).joinToString(" · ").ifBlank { "sin lugar" })
+        val ultima = listOfNotNull(tam, personas.take(3).joinToString(", ").ifBlank { null }).joinToString(" · ")
+        if (ultima.isNotBlank()) sb.append("\n" + ultima)
+        if (carpeta != null) sb.append("\n📁 $carpeta")
+        if (d == null) sb.append("\n…")
+        return sb
+    }
+
+    // ---- lista mini: ↑ ↓ mueven, OK elige, ← o Atrás cierran; se cierra sola a los 8 s
+
+    private fun miniAbierta() = ::colMini.isInitialized && colMini.visibility == View.VISIBLE
+
+    private val cerrarMiniSolo = Runnable { cerrarMini() }
+
+    private fun abrirMini(fotos: List<Foto>, i: Int, alCerrar: (() -> Unit)? = null, elegir: (Int) -> Unit) {
+        if (fotos.isEmpty()) return
+        miniFotos = fotos; miniSel = i.coerceIn(0, fotos.size - 1); miniElegir = elegir; miniAlCerrar = alCerrar
+        colMini.visibility = View.VISIBLE
+        colMini.bringToFront()
+        pintarMini()
+        avisarPaneles()
+    }
+
+    private fun cerrarMini(eligio: Int? = null) {
+        handler.removeCallbacks(cerrarMiniSolo)
+        colMini.visibility = View.GONE
+        val e = miniElegir; val c = miniAlCerrar
+        miniElegir = null; miniAlCerrar = null
+        if (eligio != null) e?.invoke(eligio) else c?.invoke()
+        avisarPaneles()
+    }
+
+    private fun pintarMini() {
+        val a = api
+        for (k in 0..2) {
+            val f = miniFotos.getOrNull(miniSel + k - 1)
+            val img = imgsMini[k]
+            img.visibility = if (f == null) View.INVISIBLE else View.VISIBLE
+            if (f != null && a != null) cargar(img, a.miniatura(f.id))
+        }
+        handler.removeCallbacks(cerrarMiniSolo)
+        handler.postDelayed(cerrarMiniSolo, 8000)
+    }
+
+    private fun teclaMini(event: KeyEvent) {
+        val k = event.keyCode
+        val ok = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER
+        // Atrás se toma al soltar (así no sigue hacia la pantalla de atrás)
+        if (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_ESCAPE) { if (event.action == KeyEvent.ACTION_UP) cerrarMini(); return }
+        if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0 && !(k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN)) return
+        when {
+            ok -> cerrarMini(miniSel)
+            k == KeyEvent.KEYCODE_DPAD_UP -> { if (miniSel > 0) { miniSel--; pintarMini() } }
+            k == KeyEvent.KEYCODE_DPAD_DOWN -> { if (miniSel < miniFotos.size - 1) { miniSel++; pintarMini() } }
+            else -> cerrarMini()
         }
     }
 
