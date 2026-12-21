@@ -2505,6 +2505,18 @@ class MainActivity : Activity() {
         }
         setOnClickListener { accion() }
         setOnFocusChangeListener { v, f -> enfocar(v, f) }
+        // si la palabra más larga no cabe en el ancho del botón ("Presentación"), la letra se achica lo justo
+        // para que no se corte en dos líneas; los demás botones quedan igual
+        addOnLayoutChangeListener { v, l, _, r, _, ol, _, or_, _ ->
+            if (r - l == or_ - ol) return@addOnLayoutChangeListener
+            val tv = v as TextView
+            val disponible = (r - l - tv.paddingLeft - tv.paddingRight - dp(6)).toFloat()
+            if (disponible <= 0) return@addOnLayoutChangeListener
+            val p = android.text.TextPaint(tv.paint).apply { textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14f, resources.displayMetrics) }
+            val larga = texto.split(" ").maxOf { p.measureText(it) }
+            val sp = if (larga > disponible) maxOf(9f, 14f * disponible / larga) else 14f
+            tv.post { tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp) }
+        }
     }
 
     /** Pestaña Fotos / Videos: azul si está elegida, borde blanco si tiene el foco. */
