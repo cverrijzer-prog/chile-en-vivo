@@ -2458,10 +2458,22 @@ class MainActivity : Activity() {
             res = textoRes(f)
             pintar()
         }
-        fun ponerRes(texto: String?) { res = texto; pintar() }
+        fun ponerRes(texto: String?) { res = etiquetaVideo(texto); pintar() }
         private fun pintar() {
             val sb = android.text.SpannableStringBuilder()
-            if (lugar.isNotBlank()) sb.append("📷 ").append(lugar) // 📍 queda para la ciudad del clima
+            // ancho fijo (un poco más que el de En Vivo): el lugar se resume si no cabe; los MP siempre se ven
+            val anchoFijo = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 210f, resources.displayMetrics)
+            val pinta = android.text.TextPaint(txtDetalle.paint)
+            val finTxt = res?.takeIf { it.isNotBlank() }?.let { "  ·  $it" } ?: ""
+            val pintaRes = android.text.TextPaint(pinta).apply { isFakeBoldText = true }
+            val libre = anchoFijo - pinta.measureText("📷 ") - pintaRes.measureText(finTxt) - dp(4)
+            var l = lugar.trim()
+            if (l.isNotEmpty() && pinta.measureText(l) > libre) l = l.substringBefore(",").trim()
+            if (l.isNotEmpty() && pinta.measureText(l) > libre) {
+                while (l.length > 2 && pinta.measureText("$l…") > libre) l = l.dropLast(1)
+                l = l.trimEnd(' ', ',') + "…"
+            }
+            if (l.isNotBlank()) sb.append("📷 ").append(l) // 📍 queda para la ciudad del clima
             res?.takeIf { it.isNotBlank() }?.let {
                 if (sb.isNotEmpty()) sb.append("  ·  ")
                 val ini = sb.length
@@ -2471,11 +2483,8 @@ class MainActivity : Activity() {
             }
             txtDetalle.text = sb
             txtDetalle.visibility = if (sb.isEmpty()) View.GONE else View.VISIBLE
-            // ancho exacto del texto más largo, para que no quede espacio vacío antes del logo
-            val ancho = maxOf(
-                android.text.Layout.getDesiredWidth(txtFecha.text, txtFecha.paint),
-                if (sb.isEmpty()) 0f else android.text.Layout.getDesiredWidth(sb, txtDetalle.paint)
-            ).toInt() + dp(2)
+            // siempre el mismo ancho: el logo, el reloj y el clima no se mueven de foto en foto
+            val ancho = maxOf(anchoFijo, android.text.Layout.getDesiredWidth(txtFecha.text, txtFecha.paint)).toInt() + dp(2)
             textos.layoutParams = (textos.layoutParams as LinearLayout.LayoutParams).apply { width = ancho }
             txtFecha.requestLayout(); txtDetalle.requestLayout(); vista.requestLayout()
         }
@@ -2484,7 +2493,15 @@ class MainActivity : Activity() {
     private fun textoRes(f: Foto): String? {
         if (f.video || f.ancho <= 0 || f.alto <= 0) return null
         val mp = f.ancho.toLong() * f.alto / 1_000_000.0
-        return "${f.ancho}×${f.alto} · ${"%.0f".format(mp.coerceAtLeast(1.0))} MP"
+        return "${"%.0f".format(mp.coerceAtLeast(1.0))} MP"
+    }
+
+    /** Videos: «3840×2160 · H.265» → «4K» (SD/HD/FHD/2K/4K). */
+    private fun etiquetaVideo(t: String?): String? {
+        val m = Regex("(\\d+)\\s*[×x]\\s*(\\d+)").find(t ?: return null) ?: return t
+        val (a, b) = m.destructured
+        val lado = maxOf(a.toInt(), b.toInt())
+        return when { lado >= 3200 -> "4K"; lado >= 2200 -> "2K"; lado >= 1700 -> "FHD"; lado >= 1100 -> "HD"; else -> "SD" }
     }
 
     private fun miles(n: Int) = String.format(java.util.Locale("es", "CL"), "%,d", n)
