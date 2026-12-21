@@ -1118,7 +1118,8 @@ class MainActivity : Activity() {
                     }
                     KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { v.saltar(10_000); verTiempo(); return true }
                     KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_REWIND -> { v.saltar(-10_000); verTiempo(); return true }
-                    KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> { verTiempo(); return true }
+                    // ▲ ▼ en un video: vista nerd (◀ ▶ siguen adelantando y retrocediendo)
+                    KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> { alternarNerd(fotos.getOrNull(i)); return true }
                 }
                 return false
             }
@@ -2262,6 +2263,12 @@ class MainActivity : Activity() {
         val ultima = listOfNotNull(tam, personas.take(3).joinToString(", ").ifBlank { null }).joinToString(" · ")
         if (ultima.isNotBlank()) sb.append("\n" + ultima)
         if (carpeta != null) sb.append("\n📁 $carpeta")
+        if (f.video) {
+            // duración que informa Immich ("0:01:23.456") y el reproductor que se usa
+            val dur = limpio(d?.optString("duration"))?.substringBefore(".")?.removePrefix("0:")?.removePrefix("00:")
+            val rep = when (reproductorElegido()) { "vlc" -> "VLC"; "externo" -> "otra app"; else -> "Android" }
+            sb.append("\n🎬 " + listOfNotNull(dur, "reproductor $rep").joinToString(" · "))
+        }
         if (d == null) sb.append("\n…")
         return sb
     }
