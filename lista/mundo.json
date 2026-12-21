@@ -96,6 +96,10 @@
     { "nombre": "Coliseo", "ciudad": "Roma", "pais": "IT", "region": "Europa",
       "youtube": ["8KEV5CqZPVc"] },
     { "nombre": "Lago Argentino", "ciudad": "El Calafate", "pais": "AR", "region": "América",
-      "youtube": ["96ONzU9uV0o"] }
+      "youtube": ["96ONzU9uV0o"] },
+    { "nombre": "Plaza Colón", "ciudad": "Mar del Plata", "pais": "AR", "region": "América",
+      "youtube": ["F3AmosgI4XM"] },
+    { "nombre": "Playa de Copacabana", "ciudad": "Río de Janeiro", "pais": "BR", "region": "América",
+      "youtube": ["S5M3TbkUiKM"] }
   ]
 }

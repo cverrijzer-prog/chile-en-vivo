@@ -96,6 +96,8 @@
       "youtube": ["u5KBkJVxtPk", "AHdSInYAi9E"], "youtube_canal": "UCDMqTaUZsY3ElB4xWpO8tFA", "titulo": "MUT" },
     { "nombre": "Thayer Ojeda · Provid.", "region": "Región Metropolitana",
       "youtube": ["ZO2eb-uc9Yc"] },
+    { "nombre": "Av. Providencia · Provid.", "region": "Región Metropolitana",
+      "youtube": ["r5NI-XqLobs"] },
     { "nombre": "Baquedano · Santiago", "region": "Región Metropolitana",
       "youtube": ["wcx2OdBV2c8", "PM51WTnlimY"] },
     { "nombre": "Sismógrafo · Santiago", "region": "Región Metropolitana",
@@ -150,6 +152,8 @@
       "youtube": ["ZnY8VXENFDc"], "rotulo": "abajo-izquierda" },
     { "nombre": "Sgto. Aldea · Pto. Aysén", "region": "Región de Aysén",
       "web": "https://tv.tustreaming.cl/player.php?id=rlntv" },
+    { "nombre": "Vista · Punta Arenas", "region": "Región de Magallanes",
+      "youtube": ["npCAZJt09UQ"] },
     { "nombre": "Beagle · Pto. Williams", "region": "Región de Magallanes",
       "youtube": ["aayN5gdk1O0"], "rotulo": "abajo-izquierda" }
   ],
