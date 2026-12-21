@@ -2052,6 +2052,8 @@ class MainActivity : Activity() {
     private lateinit var txtNerd: TextView
     private lateinit var colMini: LinearLayout
     private val imgsMini = mutableListOf<ImageView>()
+    private val textosMini = mutableListOf<Pair<TextView, TextView>>()
+    private val filasMini = mutableListOf<View>()
     private var nerdActivo = false
     private var nerdId = ""
     private val detalles = HashMap<String, CharSequence>()
@@ -2065,39 +2067,59 @@ class MainActivity : Activity() {
     private fun crearPanelesLado(raiz: FrameLayout) {
         txtNerd = TextView(this).apply {
             setTextColor(Color.rgb(230, 230, 230))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             typeface = Typeface.MONOSPACE
             setLineSpacing(0f, 1.1f)
             background = panelOscuro()
-            setPadding(dp(8), dp(6), dp(8), dp(6))
+            setPadding(dp(12), dp(9), dp(12), dp(9))
             visibility = View.GONE
         }
         raiz.addView(txtNerd, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {
-            setMargins(dp(20), dp(20), dp(20), dp(20))
+            setMargins(dp(20), dp(72), dp(20), dp(20))
         })
         colMini = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            background = panelOscuro()
-            setPadding(dp(5), dp(5), dp(5), dp(5))
             visibility = View.GONE
         }
-        val ancho = (anchoPantallaReal() * 0.12f).toInt()
+        // tres recuadros como el banner: miniatura, fecha y lugar; la elegida al medio con borde azul
         repeat(3) { k ->
-            val w = if (k == 1) ancho else (ancho * 0.8f).toInt()
+            val medio = k == 1
+            val fila = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = GradientDrawable().apply {
+                    setColor(Color.argb(if (medio) 185 else 130, 10, 14, 20)); cornerRadius = dp(8).toFloat()
+                    if (medio) setStroke(dp(2), AZUL)
+                }
+                setPadding(dp(if (medio) 8 else 6), dp(6), dp(10), dp(6))
+                alpha = if (medio) 1f else 0.6f
+            }
+            val w = dp(if (medio) 64 else 52)
             val img = ImageView(this).apply {
                 scaleType = ImageView.ScaleType.CENTER_CROP
                 clipToOutline = true
                 outlineProvider = object : android.view.ViewOutlineProvider() {
                     override fun getOutline(v: View, o: android.graphics.Outline) = o.setRoundRect(0, 0, v.width, v.height, dp(4).toFloat())
                 }
-                alpha = if (k == 1) 1f else 0.55f
-                if (k == 1) { background = GradientDrawable().apply { setStroke(dp(2), AZUL); cornerRadius = dp(4).toFloat() }; setPadding(dp(2), dp(2), dp(2), dp(2)) }
             }
-            imgsMini.add(img)
-            colMini.addView(img, LinearLayout.LayoutParams(w, w * 3 / 4).apply { topMargin = if (k == 0) 0 else dp(4) })
+            val textos = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), 0, 0, 0) }
+            val fecha = TextView(this).apply {
+                setTextColor(Color.WHITE); isSingleLine = true
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, if (medio) 15f else 13f)
+                if (medio) typeface = Typeface.DEFAULT_BOLD
+            }
+            val lugar = TextView(this).apply {
+                setTextColor(Color.argb(200, 255, 255, 255)); isSingleLine = true
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            }
+            textos.addView(fecha); textos.addView(lugar)
+            fila.addView(img, LinearLayout.LayoutParams(w, w * 3 / 4))
+            fila.addView(textos)
+            imgsMini.add(img); textosMini.add(fecha to lugar); filasMini.add(fila)
+            colMini.addView(fila, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = if (k == 0) 0 else dp(5) })
         }
-        raiz.addView(colMini, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.CENTER_VERTICAL or Gravity.START).apply { leftMargin = dp(20) })
+        raiz.addView(colMini, FrameLayout.LayoutParams(dp(300), WRAP, Gravity.CENTER_VERTICAL or Gravity.START).apply { leftMargin = dp(20) })
     }
 
     private fun anchoPantallaReal() = resources.displayMetrics.widthPixels
@@ -2196,12 +2218,22 @@ class MainActivity : Activity() {
         val a = api
         for (k in 0..2) {
             val f = miniFotos.getOrNull(miniSel + k - 1)
-            val img = imgsMini[k]
-            img.visibility = if (f == null) View.INVISIBLE else View.VISIBLE
-            if (f != null && a != null) cargar(img, a.miniatura(f.id))
+            filasMini[k].visibility = if (f == null) View.INVISIBLE else View.VISIBLE
+            if (f == null) continue
+            if (a != null) cargar(imgsMini[k], a.miniatura(f.id))
+            val (fecha, lugar) = textosMini[k]
+            fecha.text = fechaCorta(f.fecha) + if (f.video) "  🎬" else ""
+            lugar.text = f.lugar.substringBefore(",").ifBlank { "${miniSel + k} de ${miniFotos.size}" }
         }
         handler.removeCallbacks(cerrarMiniSolo)
         handler.postDelayed(cerrarMiniSolo, 8000)
+    }
+
+    private val MESES = listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
+    private fun fechaCorta(f: String): String {
+        val p = f.take(10).split("-")
+        val m = p.getOrNull(1)?.toIntOrNull() ?: return f.take(10)
+        return "${p.getOrNull(2)?.toIntOrNull() ?: ""} ${MESES.getOrElse(m - 1) { "" }} ${p[0]}"
     }
 
     private fun teclaMini(event: KeyEvent) {
