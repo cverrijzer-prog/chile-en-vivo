@@ -492,6 +492,8 @@ window.__cvMute = $silencio;
         raiz.addView(caja, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply {
             val m = dp(20f).toInt(); setMargins(m, m, m, m)
         })
+        crearPanelesLado()
+        handler.post(medidorRed)
 
         txtEstado = TextView(this).apply {
             setTextColor(Color.WHITE)
@@ -560,7 +562,9 @@ window.__cvMute = $silencio;
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode == KeyEvent.KEYCODE_BACK || event.keyCode == KeyEvent.KEYCODE_ESCAPE) {
-            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) confirmarSalida()
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                if (listaMiniAbierta()) cerrarListaMini() else confirmarSalida()
+            }
             return true
         }
         val propias = setOf(
@@ -571,6 +575,7 @@ window.__cvMute = $silencio;
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN
         ) + TECLAS_PLAY
         if (event.keyCode !in propias) return super.dispatchKeyEvent(event)
+        if (listaMiniAbierta()) { teclaListaMini(event); return true }
         // OK: toque corto abre la lista lateral; mantenerlo apretado (~1 s) hace lo mismo que ⏯
         // (para controles sin ⏯, como el del Mi Box). Se decide al soltar o cuando ya pasó el segundo.
         if (event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || event.keyCode == KeyEvent.KEYCODE_ENTER ||
@@ -588,11 +593,14 @@ window.__cvMute = $silencio;
         }
         if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0) return true
         when (event.keyCode) {
-            // ▶ ⏩ ▲ (como subir de canal): siguiente · ◀ ⏪ ▼: anterior
-            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD,
+            // ▶ ⏩ ▲ (como subir de canal): siguiente · ⏪ ▼: anterior
+            KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD,
             KeyEvent.KEYCODE_DPAD_UP -> siguienteCamara()
-            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_PREVIOUS, KeyEvent.KEYCODE_MEDIA_REWIND,
+            KeyEvent.KEYCODE_MEDIA_PREVIOUS, KeyEvent.KEYCODE_MEDIA_REWIND,
             KeyEvent.KEYCODE_DPAD_DOWN -> camaraAnterior()
+            // → vista nerd (se queda hasta volver a apretar →) · ← lista mini
+            KeyEvent.KEYCODE_DPAD_RIGHT -> alternarNerd()
+            KeyEvent.KEYCODE_DPAD_LEFT -> abrirListaMini()
             in TECLAS_PLAY -> alternarRotacion()
             KeyEvent.KEYCODE_MENU -> abrirAjustes()
             // OK: panel lateral con las cámaras disponibles (Atrás lleva al menú principal)
@@ -1513,6 +1521,204 @@ window.__cvMute = $silencio;
     }
 
     /** Memoria de la Shield y de la app, tiempo abierta, última limpieza y el historial de memoria libre. */
+    // ---------------------------------------------------------------- internet, vista nerd y lista mini
+
+    private fun spPx(v: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, v, resources.displayMetrics).toInt()
+
+    /** Megabits por segundo que está recibiendo la app (promedio de ~10 s); -1 = todavía no se sabe. */
+    private var mbps = -1.0
+    private val muestrasRed = ArrayDeque<Pair<Long, Long>>()
+
+    private fun textoMbps(v: Double) = if (v < 10) String.format(java.util.Locale("es", "CL"), "%.1f Mbps", v) else "${v.roundToInt()} Mbps"
+
+    /** Verde si llega lo que necesita la calidad que se ve, ámbar si llega la mitad, rojo si menos. */
+    private fun colorRed(v: Double, calidad: String, fps: Int): Int {
+        val base = when (calidad) { "4K" -> 15.0; "2K" -> 8.0; "FHD" -> 4.5; "HD" -> 2.5; else -> 1.0 }
+        val necesita = if (fps > 40) base * 1.5 else base
+        return when { v >= necesita -> VERDE; v >= necesita / 2 -> Color.rgb(240, 175, 50); else -> Color.rgb(255, 95, 95) }
+    }
+
+    /** Cada 2 s se mide lo que llegó por internet a la app (video, precarga y radio). */
+    private val medidorRed = object : Runnable {
+        override fun run() {
+            handler.postDelayed(this, 2000)
+            val rx = android.net.TrafficStats.getUidRxBytes(android.os.Process.myUid())
+            if (rx < 0) return
+            val ahora = System.currentTimeMillis()
+            muestrasRed.addLast(ahora to rx)
+            while (muestrasRed.size > 6) muestrasRed.removeFirst()
+            if (muestrasRed.size < 2) return
+            val (t0, b0) = muestrasRed.first()
+            if (ahora <= t0) return
+            val nuevo = (rx - b0) * 8.0 / ((ahora - t0) / 1000.0) / 1_000_000.0
+            val antes = if (mbps >= 0) textoMbps(mbps) else ""
+            mbps = nuevo
+            if (textoMbps(nuevo) != antes && activo.resolucion.isNotEmpty()) actualizarRotulo()
+        }
+    }
+
+    private lateinit var txtNerd: TextView
+    private lateinit var listaMini: LinearLayout
+    private val filasMini = mutableListOf<TextView>()
+    private lateinit var txtViendoMini: TextView
+    private var selMini = 0
+
+    private fun panelOscuro() = GradientDrawable().apply {
+        setColor(Color.argb(150, 10, 14, 20)); cornerRadius = dp(8f)
+    }
+
+    private fun crearPanelesLado() {
+        txtNerd = TextView(this).apply {
+            setTextColor(Color.rgb(230, 230, 230))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+            typeface = Typeface.MONOSPACE
+            setLineSpacing(0f, 1.1f)
+            background = panelOscuro()
+            val p = dp(8f).toInt(); setPadding(p, dp(6f).toInt(), p, dp(6f).toInt())
+            visibility = View.GONE
+        }
+        raiz.addView(txtNerd, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply {
+            val m = dp(20f).toInt(); setMargins(m, m, m, m)
+        })
+        listaMini = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = panelOscuro()
+            val p = dp(5f).toInt(); setPadding(p, p, p, p)
+            visibility = View.GONE
+        }
+        repeat(3) {
+            val t = TextView(this).apply {
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, if (it == 1) 12f else 10.5f)
+                isSingleLine = true
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                val p = dp(6f).toInt(); setPadding(p, dp(3f).toInt(), p, dp(3f).toInt())
+            }
+            filasMini.add(t); listaMini.addView(t, LinearLayout.LayoutParams(-1, -2))
+        }
+        txtViendoMini = TextView(this).apply {
+            setTextColor(Color.rgb(93, 202, 165))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+            setPadding(dp(6f).toInt(), dp(2f).toInt(), dp(6f).toInt(), 0)
+        }
+        listaMini.addView(txtViendoMini)
+        raiz.addView(listaMini, FrameLayout.LayoutParams(dp(230f).toInt(), -2, Gravity.CENTER_VERTICAL or Gravity.START).apply {
+            leftMargin = dp(20f).toInt()
+        })
+    }
+
+    private fun traerPanelesAlFrente() {
+        if (!::txtNerd.isInitialized) return
+        txtNerd.bringToFront(); listaMini.bringToFront()
+    }
+
+    // ---- vista nerd
+
+    private fun alternarNerd() {
+        if (txtNerd.visibility == View.VISIBLE) { txtNerd.visibility = View.GONE; handler.removeCallbacks(refrescoNerd); return }
+        // si el recuadro de la cámara está arriba a la derecha, la vista nerd va arriba a la izquierda
+        val g = (rotulo.layoutParams as? FrameLayout.LayoutParams)?.gravity ?: 0
+        val rotuloArribaDerecha = (g and Gravity.VERTICAL_GRAVITY_MASK) == Gravity.TOP && (g and Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.END
+        (txtNerd.layoutParams as FrameLayout.LayoutParams).let { lp ->
+            lp.gravity = Gravity.TOP or (if (rotuloArribaDerecha) Gravity.START else Gravity.END); txtNerd.layoutParams = lp
+        }
+        txtNerd.visibility = View.VISIBLE
+        traerPanelesAlFrente()
+        handler.removeCallbacks(refrescoNerd); handler.post(refrescoNerd)
+    }
+
+    private val refrescoNerd = object : Runnable {
+        override fun run() {
+            if (txtNerd.visibility != View.VISIBLE) return
+            txtNerd.text = textoNerd()
+            handler.postDelayed(this, 1000)
+        }
+    }
+
+    private fun textoNerd(): CharSequence {
+        val cam = camaras.getOrNull(activo.cam) ?: return "Sin cámara"
+        val fuente = when {
+            activo.enPagina() -> "YouTube (página)"
+            else -> when (cam.fuentes.firstOrNull()) {
+                is Fuente.Hls -> "HLS"; is Fuente.Web -> "Web"; null -> "—"; else -> "YouTube"
+            }
+        }
+        val fps = fpsDe(activo)
+        val codec = activo.formato.replace(Regex("\\s*\\d+\\s*$"), "").trim().ifEmpty { "—" }
+        val emite = activo.original.ifEmpty { activo.resolucion }.let { r -> Regex("(\\d+)\\D+(\\d+)").find(r)?.destructured?.let { "${minOf(it.component1().toInt(), it.component2().toInt())}p" } ?: r }
+        val llega = Regex("(\\d+)\\D+(\\d+)").find(activo.resolucion)?.destructured?.let { "${minOf(it.component1().toInt(), it.component2().toInt())}p" } ?: activo.resolucion
+        val uso = runCatching {
+            val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+            am.getProcessMemoryInfo(intArrayOf(android.os.Process.myPid()))[0].totalPss * 1024L
+        }.getOrDefault(0L)
+        val sb = android.text.SpannableStringBuilder()
+        val ini = sb.length
+        sb.append("Nº${activo.cam + 1} · $fuente\n")
+        sb.setSpan(ForegroundColorSpan(Color.rgb(93, 202, 165)), ini, sb.length - 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        sb.append(if (emite.isEmpty()) "conectando…\n" else "$emite → $llega${if (fps > 0) "$fps" else ""}\n")
+        sb.append("$codec · ")
+        val iniRed = sb.length
+        sb.append(if (mbps >= 0) textoMbps(mbps) else "— Mbps")
+        if (mbps >= 0) sb.setSpan(ForegroundColorSpan(colorRed(mbps, etiquetaCalidad(activo.resolucion), fps)), iniRed, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        sb.append("\nsaltos ${activo.saltos}% · ${mb(uso)}")
+        return sb
+    }
+
+    // ---- lista mini: ↑ ↓ mueven la selección, OK cambia, ← o Atrás cierra; se cierra sola a los 8 s
+
+    private fun listaMiniAbierta() = ::listaMini.isInitialized && listaMini.visibility == View.VISIBLE
+
+    private val cerrarMiniSolo = Runnable { cerrarListaMini() }
+
+    private fun abrirListaMini() {
+        if (camaras.isEmpty()) return
+        selMini = activo.cam.coerceIn(0, camaras.size - 1)
+        listaMini.visibility = View.VISIBLE
+        traerPanelesAlFrente()
+        pintarListaMini()
+    }
+
+    private fun cerrarListaMini() {
+        handler.removeCallbacks(cerrarMiniSolo)
+        listaMini.visibility = View.GONE
+    }
+
+    private fun pintarListaMini() {
+        val n = camaras.size
+        for (k in 0..2) {
+            val i = selMini + k - 1
+            val t = filasMini[k]
+            val cam = if (n > 2 || i in 0 until n) camaras.getOrNull(((i % n) + n) % n) else null
+            val num = ((i % n) + n) % n + 1
+            t.text = if (cam == null) "" else (if (k == 1) "▸ " else "") + "$num ${cam.nombre.substringBefore(" · ")}"
+            t.setTextColor(when { k == 1 -> Color.WHITE; cam != null && estaSinSenal(cam) -> Color.rgb(200, 90, 90); else -> Color.rgb(150, 155, 160) })
+            t.background = if (k == 1) GradientDrawable().apply { setColor(Color.argb(215, 47, 109, 181)); cornerRadius = dp(5f) } else null
+        }
+        txtViendoMini.text = "● viendo: ${activo.cam + 1}"
+        handler.removeCallbacks(cerrarMiniSolo)
+        handler.postDelayed(cerrarMiniSolo, 8000)
+    }
+
+    private fun teclaListaMini(event: KeyEvent) {
+        val ok = event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER || event.keyCode == KeyEvent.KEYCODE_ENTER || event.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+        // OK se toma al soltar (para que el mismo toque no siga hacia otra acción)
+        if (ok) {
+            if (event.action == KeyEvent.ACTION_UP) {
+                cerrarListaMini()
+                okUsado = true
+                if (selMini != activo.cam) mostrarCamara(selMini)
+            }
+            return
+        }
+        if (event.action != KeyEvent.ACTION_DOWN) return
+        val n = camaras.size
+        when (event.keyCode) {
+            KeyEvent.KEYCODE_DPAD_UP -> { selMini = ((selMini - 1) % n + n) % n; pintarListaMini() }
+            KeyEvent.KEYCODE_DPAD_DOWN -> { selMini = (selMini + 1) % n; pintarListaMini() }
+            KeyEvent.KEYCODE_DPAD_RIGHT -> { cerrarListaMini(); alternarNerd() }
+            else -> cerrarListaMini()
+        }
+    }
+
     private fun estadoShield(): String {
         val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
         val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
@@ -1673,6 +1879,7 @@ window.__cvMute = $silencio;
         reserva.vista.alpha = 0f
         imgFondo.bringToFront()
         rotulo.bringToFront()
+        traerPanelesAlFrente()
         txtEstado.bringToFront()
         mostrarFondo()
         activo.cargar(i)
@@ -1811,9 +2018,17 @@ window.__cvMute = $silencio;
             val iniRep = sb.length
             sb.append("👀 $rep")
             sb.setSpan(ForegroundColorSpan(VERDE), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            // internet que está usando la app, con color según lo que necesita esa calidad
+            val finVe = sb.length
+            if (mbps >= 0) {
+                sb.append("  ·  ")
+                val iniRed = sb.length
+                sb.append("📶 ${textoMbps(mbps)}")
+                sb.setSpan(ForegroundColorSpan(colorRed(mbps, ve, fpsYa)), iniRed, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
             // en rojo si en la tele se ve menos de lo que transmite la cámara (resolución o cuadros)
             val menor = orden.indexOf(ve) in 0 until orden.indexOf(transmite) || (fpsYa in 1 until fpsMax)
-            if (menor) sb.setSpan(ForegroundColorSpan(Color.rgb(255, 110, 110)), iniRep, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            if (menor) sb.setSpan(ForegroundColorSpan(Color.rgb(255, 110, 110)), iniRep, finVe, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             if (activo.listo) {
                 // para el registro: se compara con lo máximo que se podía ver (la emisión, limitada por el tope de
                 // calidad elegido y por la tele). Verse en FHD con tope 1080p no es una falla.
@@ -1824,6 +2039,8 @@ window.__cvMute = $silencio;
                 anotarCalidad(cam, t, rep, bajo, if (esperado != transmite) esperado else "")
             }
             sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            // la línea de calidad, un poco más chica que la región para que no se alargue tanto
+            sb.setSpan(android.text.style.AbsoluteSizeSpan(spPx(10.5f)), ini, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         txtRegion.text = sb
         txtRegion.visibility = if (sb.isEmpty()) View.GONE else View.VISIBLE
@@ -2030,6 +2247,7 @@ window.__cvMute = $silencio;
         activo.vista.alpha = 0f
         activo.vista.bringToFront()
         rotulo.bringToFront()
+        traerPanelesAlFrente()
         txtEstado.bringToFront()
         activo.silenciar(urlRadio.isNotEmpty())
         activo.subirCalidad()
