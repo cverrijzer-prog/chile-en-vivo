@@ -1533,7 +1533,7 @@ window.__cvMute = $silencio;
 
     /** Verde si llega lo que necesita la calidad que se ve, ámbar si llega la mitad, rojo si menos. */
     private fun colorRed(v: Double, calidad: String, fps: Int): Int {
-        val base = when (calidad) { "4K" -> 15.0; "2K" -> 8.0; "FHD" -> 4.5; "HD" -> 2.5; else -> 1.0 }
+        val base = when (calidad) { "4K" -> 8.0; "2K" -> 5.0; "FHD" -> 2.5; "HD" -> 1.5; else -> 0.7 }
         val necesita = if (fps > 40) base * 1.5 else base
         return when { v >= necesita -> VERDE; v >= necesita / 2 -> Color.rgb(240, 175, 50); else -> Color.rgb(255, 95, 95) }
     }
@@ -1559,8 +1559,8 @@ window.__cvMute = $silencio;
 
     private lateinit var txtNerd: TextView
     private lateinit var listaMini: LinearLayout
-    private val filasMini = mutableListOf<TextView>()
-    private lateinit var txtViendoMini: TextView
+    private val filasMini = mutableListOf<Triple<TextView, TextView, TextView>>()
+    private val filasMiniVista = mutableListOf<View>()
     private var selMini = 0
 
     private fun panelOscuro() = GradientDrawable().apply {
@@ -1570,38 +1570,55 @@ window.__cvMute = $silencio;
     private fun crearPanelesLado() {
         txtNerd = TextView(this).apply {
             setTextColor(Color.rgb(230, 230, 230))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             typeface = Typeface.MONOSPACE
             setLineSpacing(0f, 1.1f)
             background = panelOscuro()
-            val p = dp(8f).toInt(); setPadding(p, dp(6f).toInt(), p, dp(6f).toInt())
+            val p = dp(12f).toInt(); setPadding(p, dp(9f).toInt(), p, dp(9f).toInt())
             visibility = View.GONE
         }
+        // un poco más abajo: muchas cámaras ponen su fecha y hora arriba a la derecha
         raiz.addView(txtNerd, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply {
-            val m = dp(20f).toInt(); setMargins(m, m, m, m)
+            val m = dp(20f).toInt(); setMargins(m, dp(72f).toInt(), m, m)
         })
         listaMini = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = panelOscuro()
-            val p = dp(5f).toInt(); setPadding(p, p, p, p)
             visibility = View.GONE
         }
-        repeat(3) {
-            val t = TextView(this).apply {
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, if (it == 1) 12f else 10.5f)
-                isSingleLine = true
-                ellipsize = android.text.TextUtils.TruncateAt.END
-                val p = dp(6f).toInt(); setPadding(p, dp(3f).toInt(), p, dp(3f).toInt())
+        // tres recuadros como el banner de la cámara: número verde, nombre y región; la elegida al medio
+        repeat(3) { k ->
+            val medio = k == 1
+            val fila = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = GradientDrawable().apply {
+                    setColor(Color.argb(if (medio) 185 else 130, 10, 14, 20)); cornerRadius = dp(8f)
+                    if (medio) setStroke(dp(2f).toInt(), Color.rgb(55, 138, 221))
+                }
+                val p = dp(if (medio) 10f else 8f).toInt(); setPadding(p, dp(6f).toInt(), p, dp(6f).toInt())
+                alpha = if (medio) 1f else 0.6f
             }
-            filasMini.add(t); listaMini.addView(t, LinearLayout.LayoutParams(-1, -2))
+            val num = TextView(this).apply {
+                setTextColor(VERDE); typeface = Typeface.DEFAULT_BOLD
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, if (medio) 26f else 20f)
+                setPadding(0, 0, dp(10f).toInt(), 0)
+            }
+            val textos = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            val nombre = TextView(this).apply {
+                setTextColor(Color.WHITE); isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.END
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, if (medio) 15f else 13f)
+                if (medio) typeface = Typeface.DEFAULT_BOLD
+            }
+            val region = TextView(this).apply {
+                setTextColor(Color.argb(200, 255, 255, 255)); isSingleLine = true
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            }
+            textos.addView(nombre); textos.addView(region)
+            fila.addView(num); fila.addView(textos)
+            filasMini.add(Triple(num, nombre, region)); filasMiniVista.add(fila)
+            listaMini.addView(fila, LinearLayout.LayoutParams(-1, -2).apply { topMargin = if (k == 0) 0 else dp(5f).toInt() })
         }
-        txtViendoMini = TextView(this).apply {
-            setTextColor(Color.rgb(93, 202, 165))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
-            setPadding(dp(6f).toInt(), dp(2f).toInt(), dp(6f).toInt(), 0)
-        }
-        listaMini.addView(txtViendoMini)
-        raiz.addView(listaMini, FrameLayout.LayoutParams(dp(230f).toInt(), -2, Gravity.CENTER_VERTICAL or Gravity.START).apply {
+        raiz.addView(listaMini, FrameLayout.LayoutParams(dp(320f).toInt(), -2, Gravity.CENTER_VERTICAL or Gravity.START).apply {
             leftMargin = dp(20f).toInt()
         })
     }
@@ -1691,14 +1708,15 @@ window.__cvMute = $silencio;
         val n = camaras.size
         for (k in 0..2) {
             val i = selMini + k - 1
-            val t = filasMini[k]
             val cam = if (n > 2 || i in 0 until n) camaras.getOrNull(((i % n) + n) % n) else null
-            val num = ((i % n) + n) % n + 1
-            t.text = if (cam == null) "" else (if (k == 1) "▸ " else "") + "$num ${cam.nombre.substringBefore(" · ")}"
-            t.setTextColor(when { k == 1 -> Color.WHITE; cam != null && estaSinSenal(cam) -> Color.rgb(200, 90, 90); else -> Color.rgb(150, 155, 160) })
-            t.background = if (k == 1) GradientDrawable().apply { setColor(Color.argb(215, 47, 109, 181)); cornerRadius = dp(5f) } else null
+            val (num, nombre, region) = filasMini[k]
+            filasMiniVista[k].visibility = if (cam == null) View.INVISIBLE else View.VISIBLE
+            if (cam == null) continue
+            num.text = (((i % n) + n) % n + 1).toString()
+            num.setTextColor(if (estaSinSenal(cam)) ROJO else VERDE)
+            nombre.text = cam.nombre
+            region.text = cam.region
         }
-        txtViendoMini.text = "● viendo: ${activo.cam + 1}"
         handler.removeCallbacks(cerrarMiniSolo)
         handler.postDelayed(cerrarMiniSolo, 8000)
     }
