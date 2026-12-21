@@ -2114,9 +2114,9 @@ class MainActivity : Activity() {
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
             }
-            textos.addView(fecha); textos.addView(lugar)
+            textos.addView(fecha, LinearLayout.LayoutParams(MATCH, WRAP)); textos.addView(lugar, LinearLayout.LayoutParams(MATCH, WRAP))
             fila.addView(img, LinearLayout.LayoutParams(w, w * 3 / 4))
-            fila.addView(textos)
+            fila.addView(textos, LinearLayout.LayoutParams(0, WRAP, 1f))
             imgsMini.add(img); textosMini.add(fecha to lugar); filasMini.add(fila)
             colMini.addView(fila, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = if (k == 0) 0 else dp(5) })
         }
@@ -2200,6 +2200,8 @@ class MainActivity : Activity() {
     private fun abrirMini(fotos: List<Foto>, i: Int, alCerrar: (() -> Unit)? = null, elegir: (Int) -> Unit) {
         if (fotos.isEmpty()) return
         miniFotos = fotos; miniSel = i.coerceIn(0, fotos.size - 1); miniElegir = elegir; miniAlCerrar = alCerrar
+        // una o la otra: al abrir la lista mini se cierra la vista nerd
+        if (nerdActivo) { nerdActivo = false; txtNerd.visibility = View.GONE }
         colMini.visibility = View.VISIBLE
         colMini.bringToFront()
         pintarMini()
