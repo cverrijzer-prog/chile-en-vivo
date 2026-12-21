@@ -1649,7 +1649,9 @@ window.__cvMute = $silencio;
         val ini = sb.length
         sb.append("Nº${activo.cam + 1} · $fuente\n")
         sb.setSpan(ForegroundColorSpan(Color.rgb(93, 202, 165)), ini, sb.length - 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        sb.append(if (emite.isEmpty()) "conectando…\n" else "$emite → $llega${if (fps > 0) "$fps" else ""}\n")
+        // FPS de la cámara: el máximo que se le ha visto (no se sabe en la página de YouTube)
+        val fpsCam = if (activo.enPagina()) 0 else maxOf(fps, prefs.getInt("fps:" + cam.nombre, 0))
+        sb.append(if (emite.isEmpty()) "conectando…\n" else "$emite${if (fpsCam > 0) "$fpsCam" else ""} → $llega${if (fps > 0) "$fps" else ""}\n")
         sb.append("$codec · ")
         val iniRed = sb.length
         sb.append(if (mbps >= 0) textoMbps(mbps) else "— Mbps")
