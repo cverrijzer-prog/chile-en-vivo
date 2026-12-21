@@ -1614,15 +1614,10 @@ window.__cvMute = $silencio;
     // ---- vista nerd
 
     private fun alternarNerd() {
-        if (txtNerd.visibility == View.VISIBLE) { txtNerd.visibility = View.GONE; handler.removeCallbacks(refrescoNerd); return }
-        // si el recuadro de la cámara está arriba a la derecha, la vista nerd va arriba a la izquierda
-        val g = (rotulo.layoutParams as? FrameLayout.LayoutParams)?.gravity ?: 0
-        val rotuloArribaDerecha = (g and Gravity.VERTICAL_GRAVITY_MASK) == Gravity.TOP && (g and Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.END
-        (txtNerd.layoutParams as FrameLayout.LayoutParams).let { lp ->
-            lp.gravity = Gravity.TOP or (if (rotuloArribaDerecha) Gravity.START else Gravity.END); txtNerd.layoutParams = lp
-        }
+        if (txtNerd.visibility == View.VISIBLE) { txtNerd.visibility = View.GONE; handler.removeCallbacks(refrescoNerd); verRotulo(); return }
         txtNerd.visibility = View.VISIBLE
         traerPanelesAlFrente()
+        verRotulo()
         handler.removeCallbacks(refrescoNerd); handler.post(refrescoNerd)
     }
 
@@ -1674,12 +1669,20 @@ window.__cvMute = $silencio;
         selMini = activo.cam.coerceIn(0, camaras.size - 1)
         listaMini.visibility = View.VISIBLE
         traerPanelesAlFrente()
+        verRotulo()
         pintarListaMini()
     }
 
     private fun cerrarListaMini() {
         handler.removeCallbacks(cerrarMiniSolo)
         listaMini.visibility = View.GONE
+        verRotulo()
+    }
+
+    /** Con la vista nerd o la lista mini a la vista, el recuadro de la cámara se esconde (no se llena la pantalla). */
+    private fun verRotulo() {
+        val panel = txtNerd.visibility == View.VISIBLE || listaMini.visibility == View.VISIBLE
+        rotulo.visibility = if (panel) View.INVISIBLE else View.VISIBLE
     }
 
     private fun pintarListaMini() {
