@@ -1,0 +1,35 @@
+name: Compilar Sr. Plex Ofertas
+
+on:
+  push:
+    branches: [ofertas-app]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Compilar
+        run: gradle :app:assembleRelease --no-daemon
+      - name: Publicar en "Releases"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          N="${{ github.run_number }}"
+          cp app/build/outputs/apk/release/app-release.apk SrPlexOfertas.apk
+          cp SrPlexOfertas.apk "SrPlexOfertas-v1.$N.apk"
+          gh release delete ofertas-apk --yes --cleanup-tag || true
+          gh release create ofertas-apk SrPlexOfertas.apk "SrPlexOfertas-v1.$N.apk" --target ofertas-app --latest=false \
+            --title "Sr. Plex Ofertas v1.$N" \
+            --notes "Buscador de ofertas para Android TV (usa el servidor del PC de Plex). Compilado automáticamente."

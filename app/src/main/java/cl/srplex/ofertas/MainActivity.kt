@@ -1,0 +1,295 @@
+package cl.srplex.ofertas
+
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.text.InputType
+import android.view.KeyEvent
+import android.view.View
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import org.json.JSONObject
+
+/**
+ * Sr. Plex Ofertas para Android TV.
+ * La app muestra la página del servidor (PC de Plex) en modo TV y le agrega lo que solo
+ * la TV tiene: el micrófono del control, el botón Atrás y la actualización automática.
+ */
+class MainActivity : Activity() {
+
+    private lateinit var web: WebView
+    private val prefs by lazy { getSharedPreferences("ofertas", MODE_PRIVATE) }
+    private val principal = Handler(Looper.getMainLooper())
+    private var reconocedor: SpeechRecognizer? = null
+    private var cargaFallida = false
+
+    private val servidor: String get() = prefs.getString("servidor", "").orEmpty()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        web = WebView(this).apply {
+            setBackgroundColor(Color.parseColor("#0f1620"))
+            isFocusable = true
+            isFocusableInTouchMode = true
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.loadWithOverviewMode = true
+            settings.useWideViewPort = true
+            settings.setSupportMultipleWindows(false)
+            settings.userAgentString = settings.userAgentString + " SrPlexOfertasTV/" + BuildConfig.VERSION_NAME
+            addJavascriptInterface(Puente(), "SrPlex")
+            webChromeClient = WebChromeClient() // muestra los confirm() de la página como diálogos nativos
+            webViewClient = Cliente()
+        }
+        setContentView(web)
+        if (servidor.isBlank()) pedirServidor(primeraVez = true) else cargar()
+        principal.postDelayed({ revisarActualizacion(avisarSiNoHay = false) }, 4000)
+    }
+
+    private fun cargar() {
+        cargaFallida = false
+        web.loadUrl("$servidor/?tv=1")
+        web.requestFocus()
+    }
+
+    // ───────────────────────── Servidor ─────────────────────────
+    private fun normalizar(texto: String): String {
+        var t = texto.trim().trimEnd('/')
+        if (t.isEmpty()) return ""
+        if (!t.startsWith("http://") && !t.startsWith("https://")) t = "http://$t"
+        val sinEsquema = t.substringAfter("://")
+        if (!sinEsquema.contains(":")) t = "$t:8090"
+        return t
+    }
+
+    private fun pedirServidor(primeraVez: Boolean) {
+        val campo = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            setText(servidor.removePrefix("http://").ifBlank { "" })
+            hint = "Ej: 192.168.1.10 o 100.x.y.z"
+            setSingleLine()
+        }
+        val ayuda = TextView(this).apply {
+            text = "Escribe la IP del PC de Plex (la de la casa o la de Tailscale). " +
+                "Si no pones puerto, uso el 8090."
+            setPadding(0, 0, 0, 20)
+        }
+        val caja = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(60, 30, 60, 10)
+            addView(ayuda)
+            addView(campo)
+        }
+        val d = AlertDialog.Builder(this)
+            .setTitle("Servidor de Sr. Plex Ofertas")
+            .setView(caja)
+            .setPositiveButton("Guardar") { _, _ ->
+                val nuevo = normalizar(campo.text.toString())
+                if (nuevo.isBlank()) { pedirServidor(primeraVez); return@setPositiveButton }
+                prefs.edit().putString("servidor", nuevo).apply()
+                cargar()
+            }
+            .setNegativeButton(if (primeraVez) "Salir" else "Cancelar") { _, _ -> if (primeraVez) finish() }
+            .setCancelable(!primeraVez)
+            .create()
+        d.show()
+        campo.requestFocus()
+    }
+
+    private fun mostrarError(detalle: String) {
+        if (isFinishing) return
+        AlertDialog.Builder(this)
+            .setTitle("No pude conectar con el servidor")
+            .setMessage("Servidor: $servidor\n\n$detalle\n\nRevisa que el PC de Plex esté encendido y que el servidor de Ofertas esté corriendo.")
+            .setPositiveButton("Reintentar") { _, _ -> cargar() }
+            .setNeutralButton("Cambiar servidor") { _, _ -> pedirServidor(primeraVez = false) }
+            .setNegativeButton("Salir") { _, _ -> finish() }
+            .setCancelable(false)
+            .show()
+    }
+
+    private inner class Cliente : WebViewClient() {
+        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+            val url = request.url
+            val propio = Uri.parse(servidor)
+            val esServidor = url.host == propio.host && (url.port == propio.port || url.port == -1 && propio.port == -1)
+            if (esServidor && !url.path.orEmpty().startsWith("/ml/")) return false
+            // Enlaces a tiendas: se abren afuera (navegador o app de la tienda) si la TV tiene alguno
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (e: ActivityNotFoundException) {
+                aviso("Esta TV no tiene navegador para abrir la tienda. Ábrela desde el celular.")
+            }
+            return true
+        }
+
+        override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+            if (request.isForMainFrame && !cargaFallida) {
+                cargaFallida = true
+                mostrarError(if (Build.VERSION.SDK_INT >= 23) error.description.toString() else "Error de conexión")
+            }
+        }
+    }
+
+    // ───────────────────────── Puente con la página ─────────────────────────
+    private inner class Puente {
+        @JavascriptInterface fun dictar() { principal.post { escuchar() } }
+        @JavascriptInterface fun version(): String = BuildConfig.VERSION_NAME
+        @JavascriptInterface fun cambiarServidor() { principal.post { pedirServidor(primeraVez = false) } }
+        @JavascriptInterface fun buscarActualizacion() { principal.post { revisarActualizacion(avisarSiNoHay = true) } }
+    }
+
+    private fun js(funcion: String, texto: String) {
+        web.evaluateJavascript("window.$funcion && window.$funcion(${JSONObject.quote(texto)})", null)
+    }
+
+    private fun aviso(texto: String) = Toast.makeText(this, texto, Toast.LENGTH_LONG).show()
+
+    // ───────────────────────── Micrófono del control ─────────────────────────
+    private fun escuchar() {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { dictadoGoogle(); return }
+        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), PEDIR_MICROFONO)
+            return
+        }
+        runCatching { reconocedor?.destroy() }
+        val r = SpeechRecognizer.createSpeechRecognizer(this)
+        reconocedor = r
+        r.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(p: Bundle?) {}
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(v: Float) {}
+            override fun onBufferReceived(b: ByteArray?) {}
+            override fun onEndOfSpeech() {}
+            override fun onEvent(t: Int, p: Bundle?) {}
+            override fun onPartialResults(p: Bundle?) {
+                p?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+                    ?.takeIf { it.isNotBlank() }?.let { js("dictadoParcial", it) }
+            }
+            override fun onResults(p: Bundle?) {
+                val frase = p?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+                runCatching { r.destroy() }; reconocedor = null
+                js("dictado", frase)
+            }
+            override fun onError(e: Int) {
+                runCatching { r.destroy() }; reconocedor = null
+                js("dictado", "")
+                when (e) {
+                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> aviso("Falta el permiso de micrófono para Sr. Plex Ofertas")
+                    SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> aviso("Sin conexión para entender la voz")
+                }
+            }
+        })
+        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-CL")
+            .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+        runCatching { r.startListening(i) }.onFailure { js("dictado", ""); aviso("El dictado no partió. Escríbelo") }
+    }
+
+    /** Respaldo: la ventana de dictado de Google. */
+    private fun dictadoGoogle() {
+        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-CL")
+            .putExtra(RecognizerIntent.EXTRA_PROMPT, "¿Qué producto buscas?")
+        try { startActivityForResult(i, PEDIR_VOZ) }
+        catch (e: Exception) { js("dictado", ""); aviso("Este equipo no tiene dictado por voz: escríbelo") }
+    }
+
+    @Deprecated("")
+    override fun onActivityResult(codigo: Int, resultado: Int, datos: Intent?) {
+        super.onActivityResult(codigo, resultado, datos)
+        if (codigo != PEDIR_VOZ) return
+        js("dictado", if (resultado == RESULT_OK) datos?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty() else "")
+    }
+
+    @Deprecated("")
+    override fun onRequestPermissionsResult(codigo: Int, permisos: Array<out String>, resultados: IntArray) {
+        super.onRequestPermissionsResult(codigo, permisos, resultados)
+        if (codigo != PEDIR_MICROFONO) return
+        if (resultados.firstOrNull() == PackageManager.PERMISSION_GRANTED) escuchar()
+        else { js("dictado", ""); aviso("Sin permiso de micrófono: puedes escribir la búsqueda") }
+    }
+
+    // ───────────────────────── Teclas del control ─────────────────────────
+    override fun dispatchKeyEvent(e: KeyEvent): Boolean {
+        if (e.action == KeyEvent.ACTION_UP) {
+            when (e.keyCode) {
+                KeyEvent.KEYCODE_BACK -> {
+                    web.evaluateJavascript("window.atras ? window.atras() : false") { r -> if (r != "true") finish() }
+                    return true
+                }
+                KeyEvent.KEYCODE_SEARCH, KeyEvent.KEYCODE_VOICE_ASSIST -> { escuchar(); return true }
+            }
+        }
+        if (e.keyCode == KeyEvent.KEYCODE_BACK || e.keyCode == KeyEvent.KEYCODE_SEARCH) return true
+        return super.dispatchKeyEvent(e)
+    }
+
+    // ───────────────────────── Actualización ─────────────────────────
+    private fun revisarActualizacion(avisarSiNoHay: Boolean) {
+        Thread {
+            val nueva = runCatching { Actualizador.buscar() }.getOrNull()
+            principal.post {
+                if (isFinishing) return@post
+                if (nueva == null || nueva.numero <= Actualizador.versionActual) {
+                    if (avisarSiNoHay) aviso("Ya tienes la última versión (${BuildConfig.VERSION_NAME})")
+                    return@post
+                }
+                AlertDialog.Builder(this)
+                    .setTitle("Hay una versión nueva")
+                    .setMessage("Tienes la ${BuildConfig.VERSION_NAME} y está disponible la ${Actualizador.nombreDe(nueva.numero)}.")
+                    .setPositiveButton("Actualizar") { _, _ -> actualizar(nueva) }
+                    .setNegativeButton("Después", null)
+                    .show()
+            }
+        }.start()
+    }
+
+    private fun actualizar(v: Actualizador.Version) {
+        if (!Actualizador.puedeInstalar(this)) {
+            aviso("Permite que Sr. Plex Ofertas instale apps y vuelve a intentarlo")
+            Actualizador.pedirPermiso(this)
+            return
+        }
+        aviso("Descargando la versión ${Actualizador.nombreDe(v.numero)}…")
+        Thread {
+            val apk = runCatching { Actualizador.descargar(this, v.urlApk) { } }.getOrNull()
+            principal.post {
+                if (apk == null) aviso("No se pudo descargar la actualización") else Actualizador.instalar(this, apk)
+            }
+        }.start()
+    }
+
+    override fun onDestroy() {
+        runCatching { reconocedor?.destroy() }
+        web.destroy()
+        super.onDestroy()
+    }
+
+    companion object {
+        private const val PEDIR_MICROFONO = 4712
+        private const val PEDIR_VOZ = 4713
+    }
+}
