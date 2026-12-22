@@ -142,11 +142,11 @@ async function cargarEstado() {
   try { estado = await api('/api/estado'); } catch (e) { $('#estadoFuentes').textContent = e.message; return; }
   const f = estado.fuentes;
   $('#estadoFuentes').innerHTML = Object.entries(f).map(([k, v]) => {
-    let txt = v.lista ? '<span class="ok">✔ lista</span>' : '<span class="no">✖ faltan las claves en .env</span>';
+    let txt = v.lista ? '<span class="ok">✓ lista</span>' : '<span class="no">✗ faltan las claves en .env</span>';
     if (k === 'ml' && v.lista) txt += estado.ml_sesion ? ' · <span class="ok">sesión iniciada</span>' : ' · <span class="meta">sin sesión (puede que no sea necesaria)</span>';
     return `<div style="padding:4px 0"><span class="etq ${k}">${NOMBRES[k]}</span> ${txt}</div>`;
   }).join('') + `<div class="meta" style="margin-top:6px">Dólar: ${pesos(estado.dolar)} · versión ${estado.version}</div>`;
-  $('#estadoAvisos').innerHTML = (estado.avisos ? '<span class="ok">✔ Avisos activos (ntfy)</span>' : '<span class="no">✖ Falta NTFY_TEMA en .env</span>')
+  $('#estadoAvisos').innerHTML = (estado.avisos ? '<span class="ok">✓ Avisos activos (ntfy)</span>' : '<span class="no">✗ Falta NTFY_TEMA en .env</span>')
     + `<br>Revisa precios cada ${estado.revisar_horas} h · resumen diario a las ${estado.resumen_hora}:00`
     + (estado.ultima_revision ? `<br>Última revisión: ${new Date(estado.ultima_revision).toLocaleString('es-CL')}` : '');
   pintarChips();

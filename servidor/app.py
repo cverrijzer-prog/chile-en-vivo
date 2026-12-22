@@ -16,7 +16,7 @@ import fuentes
 import tareas
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 WEB = Path(__file__).parent / "web"
 
 
