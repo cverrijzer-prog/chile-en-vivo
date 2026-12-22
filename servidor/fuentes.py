@@ -267,9 +267,12 @@ async def _ebay_resultado(i):
     envio = None
     opciones = i.get("shippingOptions") or []
     if opciones:
-        costo = (opciones[0].get("shippingCost") or {}).get("value")
-        if costo is not None:
-            envio = "Envío gratis" if float(costo) == 0 else f"Envío US${float(costo):,.2f}"
+        costo = opciones[0].get("shippingCost") or {}
+        if costo.get("value") is not None:
+            monto = float(costo["value"])
+            # eBay puede informar el envío en otra moneda que el precio (con ubicación Chile, a veces en CLP)
+            pesos = monto if costo.get("currency") == "CLP" else monto * usd
+            envio = "Envío gratis" if monto == 0 else "Envío " + "$" + f"{entero(pesos):,}".replace(",", ".")
     foto = (i.get("image") or {}).get("imageUrl")
     cond = (i.get("condition") or "").lower()
     return {
