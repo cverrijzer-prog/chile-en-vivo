@@ -273,8 +273,9 @@ async function buscar(conGoogle = true) {
     todos = d.resultados; consulta = q; verOcultos = false;
     const gs = 'https://www.google.cl/search?' + new URLSearchParams({ q, udm:'28', gl:'cl', hl:'es-419' });
     const fb = 'https://www.facebook.com/marketplace/search/?' + new URLSearchParams({ query: q });
+    const ae = 'https://es.aliexpress.com/wholesale?' + new URLSearchParams({ SearchText: q, shipCountry: 'CL', SortType: 'price_asc' });
     const sinG = !conGoogle && fuentesOn.has('google') && estado?.fuentes.google?.lista ? ' · <span class="meta">toca 🔍 para sumar Google</span>' : '';
-    $('#estadoBusqueda').innerHTML = `<span id="cuenta"></span>${sinG}<div class="fila"><button type="button" id="btnSeguirBusq">📉 Seguir esta búsqueda</button><a class="boton" href="${gs}" target="_blank" rel="noopener">Ver en Google Shopping ↗</a><a class="boton" href="${fb}" target="_blank" rel="noopener">Ver en Marketplace ↗</a></div>`;
+    $('#estadoBusqueda').innerHTML = `<span id="cuenta"></span>${sinG}<div class="fila"><button type="button" id="btnSeguirBusq">📉 Seguir esta búsqueda</button><a class="boton" href="${gs}" target="_blank" rel="noopener">Ver en Google Shopping ↗</a><a class="boton" href="${fb}" target="_blank" rel="noopener">Ver en Marketplace ↗</a><a class="boton" href="${ae}" target="_blank" rel="noopener">Ver en AliExpress ↗</a></div>`;
     $('#btnSeguirBusq').onclick = () => seguirBusqueda(q);
     $('#errores').innerHTML = Object.entries(d.errores).map(([k, v]) => `<div class="error">${NOMBRES[k]}: ${esc(v)}</div>`).join('');
     pintarResultados();
