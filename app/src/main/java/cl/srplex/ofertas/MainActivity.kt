@@ -23,7 +23,10 @@ import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.view.Gravity
 import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -41,6 +44,16 @@ class MainActivity : Activity() {
     private val principal = Handler(Looper.getMainLooper())
     private var reconocedor: SpeechRecognizer? = null
     private var cargaFallida = false
+    private var cargaLista = false
+    private lateinit var portada: LinearLayout
+    private lateinit var portadaTexto: TextView
+    private val tiempoLimite = Runnable {
+        if (!cargaLista && !cargaFallida) {
+            cargaFallida = true
+            web.stopLoading()
+            mostrarError("El servidor no respondió en 15 segundos.")
+        }
+    }
 
     private val servidor: String get() = prefs.getString("servidor", "").orEmpty()
 
@@ -61,37 +74,63 @@ class MainActivity : Activity() {
             webViewClient = Cliente()
         }
         android.webkit.CookieManager.getInstance().setAcceptCookie(true)
-        setContentView(web)
+        portadaTexto = TextView(this).apply {
+            setTextColor(Color.parseColor("#93a1b2"))
+            textSize = 20f
+            gravity = Gravity.CENTER
+            setPadding(0, 30, 0, 0)
+        }
+        portada = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.parseColor("#0f1620"))
+            addView(ImageView(this@MainActivity).apply { setImageResource(R.mipmap.ic_srplex_ofertas) },
+                LinearLayout.LayoutParams(220, 220))
+            addView(portadaTexto)
+        }
+        val raiz = FrameLayout(this)
+        raiz.addView(web, FrameLayout.LayoutParams(-1, -1))
+        raiz.addView(portada, FrameLayout.LayoutParams(-1, -1))
+        setContentView(raiz)
         if (servidor.isBlank()) pedirServidor(primeraVez = true) else cargar()
         principal.postDelayed({ revisarActualizacion(avisarSiNoHay = false) }, 4000)
     }
 
     private fun cargar() {
         cargaFallida = false
+        cargaLista = false
+        portadaTexto.text = "Conectando con el servidor…\n${servidor.substringAfter("://")}"
+        portada.visibility = View.VISIBLE
+        principal.removeCallbacks(tiempoLimite)
+        principal.postDelayed(tiempoLimite, 15_000)
         web.loadUrl("$servidor/?tv=1")
         web.requestFocus()
     }
 
     // ───────────────────────── Servidor ─────────────────────────
+    /**
+     * IP (192.168.1.10 o 100.x.y.z) → http://IP:8090
+     * Nombre (plex.tail203bf.ts.net) → https://nombre, sin puerto (dirección de Funnel)
+     */
     private fun normalizar(texto: String): String {
-        var t = texto.trim().trimEnd('/')
+        var t = texto.trim().trimEnd('/').replace(" ", "")
         if (t.isEmpty()) return ""
-        if (!t.startsWith("http://") && !t.startsWith("https://")) t = "http://$t"
-        val sinEsquema = t.substringAfter("://")
-        if (!sinEsquema.contains(":")) t = "$t:8090"
-        return t
+        if (t.startsWith("http://") || t.startsWith("https://")) return t
+        val host = t.substringBefore(":").substringBefore("/")
+        val esIp = Regex("""\d{1,3}(\.\d{1,3}){3}""").matches(host)
+        return if (esIp) { if (t.contains(":")) "http://$t" else "http://$t:8090" } else "https://$t"
     }
 
     private fun pedirServidor(primeraVez: Boolean) {
         val campo = EditText(this).apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
-            setText(servidor.removePrefix("http://").ifBlank { "" })
-            hint = "Ej: 192.168.1.10 o 100.x.y.z"
+            setText(servidor.removePrefix("http://").removePrefix("https://").removeSuffix(":8090"))
+            hint = "Ej: plex.tail203bf.ts.net o 192.168.1.10"
             setSingleLine()
         }
         val ayuda = TextView(this).apply {
-            text = "Escribe la IP del PC de Plex (la de la casa o la de Tailscale). " +
-                "Si no pones puerto, uso el 8090."
+            text = "Escribe la dirección del servidor: la de internet (plex.….ts.net) sirve en cualquier parte; " +
+                "también puedes poner la IP del PC de Plex."
             setPadding(0, 0, 0, 20)
         }
         val caja = LinearLayout(this).apply {
@@ -118,6 +157,8 @@ class MainActivity : Activity() {
 
     private fun mostrarError(detalle: String) {
         if (isFinishing) return
+        principal.removeCallbacks(tiempoLimite)
+        portadaTexto.text = "Sin conexión con el servidor"
         AlertDialog.Builder(this)
             .setTitle("No pude conectar con el servidor")
             .setMessage("Servidor: $servidor\n\n$detalle\n\nRevisa que el PC de Plex esté encendido y que el servidor de Ofertas esté corriendo.")
@@ -141,6 +182,13 @@ class MainActivity : Activity() {
                 aviso("Esta TV no tiene navegador para abrir la tienda. Ábrela desde el celular.")
             }
             return true
+        }
+
+        override fun onPageFinished(view: WebView, url: String) {
+            if (cargaFallida || url.startsWith("about:")) return
+            cargaLista = true
+            principal.removeCallbacks(tiempoLimite)
+            portada.visibility = View.GONE
         }
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
@@ -242,9 +290,10 @@ class MainActivity : Activity() {
                     return true
                 }
                 KeyEvent.KEYCODE_SEARCH, KeyEvent.KEYCODE_VOICE_ASSIST -> { escuchar(); return true }
+                KeyEvent.KEYCODE_MENU -> { pedirServidor(primeraVez = false); return true }
             }
         }
-        if (e.keyCode == KeyEvent.KEYCODE_BACK || e.keyCode == KeyEvent.KEYCODE_SEARCH) return true
+        if (e.keyCode == KeyEvent.KEYCODE_BACK || e.keyCode == KeyEvent.KEYCODE_SEARCH || e.keyCode == KeyEvent.KEYCODE_MENU) return true
         return super.dispatchKeyEvent(e)
     }
 
