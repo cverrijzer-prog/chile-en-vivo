@@ -84,6 +84,8 @@ def iniciar(c):
         );
         """
     )
+    # Historial antiguo: quitar el usuario del vendedor de eBay que se guardaba antes de la 1.4.1
+    c.execute("UPDATE precios SET tienda='eBay' WHERE tienda LIKE 'eBay · %'")
     columnas = {f[1] for f in c.execute("PRAGMA table_info(seguimientos)")}
     if "usuario_id" not in columnas:
         c.execute("ALTER TABLE seguimientos ADD COLUMN usuario_id INTEGER")

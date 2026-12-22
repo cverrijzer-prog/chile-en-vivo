@@ -280,7 +280,7 @@ async def _ebay_resultado(i):
         "precio_normal": None,
         "precio_original": valor,
         "moneda": moneda,
-        "tienda": "eBay" + (f" · {i['seller']['username']}" if i.get("seller", {}).get("username") else ""),
+        "tienda": "eBay",  # sin el usuario del vendedor: la app no guarda datos de usuarios de eBay
         "url": i.get("itemWebUrl"),
         "foto": foto,
         "condicion": "nuevo" if cond.startswith("new") or cond == "nuevo" else ("usado" if cond else None),
