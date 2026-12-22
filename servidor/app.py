@@ -16,7 +16,7 @@ import fuentes
 import tareas
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.0.2"
+VERSION = "1.1"
 WEB = Path(__file__).parent / "web"
 
 
@@ -45,6 +45,8 @@ async def estado():
         "resumen_hora": tareas.env_int("RESUMEN_HORA", 9),
         "ultima_revision": db.ajuste("ultima_revision"),
         "dolar": await fuentes.dolar(),
+        "google_uso": fuentes.google_uso(),
+        "google_limite": fuentes.google_limite(),
     }
 
 

@@ -63,7 +63,9 @@ async def precio_actual(s):
         if not p.get("disponible", True):
             raise fuentes.ErrorFuente("La publicación ya no está activa")
         return p
-    elegidas = [f for f in (s.get("fuentes") or "").split(",") if f] or None
+    # Las búsquedas seguidas no usan Google: gastarían el cupo mensual de SerpApi.
+    elegidas = [f for f in (s.get("fuentes") or "").split(",") if f and f != "google"]
+    elegidas = elegidas or [f for f in fuentes.FUENTES if f != "google"]
     resultados, errores = await fuentes.buscar(s["consulta"], elegidas, limite=30)
     buenos = [r for r in resultados if coincide(r["nombre"], s["consulta"])]
     if not buenos:
@@ -114,8 +116,17 @@ async def revisar_aviso(s, p, anterior):
         db.insertar("UPDATE seguimientos SET ultimo_aviso_precio=? WHERE id=?", (precio, s["id"]))
 
 
+def toca_google(s):
+    """Los productos de Google se revisan una vez al día para cuidar el cupo de SerpApi."""
+    if s.get("fuente") != "google":
+        return True
+    u = ultimo_precio(s["id"])
+    horas = env_int("GOOGLE_REVISAR_HORAS", 24)
+    return not u or datetime.fromisoformat(u["fecha"]) < datetime.now(timezone.utc) - timedelta(hours=horas - 1)
+
+
 async def revisar_todo():
-    activos = db.q("SELECT * FROM seguimientos WHERE activo=1")
+    activos = [s for s in db.q("SELECT * FROM seguimientos WHERE activo=1") if toca_google(s)]
     for s in activos:
         await revisar_uno(s)
         await asyncio.sleep(2)  # sin apuro: no cargar a las tiendas

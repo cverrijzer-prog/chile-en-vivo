@@ -41,7 +41,7 @@
   .fila button, .fila a { font-size:14px; padding:7px 11px; border-radius:10px; }
   a.boton { background:var(--panel2); color:var(--texto); text-decoration:none; }
   .etq { display:inline-block; font-size:11px; font-weight:800; padding:2px 7px; border-radius:6px; margin-right:4px; }
-  .ml { background:#ffe600; color:#2d3277; } .ebay { background:#fff; color:#0064d2; } .solotodo { background:#ff6a00; color:#fff; }
+  .ml { background:#ffe600; color:#2d3277; } .google { background:#e8f0fe; color:#1a56c4; } .ebay { background:#fff; color:#0064d2; } .solotodo { background:#ff6a00; color:#fff; }
   .usado { background:#4a3a1d; color:#ffd27a; }
   .baja { color:var(--verde); font-weight:800; } .sube { color:var(--rojo); font-weight:800; }
   nav { position:fixed; bottom:0; left:0; right:0; background:#13202e; display:flex; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); z-index:6; }
@@ -71,7 +71,7 @@
       <button type="submit" class="icono verde" title="Buscar">🔍</button>
     </form>
     <div class="chips" id="chipsFuentes"></div>
-    <div id="estadoBusqueda" class="aviso">Busca en Mercado Libre, eBay y SoloTodo a la vez.</div>
+    <div id="estadoBusqueda" class="aviso">Busca en Mercado Libre, eBay, SoloTodo y Google a la vez.</div>
     <div id="errores"></div>
     <div id="resultados"></div>
   </section>
@@ -117,8 +117,9 @@
 const $ = s => document.querySelector(s);
 const pesos = n => n == null ? '—' : '$' + Math.round(n).toLocaleString('es-CL');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const NOMBRES = { ml:'ML', ebay:'eBay', solotodo:'SoloTodo' };
-let estado = null, fuentesOn = new Set(['ml','ebay','solotodo']), ultimos = [];
+const NOMBRES = { ml:'ML', ebay:'eBay', solotodo:'SoloTodo', google:'Google' };
+const TODAS = ['ml','ebay','solotodo','google'];
+let estado = null, fuentesOn = new Set(TODAS), ultimos = [];
 
 async function api(ruta, opciones = {}) {
   const r = await fetch(ruta, { headers:{'Content-Type':'application/json'}, ...opciones });
@@ -142,10 +143,10 @@ async function cargarEstado() {
   try { estado = await api('/api/estado'); } catch (e) { $('#estadoFuentes').textContent = e.message; return; }
   const f = estado.fuentes;
   $('#estadoFuentes').innerHTML = Object.entries(f).map(([k, v]) => {
-    let txt = v.lista ? '<span class="ok">✓ lista</span>' : '<span class="no">✗ faltan las claves en .env</span>';
+    let txt = v.lista ? '<span class="ok">✓ lista</span>' : `<span class="no">✗ falta ${k === 'google' ? 'SERPAPI_KEY' : 'la clave'} en .env</span>`;
     if (k === 'ml' && v.lista) txt += estado.ml_sesion ? ' · <span class="ok">sesión iniciada</span>' : ' · <span class="meta">sin sesión (puede que no sea necesaria)</span>';
     return `<div style="padding:4px 0"><span class="etq ${k}">${NOMBRES[k]}</span> ${txt}</div>`;
-  }).join('') + `<div class="meta" style="margin-top:6px">Dólar: ${pesos(estado.dolar)} · versión ${estado.version}</div>`;
+  }).join('') + `<div class="meta" style="margin-top:6px">Google: ${estado.google_uso} de ${estado.google_limite} búsquedas usadas este mes<br>Dólar: ${pesos(estado.dolar)} · versión ${estado.version}</div>`;
   $('#estadoAvisos').innerHTML = (estado.avisos ? '<span class="ok">✓ Avisos activos (ntfy)</span>' : '<span class="no">✗ Falta NTFY_TEMA en .env</span>')
     + `<br>Revisa precios cada ${estado.revisar_horas} h · resumen diario a las ${estado.resumen_hora}:00`
     + (estado.ultima_revision ? `<br>Última revisión: ${new Date(estado.ultima_revision).toLocaleString('es-CL')}` : '');
@@ -153,29 +154,33 @@ async function cargarEstado() {
 }
 function pintarChips() {
   const f = estado ? estado.fuentes : {};
-  $('#chipsFuentes').innerHTML = ['ml','ebay','solotodo'].map(k => {
+  $('#chipsFuentes').innerHTML = TODAS.map(k => {
     const lista = !estado || f[k]?.lista;
     return `<button type="button" class="chip ${fuentesOn.has(k) && lista ? 'on' : ''}" data-f="${k}" ${lista ? '' : 'disabled title="Faltan claves"'}>${NOMBRES[k]}${lista ? '' : ' 🔒'}</button>`;
   }).join('');
   document.querySelectorAll('#chipsFuentes .chip').forEach(c => c.onclick = () => {
     const k = c.dataset.f; fuentesOn.has(k) ? fuentesOn.delete(k) : fuentesOn.add(k); pintarChips();
-    if ($('#q').value.trim()) buscar();
+    if ($('#q').value.trim()) buscar(false);
   });
 }
 
 // ── Buscar ──
 let temporizador;
-$('#q').addEventListener('input', () => { clearTimeout(temporizador); if ($('#q').value.trim().length >= 3) temporizador = setTimeout(buscar, 1500); });
+$('#q').addEventListener('input', () => { clearTimeout(temporizador); if ($('#q').value.trim().length >= 3) temporizador = setTimeout(() => buscar(false), 1500); });
 $('#formBuscar').onsubmit = e => { e.preventDefault(); clearTimeout(temporizador); buscar(); $('#q').blur(); };
 
-async function buscar() {
+// conGoogle=false al escribir: cada búsqueda en Google gasta cupo de SerpApi, así que solo se usa al tocar 🔍 o dictar.
+async function buscar(conGoogle = true) {
   const q = $('#q').value.trim(); if (q.length < 2) return;
   $('#estadoBusqueda').textContent = 'Buscando «' + q + '»…'; $('#errores').innerHTML = '';
   try {
-    const d = await api('/api/buscar?' + new URLSearchParams({ q, fuentes:[...fuentesOn].join(',') }));
+    const elegidas = [...fuentesOn].filter(f => conGoogle || f !== 'google');
+    const d = await api('/api/buscar?' + new URLSearchParams({ q, fuentes: elegidas.join(',') }));
     if ($('#q').value.trim() !== q) return;
     ultimos = d.resultados;
-    $('#estadoBusqueda').innerHTML = `${d.resultados.length} resultados, del más barato al más caro · <button type="button" id="btnSeguirBusq">📉 Seguir esta búsqueda</button>`;
+    const gs = 'https://www.google.cl/search?' + new URLSearchParams({ q, udm:'28', gl:'cl', hl:'es-419' });
+    const sinG = !conGoogle && fuentesOn.has('google') && estado?.fuentes.google?.lista ? ' · <span class="meta">toca 🔍 para sumar Google</span>' : '';
+    $('#estadoBusqueda').innerHTML = `${d.resultados.length} resultados, del más barato al más caro${sinG}<div class="fila"><button type="button" id="btnSeguirBusq">📉 Seguir esta búsqueda</button><a class="boton" href="${gs}" target="_blank" rel="noopener">Ver en Google Shopping ↗</a></div>`;
     $('#btnSeguirBusq').onclick = () => seguirBusqueda(q);
     $('#errores').innerHTML = Object.entries(d.errores).map(([k, v]) => `<div class="error">${NOMBRES[k]}: ${esc(v)}</div>`).join('');
     $('#resultados').innerHTML = d.resultados.map((r, i) => tarjetaResultado(r, i)).join('');

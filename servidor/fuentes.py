@@ -421,11 +421,110 @@ async def st_producto(ref):
     }
 
 
+# ───────────────────────── Google Shopping (vía SerpApi) ─────────────────────────
+SERPAPI = "https://serpapi.com/search.json"
+_g_cache = {}
+
+
+def google_configurado():
+    return bool(env("SERPAPI_KEY"))
+
+
+def google_limite():
+    try:
+        return int(env("GOOGLE_LIMITE_MES", "240"))
+    except ValueError:
+        return 240
+
+
+def google_uso():
+    """Búsquedas de Google usadas este mes (el plan gratis de SerpApi da 250)."""
+    mes = time.strftime("%Y-%m")
+    u = db.ajuste("google_uso") or {}
+    return u.get("n", 0) if u.get("mes") == mes else 0
+
+
+def _google_contar():
+    db.guardar_ajuste("google_uso", {"mes": time.strftime("%Y-%m"), "n": google_uso() + 1})
+
+
+async def _google_shopping(consulta):
+    clave = consulta.strip().lower()
+    guardado = _g_cache.get(clave)
+    if guardado and time.time() - guardado[0] < 6 * 3600:
+        return guardado[1]
+    if not google_configurado():
+        raise ErrorFuente("Google: falta SERPAPI_KEY en el archivo .env")
+    if google_uso() >= google_limite():
+        raise ErrorFuente(f"Google: se usaron las {google_limite()} búsquedas del mes; vuelve el día 1")
+    r = await cliente().get(
+        SERPAPI,
+        params={
+            "engine": "google_shopping",
+            "q": consulta,
+            "gl": "cl",
+            "hl": "es",
+            "google_domain": "google.cl",
+            "api_key": env("SERPAPI_KEY"),
+        },
+    )
+    _google_contar()
+    if r.status_code != 200:
+        try:
+            detalle = r.json().get("error", r.text[:200])
+        except ValueError:
+            detalle = r.text[:200]
+        raise ErrorFuente(f"Google (SerpApi) respondió {r.status_code}: {detalle}")
+    d = r.json()
+    filas = (d.get("shopping_results") or []) + (d.get("inline_shopping_results") or [])
+    _g_cache[clave] = (time.time(), filas)
+    return filas
+
+
+def _google_resultado(i):
+    precio = entero(i.get("extracted_price"))
+    normal = entero(i.get("extracted_old_price"))
+    tienda = i.get("source") or "Google Shopping"
+    titulo = i.get("title", "")
+    return {
+        "fuente": "google",
+        "ref": f"{tienda}::{titulo}"[:300],
+        "nombre": titulo,
+        "precio": precio,
+        "precio_normal": normal if normal and precio and normal > precio else None,
+        "precio_original": precio,
+        "moneda": "CLP",
+        "tienda": tienda,
+        "url": i.get("product_link") or i.get("link"),
+        "foto": i.get("thumbnail"),
+        "condicion": "usado" if i.get("second_hand_condition") else "nuevo",
+        "envio": i.get("delivery"),
+        "disponible": True,
+    }
+
+
+async def google_buscar(consulta, limite=20):
+    filas = await _google_shopping(consulta)
+    return [_google_resultado(i) for i in filas[:limite] if i.get("extracted_price")]
+
+
+async def google_producto(ref):
+    """Vuelve a buscar el título y toma la misma tienda (o la más barata si ya no está)."""
+    tienda, _, titulo = ref.partition("::")
+    resultados = [_google_resultado(i) for i in await _google_shopping(titulo) if i.get("extracted_price")]
+    if not resultados:
+        raise ErrorFuente("Google: ya no aparece en Google Shopping")
+    misma = [r for r in resultados if r["tienda"] == tienda and r["nombre"] == titulo]
+    misma = misma or [r for r in resultados if r["tienda"] == tienda]
+    return misma[0] if misma else min(resultados, key=lambda r: r["precio"])
+
+
 # ───────────────────────── Registro ─────────────────────────
 FUENTES = {
     "ml": {"nombre": "Mercado Libre", "buscar": ml_buscar, "producto": ml_producto, "listo": ml_configurado},
     "ebay": {"nombre": "eBay", "buscar": ebay_buscar, "producto": ebay_producto, "listo": ebay_configurado},
     "solotodo": {"nombre": "SoloTodo", "buscar": st_buscar, "producto": st_producto, "listo": lambda: True},
+    "google": {"nombre": "Google", "buscar": google_buscar, "producto": google_producto, "listo": google_configurado},
 }
 
 
