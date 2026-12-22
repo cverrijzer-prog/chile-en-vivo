@@ -23,6 +23,8 @@
       "youtube": ["P9gFih_9T6k"], "rotulo": "arriba-derecha" },
     { "nombre": "Cancún", "pais": "MX", "region": "América",
       "youtube": ["fQJRrJkDKo8"], "rotulo": "arriba-derecha" },
+    { "nombre": "Puerto de Miami", "ciudad": "Miami", "pais": "US", "region": "América",
+      "youtube": ["DxZziUUr6CY"], "nota": "Agregada 22-12" },
     { "nombre": "Árbol de Monument Square", "ciudad": "Portland, Maine", "pais": "US", "region": "América",
       "youtube": ["NxuzhLeRuyQ"], "nota": "Navidad 21-12 · canal Portland Downtown (temporada, hasta mediados de enero)" },
     { "nombre": "La Tierra en 4K", "ciudad": "Estación Espacial ISS", "region": "Espacio",
