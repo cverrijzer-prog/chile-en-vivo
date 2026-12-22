@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-22 09:00",
+ "fecha": "2026-12-22 09:10",
  "listas": {
   "chile": [
    {
@@ -1639,13 +1639,12 @@
     "fuentes": [
      {
       "id": "VAS9A0LRGHA",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Webcam am Marienplatz",
-      "via": "transmisiones"
+      "titulo": "Webcam am Marienplatz"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1991,51 +1990,21 @@
  },
  "candidatos": [
   {
-   "id": "7wSw0irrS8I",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "EL QUISCO EN VIVO"
-  },
-  {
-   "id": "eXsmuv-oXTM",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "EN VIVO | Circuito Nacional de Voley Playa | Final en El Quisco"
-  },
-  {
-   "id": "D7jowWLvi88",
-   "estado": "desconocido",
-   "embebible": null,
-   "titulo": ""
-  },
-  {
-   "id": "IlmxECfZbvk",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "🔴 EN VIVO | CHV Noticias 24/7 - Señal Internacional",
-   "via": "transmisiones"
-  },
-  {
-   "id": "Sdejq3sf5jU",
+   "id": "SNije2YpDfo",
    "estado": "no_existe",
    "embebible": null
   },
   {
-   "id": "ya9ND_ts2iM",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "8ebkIpP54bE",
+   "id": "-C8W7lRGmp8",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "Los Muertos Pier – The Heart of Puerto Vallarta 🇲🇽🌴"
+   "titulo": "El Dorado Beach Club | Puerto Vallarta, Mexico (2017)"
   },
   {
-   "id": "_lC1gllVNI8",
+   "id": "J-pjPLyOhd0",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "Playa/Beach Olas Altas & Muelle/Pier Playa Los Muertos Zona Romántica/Romantic Zone Puerto Vallarta"
+   "titulo": "Playa Los Muertos y el Muelle, Zona Romántica, Puerto Vallarta | Drone view Los Muertos Beach & Pier"
   }
  ]
 }
