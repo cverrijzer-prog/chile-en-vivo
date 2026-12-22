@@ -329,8 +329,8 @@ async def _st_nombres_tiendas():
 
 def _st_precio_clp(meta):
     for p in meta.get("prices_per_currency") or []:
-        moneda = str(p.get("currency", ""))
-        if moneda.rstrip("/").endswith("/1"):
+        moneda = str(p.get("currency_id") or p.get("currency") or "").rstrip("/")
+        if moneda == "1" or moneda.endswith("/1"):  # 1 = peso chileno
             return entero(p.get("offer_price")), entero(p.get("normal_price"))
     return None, None
 
