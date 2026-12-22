@@ -537,12 +537,129 @@ async def google_producto(ref):
     return misma[0] if misma else min(resultados, key=lambda r: r["precio"])
 
 
+# ───────────────────────── AliExpress (API de afiliados) ─────────────────────────
+ALI_API = "https://api-sg.aliexpress.com/sync"
+
+
+def ali_configurado():
+    return bool(env("ALI_APP_KEY") and env("ALI_APP_SECRET"))
+
+
+def _ali_firmar(params, metodo_firma):
+    """Firma de la plataforma abierta de AliExpress.
+    sha256: HMAC-SHA256(secret, k1v1k2v2…) · md5: MD5(secret + k1v1k2v2… + secret). En mayúsculas."""
+    import hashlib
+    import hmac
+    texto = "".join(f"{k}{params[k]}" for k in sorted(params))
+    secreto = env("ALI_APP_SECRET")
+    if metodo_firma == "sha256":
+        return hmac.new(secreto.encode(), texto.encode(), hashlib.sha256).hexdigest().upper()
+    return hashlib.md5((secreto + texto + secreto).encode()).hexdigest().upper()
+
+
+_ali_firma = {"metodo": None}  # se recuerda la firma que funcionó
+
+
+async def _ali_llamar(metodo, extra):
+    if not ali_configurado():
+        raise ErrorFuente("AliExpress: faltan ALI_APP_KEY y ALI_APP_SECRET en el archivo .env")
+    ultimo = None
+    for firma in ([_ali_firma["metodo"]] if _ali_firma["metodo"] else ["sha256", "md5"]):
+        if firma == "sha256":
+            marca = str(int(time.time() * 1000))
+        else:  # la firma antigua usa la hora de China en texto
+            marca = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(time.time() + 8 * 3600))
+        params = {
+            "app_key": env("ALI_APP_KEY"),
+            "method": metodo,
+            "timestamp": marca,
+            "sign_method": firma,
+            "format": "json",
+            "v": "2.0",
+            **{k: str(v) for k, v in extra.items() if v not in (None, "")},
+        }
+        params["sign"] = _ali_firmar(params, firma)
+        r = await cliente().post(ALI_API, data=params)
+        try:
+            d = r.json()
+        except ValueError:
+            raise ErrorFuente(f"AliExpress respondió {r.status_code}: {r.text[:200]}")
+        if "error_response" in d:
+            err = d["error_response"]
+            ultimo = f"{err.get('code')}: {err.get('msg') or err.get('sub_msg')}"
+            if "sign" in str(err).lower():
+                continue  # probar con la otra firma
+            raise ErrorFuente(f"AliExpress: {ultimo}")
+        _ali_firma["metodo"] = firma
+        clave = metodo.replace(".", "_") + "_response"
+        res = (d.get(clave) or {}).get("resp_result") or {}
+        if str(res.get("resp_code", "200")) != "200":
+            raise ErrorFuente(f"AliExpress: {res.get('resp_msg') or res}")
+        return res.get("result") or {}
+    raise ErrorFuente(f"AliExpress rechazó la firma ({ultimo}). Revisa ALI_APP_KEY y ALI_APP_SECRET")
+
+
+async def _ali_resultado(p):
+    moneda = p.get("target_sale_price_currency") or p.get("sale_price_currency") or "USD"
+    valor = float(p.get("target_sale_price") or p.get("sale_price") or 0)
+    original = float(p.get("target_original_price") or p.get("original_price") or 0)
+    if moneda == "CLP":
+        clp, normal = entero(valor), entero(original)
+    else:
+        usd = await dolar()
+        clp, normal = entero(valor * usd), entero(original * usd)
+    return {
+        "fuente": "aliexpress",
+        "ref": str(p.get("product_id")),
+        "nombre": p.get("product_title", ""),
+        "precio": clp,
+        "precio_normal": normal if normal and clp and normal > clp else None,
+        "precio_original": valor,
+        "moneda": moneda,
+        "tienda": "AliExpress" + (f" · {p['shop_name']}" if p.get("shop_name") else ""),
+        "url": p.get("promotion_link") or p.get("product_detail_url"),
+        "foto": p.get("product_main_image_url"),
+        "condicion": "nuevo",
+        "envio": "Envío a Chile",
+        "disponible": True,
+    }
+
+
+def _ali_comunes():
+    return {
+        "target_currency": env("ALI_MONEDA", "USD"),
+        "target_language": "ES",
+        "ship_to_country": "CL",
+        "tracking_id": env("ALI_TRACKING_ID"),
+    }
+
+
+async def ali_buscar(consulta, limite=20):
+    r = await _ali_llamar(
+        "aliexpress.affiliate.product.query",
+        {**_ali_comunes(), "keywords": consulta, "page_size": min(limite, 50), "page_no": 1},
+    )
+    productos = ((r.get("products") or {}).get("product")) or []
+    return [await _ali_resultado(p) for p in productos if p.get("target_sale_price") or p.get("sale_price")]
+
+
+async def ali_producto(ref):
+    comunes = _ali_comunes()
+    comunes["country"] = comunes.pop("ship_to_country")
+    r = await _ali_llamar("aliexpress.affiliate.productdetail.get", {**comunes, "product_ids": ref})
+    productos = ((r.get("products") or {}).get("product")) or []
+    if not productos:
+        raise ErrorFuente("AliExpress: el producto ya no está disponible")
+    return await _ali_resultado(productos[0])
+
+
 # ───────────────────────── Registro ─────────────────────────
 FUENTES = {
     "ml": {"nombre": "Mercado Libre", "buscar": ml_buscar, "producto": ml_producto, "listo": ml_configurado},
     "ebay": {"nombre": "eBay", "buscar": ebay_buscar, "producto": ebay_producto, "listo": ebay_configurado},
     "solotodo": {"nombre": "SoloTodo", "buscar": st_buscar, "producto": st_producto, "listo": lambda: True},
     "google": {"nombre": "Google", "buscar": google_buscar, "producto": google_producto, "listo": google_configurado},
+    "aliexpress": {"nombre": "AliExpress", "buscar": ali_buscar, "producto": ali_producto, "listo": ali_configurado},
 }
 
 
