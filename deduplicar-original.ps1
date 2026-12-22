@@ -48,13 +48,16 @@ foreach ($g in $grupos) {
         @{ Expression = { Tamano $_ }; Descending = $true }
     $queda = $orden[0]
     foreach ($a in $orden | Select-Object -Skip 1) {
-        # Seguro: mismo nombre, misma fecha y hora, copia de WhatsApp o copia de Google sin fecha.
+        # Seguro: mismo nombre, misma fecha y hora, copia de WhatsApp, copia de Google sin fecha,
+        # o copia RemoteMediaFile de la app del dron cuando se conserva la original DJI_.
         # Dudoso (no se toca, queda en una lista para revisar a mano): capturas PNG con otro nombre,
         # o nombre y fecha distintos (pueden ser fotos parecidas pero diferentes).
         $fq = (Fecha $queda).ToString('yyyy-MM-dd HH:mm'); $fa = (Fecha $a).ToString('yyyy-MM-dd HH:mm')
         $mismoNombre = (Base $queda) -eq (Base $a)
         $png = ([string]$a.originalFileName) -match '(?i)\.png$'
-        $seguro = $mismoNombre -or (-not $png -and (($fq -eq $fa) -or (EsWhatsApp $a) -or ([string]$a.originalPath -match 'date-unknown')))
+        # copia que genera la app del dron en el celular (RemoteMediaFile_...) de una foto original DJI_...
+        $copiaDron = ([string]$queda.originalFileName -match '^(?i)DJI_') -and ([string]$a.originalFileName -match '^(?i)RemoteMediaFile_')
+        $seguro = $mismoNombre -or $copiaDron -or (-not $png -and (($fq -eq $fa) -or (EsWhatsApp $a) -or ([string]$a.originalPath -match 'date-unknown')))
         if ($seguro) {
             if (EsSubida $a) { $aPapelera.Add([string]$a.id) } else { $descartar.Add([string]$a.originalPath) }
         }
