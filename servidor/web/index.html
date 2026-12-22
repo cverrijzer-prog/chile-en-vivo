@@ -58,6 +58,7 @@
   dialog { background:var(--panel); color:var(--texto); border:0; border-radius:16px; width:min(92vw,520px); padding:16px; }
   dialog::backdrop { background:#000a; }
   .fila.centro { justify-content:center; }
+  .fila.otras { align-items:center; } .fila.otras a.boton { padding:5px 10px; font-size:13px; }
   .soloAdmin { display:none; } body.admin .soloAdmin { display:block; }
   body.sinSesion nav, body.sinSesion header span.quien { display:none; }
   header .quien { margin-left:auto; color:var(--suave); font-weight:400; font-size:14px; }
@@ -275,7 +276,16 @@ async function buscar(conGoogle = true) {
     const fb = 'https://www.facebook.com/marketplace/search/?' + new URLSearchParams({ query: q });
     const ae = 'https://es.aliexpress.com/wholesale?' + new URLSearchParams({ SearchText: q, shipCountry: 'CL', SortType: 'price_asc' });
     const sinG = !conGoogle && fuentesOn.has('google') && estado?.fuentes.google?.lista ? ' · <span class="meta">toca 🔍 para sumar Google</span>' : '';
-    $('#estadoBusqueda').innerHTML = `<span id="cuenta"></span>${sinG}<div class="fila"><button type="button" id="btnSeguirBusq">📉 Seguir esta búsqueda</button><a class="boton" href="${gs}" target="_blank" rel="noopener">Ver en Google Shopping ↗</a><a class="boton" href="${fb}" target="_blank" rel="noopener">Ver en Marketplace ↗</a><a class="boton" href="${ae}" target="_blank" rel="noopener">Ver en AliExpress ↗</a></div>`;
+    const qq = encodeURIComponent(q);
+    const otras = [
+      ['Google Shopping', gs], ['Marketplace', fb], ['AliExpress', ae],
+      ['Amazon', 'https://www.amazon.com/s?k=' + qq],
+      ['Temu', 'https://www.temu.com/search_result.html?search_key=' + qq],
+      ['Shein', 'https://cl.shein.com/pdsearch/' + qq + '/'],
+      ['Yapo', 'https://www.google.cl/search?q=' + encodeURIComponent('site:yapo.cl ' + q)],
+    ].map(([n, u]) => `<a class="boton" href="${u}" target="_blank" rel="noopener">${n} ↗</a>`).join('');
+    $('#estadoBusqueda').innerHTML = `<span id="cuenta"></span>${sinG}<div class="fila"><button type="button" id="btnSeguirBusq">📉 Seguir esta búsqueda</button></div>`
+      + `<div class="fila otras"><span class="meta">Ver también en:</span>${otras}</div>`;
     $('#btnSeguirBusq').onclick = () => seguirBusqueda(q);
     $('#errores').innerHTML = Object.entries(d.errores).map(([k, v]) => `<div class="error">${NOMBRES[k]}: ${esc(v)}</div>`).join('');
     pintarResultados();
