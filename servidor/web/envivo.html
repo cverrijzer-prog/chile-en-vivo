@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="En Vivo">
+<link rel="apple-touch-icon" href="/web/envivo.png">
+<link rel="icon" href="/web/envivo.png">
+<title>Sr. Plex En Vivo</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<style>
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; background:#000; color:#fff; overflow:hidden; font-family:-apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+  #escena, #escena > * { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  #escena video { object-fit:cover; background:#000; }
+  body.contener #escena video { object-fit:contain; }
+  #velo { position:absolute; inset:0; background:#000; opacity:0; transition:opacity .4s; pointer-events:none; }
+  #velo.on { opacity:1; }
+  /* evita que un toque en el video de YouTube robe el control */
+  #tapa { position:absolute; inset:0; z-index:2; }
+  .caja { position:absolute; z-index:5; background:rgba(10,14,20,.72); border-radius:14px; backdrop-filter:blur(4px); }
+  #banner { left:calc(20px + env(safe-area-inset-left)); top:calc(18px + env(safe-area-inset-top)); padding:10px 16px; display:flex; gap:14px; align-items:center; max-width:min(560px, 80vw); transition:opacity .3s; }
+  #banner.oculto, #clima.oculto { opacity:0; }
+  #num { font-size:clamp(30px, 4vw, 46px); font-weight:900; color:#3ecf6b; }
+  #nombre { font-size:clamp(17px, 2vw, 24px); font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #lugar { font-size:clamp(12px, 1.3vw, 15px); color:#c9d3de; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #calidad { font-size:clamp(11px, 1.2vw, 14px); color:#3ecf6b; font-weight:700; }
+  #clima { right:calc(20px + env(safe-area-inset-right)); top:calc(18px + env(safe-area-inset-top)); padding:8px 14px; text-align:center; font-size:14px; transition:opacity .3s; }
+  #clima b { display:block; font-size:24px; }
+  #barra { left:50%; bottom:calc(22px + env(safe-area-inset-bottom)); transform:translateX(-50%); padding:8px; display:flex; gap:6px; flex-wrap:wrap; justify-content:center; transition:opacity .3s; width:max-content; max-width:96vw; }
+  @media (max-width:600px) { #barra button { padding:8px 10px; font-size:15px; } }
+  #barra.oculta { opacity:0; pointer-events:none; }
+  #barra button { font:inherit; font-size:16px; color:#fff; background:#1d2a3a; border:0; border-radius:10px; padding:9px 13px; cursor:pointer; }
+  #barra button.on { background:#244a33; color:#3ecf6b; font-weight:700; }
+  #barra button:focus-visible, .fila:focus-visible { outline:3px solid #5aa9ff; }
+  #progreso { position:absolute; left:0; bottom:0; height:4px; background:#3ecf6b; z-index:6; width:0; }
+  #mini { left:calc(20px + env(safe-area-inset-left)); top:50%; transform:translateY(-50%); width:min(340px, 80vw); background:none; display:none; }
+  .fila { display:flex; align-items:center; gap:12px; background:rgba(10,14,20,.8); border-radius:12px; padding:9px 14px; margin-bottom:8px; opacity:.6; cursor:pointer; }
+  .fila.sel { opacity:1; outline:3px solid #5aa9ff; }
+  .fila .n { font-size:22px; font-weight:900; color:#3ecf6b; min-width:40px; }
+  .fila b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .fila small { color:#c9d3de; }
+  #nerd { right:calc(20px + env(safe-area-inset-right)); top:50%; transform:translateY(-50%); padding:14px 18px; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:15px; line-height:1.6; display:none; max-width:80vw; }
+  #nerd .v { color:#3ecf6b; }
+  #aviso { left:50%; top:50%; transform:translate(-50%, -50%); padding:16px 22px; font-size:18px; display:none; text-align:center; }
+  #inicio { position:absolute; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; background:#0b0f14; }
+  #inicio img { width:120px; border-radius:24px; }
+  #inicio button { font:inherit; font-size:20px; font-weight:800; color:#0b0f14; background:#3ecf6b; border:0; border-radius:14px; padding:14px 26px; cursor:pointer; }
+  #inicio p { color:#93a1b2; margin:0; text-align:center; padding:0 20px; }
+  body.sin-cursor { cursor:none; }
+</style>
+</head>
+<body>
+<div id="escena"></div>
+<div id="velo"></div>
+<div id="tapa"></div>
+
+<div id="banner" class="caja oculto">
+  <div id="num"></div>
+  <div style="min-width:0"><div id="nombre"></div><div id="lugar"></div><div id="calidad"></div></div>
+</div>
+<div id="clima" class="caja oculto"></div>
+<div id="mini" class="caja"></div>
+<div id="nerd" class="caja"></div>
+<div id="aviso" class="caja"></div>
+
+<div id="barra" class="caja oculta">
+  <button id="bAnt" title="Anterior (↑)">◀</button>
+  <button id="bPausa" title="Fijar / rotar (espacio)">⏸</button>
+  <button id="bSig" title="Siguiente (↓)">▶</button>
+  <button id="bChile" title="Cámaras de Chile">🇨🇱 Chile</button>
+  <button id="bMundo" title="Cámaras del mundo">🌎 Mundo</button>
+  <button id="bLista" title="Lista (←)">☰ Lista</button>
+  <button id="bNerd" title="Vista nerd (→)">ℹ️ Nerd</button>
+  <button id="bSonido" title="Sonido (M)">🔇</button>
+  <button id="bAjuste" title="Llenar / ajustar">⤢</button>
+  <button id="bPantalla" title="Pantalla completa (F)">⛶</button>
+</div>
+<div id="progreso"></div>
+
+<div id="inicio">
+  <img src="/web/envivo.png" alt="">
+  <div style="font-size:28px;font-weight:900">Sr. Plex <span style="color:#3ecf6b">En Vivo</span></div>
+  <button id="bEmpezar">▶ Empezar</button>
+  <p>Cámaras en vivo de Chile y del mundo. Teclas: ↑↓ cambiar · ← lista · → nerd · espacio fijar · F pantalla completa · M sonido</p>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const BASE = 'https://raw.githubusercontent.com/cverrijzer-prog/chile-en-vivo/main/lista/';
+const SEGUNDOS = () => Number(leer('segundos', 30)) || 30;
+const ESPERA_FALLA = 20000;   // si en 20 s no se ve, se prueba la siguiente fuente / cámara
+
+function leer(k, d) { try { const v = localStorage.getItem('envivo_' + k); return v === null ? d : v; } catch (e) { return d; } }
+function guardar(k, v) { try { localStorage.setItem('envivo_' + k, v); } catch (e) {} }
+
+let listas = { chile: [], mundo: [] }, estado = { chile: {}, mundo: {} };
+let coleccion = leer('coleccion', 'chile'), idx = Number(leer('idx_' + leer('coleccion', 'chile'), 0)) || 0;
+let fija = false, sonido = false, inicioRot = 0, timerRot = null, timerFalla = null, generacion = 0;
+let fuenteActual = null, ytPlayer = null, hls = null;
+const cams = () => listas[coleccion];
+
+// ───────── Listas (las mismas que usa la Shield) ─────────
+async function cargarListas() {
+  const [c, m, e] = await Promise.all(['camaras.json', 'mundo.json', 'estado.json'].map(f =>
+    fetch(BASE + f + '?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null)));
+  const limpia = l => ((l && l.camaras) || []).filter(x => !x.desactivada);
+  listas = { chile: limpia(c), mundo: limpia(m) };
+  if (e && e.listas) for (const k of ['chile', 'mundo'])
+    for (const x of e.listas[k] || []) estado[k][x.nombre] = x;
+  if (!cams().length) coleccion = 'chile';
+  idx = Math.min(idx, cams().length - 1);
+}
+
+const idYT = s => { const m = String(s || '').match(/(?:v=|youtu\.be\/|live\/|embed\/|shorts\/)?([A-Za-z0-9_-]{11})(?:[?&#]|$)/); return m ? m[1] : null; };
+
+// Fuentes de una cámara, en orden. Primero las que la revisión diaria vio en vivo.
+function fuentes(cam) {
+  const salida = [], vistos = new Set();
+  const yt = id => { if (id && !vistos.has(id)) { vistos.add(id); salida.push({ tipo:'yt', id }); } };
+  const est = estado[coleccion][cam.nombre];
+  if (est) for (const f of est.fuentes || []) if (f.id && f.estado === 'en_vivo' && f.embebible !== false) yt(f.id);
+  const lista = Array.isArray(cam.youtube) ? cam.youtube : cam.youtube ? [cam.youtube] : [];
+  lista.forEach(v => yt(idYT(v)));
+  if (cam.hls && cam.hls.startsWith('https')) salida.push({ tipo:'hls', url:cam.hls });
+  const canal = (cam.youtube_canal || '').trim();
+  if (canal.startsWith('UC') && !cam.titulo) salida.push({ tipo:'canal', canal });
+  if (cam.web && cam.web.startsWith('https')) salida.push({ tipo:'web', url:cam.web });
+  return salida;
+}
+
+// ───────── Banner ─────────
+const bandera = cc => cc && cc.length === 2 ? String.fromCodePoint(...[...cc.toUpperCase()].map(c => 127397 + c.charCodeAt(0))) : '';
+function pintarBanner(cam) {
+  $('#num').textContent = idx + 1;
+  $('#nombre').textContent = cam.nombre;
+  $('#lugar').textContent = (coleccion === 'mundo'
+    ? [cam.ciudad, bandera(cam.pais), cam.region].filter(Boolean).join(' · ')
+    : cam.region || '') + (fija ? ' · ⏸ fija' : '');
+  $('#calidad').textContent = '';
+  $('#banner').classList.remove('oculto'); $('#clima').classList.remove('oculto');
+}
+const ETIQUETAS = { hd2160:'4K', hd1440:'2K', hd1080:'FHD', hd720:'HD', large:'SD', medium:'SD', small:'SD', tiny:'SD' };
+function etiquetaAlto(h) { return h >= 2000 ? '4K' : h >= 1400 ? '2K' : h >= 1000 ? 'FHD' : h >= 700 ? 'HD' : 'SD'; }
+function textoCalidad() {
+  if (!fuenteActual) return { banner:'', nerd:'' };
+  if (fuenteActual.tipo === 'hls' && hls && hls.levels && hls.currentLevel >= 0) {
+    const l = hls.levels[hls.currentLevel], mbps = (hls.bandwidthEstimate / 1e6).toFixed(1).replace('.', ',');
+    return { banner:`📡 ${etiquetaAlto(l.height)} · 📶 ${mbps} Mbps`, nerd:`HLS · navegador<br>${l.width}×${l.height}<br><span class="v">${mbps} Mbps</span>` };
+  }
+  if (fuenteActual.tipo !== 'web' && ytPlayer && ytPlayer.getPlaybackQuality) {
+    const q = ytPlayer.getPlaybackQuality(), e = ETIQUETAS[q] || '';
+    return { banner: e ? `👀 ${e}` : '', nerd:`YouTube · navegador<br>calidad: ${e || q || '—'}` };
+  }
+  return { banner:'', nerd: fuenteActual.tipo === 'web' ? 'Página web' : '' };
+}
+function refrescarCalidad() {
+  const t = textoCalidad();
+  $('#calidad').textContent = t.banner;
+  if ($('#nerd').style.display === 'block') {
+    const cam = cams()[idx];
+    $('#nerd').innerHTML = `<span class="v">Nº ${idx + 1} · ${esc(cam.nombre)}</span><br>${t.nerd}`;
+  }
+}
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+
+// ───────── Reproducción ─────────
+function limpiarEscena() {
+  clearTimeout(timerFalla);
+  if (hls) { hls.destroy(); hls = null; }
+  if (ytPlayer) { try { ytPlayer.destroy(); } catch (e) {} ytPlayer = null; }
+  $('#escena').innerHTML = '';
+  fuenteActual = null;
+}
+
+function mostrarCamara(n, direccion = 1) {
+  const lista = cams(); if (!lista.length) return;
+  idx = (n + lista.length) % lista.length; guardar('idx_' + coleccion, idx);
+  const cam = lista[idx], gen = ++generacion;
+  $('#velo').classList.add('on');
+  setTimeout(() => {
+    if (gen !== generacion) return;
+    limpiarEscena(); pintarBanner(cam);
+    probarFuente(cam, fuentes(cam), 0, gen, direccion);
+  }, 350);
+  reiniciarRotacion();
+}
+
+function listo(gen) {
+  if (gen !== generacion) return;
+  clearTimeout(timerFalla);
+  $('#velo').classList.remove('on');
+  setTimeout(refrescarCalidad, 2500);
+}
+
+function probarFuente(cam, lista, i, gen, direccion) {
+  if (gen !== generacion) return;
+  if (i >= lista.length) {   // ninguna funcionó: se salta la cámara, como en la Shield
+    avisoCorto(`📴 ${cam.nombre} · offline`);
+    setTimeout(() => { if (gen === generacion) mostrarCamara(idx + direccion, direccion); }, 1200);
+    return;
+  }
+  const f = lista[i], siguiente = () => { if (gen === generacion) { limpiarEscena(); probarFuente(cam, lista, i + 1, gen, direccion); } };
+  fuenteActual = f;
+  timerFalla = setTimeout(siguiente, ESPERA_FALLA);
+  if (f.tipo === 'canal') {   // transmisión en vivo actual del canal
+    const fr = document.createElement('iframe'); fr.allow = 'autoplay; fullscreen';
+    fr.src = `https://www.youtube.com/embed/live_stream?channel=${f.canal}&autoplay=1&mute=${sonido ? 0 : 1}&controls=0&playsinline=1`;
+    fr.onload = () => listo(gen); $('#escena').appendChild(fr);
+  } else if (f.tipo === 'yt') {
+    const div = document.createElement('div'); $('#escena').appendChild(div);
+    const vars = { autoplay:1, mute: sonido ? 0 : 1, controls:0, playsinline:1, rel:0, modestbranding:1, iv_load_policy:3, disablekb:1, fs:0 };
+    const opciones = { width:'100%', height:'100%', playerVars:vars, events:{
+      onReady: e => { e.target.mute(); if (sonido) e.target.unMute(); e.target.playVideo(); },
+      onStateChange: e => { if (e.data === 1) listo(gen); if (e.data === 0) siguiente(); },
+      onError: siguiente,
+    } };
+    opciones.videoId = f.id;
+    ytListo.then(() => { if (gen === generacion) ytPlayer = new YT.Player(div, opciones); });
+  } else if (f.tipo === 'hls') {
+    const v = document.createElement('video'); v.muted = !sonido; v.autoplay = true; v.playsInline = true;
+    $('#escena').appendChild(v);
+    v.addEventListener('playing', () => listo(gen));
+    v.addEventListener('error', siguiente);
+    if (window.Hls && Hls.isSupported()) {
+      hls = new Hls({ liveDurationInfinity:true });
+      hls.on(Hls.Events.ERROR, (_, d) => { if (d.fatal) siguiente(); });
+      hls.loadSource(f.url); hls.attachMedia(v);
+    } else { v.src = f.url; }   // Safari / iPhone reproduce HLS por sí mismo
+    v.play().catch(() => {});
+  } else if (f.tipo === 'web') {
+    const fr = document.createElement('iframe'); fr.src = f.url; fr.allow = 'autoplay; fullscreen';
+    fr.onload = () => listo(gen); $('#escena').appendChild(fr);
+  }
+}
+
+// API de YouTube
+let ytResolver; const ytListo = new Promise(r => ytResolver = r);
+window.onYouTubeIframeAPIReady = () => ytResolver();
+(() => { const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s); })();
+
+// ───────── Rotación ─────────
+function reiniciarRotacion() {
+  clearInterval(timerRot); inicioRot = Date.now();
+  timerRot = setInterval(() => {
+    if (fija) { $('#progreso').style.width = '0'; return; }
+    const p = (Date.now() - inicioRot) / (SEGUNDOS() * 1000);
+    $('#progreso').style.width = Math.min(100, p * 100) + '%';
+    if (p >= 1) mostrarCamara(idx + 1);
+  }, 250);
+}
+function alternarFija() {
+  fija = !fija; $('#bPausa').textContent = fija ? '▶︎ Rotar' : '⏸';
+  $('#bPausa').classList.toggle('on', fija); inicioRot = Date.now();
+  pintarBanner(cams()[idx]); refrescarCalidad();
+}
+
+// ───────── Colecciones ─────────
+function cambiarColeccion(c) {
+  if (c === coleccion || !listas[c].length) return;
+  coleccion = c; guardar('coleccion', c);
+  pintarColeccion(); cerrarPaneles();
+  mostrarCamara(Number(leer('idx_' + c, 0)) || 0);
+}
+function pintarColeccion() { $('#bChile').classList.toggle('on', coleccion === 'chile'); $('#bMundo').classList.toggle('on', coleccion === 'mundo'); }
+
+// ───────── Lista mini y vista nerd (una u otra) ─────────
+let selMini = 0, timerMini = null;
+function abrirMini() {
+  $('#nerd').style.display = 'none'; selMini = idx; pintarMini();
+  $('#mini').style.display = 'block'; $('#banner').classList.add('oculto');
+}
+function pintarMini() {
+  const l = cams(), filas = [-1, 0, 1].map(d => (selMini + d + l.length) % l.length);
+  $('#mini').innerHTML = filas.map((n, k) => {
+    const c = l[n], lugar = coleccion === 'mundo' ? [c.ciudad, bandera(c.pais), c.region].filter(Boolean).join(' · ') : c.region;
+    return `<div class="fila ${k === 1 ? 'sel' : ''}" data-n="${n}"><div class="n">${n + 1}</div><div style="min-width:0"><b>${esc(c.nombre)}</b><small>${esc(lugar)}</small></div></div>`;
+  }).join('');
+  $('#mini').querySelectorAll('.fila').forEach(f => f.onclick = () => { const n = Number(f.dataset.n); cerrarPaneles(); mostrarCamara(n); });
+  clearTimeout(timerMini); timerMini = setTimeout(cerrarPaneles, 8000);
+}
+function abrirNerd() {
+  $('#mini').style.display = 'none'; $('#nerd').style.display = 'block'; $('#banner').classList.add('oculto'); refrescarCalidad();
+}
+function cerrarPaneles() {
+  $('#mini').style.display = 'none'; $('#nerd').style.display = 'none'; $('#banner').classList.remove('oculto');
+}
+const miniAbierta = () => $('#mini').style.display === 'block';
+const nerdAbierta = () => $('#nerd').style.display === 'block';
+
+// ───────── Barra (se esconde sola) ─────────
+let timerBarra = null;
+function mostrarBarra() {
+  $('#barra').classList.remove('oculta'); document.body.classList.remove('sin-cursor');
+  clearTimeout(timerBarra);
+  timerBarra = setTimeout(() => { $('#barra').classList.add('oculta'); document.body.classList.add('sin-cursor'); }, 3000);
+}
+function avisoCorto(t) { const a = $('#aviso'); a.textContent = t; a.style.display = 'block'; clearTimeout(a.t); a.t = setTimeout(() => a.style.display = 'none', 2000); }
+
+$('#bAnt').onclick = () => mostrarCamara(idx - 1, -1);
+$('#bSig').onclick = () => mostrarCamara(idx + 1, 1);
+$('#bPausa').onclick = alternarFija;
+$('#bChile').onclick = () => cambiarColeccion('chile');
+$('#bMundo').onclick = () => cambiarColeccion('mundo');
+$('#bLista').onclick = () => miniAbierta() ? cerrarPaneles() : abrirMini();
+$('#bNerd').onclick = () => nerdAbierta() ? cerrarPaneles() : abrirNerd();
+$('#bSonido').onclick = alternarSonido;
+$('#bAjuste').onclick = () => { document.body.classList.toggle('contener'); guardar('contener', document.body.classList.contains('contener') ? 1 : 0); };
+$('#bPantalla').onclick = pantallaCompleta;
+function alternarSonido() {
+  sonido = !sonido; $('#bSonido').textContent = sonido ? '🔊' : '🔇';
+  if (ytPlayer && ytPlayer.unMute) sonido ? ytPlayer.unMute() : ytPlayer.mute();
+  const v = $('#escena video'); if (v) v.muted = !sonido;
+}
+function pantallaCompleta() {
+  const d = document.documentElement;
+  if (!document.fullscreenElement) (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d);
+  else (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+}
+document.addEventListener('mousemove', mostrarBarra);
+$('#tapa').addEventListener('click', () => { if (miniAbierta() || nerdAbierta()) cerrarPaneles(); else mostrarBarra(); });
+// gestos en el celular: deslizar arriba/abajo cambia de cámara, izquierda/derecha abre lista o nerd
+let toque = null;
+$('#tapa').addEventListener('touchstart', e => { toque = e.touches[0]; }, { passive:true });
+$('#tapa').addEventListener('touchend', e => {
+  if (!toque) return; const t = e.changedTouches[0], dx = t.clientX - toque.clientX, dy = t.clientY - toque.clientY; toque = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 50) return;
+  if (Math.abs(dy) > Math.abs(dx)) mostrarCamara(idx + (dy < 0 ? 1 : -1), dy < 0 ? 1 : -1);
+  else if (dx > 0) abrirMini(); else abrirNerd();
+}, { passive:true });
+
+// ───────── Teclado (y control remoto en TV con navegador) ─────────
+document.addEventListener('keydown', e => {
+  if ($('#inicio').style.display !== 'none') { if (e.key === 'Enter' || e.key === ' ') empezar(); return; }
+  if (miniAbierta()) {
+    const l = cams().length;
+    if (e.key === 'ArrowUp') { selMini = (selMini - 1 + l) % l; pintarMini(); }
+    else if (e.key === 'ArrowDown') { selMini = (selMini + 1) % l; pintarMini(); }
+    else if (e.key === 'Enter') { cerrarPaneles(); mostrarCamara(selMini); }
+    else if (e.key === 'ArrowRight') abrirNerd();
+    else cerrarPaneles();
+    e.preventDefault(); return;
+  }
+  switch (e.key) {
+    case 'ArrowDown': case 'PageDown': case 'MediaTrackNext': mostrarCamara(idx + 1, 1); break;
+    case 'ArrowUp': case 'PageUp': case 'MediaTrackPrevious': mostrarCamara(idx - 1, -1); break;
+    case 'ArrowLeft': abrirMini(); break;
+    case 'ArrowRight': nerdAbierta() ? cerrarPaneles() : abrirNerd(); break;
+    case ' ': case 'k': alternarFija(); break;
+    case 'f': case 'F': pantallaCompleta(); break;
+    case 'm': case 'M': alternarSonido(); break;
+    case 'Escape': case 'Backspace': cerrarPaneles(); break;
+    case 'c': case 'C': cambiarColeccion(coleccion === 'chile' ? 'mundo' : 'chile'); break;
+    default: mostrarBarra(); return;
+  }
+  e.preventDefault();
+});
+
+// ───────── Clima (Open-Meteo, como la Shield) ─────────
+const ICONOS = c => c === 0 ? '☀️' : c <= 2 ? '🌤️' : c === 3 ? '☁️' : c <= 48 ? '🌫️' : c <= 67 ? '🌧️' : c <= 77 ? '❄️' : c <= 82 ? '🌦️' : '⛈️';
+async function cargarClima() {
+  try {
+    const ciudad = leer('ciudad', 'San Bernardo');
+    const g = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=es&name=' + encodeURIComponent(ciudad))).json();
+    const p = g.results[0];
+    const d = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2`)).json();
+    $('#clima').innerHTML = `📍 ${esc(p.name)}<b>${ICONOS(d.current.weather_code)} ${Math.round(d.current.temperature_2m)}°</b>`
+      + `mañana ${ICONOS(d.daily.weather_code[1])} ${Math.round(d.daily.temperature_2m_min[1])}° / ${Math.round(d.daily.temperature_2m_max[1])}°`;
+  } catch (e) { $('#clima').style.display = 'none'; }
+}
+
+// ───────── Inicio ─────────
+// Los navegadores solo dejan reproducir después de un toque o tecla: por eso el botón «Empezar».
+async function empezar() {
+  $('#inicio').style.display = 'none';
+  if (leer('contener', 0) == 1) document.body.classList.add('contener');
+  await cargarListas(); pintarColeccion();
+  if (!cams().length) { avisoCorto('No pude cargar la lista de cámaras'); return; }
+  mostrarCamara(idx); cargarClima(); mostrarBarra();
+  setInterval(cargarClima, 30 * 60 * 1000);
+  setInterval(cargarListas, 60 * 60 * 1000);   // toma cámaras nuevas sin recargar
+  setInterval(refrescarCalidad, 5000);
+}
+$('#bEmpezar').onclick = empezar;
+$('#bEmpezar').focus();
+</script>
+</body>
+</html>

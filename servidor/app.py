@@ -17,7 +17,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.5.1"
+VERSION = "1.6"
 WEB = Path(__file__).parent / "web"
 
 
@@ -386,6 +386,12 @@ async def ml_cerrar(_=Depends(admin)):
 @app.get("/")
 async def inicio():
     return FileResponse(WEB / "index.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/envivo")
+async def envivo():
+    """Sr. Plex En Vivo en el navegador (público: solo muestra cámaras públicas)."""
+    return FileResponse(WEB / "envivo.html", headers={"Cache-Control": "no-cache"})
 
 
 app.mount("/web", StaticFiles(directory=WEB), name="web")
