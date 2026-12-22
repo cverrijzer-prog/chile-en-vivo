@@ -20,6 +20,7 @@ $grupos = @(Invoke-RestMethod "$base/duplicates" -Headers $h | ForEach-Object { 
 Write-Host ("Grupos encontrados: {0}" -f $grupos.Count)
 
 function EsSubida($a) { return ([string]$a.originalPath) -match '^/(data|usr/src/app/upload)/' }
+function Base($a) { return (([IO.Path]::GetFileNameWithoutExtension([string]$a.originalFileName)) -replace '(?i)_recuperado\d*$', '').ToLower() }
 function EsWhatsApp($a) { return ($a.originalFileName -match '(?i)(-WA\d+|whatsapp)') -or ($a.originalPath -match '(?i)whatsapp') }
 function Fecha($a) {
     $t = $null
@@ -34,6 +35,7 @@ function Tamano($a) { if ($a.exifInfo -and $a.exifInfo.fileSizeInByte) { return 
 $informe = New-Object System.Collections.Generic.List[object]
 $descartar = New-Object System.Collections.Generic.List[string]
 $aPapelera = New-Object System.Collections.Generic.List[string]
+$dudosos = New-Object System.Collections.Generic.List[object]
 foreach ($g in $grupos) {
     $activos = @($g.assets | Where-Object { -not $_.isTrashed })
     if ($activos.Count -lt 2) { continue }
@@ -46,17 +48,30 @@ foreach ($g in $grupos) {
         @{ Expression = { Tamano $_ }; Descending = $true }
     $queda = $orden[0]
     foreach ($a in $orden | Select-Object -Skip 1) {
-        if (EsSubida $a) { $aPapelera.Add([string]$a.id) } else { $descartar.Add([string]$a.originalPath) }
-        $informe.Add([pscustomobject]@{
-            Conserva = $queda.originalPath; FechaConserva = (Fecha $queda).ToString('yyyy-MM-dd HH:mm')
-            Descarta = $a.originalPath;     FechaDescarta = (Fecha $a).ToString('yyyy-MM-dd HH:mm')
-            Destino = $(if (EsSubida $a) { 'Papelera de Immich' } else { 'J:\_Duplicados' })
-        })
+        # Seguro: mismo nombre, misma fecha y hora, copia de WhatsApp o copia de Google sin fecha.
+        # Dudoso (no se toca, queda en una lista para revisar a mano): capturas PNG con otro nombre,
+        # o nombre y fecha distintos (pueden ser fotos parecidas pero diferentes).
+        $fq = (Fecha $queda).ToString('yyyy-MM-dd HH:mm'); $fa = (Fecha $a).ToString('yyyy-MM-dd HH:mm')
+        $mismoNombre = (Base $queda) -eq (Base $a)
+        $png = ([string]$a.originalFileName) -match '(?i)\.png$'
+        $seguro = $mismoNombre -or (-not $png -and (($fq -eq $fa) -or (EsWhatsApp $a) -or ([string]$a.originalPath -match 'date-unknown')))
+        if ($seguro) {
+            if (EsSubida $a) { $aPapelera.Add([string]$a.id) } else { $descartar.Add([string]$a.originalPath) }
+        }
+        $fila = [pscustomobject]@{
+            Conserva = $queda.originalPath; FechaConserva = $fq
+            Descarta = $a.originalPath;     FechaDescarta = $fa
+            Destino = $(if (-not $seguro) { 'NO SE TOCA (dudoso)' } elseif (EsSubida $a) { 'Papelera de Immich' } else { 'J:\_Duplicados' })
+        }
+        if ($seguro) { $informe.Add($fila) } else { $dudosos.Add($fila) }
     }
 }
 $csv = Join-Path ([Environment]::GetFolderPath('Desktop')) ("duplicados_plan_{0}.csv" -f (Get-Date -Format 'yyyyMMdd_HHmm'))
 $informe | Export-Csv -Path $csv -NoTypeInformation -Encoding UTF8 -Delimiter ';'
+$csvDudosos = $csv -replace 'duplicados_plan_', 'duplicados_DUDOSOS_'
+$dudosos | Export-Csv -Path $csvDudosos -NoTypeInformation -Encoding UTF8 -Delimiter ';'
 Write-Host ""
+Write-Host ("Dudosos que NO se tocan (revisalos a mano en Immich): {0}  -> $csvDudosos" -f $dudosos.Count) -ForegroundColor Cyan
 Write-Host ("Se conservaria 1 por grupo: {0} archivos de J:\ se moverian a $destino y {1} subidos desde iPhone irian a la Papelera de Immich" -f $descartar.Count, $aPapelera.Count) -ForegroundColor Yellow
 Write-Host "Informe con el detalle (abrelo en Excel): $csv"
 $informe | Select-Object -First 8 | Format-Table -AutoSize | Out-String -Width 220 | Write-Host
