@@ -60,6 +60,7 @@ class MainActivity : Activity() {
             webChromeClient = WebChromeClient() // muestra los confirm() de la página como diálogos nativos
             webViewClient = Cliente()
         }
+        android.webkit.CookieManager.getInstance().setAcceptCookie(true)
         setContentView(web)
         if (servidor.isBlank()) pedirServidor(primeraVez = true) else cargar()
         principal.postDelayed({ revisarActualizacion(avisarSiNoHay = false) }, 4000)
@@ -280,6 +281,12 @@ class MainActivity : Activity() {
                 if (apk == null) aviso("No se pudo descargar la actualización") else Actualizador.instalar(this, apk)
             }
         }.start()
+    }
+
+    override fun onPause() {
+        // guarda la sesión (cookie) para no pedir el PIN cada vez
+        android.webkit.CookieManager.getInstance().flush()
+        super.onPause()
     }
 
     override fun onDestroy() {
