@@ -58,6 +58,19 @@
   dialog { background:var(--panel); color:var(--texto); border:0; border-radius:16px; width:min(92vw,520px); padding:16px; }
   dialog::backdrop { background:#000a; }
   .fila.centro { justify-content:center; }
+  .soloAdmin { display:none; } body.admin .soloAdmin { display:block; }
+  body.sinSesion nav, body.sinSesion header span.quien { display:none; }
+  header .quien { margin-left:auto; color:var(--suave); font-weight:400; font-size:14px; }
+  .ingreso { max-width:420px; margin:30px auto; text-align:center; }
+  .ingreso #ingUsuarios button { font-size:20px; padding:16px 22px; min-width:140px; }
+  .puntos { display:flex; justify-content:center; gap:16px; margin:18px 0; }
+  .puntos i { width:20px; height:20px; border-radius:50%; border:2px solid var(--suave); }
+  .puntos i.lleno { background:var(--verde); border-color:var(--verde); }
+  .teclado { display:grid; grid-template-columns:repeat(3, 84px); gap:10px; justify-content:center; margin-bottom:12px; }
+  .teclado button { font-size:26px; font-weight:800; height:64px; }
+  .usuario { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid #22324a; flex-wrap:wrap; }
+  .usuario b { color:var(--texto); font-size:16px; }
+  code.tema { background:var(--panel2); color:var(--texto); padding:3px 8px; border-radius:6px; user-select:all; }
   input.grande { font-size:30px !important; font-weight:900; text-align:center; }
   #toast { position:fixed; left:50%; bottom:calc(90px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px); background:#2b3b4f; color:var(--texto); padding:12px 18px; border-radius:12px; opacity:0; transition:.25s; pointer-events:none; z-index:20; max-width:90vw; text-align:center; }
   #toast.on { opacity:1; transform:translateX(-50%) translateY(0); }
@@ -81,7 +94,7 @@
 </style>
 </head>
 <body>
-<header><img src="/web/logo.png" alt=""><b>Sr. Plex</b><span>Ofertas</span></header>
+<header><img src="/web/logo.png" alt=""><b>Sr. Plex</b><span>Ofertas</span><span class="quien" id="quien"></span></header>
 
 <main>
   <!-- Buscar -->
@@ -111,21 +124,50 @@
 
   <!-- Ajustes -->
   <section id="v-ajustes" class="vista">
-    <div class="caja"><h3>Fuentes</h3><div id="estadoFuentes">Cargando…</div></div>
-    <div class="caja" id="cajaML">
+    <div class="caja">
+      <h3>Mi cuenta</h3>
+      <div id="miCuenta" class="meta"></div>
+      <div class="fila"><button id="btnSalir">🚪 Salir</button></div>
+    </div>
+    <div class="caja">
+      <h3>Mis avisos</h3>
+      <div id="misAvisos" class="meta"></div>
+      <div class="fila">
+        <button id="btnProbar">🔔 Probar aviso</button>
+        <button id="btnResumen">📝 Enviar resumen ahora</button>
+        <button id="btnNuevoTema">🔁 Cambiar tema</button>
+      </div>
+    </div>
+    <div class="caja soloAdmin" id="cajaUsuarios">
+      <h3>Usuarios</h3>
+      <div id="listaUsuarios" class="meta">Cargando…</div>
+      <h3 style="margin-top:16px">Crear usuario</h3>
+      <input id="nuNombre" placeholder="Nombre" maxlength="30" autocomplete="off">
+      <input id="nuPin" placeholder="PIN de 4 números" inputmode="numeric" maxlength="4" autocomplete="off">
+      <input id="nuTope" placeholder="Tope de Google al mes (vacío = sin tope)" inputmode="numeric" value="50" autocomplete="off">
+      <div class="fila"><button class="verde" id="btnCrearUsuario">➕ Crear usuario</button></div>
+    </div>
+    <div class="caja soloAdmin"><h3>Fuentes</h3><div id="estadoFuentes">Cargando…</div></div>
+    <div class="caja soloAdmin" id="cajaML">
       <h3>Mercado Libre: iniciar sesión</h3>
       <div class="meta">Se hace una sola vez. 1) Toca «Abrir Mercado Libre» e inicia sesión. 2) Te llevará a google.com: copia la dirección completa de esa página. 3) Pégala aquí y toca «Guardar».</div>
       <div class="fila"><a class="boton" href="/ml/login" target="_blank">Abrir Mercado Libre</a></div>
       <input id="mlCodigo" placeholder="Pega aquí la dirección de google.com">
       <div class="fila"><button class="verde" id="btnML">Guardar</button></div>
     </div>
-    <div class="caja">
-      <h3>Avisos y resumen</h3>
-      <div id="estadoAvisos" class="meta"></div>
-      <div class="fila">
-        <button id="btnProbar">🔔 Probar aviso</button>
-        <button id="btnResumen">📝 Enviar resumen ahora</button>
+  </section>
+
+  <!-- Ingreso -->
+  <section id="v-ingreso" class="vista">
+    <div class="caja ingreso">
+      <h3 id="ingTitulo">¿Quién eres?</h3>
+      <div id="ingUsuarios" class="fila centro"></div>
+      <div id="ingPin" style="display:none">
+        <div class="puntos" id="ingPuntos"></div>
+        <div class="teclado" id="ingTeclado"></div>
+        <div class="fila centro"><button id="ingVolver">← Cambiar usuario</button></div>
       </div>
+      <div id="ingError" class="error" style="text-align:center"></div>
     </div>
   </section>
 </main>
@@ -163,8 +205,9 @@ function relevancia(r, q) {
 }
 
 async function api(ruta, opciones = {}) {
-  const r = await fetch(ruta, { headers:{'Content-Type':'application/json'}, ...opciones });
+  const r = await fetch(ruta, { headers:{'Content-Type':'application/json'}, credentials:'same-origin', ...opciones });
   const d = await r.json().catch(() => ({}));
+  if (r.status === 401 && ruta !== '/api/ingresar') { mostrarIngreso(); throw new Error('Ingresa con tu usuario y PIN'); }
   if (!r.ok) throw new Error(d.detail || ('Error ' + r.status));
   return d;
 }
@@ -181,16 +224,25 @@ function ver(v) {
 
 // ── Estado ──
 async function cargarEstado() {
-  try { estado = await api('/api/estado'); } catch (e) { $('#estadoFuentes').textContent = e.message; return; }
+  try { estado = await api('/api/estado'); } catch (e) { estado = null; $('#estadoFuentes').textContent = e.message; return; }
   const f = estado.fuentes;
   $('#estadoFuentes').innerHTML = Object.entries(f).map(([k, v]) => {
     let txt = v.lista ? '<span class="ok">✓ lista</span>' : `<span class="no">✗ falta ${k === 'google' ? 'SERPAPI_KEY' : 'la clave'} en .env</span>`;
     if (k === 'ml' && v.lista) txt += estado.ml_sesion ? ' · <span class="ok">sesión iniciada</span>' : ' · <span class="meta">sin sesión (puede que no sea necesaria)</span>';
     return `<div style="padding:4px 0"><span class="etq ${k}">${NOMBRES[k]}</span> ${txt}</div>`;
   }).join('') + `<div class="meta" style="margin-top:6px">Google: ${estado.google_uso} de ${estado.google_limite} búsquedas usadas este mes<br>Dólar: ${pesos(estado.dolar)} · versión ${estado.version}</div>`;
-  $('#estadoAvisos').innerHTML = (estado.avisos ? '<span class="ok">✓ Avisos activos (ntfy)</span>' : '<span class="no">✗ Falta NTFY_TEMA en .env</span>')
-    + `<br>Revisa precios cada ${estado.revisar_horas} h · resumen diario a las ${estado.resumen_hora}:00`
+  const y = estado.yo;
+  document.body.classList.toggle('admin', y.admin);
+  document.body.classList.remove('sinSesion');
+  $('#quien').textContent = '👤 ' + y.nombre;
+  $('#miCuenta').innerHTML = `<b style="color:var(--texto)">${esc(y.nombre)}</b>${y.admin ? ' · administrador' : ''}<br>`
+    + `Google este mes: ${y.google_uso}${y.google_tope != null ? ' de ' + y.google_tope : ''} búsquedas`
+    + `<br>Versión ${estado.version}`;
+  $('#misAvisos').innerHTML = `Para recibir avisos en el celular: instala la app gratis <b>ntfy</b>, toca «+» y suscríbete a este tema:<br>`
+    + `<div style="margin:8px 0"><code class="tema">${esc(y.ntfy_tema || '—')}</code></div>`
+    + `Revisa precios cada ${estado.revisar_horas} h · resumen diario a las ${estado.resumen_hora}:00`
     + (estado.ultima_revision ? `<br>Última revisión: ${new Date(estado.ultima_revision).toLocaleString('es-CL')}` : '');
+  if (y.admin) cargarUsuarios();
   pintarChips();
 }
 function pintarChips() {
@@ -402,6 +454,90 @@ $('#btnResumen').onclick = async () => {
   catch (e) { aviso(e.message); }
 };
 
+// ── Ingreso con usuario y PIN ──
+let ingUsuario = null, ingDigitos = '';
+async function mostrarIngreso() {
+  document.body.classList.add('sinSesion'); document.body.classList.remove('admin');
+  document.querySelectorAll('.vista').forEach(v => v.classList.toggle('on', v.id === 'v-ingreso'));
+  $('#ingError').textContent = '';
+  let d;
+  try { d = await (await fetch('/api/usuarios/nombres')).json(); } catch (e) { $('#ingError').textContent = 'No hay conexión con el servidor'; return; }
+  if (!d.configurado) { $('#ingTitulo').textContent = 'Falta configurar el administrador'; $('#ingUsuarios').innerHTML = '<div class="meta">Agrega ADMIN_PIN=1234 (4 números) al archivo .env del PC de Plex y reinicia el servidor.</div>'; return; }
+  $('#ingTitulo').textContent = '¿Quién eres?'; $('#ingPin').style.display = 'none';
+  $('#ingUsuarios').style.display = '';
+  $('#ingUsuarios').innerHTML = d.usuarios.map(u => `<button data-id="${u.id}">👤 ${esc(u.nombre)}</button>`).join('');
+  document.querySelectorAll('#ingUsuarios button').forEach(b => b.onclick = () => elegirUsuario(Number(b.dataset.id), b.textContent.replace('👤 ', '')));
+  setTimeout(() => $('#ingUsuarios button')?.focus(), 50);
+}
+function elegirUsuario(id, nombre) {
+  ingUsuario = id; ingDigitos = '';
+  $('#ingTitulo').textContent = 'PIN de ' + nombre; $('#ingUsuarios').style.display = 'none'; $('#ingPin').style.display = '';
+  $('#ingError').textContent = '';
+  $('#ingTeclado').innerHTML = ['1','2','3','4','5','6','7','8','9','⌫','0','✓'].map(t => `<button data-t="${t}">${t}</button>`).join('');
+  document.querySelectorAll('#ingTeclado button').forEach(b => b.onclick = () => teclaPin(b.dataset.t));
+  pintarPuntos(); setTimeout(() => $('#ingTeclado button')?.focus(), 50);
+}
+function pintarPuntos() { $('#ingPuntos').innerHTML = [0,1,2,3].map(i => `<i class="${i < ingDigitos.length ? 'lleno' : ''}"></i>`).join(''); }
+function teclaPin(t) {
+  if (t === '⌫') ingDigitos = ingDigitos.slice(0, -1);
+  else if (t === '✓') { if (ingDigitos.length === 4) enviarPin(); return; }
+  else if (ingDigitos.length < 4) ingDigitos += t;
+  pintarPuntos();
+  if (ingDigitos.length === 4) enviarPin();
+}
+async function enviarPin() {
+  const pin = ingDigitos; ingDigitos = ''; pintarPuntos();
+  try {
+    await api('/api/ingresar', { method:'POST', body: JSON.stringify({ usuario_id: ingUsuario, pin }) });
+    location.reload();
+  } catch (e) { $('#ingError').textContent = e.message; }
+}
+$('#ingVolver').onclick = () => mostrarIngreso();
+document.addEventListener('keydown', e => {
+  if (!$('#v-ingreso').classList.contains('on') || $('#ingPin').style.display === 'none') return;
+  if (/^[0-9]$/.test(e.key)) { teclaPin(e.key); e.preventDefault(); }
+  else if (e.key === 'Backspace') { teclaPin('⌫'); e.preventDefault(); }
+});
+$('#btnSalir').onclick = async () => { await api('/api/salir', { method:'POST' }).catch(() => {}); location.reload(); };
+$('#btnNuevoTema').onclick = async () => {
+  if (!confirm('¿Cambiar tu tema de avisos? Tendrás que suscribirte al nuevo en la app ntfy.')) return;
+  try { await api('/api/yo/tema', { method:'POST', body:'{}' }); cargarEstado(); aviso('✓ Tema nuevo. Suscríbete a él en ntfy.'); } catch (e) { aviso(e.message); }
+};
+
+// ── Usuarios (solo administrador) ──
+async function cargarUsuarios() {
+  try {
+    const l = await api('/api/usuarios');
+    $('#listaUsuarios').innerHTML = l.map(u => `<div class="usuario"><div><b>${esc(u.nombre)}</b>${u.admin ? ' · admin' : ''}${u.bloqueado ? ' · <span class="no">bloqueado</span>' : ''}<br>`
+      + `${u.seguimientos} seguimientos · Google ${u.google_uso}${u.google_tope != null ? '/' + u.google_tope : ''} este mes</div>`
+      + `<div class="fila"><button onclick="pinUsuario(${u.id})">🔑 PIN</button><button onclick="topeUsuario(${u.id}, ${u.google_tope ?? 'null'})">🔍 Tope</button>`
+      + (u.bloqueado ? `<button onclick="desbloquear(${u.id})">🔓 Desbloquear</button>` : '')
+      + (u.admin ? '' : `<button onclick="borrarUsuario(${u.id}, '${esc(u.nombre)}')">🗑</button>`) + '</div></div>').join('');
+  } catch (e) { $('#listaUsuarios').textContent = e.message; }
+}
+$('#btnCrearUsuario').onclick = async () => {
+  const tope = $('#nuTope').value.trim();
+  try {
+    await api('/api/usuarios', { method:'POST', body: JSON.stringify({ nombre: $('#nuNombre').value, pin: $('#nuPin').value, google_tope: tope === '' ? null : parseInt(tope, 10) }) });
+    aviso('✓ Usuario creado. Dale su nombre y su PIN.'); $('#nuNombre').value = ''; $('#nuPin').value = ''; cargarUsuarios();
+  } catch (e) { aviso(e.message); }
+};
+async function pinUsuario(id) {
+  const pin = prompt('Nuevo PIN de 4 números:'); if (!pin) return;
+  try { await api('/api/usuarios/' + id, { method:'PATCH', body: JSON.stringify({ pin }) }); aviso('✓ PIN cambiado. Se cerraron sus sesiones.'); }
+  catch (e) { aviso(e.message); }
+}
+async function topeUsuario(id, actual) {
+  const t = prompt('Búsquedas de Google al mes (vacío = sin tope):', actual ?? ''); if (t === null) return;
+  const body = t.trim() === '' ? { quitar_tope:true } : { google_tope: parseInt(t, 10) || 0 };
+  try { await api('/api/usuarios/' + id, { method:'PATCH', body: JSON.stringify(body) }); cargarUsuarios(); } catch (e) { aviso(e.message); }
+}
+async function desbloquear(id) { try { await api('/api/usuarios/' + id, { method:'PATCH', body: JSON.stringify({ desbloquear:true }) }); cargarUsuarios(); } catch (e) { aviso(e.message); } }
+async function borrarUsuario(id, nombre) {
+  if (!confirm(`¿Borrar a ${nombre}? Se borran también sus seguimientos.`)) return;
+  try { await api('/api/usuarios/' + id, { method:'DELETE' }); cargarUsuarios(); } catch (e) { aviso(e.message); }
+}
+
 // ── Modo TV: mover el foco con las flechas del control ──
 const enApp = !!window.SrPlex;  // la app de Android TV expone este puente
 if (enApp || new URLSearchParams(location.search).has('tv')) document.body.classList.add('tv');
@@ -449,6 +585,10 @@ document.addEventListener('keydown', e => {
 });
 // Botón «Atrás» del control (lo llama la app): cierra diálogos o vuelve a Buscar. Devuelve false para salir.
 window.atras = function () {
+  if (document.body.classList.contains('sinSesion')) {
+    if ($('#ingPin').style.display !== 'none') { mostrarIngreso(); return true; }
+    return false;
+  }
   const abierto = document.querySelector('dialog[open]');
   if (abierto) { abierto.close(); return true; }
   if (!$('#v-buscar').classList.contains('on')) { ver('buscar'); $('#mic').focus(); return true; }
@@ -477,6 +617,7 @@ $('#mic').onclick = () => {
 };
 
 cargarEstado().then(() => {
+  if (!estado) return;   // sin sesión: se muestra el ingreso
   const p = new URLSearchParams(location.search);
   if (p.get('q')) { $('#q').value = p.get('q'); buscar(); }
   else if (p.get('v')) ver(p.get('v'));

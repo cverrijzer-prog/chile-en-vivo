@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -14,33 +14,164 @@ from pydantic import BaseModel
 import db
 import fuentes
 import tareas
+import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.2.1"
+VERSION = "1.3"
 WEB = Path(__file__).parent / "web"
 
 
 @asynccontextmanager
 async def vida(app):
     db.con()
+    if not usuarios.asegurar_admin():
+        logging.warning("Falta ADMIN_PIN (4 números) en el archivo .env: nadie puede entrar todavía.")
     tarea = asyncio.create_task(tareas.programador())
     yield
     tarea.cancel()
 
 
-app = FastAPI(title="Sr. Plex Ofertas", version=VERSION, lifespan=vida)
+app = FastAPI(title="Sr. Plex Ofertas", version=VERSION, lifespan=vida, docs_url=None, redoc_url=None, openapi_url=None)
+
+
+# ───────────────────────── Sesión ─────────────────────────
+async def yo(request: Request):
+    u = usuarios.por_token(request.cookies.get(usuarios.COOKIE))
+    if not u:
+        raise HTTPException(401, "Ingresa con tu usuario y PIN")
+    fuentes.usuario_actual.set(u)
+    return u
+
+
+async def admin(u=Depends(yo)):
+    if not u["admin"]:
+        raise HTTPException(403, "Solo el administrador puede hacer esto")
+    return u
+
+
+class Ingreso(BaseModel):
+    usuario_id: int
+    pin: str
+
+
+@app.get("/api/usuarios/nombres")
+async def nombres():
+    """Lista para la pantalla de ingreso (solo nombres)."""
+    listo = usuarios.asegurar_admin()
+    return {
+        "usuarios": [{"id": u["id"], "nombre": u["nombre"]} for u in db.q("SELECT id, nombre FROM usuarios ORDER BY admin DESC, nombre")],
+        "configurado": listo,
+    }
+
+
+@app.post("/api/ingresar")
+async def ingresar(i: Ingreso, request: Request, response: Response):
+    token, error, aviso_admin = usuarios.ingresar(i.usuario_id, i.pin)
+    if aviso_admin:
+        for a in db.q("SELECT * FROM usuarios WHERE admin=1"):
+            await tareas.avisar("⚠️ Intentos de PIN", aviso_admin, tema=tareas.tema_de(a), etiquetas="warning")
+    if error:
+        raise HTTPException(401, error)
+    https = request.headers.get("x-forwarded-proto") == "https" or request.url.scheme == "https"
+    response.set_cookie(
+        usuarios.COOKIE, token, max_age=usuarios.SESION_DIAS * 86400, httponly=True, samesite="lax", secure=https
+    )
+    return {"ok": True}
+
+
+@app.post("/api/salir")
+async def salir(request: Request, response: Response):
+    usuarios.salir(request.cookies.get(usuarios.COOKIE))
+    response.delete_cookie(usuarios.COOKIE)
+    return {"ok": True}
+
+
+@app.get("/api/yo")
+async def quien_soy(u=Depends(yo)):
+    d = usuarios.publico(u)
+    d["google_uso"] = fuentes.google_uso_usuario(u["id"])
+    return d
+
+
+# ───────────────────────── Administración de usuarios ─────────────────────────
+class NuevoUsuario(BaseModel):
+    nombre: str
+    pin: str
+    google_tope: Optional[int] = None
+
+
+class CambioUsuario(BaseModel):
+    pin: Optional[str] = None
+    google_tope: Optional[int] = None
+    quitar_tope: bool = False
+    desbloquear: bool = False
+
+
+@app.get("/api/usuarios")
+async def lista_usuarios(_=Depends(admin)):
+    salida = []
+    for u in db.q("SELECT * FROM usuarios ORDER BY admin DESC, nombre"):
+        d = usuarios.publico(u)
+        d["google_uso"] = fuentes.google_uso_usuario(u["id"])
+        d["seguimientos"] = db.q("SELECT COUNT(*) n FROM seguimientos WHERE usuario_id=?", (u["id"],), uno=True)["n"]
+        salida.append(d)
+    return salida
+
+
+@app.post("/api/usuarios")
+async def crear_usuario(n: NuevoUsuario, _=Depends(admin)):
+    try:
+        uid = usuarios.crear(n.nombre, n.pin, google_tope=n.google_tope)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return usuarios.publico(db.q("SELECT * FROM usuarios WHERE id=?", (uid,), uno=True))
+
+
+@app.patch("/api/usuarios/{uid}")
+async def cambiar_usuario(uid: int, c: CambioUsuario, _=Depends(admin)):
+    if not db.q("SELECT id FROM usuarios WHERE id=?", (uid,), uno=True):
+        raise HTTPException(404, "No existe")
+    try:
+        if c.pin:
+            usuarios.cambiar_pin(uid, c.pin)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    if c.quitar_tope:
+        db.insertar("UPDATE usuarios SET google_tope=NULL WHERE id=?", (uid,))
+    elif c.google_tope is not None:
+        db.insertar("UPDATE usuarios SET google_tope=? WHERE id=?", (max(0, c.google_tope), uid))
+    if c.desbloquear:
+        db.insertar("UPDATE usuarios SET fallos=0, bloqueado_hasta=NULL WHERE id=?", (uid,))
+    return usuarios.publico(db.q("SELECT * FROM usuarios WHERE id=?", (uid,), uno=True))
+
+
+@app.delete("/api/usuarios/{uid}")
+async def borrar_usuario(uid: int, u=Depends(admin)):
+    if uid == u["id"]:
+        raise HTTPException(400, "No puedes borrar tu propio usuario")
+    usuarios.borrar(uid)
+    return {"ok": True}
+
+
+class MiTema(BaseModel):
+    nuevo: bool = True
+
+
+@app.post("/api/yo/tema")
+async def nuevo_tema(_: MiTema, u=Depends(yo)):
+    """Genera un tema de ntfy nuevo (por si el anterior se compartió sin querer)."""
+    db.insertar("UPDATE usuarios SET ntfy_tema=? WHERE id=?", (usuarios.tema_nuevo(), u["id"]))
+    return usuarios.publico(db.q("SELECT * FROM usuarios WHERE id=?", (u["id"],), uno=True))
 
 
 # ───────────────────────── Estado y búsqueda ─────────────────────────
 @app.get("/api/estado")
-async def estado():
+async def estado(u=Depends(yo)):
     return {
         "version": VERSION,
-        "fuentes": {
-            k: {"nombre": v["nombre"], "lista": v["listo"]()} for k, v in fuentes.FUENTES.items()
-        },
+        "fuentes": {k: {"nombre": v["nombre"], "lista": v["listo"]()} for k, v in fuentes.FUENTES.items()},
         "ml_sesion": bool(db.ajuste("ml_usuario")),
-        "avisos": bool((os.environ.get("NTFY_TEMA") or "").strip()),
+        "avisos": bool(tareas.tema_de(u)),
         "revisar_horas": tareas.env_int("REVISAR_HORAS", 6),
         "resumen_hora": tareas.env_int("RESUMEN_HORA", 9),
         "ultima_revision": db.ajuste("ultima_revision"),
@@ -48,11 +179,12 @@ async def estado():
         "alerta_pct": tareas.env_int("ALERTA_BAJA_PCT", 10),
         "google_uso": fuentes.google_uso(),
         "google_limite": fuentes.google_limite(),
+        "yo": {**usuarios.publico(u), "google_uso": fuentes.google_uso_usuario(u["id"])},
     }
 
 
 @app.get("/api/buscar")
-async def buscar(q: str, fuentes_: Optional[str] = Query(None, alias="fuentes"), limite: int = 20):
+async def buscar(q: str, fuentes_: Optional[str] = Query(None, alias="fuentes"), limite: int = 20, u=Depends(yo)):
     q = q.strip()
     if len(q) < 2:
         raise HTTPException(400, "Escribe al menos 2 letras")
@@ -61,21 +193,15 @@ async def buscar(q: str, fuentes_: Optional[str] = Query(None, alias="fuentes"),
     return {"consulta": q, "resultados": resultados, "errores": errores}
 
 
-# Alias más corto para las apps: /api/buscar?q=...&f=ml,ebay
-@app.get("/api/b")
-async def buscar_corto(q: str, f: Optional[str] = None, limite: int = 20):
-    return await buscar(q, f, limite)
-
-
 @app.get("/api/solotodo/{ref}/tiendas")
-async def solotodo_tiendas(ref: str):
+async def solotodo_tiendas(ref: str, u=Depends(yo)):
     try:
         return {"ofertas": await fuentes.st_tiendas(ref)}
     except fuentes.ErrorFuente as e:
         raise HTTPException(502, str(e))
 
 
-# ───────────────────────── Seguimientos ─────────────────────────
+# ───────────────────────── Seguimientos (de cada usuario) ─────────────────────────
 class NuevoSeguimiento(BaseModel):
     tipo: str = "producto"          # producto | busqueda
     fuente: Optional[str] = None
@@ -95,6 +221,13 @@ class CambioSeguimiento(BaseModel):
     nombre: Optional[str] = None
 
 
+def mio(sid, u):
+    s = db.q("SELECT * FROM seguimientos WHERE id=? AND usuario_id=?", (sid, u["id"]), uno=True)
+    if not s:
+        raise HTTPException(404, "No existe")
+    return s
+
+
 def con_resumen(s):
     hoy = tareas.ultimo_precio(s["id"])
     stats = db.q(
@@ -111,17 +244,22 @@ def con_resumen(s):
 
 
 @app.get("/api/seguimientos")
-async def seguimientos():
-    return [con_resumen(s) for s in db.q("SELECT * FROM seguimientos ORDER BY activo DESC, creado DESC")]
+async def seguimientos(u=Depends(yo)):
+    return [
+        con_resumen(s)
+        for s in db.q("SELECT * FROM seguimientos WHERE usuario_id=? ORDER BY activo DESC, creado DESC", (u["id"],))
+    ]
 
 
 @app.post("/api/seguimientos")
-async def seguir(n: NuevoSeguimiento):
+async def seguir(n: NuevoSeguimiento, u=Depends(yo)):
     if n.tipo == "producto":
         if n.fuente not in fuentes.FUENTES or not n.ref:
             raise HTTPException(400, "Falta la fuente o el producto")
         existe = db.q(
-            "SELECT id FROM seguimientos WHERE tipo='producto' AND fuente=? AND ref=?", (n.fuente, n.ref), uno=True
+            "SELECT id FROM seguimientos WHERE tipo='producto' AND fuente=? AND ref=? AND usuario_id=?",
+            (n.fuente, n.ref, u["id"]),
+            uno=True,
         )
         if existe:
             raise HTTPException(409, "Ya lo estás siguiendo")
@@ -131,8 +269,8 @@ async def seguir(n: NuevoSeguimiento):
     else:
         raise HTTPException(400, "Tipo inválido")
     sid = db.insertar(
-        "INSERT INTO seguimientos(tipo, fuente, ref, consulta, fuentes, nombre, foto, url, precio_objetivo, creado)"
-        " VALUES(?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO seguimientos(tipo, fuente, ref, consulta, fuentes, nombre, foto, url, precio_objetivo, creado, usuario_id)"
+        " VALUES(?,?,?,?,?,?,?,?,?,?,?)",
         (
             n.tipo,
             n.fuente,
@@ -144,17 +282,16 @@ async def seguir(n: NuevoSeguimiento):
             n.url,
             n.precio_objetivo,
             db.ahora(),
+            u["id"],
         ),
     )
-    s = db.q("SELECT * FROM seguimientos WHERE id=?", (sid,), uno=True)
-    await tareas.revisar_uno(s)
-    return con_resumen(db.q("SELECT * FROM seguimientos WHERE id=?", (sid,), uno=True))
+    await tareas.revisar_uno(mio(sid, u))
+    return con_resumen(mio(sid, u))
 
 
 @app.patch("/api/seguimientos/{sid}")
-async def cambiar(sid: int, c: CambioSeguimiento):
-    if not db.q("SELECT id FROM seguimientos WHERE id=?", (sid,), uno=True):
-        raise HTTPException(404, "No existe")
+async def cambiar(sid: int, c: CambioSeguimiento, u=Depends(yo)):
+    mio(sid, u)
     if c.quitar_objetivo:
         db.insertar("UPDATE seguimientos SET precio_objetivo=NULL, ultimo_aviso_precio=NULL WHERE id=?", (sid,))
     elif c.precio_objetivo is not None:
@@ -165,18 +302,20 @@ async def cambiar(sid: int, c: CambioSeguimiento):
         db.insertar("UPDATE seguimientos SET activo=? WHERE id=?", (1 if c.activo else 0, sid))
     if c.nombre:
         db.insertar("UPDATE seguimientos SET nombre=? WHERE id=?", (c.nombre.strip()[:150], sid))
-    return con_resumen(db.q("SELECT * FROM seguimientos WHERE id=?", (sid,), uno=True))
+    return con_resumen(mio(sid, u))
 
 
 @app.delete("/api/seguimientos/{sid}")
-async def dejar_de_seguir(sid: int):
+async def dejar_de_seguir(sid: int, u=Depends(yo)):
+    mio(sid, u)
     db.insertar("DELETE FROM precios WHERE seguimiento_id=?", (sid,))
     db.insertar("DELETE FROM seguimientos WHERE id=?", (sid,))
     return {"ok": True}
 
 
 @app.get("/api/seguimientos/{sid}/historial")
-async def historial(sid: int, dias: int = 90):
+async def historial(sid: int, dias: int = 90, u=Depends(yo)):
+    mio(sid, u)
     return db.q(
         "SELECT fecha, precio, tienda, url FROM precios WHERE seguimiento_id=? "
         "AND fecha >= datetime('now', ?) ORDER BY fecha",
@@ -185,48 +324,51 @@ async def historial(sid: int, dias: int = 90):
 
 
 @app.post("/api/seguimientos/{sid}/revisar")
-async def revisar_uno(sid: int):
-    s = db.q("SELECT * FROM seguimientos WHERE id=?", (sid,), uno=True)
-    if not s:
-        raise HTTPException(404, "No existe")
-    await tareas.revisar_uno(s)
-    return con_resumen(db.q("SELECT * FROM seguimientos WHERE id=?", (sid,), uno=True))
+async def revisar_uno(sid: int, u=Depends(yo)):
+    await tareas.revisar_uno(mio(sid, u))
+    return con_resumen(mio(sid, u))
 
 
 @app.post("/api/revisar")
-async def revisar_todo():
-    return {"revisados": await tareas.revisar_todo()}
+async def revisar_mios(u=Depends(yo)):
+    """Revisa ahora los seguimientos de quien lo pide."""
+    activos = db.q("SELECT * FROM seguimientos WHERE activo=1 AND usuario_id=?", (u["id"],))
+    for s in activos:
+        await tareas.revisar_uno(s)
+    return {"revisados": len(activos)}
 
 
 @app.post("/api/resumen")
-async def resumen():
-    texto = tareas.texto_resumen()
-    enviado = await tareas.enviar_resumen() if texto else False
+async def resumen(u=Depends(yo)):
+    texto = tareas.texto_resumen(u["id"])
+    enviado = await tareas.enviar_resumen(u) if texto else False
     return {"texto": texto, "enviado": enviado}
 
 
 @app.post("/api/probar-aviso")
-async def probar_aviso():
-    ok = await tareas.avisar("✅ Sr. Plex Ofertas", "Los avisos funcionan. Te llegarán aquí cuando baje un precio.")
+async def probar_aviso(u=Depends(yo)):
+    ok = await tareas.avisar(
+        "✅ Sr. Plex Ofertas", f"Hola {u['nombre']}: los avisos funcionan.", tema=tareas.tema_de(u)
+    )
     if not ok:
-        raise HTTPException(400, "No se pudo enviar. Revisa NTFY_TEMA en el archivo .env")
+        raise HTTPException(400, "No se pudo enviar el aviso")
     return {"ok": True}
 
 
-# ───────────────────────── Mercado Libre: iniciar sesión ─────────────────────────
+# ───────────────────────── Mercado Libre: iniciar sesión (admin) ─────────────────────────
 class Codigo(BaseModel):
     codigo: str
 
 
 @app.get("/ml/login")
-async def ml_login():
+async def ml_login(_=Depends(admin)):
     if not fuentes.ml_configurado():
         raise HTTPException(400, "Faltan ML_CLIENT_ID y ML_CLIENT_SECRET en el archivo .env")
     return RedirectResponse(fuentes.ml_url_login())
 
 
 @app.post("/api/ml/codigo")
-async def ml_codigo(c: Codigo):
+async def ml_codigo(c: Codigo, _=Depends(admin)):
     try:
         await fuentes.ml_canjear_codigo(c.codigo)
     except fuentes.ErrorFuente as e:
@@ -235,7 +377,7 @@ async def ml_codigo(c: Codigo):
 
 
 @app.delete("/api/ml/sesion")
-async def ml_cerrar():
+async def ml_cerrar(_=Depends(admin)):
     db.guardar_ajuste("ml_usuario", None)
     return {"ok": True}
 
@@ -243,7 +385,7 @@ async def ml_cerrar():
 # ───────────────────────── Página web ─────────────────────────
 @app.get("/")
 async def inicio():
-    return FileResponse(WEB / "index.html")
+    return FileResponse(WEB / "index.html", headers={"Cache-Control": "no-cache"})
 
 
 app.mount("/web", StaticFiles(directory=WEB), name="web")

@@ -6,6 +6,7 @@ Cada fuente entrega resultados con el mismo formato:
 """
 import asyncio
 import base64
+import contextvars
 import os
 import re
 import time
@@ -33,6 +34,10 @@ def env(nombre, defecto=""):
 
 class ErrorFuente(Exception):
     pass
+
+
+# Usuario que hace la búsqueda (para el tope de Google por usuario)
+usuario_actual = contextvars.ContextVar("usuario_actual", default=None)
 
 
 # ───────────────────────── Dólar ─────────────────────────
@@ -444,8 +449,18 @@ def google_uso():
     return u.get("n", 0) if u.get("mes") == mes else 0
 
 
+def google_uso_usuario(uid):
+    mes = time.strftime("%Y-%m")
+    u = db.ajuste(f"google_uso_{uid}") or {}
+    return u.get("n", 0) if u.get("mes") == mes else 0
+
+
 def _google_contar():
-    db.guardar_ajuste("google_uso", {"mes": time.strftime("%Y-%m"), "n": google_uso() + 1})
+    mes = time.strftime("%Y-%m")
+    db.guardar_ajuste("google_uso", {"mes": mes, "n": google_uso() + 1})
+    u = usuario_actual.get()
+    if u:
+        db.guardar_ajuste(f"google_uso_{u['id']}", {"mes": mes, "n": google_uso_usuario(u["id"]) + 1})
 
 
 async def _google_shopping(consulta):
@@ -457,6 +472,9 @@ async def _google_shopping(consulta):
         raise ErrorFuente("Google: falta SERPAPI_KEY en el archivo .env")
     if google_uso() >= google_limite():
         raise ErrorFuente(f"Google: se usaron las {google_limite()} búsquedas del mes; vuelve el día 1")
+    u = usuario_actual.get()
+    if u and u.get("google_tope") is not None and google_uso_usuario(u["id"]) >= u["google_tope"]:
+        raise ErrorFuente(f"Google: usaste tus {u['google_tope']} búsquedas del mes; vuelve el día 1")
     r = await cliente().get(
         SERPAPI,
         params={

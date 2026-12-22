@@ -36,8 +36,16 @@ def coincide(nombre, consulta):
 
 
 # ───────────────────────── Avisos ─────────────────────────
-async def avisar(titulo, mensaje, url=None, foto=None, prioridad="default", etiquetas="shopping_cart"):
-    tema = (os.environ.get("NTFY_TEMA") or "").strip()
+def dueno(s):
+    return db.q("SELECT * FROM usuarios WHERE id=?", (s.get("usuario_id"),), uno=True) if s.get("usuario_id") else None
+
+
+def tema_de(u):
+    return ((u or {}).get("ntfy_tema") or os.environ.get("NTFY_TEMA") or "").strip()
+
+
+async def avisar(titulo, mensaje, url=None, foto=None, prioridad="default", etiquetas="shopping_cart", tema=None):
+    tema = (tema if tema is not None else os.environ.get("NTFY_TEMA") or "").strip()
     if not tema:
         log.info("Aviso sin NTFY_TEMA: %s · %s", titulo, mensaje)
         return False
@@ -78,6 +86,7 @@ def ultimo_precio(sid):
 
 
 async def revisar_uno(s):
+    fuentes.usuario_actual.set(dueno(s))
     try:
         p = await precio_actual(s)
     except Exception as e:  # noqa: BLE001
@@ -112,7 +121,7 @@ async def revisar_aviso(s, p, anterior):
     if not motivo:
         return
     texto = f"{s['nombre']}\n{pesos(precio)} en {p.get('tienda') or 'la tienda'}\n{motivo}"
-    if await avisar("📉 Bajó de precio", texto, url=p.get("url"), foto=p.get("foto") or s.get("foto"), prioridad="high"):
+    if await avisar("📉 Bajó de precio", texto, url=p.get("url"), foto=p.get("foto") or s.get("foto"), prioridad="high", tema=tema_de(dueno(s))):
         db.insertar("UPDATE seguimientos SET ultimo_aviso_precio=? WHERE id=?", (precio, s["id"]))
 
 
@@ -135,8 +144,8 @@ async def revisar_todo():
 
 
 # ───────────────────────── Resumen diario ─────────────────────────
-def texto_resumen():
-    activos = db.q("SELECT * FROM seguimientos WHERE activo=1 ORDER BY nombre")
+def texto_resumen(uid):
+    activos = db.q("SELECT * FROM seguimientos WHERE activo=1 AND usuario_id=? ORDER BY nombre", (uid,))
     if not activos:
         return None
     hace_un_dia = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat(timespec="seconds")
@@ -162,14 +171,13 @@ def texto_resumen():
     return "\n".join(lineas)
 
 
-async def enviar_resumen():
-    texto = texto_resumen()
+async def enviar_resumen(u):
+    db.guardar_ajuste(f"ultimo_resumen_{u['id']}", datetime.now(ZONA).date().isoformat())
+    texto = texto_resumen(u["id"])
     if not texto:
         return False
     url = (os.environ.get("URL_PUBLICA") or "").strip() or None
-    ok = await avisar("🛒 Resumen de precios", texto, url=url, etiquetas="spiral_notepad", prioridad="low")
-    db.guardar_ajuste("ultimo_resumen", datetime.now(ZONA).date().isoformat())
-    return ok
+    return await avisar("🛒 Resumen de precios", texto, url=url, etiquetas="spiral_notepad", prioridad="low", tema=tema_de(u))
 
 
 # ───────────────────────── Programador ─────────────────────────
@@ -186,8 +194,10 @@ async def programador():
                 log.info("Revisión lista: %d seguimientos", n)
             hora = env_int("RESUMEN_HORA", 9)
             local = datetime.now(ZONA)
-            if hora >= 0 and local.hour >= hora and db.ajuste("ultimo_resumen") != local.date().isoformat():
-                await enviar_resumen()
+            if hora >= 0 and local.hour >= hora:
+                for u in db.q("SELECT * FROM usuarios"):
+                    if db.ajuste(f"ultimo_resumen_{u['id']}") != local.date().isoformat():
+                        await enviar_resumen(u)
         except Exception:  # noqa: BLE001
             log.exception("Error en el programador")
         await asyncio.sleep(60)

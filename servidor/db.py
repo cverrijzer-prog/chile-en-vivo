@@ -64,8 +64,29 @@ def iniciar(c):
             clave TEXT PRIMARY KEY,
             valor TEXT
         );
+        CREATE TABLE IF NOT EXISTS usuarios (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nombre TEXT NOT NULL UNIQUE COLLATE NOCASE,
+            pin_hash TEXT NOT NULL,
+            pin_sal TEXT NOT NULL,
+            admin INTEGER NOT NULL DEFAULT 0,
+            google_tope INTEGER,           -- búsquedas de Google al mes (vacío = sin tope propio)
+            ntfy_tema TEXT,                -- tema de ntfy para sus avisos
+            fallos INTEGER NOT NULL DEFAULT 0,
+            bloqueado_hasta REAL,
+            creado TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS sesiones (
+            token TEXT PRIMARY KEY,        -- se guarda el hash, nunca el token
+            usuario_id INTEGER NOT NULL,
+            creado TEXT NOT NULL,
+            expira TEXT NOT NULL
+        );
         """
     )
+    columnas = {f[1] for f in c.execute("PRAGMA table_info(seguimientos)")}
+    if "usuario_id" not in columnas:
+        c.execute("ALTER TABLE seguimientos ADD COLUMN usuario_id INTEGER")
     c.execute("PRAGMA foreign_keys = ON")
     c.commit()
 
