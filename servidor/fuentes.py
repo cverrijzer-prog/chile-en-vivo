@@ -264,7 +264,7 @@ async def _ebay_resultado(i):
     valor = float(precio.get("value") or 0)
     moneda = precio.get("currency", "USD")
     clp = entero(valor * usd) if moneda == "USD" else entero(valor)
-    envio = None
+    envio, envio_clp = None, None
     opciones = i.get("shippingOptions") or []
     if opciones:
         costo = opciones[0].get("shippingCost") or {}
@@ -272,7 +272,8 @@ async def _ebay_resultado(i):
             monto = float(costo["value"])
             # eBay puede informar el envío en otra moneda que el precio (con ubicación Chile, a veces en CLP)
             pesos = monto if costo.get("currency") == "CLP" else monto * usd
-            envio = "Envío gratis" if monto == 0 else "Envío " + "$" + f"{entero(pesos):,}".replace(",", ".")
+            envio_clp = entero(pesos)
+            envio = "Envío gratis" if monto == 0 else "Envío " + "$" + f"{envio_clp:,}".replace(",", ".")
     foto = (i.get("image") or {}).get("imageUrl")
     cond = (i.get("condition") or "").lower()
     return {
@@ -288,6 +289,7 @@ async def _ebay_resultado(i):
         "foto": foto,
         "condicion": "nuevo" if cond.startswith("new") or cond == "nuevo" else ("usado" if cond else None),
         "envio": envio,
+        "envio_clp": envio_clp,
         "disponible": True,
     }
 
@@ -502,6 +504,19 @@ async def _google_shopping(consulta):
     return filas
 
 
+def _google_envio(texto):
+    """'Envío gratis' → 0 · 'Envío: $3.990' / '+$3.990 de envío' → 3990 · otra cosa → None."""
+    t = (texto or "").lower()
+    if not t:
+        return None
+    if "gratis" in t or "free" in t:
+        return 0
+    m = re.search(r"\$\s?([\d.]+)", t)
+    if m and ("env" in t or "deliver" in t or "ship" in t):
+        return entero(m.group(1).replace(".", ""))
+    return None
+
+
 def _google_resultado(i):
     precio = entero(i.get("extracted_price"))
     normal = entero(i.get("extracted_old_price"))
@@ -520,6 +535,7 @@ def _google_resultado(i):
         "foto": i.get("thumbnail"),
         "condicion": "usado" if i.get("second_hand_condition") else "nuevo",
         "envio": i.get("delivery"),
+        "envio_clp": _google_envio(i.get("delivery")),
         "disponible": True,
     }
 
@@ -677,7 +693,9 @@ async def buscar(consulta, fuentes=None, limite=20):
             errores[f] = str(r)
         else:
             resultados += [x for x in r if x.get("precio")]
-    resultados.sort(key=lambda x: x["precio"])
+    for r in resultados:  # total con envío, cuando la tienda lo informa
+        r["total"] = r["precio"] + (r.get("envio_clp") or 0)
+    resultados.sort(key=lambda x: x["total"])
     return resultados, errores
 
 

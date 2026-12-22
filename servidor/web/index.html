@@ -287,11 +287,12 @@ function pintarResultados() {
   const buenos = todos.filter(r => coincide(r.nombre, consulta) === 1);
   const ocultos = todos.length - buenos.length;
   let lista = verOcultos ? todos.slice() : buenos;
-  if (orden === 'relevancia') lista.sort((a, b) => relevancia(b, consulta) - relevancia(a, consulta) || a.precio - b.precio);
-  else lista.sort((a, b) => a.precio - b.precio);
+  const total = r => r.total ?? r.precio;  // precio + envío, si la tienda lo informa
+  if (orden === 'relevancia') lista.sort((a, b) => relevancia(b, consulta) - relevancia(a, consulta) || total(a) - total(b));
+  else lista.sort((a, b) => total(a) - total(b));
   ultimos = lista;
   const c = $('#cuenta');
-  if (c) c.textContent = `${lista.length} resultados, ${orden === 'relevancia' ? 'los más parecidos primero' : 'del más barato al más caro'}`;
+  if (c) c.textContent = `${lista.length} resultados, ${orden === 'relevancia' ? 'los más parecidos primero' : 'del más barato al más caro (con envío)'}`;
   let pie = '';
   if (ocultos && !verOcultos) pie = `<div class="fila" style="justify-content:center;margin:6px 0 16px"><button onclick="verOcultos=true;pintarResultados()">👁 Ver ${ocultos} resultados ocultos (no tienen todas las palabras)</button></div>`;
   if (!lista.length && ocultos && !verOcultos) pie = `<div class="aviso">Ningún resultado tiene todas las palabras de «${esc(consulta)}».</div>` + pie;
@@ -314,6 +315,7 @@ function tarjetaResultado(r, i) {
     <div><span class="etq ${r.fuente}">${NOMBRES[r.fuente]}</span>${r.condicion === 'usado' ? '<span class="etq usado">USADO</span>' : ''}</div>
     <div class="nombre">${esc(r.nombre)}</div>
     <div class="precio">${pesos(r.precio)}${normal}${usd}</div>
+    ${r.envio_clp ? `<div class="meta"><b style="color:var(--texto)">Total ${pesos(r.total)}</b> con envío</div>` : ''}
     <div class="meta">${esc(r.tienda || '')}${r.envio ? ' · ' + esc(r.envio) : ''}</div>
     <div class="fila">
       <button class="verde" onclick="seguirProducto(${i})">📉 Seguir</button>
@@ -369,7 +371,7 @@ async function seguirProducto(i) {
 }
 
 async function seguirBusqueda(q) {
-  const minimo = ultimos.length ? Math.min(...ultimos.map(r => r.precio)) : null;
+  const minimo = ultimos.length ? Math.min(...ultimos.map(r => r.total ?? r.precio)) : null;
   const objetivo = await pedirObjetivo(minimo); if (objetivo === undefined) return;
   try {
     await api('/api/seguimientos', { method:'POST', body: JSON.stringify({ tipo:'busqueda', consulta:q, fuentes:[...fuentesOn].join(','), nombre:q, precio_objetivo:objetivo }) });
