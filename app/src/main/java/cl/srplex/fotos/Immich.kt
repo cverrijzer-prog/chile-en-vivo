@@ -80,11 +80,83 @@ class Immich(val base: String, private val clave: String, private val token: Str
 
     // ------------------------------------------------------------------ consultas
 
+    // ------------------------------------------------------------------ fotos de pareja (solo mirar)
+
+    /**
+     * Si está activo, la línea de tiempo, los años y "un día como hoy" incluyen también las fotos de quienes
+     * me comparten su biblioteca "como pareja" en Immich. Immich solo las entrega por la línea de tiempo
+     * (/timeline), no por la búsqueda: por eso Personas, Lugares y Buscar siguen mostrando solo las mías.
+     */
+    @Volatile var conPareja = false
+
+    /** ¿Alguien me comparte su biblioteca como pareja, con "mostrar en línea de tiempo"? */
+    fun hayPareja(): Boolean = runCatching {
+        val arr = JSONArray(pedir("GET", "/partners?direction=shared-with", espera = 8_000))
+        (0 until arr.length()).any { arr.getJSONObject(it).optBoolean("inTimeline", false) }
+    }.getOrDefault(false)
+
+    private val PAREJA = "withPartners=true&visibility=timeline"
+    private var mesesPareja: List<Pair<String, Int>>? = null
+    private var mesesPerejaHora = 0L
+    private val contenidoMes = java.util.concurrent.ConcurrentHashMap<String, List<Foto>>()
+
+    /** Meses ("aaaa-mm-…", cantidad) de mi línea de tiempo con las fotos de pareja, del más nuevo al más antiguo. */
+    @Synchronized private fun mesesConPareja(): List<Pair<String, Int>> {
+        val ahora = System.currentTimeMillis()
+        mesesPareja?.let { if (ahora - mesesPerejaHora < 10 * 60_000) return it }
+        val arr = JSONArray(pedir("GET", "/timeline/buckets?$PAREJA&order=desc"))
+        val l = (0 until arr.length()).map { arr.getJSONObject(it) }
+            .map { it.getString("timeBucket") to it.optInt("count") }
+            .sortedByDescending { it.first }
+        contenidoMes.clear()
+        mesesPareja = l; mesesPerejaHora = ahora
+        return l
+    }
+
+    private fun fotosDelMes(tb: String): List<Foto> = contenidoMes.getOrPut(tb) {
+        val t = java.net.URLEncoder.encode(tb, "UTF-8")
+        val texto = pedir("GET", "/timeline/bucket?timeBucket=$t&$PAREJA&order=desc", espera = 30_000)
+        val l = if (texto.trimStart().startsWith("[")) JSONArray(texto).let { a -> (0 until a.length()).map { Foto.de(a.getJSONObject(it)) } }
+            else columnas(JSONObject(texto))
+        l.sortedByDescending { it.fecha }
+    }
+
+    /** El filtro solo pide fechas (y quizás fotos o videos): se puede responder con la línea de tiempo. */
+    private fun soloFechas(f: JSONObject): Boolean =
+        f.keys().asSequence().all { it in setOf("takenAfter", "takenBefore", "type") }
+
+    private fun mesesDelFiltro(f: JSONObject): List<Pair<String, Int>> {
+        val desde = f.optString("takenAfter").take(7)
+        val hasta = f.optString("takenBefore").take(7)
+        return mesesConPareja().filter { (tb, _) ->
+            val mes = tb.take(7)
+            (desde.isEmpty() || mes >= desde) && (hasta.isEmpty() || mes <= hasta)
+        }
+    }
+
+    /** Igual que buscar(), pero desde la línea de tiempo (incluye las fotos de pareja). */
+    private fun buscarEnLinea(f: JSONObject, pagina: Int, tamano: Int): Pair<List<Foto>, Boolean> {
+        val tipo = f.optString("type").takeIf { it.isNotBlank() }
+        val desde = f.optString("takenAfter").take(19)
+        val hasta = f.optString("takenBefore").take(19)
+        fun sirve(x: Foto) = (tipo == null || (tipo == "VIDEO") == x.video) &&
+            (desde.isEmpty() || x.fecha.take(19) >= desde) && (hasta.isEmpty() || x.fecha.take(19) < hasta)
+        val inicio = (pagina - 1) * tamano
+        val fin = inicio + tamano
+        val juntas = mutableListOf<Foto>()
+        val meses = mesesDelFiltro(f)
+        var i = 0
+        while (i < meses.size && juntas.size <= fin) { juntas += fotosDelMes(meses[i].first).filter(::sirve); i++ }
+        val pag = if (inicio < juntas.size) juntas.subList(inicio, minOf(fin, juntas.size)).toList() else emptyList()
+        return pag to (juntas.size > fin || i < meses.size)
+    }
+
     /** Comprueba que la clave sirve. */
     fun probar() { pedir("GET", "/users/me", espera = 8_000) }
 
     /** Busca con filtros (año, persona, lugar). Devuelve las fotos de la página y si hay más. */
     fun buscar(filtro: JSONObject, pagina: Int, tamano: Int = 200): Pair<List<Foto>, Boolean> {
+        if (conPareja && soloFechas(filtro)) runCatching { return buscarEnLinea(filtro, pagina, tamano) }
         val cuerpo = JSONObject(filtro.toString())
             .put("page", pagina).put("size", tamano).put("order", "desc").put("withExif", true)
         val r = JSONObject(pedir("POST", "/search/metadata", cuerpo)).getJSONObject("assets")
@@ -132,7 +204,8 @@ class Immich(val base: String, private val clave: String, private val token: Str
     /** Años con fotos o videos ([tipo] IMAGE o VIDEO), del más nuevo al más antiguo, con su cantidad. */
     fun anios(tipo: String?): List<Pair<Int, Int>> {
         val todos = aniosMezclados()
-        if (tipo == null) return todos
+        // con pareja, la cuenta por tipo solo sabría de las mías: se muestran los años con el total mezclado
+        if (tipo == null || conPareja) return todos
         val pool = java.util.concurrent.Executors.newFixedThreadPool(6)
         try {
             val cuentas = todos.map { (a, n) -> pool.submit<Pair<Int, Int>> { a to (contar(filtroAnio(a).put("type", tipo)) ?: n) } }
@@ -161,6 +234,11 @@ class Immich(val base: String, private val clave: String, private val token: Str
     }
 
     private fun aniosMezclados(): List<Pair<Int, Int>> {
+        if (conPareja) runCatching {
+            val cuenta = java.util.TreeMap<Int, Int>(compareByDescending<Int> { it })
+            for ((tb, n) in mesesConPareja()) tb.take(4).toIntOrNull()?.let { cuenta[it] = (cuenta[it] ?: 0) + n }
+            return cuenta.map { it.key to it.value }
+        }
         val texto = runCatching { pedir("GET", "/timeline/buckets") }
             .recoverCatching { pedir("GET", "/timeline/buckets?size=MONTH") }
             .getOrThrow()
@@ -255,6 +333,13 @@ class Immich(val base: String, private val clave: String, private val token: Str
 
     /** Cuántas fotos y videos hay en total con ese filtro (null si Immich no lo dice). */
     fun total(filtro: JSONObject): Int? {
+        if (conPareja && soloFechas(filtro)) {
+            // los meses mezclan fotos y videos, y "un día" es menos que un mes: ahí no se sabe el total
+            val porMes = filtro.optString("takenAfter").isEmpty() ||
+                (filtro.optString("takenAfter").drop(5).startsWith("01-01") && filtro.optString("takenBefore").drop(5).startsWith("01-01"))
+            if (filtro.has("type") || !porMes) return null
+            return runCatching { mesesDelFiltro(filtro).sumOf { it.second } }.getOrNull()
+        }
         runCatching {
             val r = JSONObject(pedir("POST", "/search/statistics", JSONObject(filtro.toString())))
             if (r.has("total")) return r.getInt("total")

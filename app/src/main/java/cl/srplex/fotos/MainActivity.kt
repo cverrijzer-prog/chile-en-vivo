@@ -171,7 +171,10 @@ class MainActivity : Activity() {
                         val t = Immich.entrar(base, prefs.getString("correo", "") ?: "", pw)
                         prefs.edit().putString("token", t).apply()
                     }
-                    Immich(base, clave(), token()).also { it.probar() }
+                    Immich(base, clave(), token()).also {
+                        it.probar()
+                        it.conPareja = prefs.getBoolean("pareja", true) && it.hayPareja()
+                    }
                 }
                 contrasenaPendiente = null
                 if (r.isSuccess) nuevo = r.getOrNull()
@@ -1522,6 +1525,26 @@ class MainActivity : Activity() {
         par = fila()
         opcion(par.first, { "🌤️ Clima: ${textoClima()}" }) { v -> elegirClima { v.text = "🌤️ Clima: ${textoClima()}" } }
         opcion(par.second, { "📌 Banner: ${nombrePosBanner()}" }) { v -> elegirPosBanner { v.text = "📌 Banner: ${nombrePosBanner()}" } }
+        par = fila()
+        fun textoPareja() = "👥 Fotos de pareja: " + if (prefs.getBoolean("pareja", true)) "incluidas" else "no"
+        opcion(par.first, { textoPareja() }) { v ->
+            val incluir = !prefs.getBoolean("pareja", true)
+            prefs.edit().putBoolean("pareja", incluir).apply()
+            v.text = textoPareja()
+            val i = api
+            if (i == null) return@opcion
+            thread {
+                val hay = incluir && i.hayPareja()
+                i.conPareja = hay
+                runOnUiThread {
+                    mostrarAviso(when {
+                        !incluir -> "Solo tus fotos. Vuelve a entrar a Años o a la Línea de tiempo."
+                        hay -> "Incluye las fotos de pareja. Vuelve a entrar a Años o a la Línea de tiempo."
+                        else -> "Nadie te comparte sus fotos como pareja en Immich (con «Mostrar en línea de tiempo»)."
+                    }, 5000)
+                }
+            }
+        }
         par = fila(); columna = par.first
         val eLocal = campo("🏠 IP del PC de Plex (casa)", prefs.getString("local", "") ?: "", "ej. 192.168.1.50")
         columna = par.second
