@@ -57,6 +57,27 @@
   #tiendas .t { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid #22324a; }
   dialog { background:var(--panel); color:var(--texto); border:0; border-radius:16px; width:min(92vw,520px); padding:16px; }
   dialog::backdrop { background:#000a; }
+  .fila.centro { justify-content:center; }
+  input.grande { font-size:30px !important; font-weight:900; text-align:center; }
+  #toast { position:fixed; left:50%; bottom:calc(90px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px); background:#2b3b4f; color:var(--texto); padding:12px 18px; border-radius:12px; opacity:0; transition:.25s; pointer-events:none; z-index:20; max-width:90vw; text-align:center; }
+  #toast.on { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ── Modo TV (app de Android TV o ?tv=1): grilla, letras grandes y foco visible para el control ── */
+  body.tv { font-size:18px; padding-bottom:0; padding-top:0; }
+  body.tv header { position:static; padding:14px 28px; }
+  body.tv nav { position:fixed; top:0; bottom:auto; left:auto; right:20px; background:none; padding:8px; width:auto; gap:6px; }
+  body.tv nav button { flex:none; flex-direction:row; font-size:17px; gap:8px; padding:10px 18px; border-radius:12px; }
+  body.tv nav button b { font-size:20px; }
+  body.tv nav button.on { background:#1d3a2a; }
+  body.tv main { max-width:none; padding:10px 28px 30px; }
+  body.tv .buscador { position:static; }
+  body.tv #resultados, body.tv #lista { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; }
+  body.tv #resultados > .fila, body.tv #resultados > .aviso { grid-column:1 / -1; }
+  body.tv .tarjeta { margin:0; }
+  body.tv .tarjeta img, body.tv .tarjeta .sinfoto { width:120px; height:120px; }
+  body.tv :focus { outline:4px solid var(--verde); outline-offset:3px; }
+  body.tv .tarjeta:focus-within { background:#1f3044; }
+  body.tv #toast { bottom:30px; }
 </style>
 </head>
 <body>
@@ -71,6 +92,10 @@
       <button type="submit" class="icono verde" title="Buscar">🔍</button>
     </form>
     <div class="chips" id="chipsFuentes"></div>
+    <div class="chips" id="chipsOrden">
+      <button type="button" class="chip on" data-o="precio">💲 Más baratos</button>
+      <button type="button" class="chip" data-o="relevancia">⭐ Más relevantes</button>
+    </div>
     <div id="estadoBusqueda" class="aviso">Busca en Mercado Libre, eBay, SoloTodo y Google a la vez.</div>
     <div id="errores"></div>
     <div id="resultados"></div>
@@ -111,6 +136,8 @@
   <button data-v="ajustes"><b>⚙️</b>Ajustes</button>
 </nav>
 
+<dialog id="objDlg"><div id="objCuerpo"></div></dialog>
+<div id="toast"></div>
 <dialog id="dlg"><div id="dlgCuerpo"></div><div class="fila" style="justify-content:flex-end;margin-top:12px"><button onclick="dlg.close()">Cerrar</button></div></dialog>
 
 <script>
@@ -119,7 +146,21 @@ const pesos = n => n == null ? '—' : '$' + Math.round(n).toLocaleString('es-CL
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NOMBRES = { ml:'ML', ebay:'eBay', solotodo:'SoloTodo', google:'Google' };
 const TODAS = ['ml','ebay','solotodo','google'];
-let estado = null, fuentesOn = new Set(TODAS), ultimos = [];
+let estado = null, fuentesOn = new Set(TODAS), ultimos = [], todos = [], consulta = '', verOcultos = false, orden = 'precio';
+try { orden = localStorage.getItem('orden') || 'precio'; } catch (e) {}
+const normal = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const palabras = q => normal(q).split(/\s+/).filter(Boolean);
+// Cuántas palabras de la búsqueda aparecen en el nombre (0 a 1)
+function coincide(nombre, q) { const n = normal(nombre), p = palabras(q); return p.length ? p.filter(w => n.includes(w)).length / p.length : 1; }
+function relevancia(r, q) {
+  const n = normal(r.nombre), p = palabras(q);
+  let s = coincide(r.nombre, q) * 100;
+  if (n.includes(p.join(' '))) s += 30;          // frase completa
+  if (p.length && n.startsWith(p[0])) s += 10;     // empieza con lo buscado
+  s -= Math.min(n.length, 120) / 8;               // nombres cortos = más precisos
+  if (r.condicion === 'usado') s -= 5;
+  return s;
+}
 
 async function api(ruta, opciones = {}) {
   const r = await fetch(ruta, { headers:{'Content-Type':'application/json'}, ...opciones });
@@ -177,15 +218,39 @@ async function buscar(conGoogle = true) {
     const elegidas = [...fuentesOn].filter(f => conGoogle || f !== 'google');
     const d = await api('/api/buscar?' + new URLSearchParams({ q, fuentes: elegidas.join(',') }));
     if ($('#q').value.trim() !== q) return;
-    ultimos = d.resultados;
+    todos = d.resultados; consulta = q; verOcultos = false;
     const gs = 'https://www.google.cl/search?' + new URLSearchParams({ q, udm:'28', gl:'cl', hl:'es-419' });
     const sinG = !conGoogle && fuentesOn.has('google') && estado?.fuentes.google?.lista ? ' · <span class="meta">toca 🔍 para sumar Google</span>' : '';
-    $('#estadoBusqueda').innerHTML = `${d.resultados.length} resultados, del más barato al más caro${sinG}<div class="fila"><button type="button" id="btnSeguirBusq">📉 Seguir esta búsqueda</button><a class="boton" href="${gs}" target="_blank" rel="noopener">Ver en Google Shopping ↗</a></div>`;
+    $('#estadoBusqueda').innerHTML = `<span id="cuenta"></span>${sinG}<div class="fila"><button type="button" id="btnSeguirBusq">📉 Seguir esta búsqueda</button><a class="boton" href="${gs}" target="_blank" rel="noopener">Ver en Google Shopping ↗</a></div>`;
     $('#btnSeguirBusq').onclick = () => seguirBusqueda(q);
     $('#errores').innerHTML = Object.entries(d.errores).map(([k, v]) => `<div class="error">${NOMBRES[k]}: ${esc(v)}</div>`).join('');
-    $('#resultados').innerHTML = d.resultados.map((r, i) => tarjetaResultado(r, i)).join('');
+    pintarResultados();
+    if (esTV()) setTimeout(() => $('#resultados button')?.focus(), 50);
   } catch (e) { $('#estadoBusqueda').textContent = e.message; }
 }
+
+function pintarResultados() {
+  const buenos = todos.filter(r => coincide(r.nombre, consulta) === 1);
+  const ocultos = todos.length - buenos.length;
+  let lista = verOcultos ? todos.slice() : buenos;
+  if (orden === 'relevancia') lista.sort((a, b) => relevancia(b, consulta) - relevancia(a, consulta) || a.precio - b.precio);
+  else lista.sort((a, b) => a.precio - b.precio);
+  ultimos = lista;
+  const c = $('#cuenta');
+  if (c) c.textContent = `${lista.length} resultados, ${orden === 'relevancia' ? 'los más parecidos primero' : 'del más barato al más caro'}`;
+  let pie = '';
+  if (ocultos && !verOcultos) pie = `<div class="fila" style="justify-content:center;margin:6px 0 16px"><button onclick="verOcultos=true;pintarResultados()">👁 Ver ${ocultos} resultados ocultos (no tienen todas las palabras)</button></div>`;
+  if (!lista.length && ocultos && !verOcultos) pie = `<div class="aviso">Ningún resultado tiene todas las palabras de «${esc(consulta)}».</div>` + pie;
+  $('#resultados').innerHTML = lista.map((r, i) => tarjetaResultado(r, i)).join('') + pie;
+}
+function pintarOrden() {
+  document.querySelectorAll('#chipsOrden .chip').forEach(c => c.classList.toggle('on', c.dataset.o === orden));
+}
+document.querySelectorAll('#chipsOrden .chip').forEach(c => c.onclick = () => {
+  orden = c.dataset.o; try { localStorage.setItem('orden', orden); } catch (e) {}
+  pintarOrden(); if (todos.length) pintarResultados();
+});
+pintarOrden();
 
 function tarjetaResultado(r, i) {
   const foto = r.foto ? `<img loading="lazy" src="${esc(r.foto)}" alt="">` : '<div class="sinfoto">🛒</div>';
@@ -203,27 +268,59 @@ function tarjetaResultado(r, i) {
     </div></div></div>`;
 }
 
-function pedirObjetivo(precio) {
-  const t = prompt('¿Avisarte cuando baje de cuánto? (en pesos)\nDéjalo vacío para avisarte de cualquier baja importante.', precio ? Math.round(precio * 0.9) : '');
-  if (t === null) return undefined;
-  const n = parseInt(String(t).replace(/\D/g, ''), 10);
-  return isNaN(n) ? null : n;
+// Diálogo del precio objetivo: botones ± (cómodo con el control de la TV) o escribir el monto.
+// Devuelve el monto, null (sin objetivo) o undefined (cancelado).
+function pedirObjetivo(precio, titulo = '¿Avisarte cuando baje de cuánto?') {
+  return new Promise(listo => {
+    let valor = precio ? Math.max(1000, Math.round(precio * 0.9 / 1000) * 1000) : 0;
+    const cuerpo = $('#objCuerpo');
+    cuerpo.innerHTML = `<h3 style="margin-top:0">${titulo}</h3>
+      <div class="meta">${precio ? 'Precio actual: ' + pesos(precio) : ''}</div>
+      <input id="objValor" inputmode="numeric" class="grande" value="${valor ? pesos(valor) : ''}" placeholder="Sin objetivo">
+      <div class="fila centro">
+        <button data-d="-10000">−10.000</button><button data-d="-1000">−1.000</button>
+        <button data-d="1000">+1.000</button><button data-d="10000">+10.000</button>
+      </div>
+      <div class="fila centro" style="margin-top:10px">
+        <button data-r="sin">Sin objetivo</button><button data-r="cancelar">Cancelar</button><button class="verde" data-r="ok">Guardar</button>
+      </div>
+      <div class="meta">Sin objetivo: te aviso si baja ${estado?.alerta_pct ?? 10}% o más.</div>`;
+    const campo = $('#objValor');
+    const leer = () => parseInt(campo.value.replace(/\D/g, ''), 10) || 0;
+    cuerpo.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { valor = Math.max(0, leer() + Number(b.dataset.d)); campo.value = valor ? pesos(valor) : ''; });
+    const cerrar = v => { objDlg.close(); listo(v); };
+    cuerpo.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
+      if (b.dataset.r === 'cancelar') cerrar(undefined);
+      else if (b.dataset.r === 'sin') cerrar(null);
+      else cerrar(leer() || null);
+    });
+    objDlg.onclose = () => listo(undefined);
+    objDlg.showModal();
+    setTimeout(() => cuerpo.querySelector('[data-r="ok"]').focus(), 50);
+  });
+}
+
+// Mensaje corto abajo de la pantalla (reemplaza alert, que en la TV es incómodo)
+function aviso(texto) {
+  const t = $('#toast'); t.textContent = texto; t.classList.add('on');
+  clearTimeout(aviso.t); aviso.t = setTimeout(() => t.classList.remove('on'), 3500);
 }
 
 async function seguirProducto(i) {
-  const r = ultimos[i]; const objetivo = pedirObjetivo(r.precio); if (objetivo === undefined) return;
+  const r = ultimos[i]; const objetivo = await pedirObjetivo(r.precio); if (objetivo === undefined) return;
   try {
     await api('/api/seguimientos', { method:'POST', body: JSON.stringify({ tipo:'producto', fuente:r.fuente, ref:r.ref, nombre:r.nombre, foto:r.foto, url:r.url, precio_objetivo:objetivo }) });
-    alert('Listo, lo estás siguiendo.');
-  } catch (e) { alert(e.message); }
+    aviso('✓ Listo, lo estás siguiendo.');
+  } catch (e) { aviso(e.message); }
 }
 
 async function seguirBusqueda(q) {
-  const objetivo = pedirObjetivo(ultimos[0]?.precio); if (objetivo === undefined) return;
+  const minimo = ultimos.length ? Math.min(...ultimos.map(r => r.precio)) : null;
+  const objetivo = await pedirObjetivo(minimo); if (objetivo === undefined) return;
   try {
     await api('/api/seguimientos', { method:'POST', body: JSON.stringify({ tipo:'busqueda', consulta:q, fuentes:[...fuentesOn].join(','), nombre:q, precio_objetivo:objetivo }) });
-    alert('Listo. Seguiré el precio más barato de «' + q + '».');
-  } catch (e) { alert(e.message); }
+    aviso('✓ Seguiré el precio más barato de «' + q + '».');
+  } catch (e) { aviso(e.message); }
 }
 
 async function verTiendas(ref) {
@@ -278,10 +375,8 @@ async function dibujarHistorial(id) {
 }
 
 async function cambiarObjetivo(id, precio) {
-  const t = prompt('Nuevo precio objetivo en pesos (vacío = quitar objetivo):', precio ? Math.round(precio * 0.9) : '');
-  if (t === null) return;
-  const n = parseInt(String(t).replace(/\D/g, ''), 10);
-  await api(`/api/seguimientos/${id}`, { method:'PATCH', body: JSON.stringify(isNaN(n) ? { quitar_objetivo:true } : { precio_objetivo:n }) });
+  const n = await pedirObjetivo(precio, 'Nuevo precio objetivo'); if (n === undefined) return;
+  await api(`/api/seguimientos/${id}`, { method:'PATCH', body: JSON.stringify(n === null ? { quitar_objetivo:true } : { precio_objetivo:n }) });
   cargarLista();
 }
 async function pausar(id, activo) { await api(`/api/seguimientos/${id}`, { method:'PATCH', body: JSON.stringify({ activo }) }); cargarLista(); }
@@ -291,25 +386,87 @@ async function quitar(id) {
 }
 $('#btnRevisar').onclick = async () => {
   $('#btnRevisar').textContent = '🔄 Revisando…';
-  try { await api('/api/revisar', { method:'POST' }); } catch (e) { alert(e.message); }
+  try { await api('/api/revisar', { method:'POST' }); } catch (e) { aviso(e.message); }
   $('#btnRevisar').textContent = '🔄 Revisar precios ahora'; cargarLista();
 };
 
 // ── Ajustes ──
 $('#btnML').onclick = async () => {
-  try { await api('/api/ml/codigo', { method:'POST', body: JSON.stringify({ codigo: $('#mlCodigo').value }) }); $('#mlCodigo').value = ''; alert('Sesión de Mercado Libre guardada.'); cargarEstado(); }
-  catch (e) { alert(e.message); }
+  try { await api('/api/ml/codigo', { method:'POST', body: JSON.stringify({ codigo: $('#mlCodigo').value }) }); $('#mlCodigo').value = ''; aviso('✓ Sesión de Mercado Libre guardada.'); cargarEstado(); }
+  catch (e) { aviso(e.message); }
 };
-$('#btnProbar').onclick = async () => { try { await api('/api/probar-aviso', { method:'POST' }); alert('Aviso enviado. Revisa la app ntfy.'); } catch (e) { alert(e.message); } };
+$('#btnProbar').onclick = async () => { try { await api('/api/probar-aviso', { method:'POST' }); aviso('✓ Aviso enviado. Revisa la app ntfy.'); } catch (e) { aviso(e.message); } };
 $('#btnResumen').onclick = async () => {
-  try { const d = await api('/api/resumen', { method:'POST' }); alert(d.texto ? (d.enviado ? 'Resumen enviado.' : 'No se pudo enviar:\n\n') + (d.enviado ? '' : d.texto) : 'Todavía no sigues ningún producto.'); }
-  catch (e) { alert(e.message); }
+  try { const d = await api('/api/resumen', { method:'POST' }); aviso(d.texto ? (d.enviado ? '✓ Resumen enviado.' : 'No se pudo enviar el resumen. Revisa NTFY_TEMA.') : 'Todavía no sigues ningún producto.'); }
+  catch (e) { aviso(e.message); }
 };
+
+// ── Modo TV: mover el foco con las flechas del control ──
+const enApp = !!window.SrPlex;  // la app de Android TV expone este puente
+if (enApp || new URLSearchParams(location.search).has('tv')) document.body.classList.add('tv');
+const esTV = () => document.body.classList.contains('tv');
+
+function enfocables() {
+  const raiz = document.querySelector('dialog[open]') || document;
+  return [...raiz.querySelectorAll('button:not([disabled]), a[href], input')].filter(e => {
+    if (!raiz.contains(e) || e.closest('dialog:not([open])')) return false;
+    const r = e.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden';
+  });
+}
+function moverFoco(dir) {
+  const act = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+  const lista = enfocables();
+  if (!act || !lista.includes(act)) { (lista.find(e => e.id === 'mic') || lista[0])?.focus(); return true; }
+  const a = act.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+  let mejor = null, puntaje = Infinity;
+  for (const e of lista) {
+    if (e === act) continue;
+    const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const dx = x - ax, dy = y - ay;
+    let principal, lateral;
+    if (dir === 'ArrowRight') { if (r.left < a.right - 4 && dx <= 4) continue; principal = dx; lateral = dy; }
+    else if (dir === 'ArrowLeft') { if (r.right > a.left + 4 && dx >= -4) continue; principal = -dx; lateral = dy; }
+    else if (dir === 'ArrowDown') { if (r.top < a.bottom - 4 && dy <= 4) continue; principal = dy; lateral = dx; }
+    else { if (r.bottom > a.top + 4 && dy >= -4) continue; principal = -dy; lateral = dx; }
+    if (principal <= 0) continue;
+    const p = principal + Math.abs(lateral) * 2.5;
+    if (p < puntaje) { puntaje = p; mejor = e; }
+  }
+  if (mejor) { mejor.focus({ preventScroll:true }); mejor.scrollIntoView({ block:'nearest', behavior:'smooth' }); if (mejor.getBoundingClientRect().top < 60) scrollBy(0, -80); return true; }
+  return false;
+}
+document.addEventListener('keydown', e => {
+  if (!esTV() || !['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) return;
+  const act = document.activeElement;
+  // dentro de un texto, izquierda/derecha mueven el cursor
+  if (act && act.tagName === 'INPUT' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && act.value) {
+    const fin = act.selectionStart === act.value.length, inicio = act.selectionStart === 0;
+    if ((e.key === 'ArrowRight' && !fin) || (e.key === 'ArrowLeft' && !inicio)) return;
+  }
+  if (moverFoco(e.key)) e.preventDefault();
+});
+// Botón «Atrás» del control (lo llama la app): cierra diálogos o vuelve a Buscar. Devuelve false para salir.
+window.atras = function () {
+  const abierto = document.querySelector('dialog[open]');
+  if (abierto) { abierto.close(); return true; }
+  if (!$('#v-buscar').classList.contains('on')) { ver('buscar'); $('#mic').focus(); return true; }
+  if (verOcultos) { verOcultos = false; pintarResultados(); return true; }
+  return false;
+};
+// La app manda aquí lo que dictaste con el micrófono del control
+window.dictado = function (texto) {
+  $('#mic').classList.remove('escuchando');
+  if (!texto) { $('#estadoBusqueda').textContent = 'No te escuché. Intenta de nuevo.'; return; }
+  ver('buscar'); $('#q').value = texto; buscar(true);
+};
+window.dictadoParcial = function (texto) { $('#q').value = texto; };
 
 // ── Micrófono (dictado) ──
 const Reconocer = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!Reconocer) $('#mic').style.display = 'none';
+if (!Reconocer && !enApp) $('#mic').style.display = 'none';
 $('#mic').onclick = () => {
+  if (enApp) { $('#mic').classList.add('escuchando'); $('#estadoBusqueda').textContent = '🎤 Escuchando…'; window.SrPlex.dictar(); return; }
   const r = new Reconocer(); r.lang = 'es-CL'; r.interimResults = true;
   $('#mic').classList.add('escuchando'); $('#estadoBusqueda').textContent = '🎤 Escuchando…';
   r.onresult = e => { $('#q').value = [...e.results].map(x => x[0].transcript).join(''); };
@@ -322,7 +479,14 @@ cargarEstado().then(() => {
   const p = new URLSearchParams(location.search);
   if (p.get('q')) { $('#q').value = p.get('q'); buscar(); }
   else if (p.get('v')) ver(p.get('v'));
+  if (esTV() && !p.get('q')) $('#mic').focus();
 });
+if (enApp) {
+  const caja = document.createElement('div'); caja.className = 'caja';
+  caja.innerHTML = `<h3>App de la TV</h3><div class="meta">Versión ${esc(window.SrPlex.version())} · servidor ${esc(location.host)}</div>
+    <div class="fila"><button onclick="SrPlex.cambiarServidor()">🖥 Cambiar servidor</button><button onclick="SrPlex.buscarActualizacion()">⬇ Buscar actualización</button></div>`;
+  $('#v-ajustes').appendChild(caja);
+}
 </script>
 </body>
 </html>
