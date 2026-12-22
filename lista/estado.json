@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-21 15:48",
+ "fecha": "2026-12-22 07:41",
  "listas": {
   "chile": [
    {
@@ -83,6 +83,34 @@
      }
     ],
     "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Torre Bomberos · Coquimbo",
+    "fuentes": [
+     {
+      "id": "m9etGAmjUIU",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Cámara en #Coquimbo Chile | Quinta Compañía de Bomberos de Coquimbo",
+      "via": "transmisiones"
+     },
+     {
+      "id": "S_sn92oY6Q8",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Cámara en #Coquimbo Chile | Quinta Compañía de Bomberos de Coquimbo"
+     },
+     {
+      "id": "Z8TVqb_8QVk",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Cámara en #Coquimbo Chile | Quinta Compañía de Bomberos de Coquimbo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -235,7 +263,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 2
+    "dias_caida": 3
    },
    {
     "nombre": "Vista Caleta · El Quisco",
@@ -249,7 +277,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 2
+    "dias_caida": 3
    },
    {
     "nombre": "Playa Grande · Cartagena",
@@ -303,6 +331,21 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "Puerto de San Antonio  En Vivo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Puerto 2 · San Antonio",
+    "fuentes": [
+     {
+      "id": "C6x5KQnE3Nc",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "San Antonio  En Vivo",
       "via": "transmisiones"
      }
     ],
@@ -631,14 +674,6 @@
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
-     },
-     {
-      "id": "GKZcU2yo1TE",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Ledrium - Costanera Center, Sanhattan, Santiago, Chile, live cam, en vivo, en directo",
-      "via": "transmisiones",
-      "canal": "UCDMqTaUZsY3ElB4xWpO8tFA"
      }
     ],
     "ok": true,
@@ -663,14 +698,33 @@
       "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
      },
      {
-      "canal": "UCDMqTaUZsY3ElB4xWpO8tFA",
-      "estado": "no_en_vivo"
+      "id": "NS6uYWtwWvA",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo",
+      "via": "transmisiones",
+      "canal": "UCDMqTaUZsY3ElB4xWpO8tFA"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 3,
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0,
     "buscar": "Tobalaba"
+   },
+   {
+    "nombre": "Canal San Carlos · Provid.",
+    "fuentes": [
+     {
+      "id": "AhG7Y6W6_O8",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Ledrium - Canal San Carlos, Santiago, Chile, live cam, en vivo, en directo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Thayer Ojeda · Provid.",
@@ -686,26 +740,6 @@
     "ok": true,
     "caida": false,
     "dias_caida": 0
-   },
-   {
-    "nombre": "Baquedano · Santiago",
-    "fuentes": [
-     {
-      "id": "wcx2OdBV2c8",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Transmisión en vivo de Vicuña con Alameda"
-     },
-     {
-      "id": "PM51WTnlimY",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Transmisión en vivo de Vicuña con Alameda"
-     }
-    ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
    },
    {
     "nombre": "Sismógrafo · Santiago",
@@ -820,16 +854,16 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Huaquén · Curepto",
     "fuentes": [
      {
       "id": "eunoJ4p_hVY",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": false,
-      "titulo": ""
+      "titulo": "En Vivo / Live: Huequén, Curepto – Panoramic View from Firefighters Camera"
      },
      {
       "id": "nxE8W0zGaWE",
@@ -839,8 +873,8 @@
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Plaza · Curepto",
@@ -1071,6 +1105,20 @@
     "dias_caida": 0
    },
    {
+    "nombre": "Vista · Punta Arenas",
+    "fuentes": [
+     {
+      "id": "npCAZJt09UQ",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": "Punta Arenas, Chile Live Cam en Vivo 24/7 - WWW.EXPLORAAUSTRALIS.COM"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
     "nombre": "Beagle · Pto. Williams",
     "fuentes": [
      {
@@ -1253,6 +1301,20 @@
     "dias_caida": 0
    },
    {
+    "nombre": "Puerto de Miami",
+    "fuentes": [
+     {
+      "id": "DxZziUUr6CY",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
     "nombre": "Árbol de Monument Square",
     "fuentes": [
      {
@@ -1338,10 +1400,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "fGL7aBukD3E",
+      "id": "GWQHYeqtvQQ",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ライブ】12/21 深夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
+      "titulo": "【ライブ】12/22 夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1500,10 +1562,10 @@
     "nombre": "Maho Beach",
     "fuentes": [
      {
-      "id": "QCnhu1mAMgY",
+      "id": "iSeH45R-8R0",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "✈️ LIVE December 21 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
+      "titulo": "✈️  Maho Beach St Maarten | Princess Juliana Airport Beach 24/7 | Tortuga Cam",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -1596,7 +1658,7 @@
       "id": "kCPppYpcY_s",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "🔴 LIVE NOW: Park Shore Waikiki Hotel Live Cam | Waikiki Beach, Honolulu",
+      "titulo": "Park Shore Waikiki Hotel Live Cam | Waikiki Beach, Honolulu",
       "via": "transmisiones"
      }
     ],
@@ -1721,7 +1783,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Main Street",
@@ -1787,12 +1849,13 @@
     "fuentes": [
      {
       "id": "P-NlDyi02LM",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "London Webcam LIVE 4K | London Bridge & River Thames | Golden Hinde"
+      "titulo": "London Webcam LIVE 4K | London Bridge & River Thames | Golden Hinde",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -1808,6 +1871,20 @@
      }
     ],
     "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Playa Jatiúca",
+    "fuentes": [
+     {
+      "id": "Ts6FC6D2u80",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
+     }
+    ],
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1883,46 +1960,36 @@
     "ok": false,
     "caida": false,
     "dias_caida": 0
+   },
+   {
+    "nombre": "Plaza Colón",
+    "fuentes": [
+     {
+      "id": "F3AmosgI4XM",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": "Transmisión en vivo de Mar del Plata WebCam"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Playa de Copacabana",
+    "fuentes": [
+     {
+      "id": "S5M3TbkUiKM",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": "📡 Copacabana Beach - Rio de Janeiro - Brazil HD Webcam Live"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
    }
   ]
  },
- "candidatos": [
-  {
-   "id": "zbV46DoxI5M",
-   "estado": "no_en_vivo",
-   "embebible": false,
-   "titulo": "[GRABADO] Viña del Mar 🇨🇱 Cámara urbana | Chile Live Webcam 15-16 de Julio 2026"
-  },
-  {
-   "id": "_JQqNa_8mxY",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Live Camera Buenos Aires, Argentina- Obelisco en vivo-"
-  },
-  {
-   "id": "RaMdmGy08uc",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Live Camera Buenos Aires, Argentina/Obelisco - Tango"
-  },
-  {
-   "id": "6upX3DOqbtw",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Obelisco de la ciudad de Buenos Aires en directo de AlertasTransito",
-   "via": "transmisiones"
-  },
-  {
-   "id": "pGfeCgCs6Q4",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "FzieisDxCKY",
-   "estado": "no_en_vivo",
-   "embebible": false,
-   "titulo": "Cartagena Colombia Live webcam"
-  }
- ]
+ "candidatos": []
 }
