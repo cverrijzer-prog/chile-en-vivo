@@ -3,11 +3,14 @@
 # 1. En Immich (iPhone, PC o web) agregas lo que quieras borrar al album "Para borrar".
 # 2. Ejecutas este script en el PC de Plex:
 #      irm https://raw.githubusercontent.com/cverrijzer-prog/chile-en-vivo/refs/heads/fotos/borrar-marcadas.ps1 | iex
-# 3. Muestra la lista, pide SI, y MUEVE los archivos a J:\_Para_borrar (misma estructura de carpetas).
-#    Tambien mueve el video de las Live Photos. Luego los saca de Immich.
+# 3. Muestra la lista, pide SI, y:
+#    - las de tus carpetas de J:\ las MUEVE a J:\_Para_borrar (misma estructura de carpetas) y las saca de Immich;
+#    - las subidas desde un iPhone (J:\Immich, las administra Immich) las manda a la PAPELERA de Immich:
+#      quedan 30 dias y se pueden recuperar desde la Papelera.
+#    Tambien incluye el video de las Live Photos.
 # 4. Revisas J:\_Para_borrar y la borras tu cuando estes seguro.
 #
-# Nunca borra nada de J:\ por su cuenta.
+# Nunca borra nada de J:\ por su cuenta. Las fotos de otro usuario no se tocan: que las borre esa persona.
 
 $ErrorActionPreference = 'Stop'
 trap { Write-Host "Error en la linea $($_.InvocationInfo.ScriptLineNumber): $($_.Exception.Message)" -ForegroundColor Red; Write-Host "   $($_.InvocationInfo.Line.Trim())"; break }
@@ -30,6 +33,7 @@ function Pedir($metodo, $ruta, $cuerpo) {
     }
     Invoke-RestMethod @p
 }
+function EsSubida($ruta) { return $ruta -match '^/(data|usr/src/app/upload)/' }
 function RutaWindows($ruta) {
     if ($ruta -notmatch '^/mnt/fotos/') { return $null }
     return Join-Path $disco ((($ruta -replace '^/mnt/fotos/?', '') -replace '/', '\'))
@@ -69,6 +73,8 @@ function Fila($x, $nota) {
     $o | Add-Member NoteProperty Tipo ([string]$x.type)
     $o | Add-Member NoteProperty Ruta ([string]$x.originalPath)
     $o | Add-Member NoteProperty Origen (RutaWindows ([string]$x.originalPath))
+    $o | Add-Member NoteProperty Subida (EsSubida ([string]$x.originalPath))
+    $o | Add-Member NoteProperty Mia ([string]$x.ownerId -eq [string]$yo.id -or -not $x.ownerId)
     return $o
 }
 foreach ($a in $assets) {
@@ -82,23 +88,32 @@ foreach ($a in $assets) {
         } catch {}
     }
 }
-$fuera = @($lista | Where-Object { -not $_.Origen })
 $mover = @($lista | Where-Object { $_.Origen })
+$papelera = @($lista | Where-Object { -not $_.Origen -and $_.Subida -and $_.Mia })
+$fuera = @($lista | Where-Object { -not $_.Origen -and -not ($_.Subida -and $_.Mia) })
 $bytes = 0
 foreach ($x in $mover) { if (Test-Path -LiteralPath $x.Origen) { $bytes += (Get-Item -LiteralPath $x.Origen).Length } }
 
-Paso "En el album hay $($assets.Count) (con Live Photos: $($lista.Count) archivos, $([Math]::Round($bytes / 1MB)) MB)"
-$mover | Select-Object -First 25 | ForEach-Object { Write-Host "   $($_.Origen)" }
-if ($mover.Count -gt 25) { Write-Host "   ... y $($mover.Count - 25) mas" }
-if ($fuera.Count) { Write-Host "Ojo: $($fuera.Count) no estan en J:\ (se subieron directo a Immich); a esos no los toco." -ForegroundColor Yellow }
+Paso "En el album hay $($assets.Count) (con Live Photos: $($lista.Count) archivos)"
+if ($mover.Count) {
+    Write-Host "De tus carpetas de J:\ ($($mover.Count), $([Math]::Round($bytes / 1MB)) MB) -> se mueven a $destino" -ForegroundColor Cyan
+    $mover | Select-Object -First 25 | ForEach-Object { Write-Host "   $($_.Origen)" }
+    if ($mover.Count -gt 25) { Write-Host "   ... y $($mover.Count - 25) mas" }
+}
+if ($papelera.Count) {
+    Write-Host "Subidas desde tu iPhone ($($papelera.Count)) -> van a la Papelera de Immich (30 dias para recuperarlas)" -ForegroundColor Cyan
+    $papelera | Select-Object -First 25 | ForEach-Object { Write-Host "   $($_.Archivo)" }
+    if ($papelera.Count -gt 25) { Write-Host "   ... y $($papelera.Count - 25) mas" }
+}
+if ($fuera.Count) { Write-Host "Ojo: $($fuera.Count) son de otro usuario (o no se donde estan); a esos no los toco. Que los borre esa persona desde su app." -ForegroundColor Yellow }
 
 $sello = Get-Date -Format 'yyyyMMdd_HHmm'
 $csv = Join-Path ([Environment]::GetFolderPath('Desktop')) "para_borrar_$sello.csv"
 $lista | Export-Csv $csv -NoTypeInformation -Encoding UTF8 -Delimiter ';'
 Write-Host "Lista completa: $csv"
 
-if (-not $mover.Count) { return }
-Write-Host "`nEscribe SI para moverlos a $destino y sacarlos de Immich (cualquier otra cosa cancela)."
+if (-not $mover.Count -and -not $papelera.Count) { return }
+Write-Host "`nEscribe SI para hacerlo (cualquier otra cosa cancela)."
 if ((Read-Host 'Respuesta') -ne 'SI') { Write-Host 'Cancelado. No se movio nada.'; return }
 
 # ------------------------------------------------------------------ 3. que Immich ignore J:\_Para_borrar
@@ -135,6 +150,17 @@ foreach ($x in $mover) {
     }
 }
 
+# ------------------------------------------------------------------ 4b. las subidas desde iPhone: a la Papelera de Immich
+if ($papelera.Count) {
+    Paso 'Mandando a la Papelera de Immich las subidas desde iPhone'
+    $idsP = @($papelera | ForEach-Object { $_.Id })
+    for ($j = 0; $j -lt $idsP.Count; $j += 200) {
+        $parte = @($idsP[$j..([Math]::Min($j + 199, $idsP.Count - 1))])
+        try { Pedir 'DELETE' '/assets' @{ ids = $parte; force = $false } | Out-Null }
+        catch { $problemas += $parte.Count; Write-Host "  Immich no las acepto: $($_.Exception.Message)" -ForegroundColor Yellow }
+    }
+}
+
 # ------------------------------------------------------------------ 5. sacarlos de Immich
 Paso 'Sacandolos de Immich'
 $ids = @($movidos | ForEach-Object { $_.Id })
@@ -147,6 +173,6 @@ foreach ($l in $libs) { try { Pedir 'POST' "/libraries/$($l.id)/scan" $null | Ou
 
 $log = Join-Path ([Environment]::GetFolderPath('Desktop')) "_movidos_para_borrar_$sello.csv"
 $movidos | Export-Csv $log -NoTypeInformation -Encoding UTF8 -Delimiter ';'
-Write-Host "`nListo: $($movidos.Count) movidos a $destino, $problemas con problemas." -ForegroundColor Green
+Write-Host "`nListo: $($movidos.Count) movidos a $destino, $($papelera.Count) a la Papelera de Immich, $problemas con problemas." -ForegroundColor Green
 Write-Host "Registro: $log"
 Write-Host "Cuando estes seguro, borra la carpeta $destino (o devuelve a su lugar lo que quieras recuperar y reescanea en Immich)."

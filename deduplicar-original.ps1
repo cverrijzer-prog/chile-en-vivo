@@ -1,8 +1,10 @@
 # Sr. Plex Fotos - descarta duplicados conservando la ORIGINAL de cada grupo.
-# Criterio: 1) no WhatsApp  2) fecha de captura mas antigua  3) mayor resolucion  4) archivo mas grande
+# Criterio: 1) no WhatsApp  2) la de tus carpetas de J:\ antes que la subida desde un iPhone
+#           3) fecha de captura mas antigua  4) mayor resolucion  5) archivo mas grande
 # Primero muestra el plan y guarda un informe en el Escritorio; solo mueve si confirmas.
-# Los descartados se MUEVEN a J:\_Duplicados (misma estructura de carpetas), no se borran.
-# Immich deja de mostrarlos y no los vuelve a importar.
+# Los descartados de J:\ se MUEVEN a J:\_Duplicados (misma estructura de carpetas), no se borran.
+# Los descartados subidos desde un iPhone (J:\Immich, los administra Immich) van a la PAPELERA de Immich
+# (30 dias para recuperarlos). Immich deja de mostrarlos y no los vuelve a importar.
 
 $ErrorActionPreference = 'Stop'
 $base = 'http://127.0.0.1:2283/api'
@@ -17,6 +19,7 @@ Write-Host "Leyendo grupos de duplicados..."
 $grupos = @(Invoke-RestMethod "$base/duplicates" -Headers $h | ForEach-Object { $_ })
 Write-Host ("Grupos encontrados: {0}" -f $grupos.Count)
 
+function EsSubida($a) { return ([string]$a.originalPath) -match '^/(data|usr/src/app/upload)/' }
 function EsWhatsApp($a) { return ($a.originalFileName -match '(?i)(-WA\d+|whatsapp)') -or ($a.originalPath -match '(?i)whatsapp') }
 function Fecha($a) {
     $t = $null
@@ -30,31 +33,34 @@ function Tamano($a) { if ($a.exifInfo -and $a.exifInfo.fileSizeInByte) { return 
 
 $informe = New-Object System.Collections.Generic.List[object]
 $descartar = New-Object System.Collections.Generic.List[string]
+$aPapelera = New-Object System.Collections.Generic.List[string]
 foreach ($g in $grupos) {
     $activos = @($g.assets | Where-Object { -not $_.isTrashed })
     if ($activos.Count -lt 2) { continue }
     if ($activos.Count -gt 20) { Write-Host ("  Grupo raro con {0} archivos: se omite por seguridad" -f $activos.Count) -ForegroundColor DarkYellow; continue }
     $orden = $activos | Sort-Object `
         @{ Expression = { if (EsWhatsApp $_) { 1 } else { 0 } } }, `
+        @{ Expression = { if (EsSubida $_) { 1 } else { 0 } } }, `
         @{ Expression = { Fecha $_ } }, `
         @{ Expression = { Pixeles $_ }; Descending = $true }, `
         @{ Expression = { Tamano $_ }; Descending = $true }
     $queda = $orden[0]
     foreach ($a in $orden | Select-Object -Skip 1) {
-        $descartar.Add([string]$a.originalPath)
+        if (EsSubida $a) { $aPapelera.Add([string]$a.id) } else { $descartar.Add([string]$a.originalPath) }
         $informe.Add([pscustomobject]@{
             Conserva = $queda.originalPath; FechaConserva = (Fecha $queda).ToString('yyyy-MM-dd HH:mm')
             Descarta = $a.originalPath;     FechaDescarta = (Fecha $a).ToString('yyyy-MM-dd HH:mm')
+            Destino = $(if (EsSubida $a) { 'Papelera de Immich' } else { 'J:\_Duplicados' })
         })
     }
 }
 $csv = Join-Path ([Environment]::GetFolderPath('Desktop')) ("duplicados_plan_{0}.csv" -f (Get-Date -Format 'yyyyMMdd_HHmm'))
 $informe | Export-Csv -Path $csv -NoTypeInformation -Encoding UTF8 -Delimiter ';'
 Write-Host ""
-Write-Host ("Se conservaria 1 por grupo y se moverian {0} archivos a $destino" -f $descartar.Count) -ForegroundColor Yellow
+Write-Host ("Se conservaria 1 por grupo: {0} archivos de J:\ se moverian a $destino y {1} subidos desde iPhone irian a la Papelera de Immich" -f $descartar.Count, $aPapelera.Count) -ForegroundColor Yellow
 Write-Host "Informe con el detalle (abrelo en Excel): $csv"
 $informe | Select-Object -First 8 | Format-Table -AutoSize | Out-String -Width 220 | Write-Host
-$r = Read-Host 'Escribe SI para moverlos a J:\_Duplicados (cualquier otra cosa cancela)'
+$r = Read-Host 'Escribe SI para hacerlo (cualquier otra cosa cancela)'
 if ($r -ne 'SI') { Write-Host 'Cancelado. No se toco nada.'; return }
 
 # 1) Que Immich no vuelva a importar la carpeta _Duplicados
@@ -89,6 +95,15 @@ foreach ($ruta in $descartar) {
 Write-Host ("Movidos: {0}. Con problema: {1}" -f $movidos, $fallos.Count) -ForegroundColor Green
 if ($fallos.Count -gt 0) { $fallos | Select-Object -First 10 | ForEach-Object { Write-Host "  $_" } }
 Write-Host "Registro de lo movido (sirve para devolverlos): $registro"
+
+# 2b) Los subidos desde iPhone: a la Papelera de Immich (se recuperan durante 30 dias)
+for ($j = 0; $j -lt $aPapelera.Count; $j += 200) {
+    $parte = @($aPapelera[$j..([Math]::Min($j + 199, $aPapelera.Count - 1))])
+    $cuerpo = [Text.Encoding]::UTF8.GetBytes((@{ ids = $parte; force = $false } | ConvertTo-Json -Compress))
+    try { Invoke-RestMethod "$base/assets" -Method Delete -Headers $h -Body $cuerpo -ContentType 'application/json; charset=utf-8' | Out-Null }
+    catch { Write-Host "  Immich no acepto mandar a la Papelera: $($_.Exception.Message)" -ForegroundColor Yellow }
+}
+if ($aPapelera.Count) { Write-Host ("A la Papelera de Immich: {0} (se recuperan durante 30 dias)" -f $aPapelera.Count) -ForegroundColor Green }
 
 # 3) Reescanear para que Immich quite los que ya no estan
 foreach ($l in $libs) { try { Invoke-RestMethod "$base/libraries/$($l.id)/scan" -Method Post -Headers $h | Out-Null } catch {} }
