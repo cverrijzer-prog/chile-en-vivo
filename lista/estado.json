@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-22 15:36",
+ "fecha": "2026-12-22 15:47",
  "listas": {
   "chile": [
    {
@@ -745,13 +745,12 @@
     "fuentes": [
      {
       "id": "hls6fsRT7AE",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Monitor Sísmico Chile - EN VIVO 24/7 #temblor #terremoto #sismo #temblores",
-      "via": "transmisiones"
+      "titulo": "Monitor Sísmico Chile - EN VIVO 24/7 #temblor #terremoto #sismo #temblores"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1992,134 +1991,54 @@
  },
  "candidatos": [
   {
-   "id": "GTULOdlserM",
+   "id": "_JQqNa_8mxY",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
+   "titulo": "Live Camera Buenos Aires, Argentina- Obelisco en vivo-"
+  },
+  {
+   "id": "RaMdmGy08uc",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Live Camera Buenos Aires, Argentina/Obelisco - Tango"
+  },
+  {
+   "id": "6upX3DOqbtw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Obelisco de la ciudad de Buenos Aires en directo de AlertasTransito",
    "via": "transmisiones"
   },
   {
-   "id": "InFPT1g0k9A",
+   "id": "HTu0YdwpTZM",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "EN VIVO DESDE PLAYA CAVANCHA"
+   "titulo": "Praia dos Ingleses em Florianópolis - SC 🏄‍♂️ Câmera Ao Vivo"
   },
   {
-   "id": "HgBE7pmboHo",
+   "id": "g5B5EJsTV0M",
    "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Coquimbo, Chile"
+   "embebible": false,
+   "titulo": ""
   },
   {
-   "id": "8xjhs8ZBIZo",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "8_H5RITi1Es",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "7mz0yp5nA2k",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "rBHhsZHAoCQ",
+   "id": "ceunQrvo2tQ",
    "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en vivo y en directo desde Santiago de Chile // Live and direct camera from Santiago, Chile"
+   "embebible": null,
+   "titulo": ""
   },
   {
-   "id": "ypSdXycm_JY",
+   "id": "oRIDxB6neUc",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "WebCams"
-  },
-  {
-   "id": "Ti_o3qoiE-Y",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "🔴 EN VIVO | Cobreloa vs Puerto Montt 🦊 La Gran Previa desde Calama | Alta Frecuencia",
+   "titulo": "Burj Khalifa Dubai 24 hours live cam",
    "via": "transmisiones"
   },
   {
-   "id": "X-EoCLUSeks",
+   "id": "sUJEGvqkAPs",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "Temporal en Chile (EN VIVO)"
-  },
-  {
-   "id": "UYUFXb0tiqE",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Ledrium - Farellones, Santiago, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "34ZWST1C0bk",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "The Tower of Pisa Live Cam  |  Italy |   |  Future Planet  |",
-   "via": "transmisiones"
-  },
-  {
-   "id": "-HC4-nHo4tE",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "nzhqu7lmcDY",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Giza Pyramids Egypt live stream"
-  },
-  {
-   "id": "2JQl30G5m8I",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "The Giza Pyramids In Egypt 🇪🇬 Travel VLOG"
-  },
-  {
-   "id": "Diemuix843s",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "WoVyNFnecwk",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "HrZO_GrUwZM",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "KfJuipWeN2w",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Camara en vivo por Montevideo, Uruguay",
-   "via": "transmisiones"
-  },
-  {
-   "id": "T2k6A5pa8sw",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Camara en vivo transito por Montevideo, Uruguay"
-  },
-  {
-   "id": "UwdghOblns0",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Lima - Miraflores Live cam - PERU #livecamera #livestream #livenews #livestreetcameras #walkingtour",
-   "via": "transmisiones"
-  },
-  {
-   "id": "mKhIqz-UMuA",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Lima, Perú (4K)"
+   "titulo": "Dubai LIVE 🔴 | Mall Walk, Burj Khalifa & Stunning Skylines"
   }
  ]
 }
