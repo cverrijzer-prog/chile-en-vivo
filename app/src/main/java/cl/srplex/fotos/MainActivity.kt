@@ -128,9 +128,12 @@ class MainActivity : Activity() {
     override fun onStart() {
         super.onStart()
         if (api == null) conectar() else pila.lastOrNull()?.alEntrar()
+        handler.removeCallbacks(vigilarDireccion)
+        handler.postDelayed(vigilarDireccion, 5_000)
     }
 
     override fun onStop() {
+        handler.removeCallbacks(vigilarDireccion)
         pila.lastOrNull()?.alSalir()
         detenerRadio()
         super.onStop()
@@ -149,22 +152,71 @@ class MainActivity : Activity() {
     /** Contraseña recién escrita en Ajustes: se usa una vez para entrar y no se guarda. */
     private var contrasenaPendiente: String? = null
 
+    /**
+     * Las direcciones del PC de Plex, de la más rápida a la más lenta:
+     * casa (red local) → Tailscale (si la TV lo tiene activo) → Funnel (por internet, siempre funciona, más lento).
+     */
+    private fun direcciones(): List<String> = listOf("local", "remota", "funnel")
+        .map { Immich.normalizar(prefs.getString(it, "") ?: "") }
+        .filter { it.isNotBlank() }.distinct()
+
+    private fun nombreDireccion(base: String): String = when (base) {
+        Immich.normalizar(prefs.getString("local", "") ?: "") -> "en la casa"
+        Immich.normalizar(prefs.getString("remota", "") ?: "") -> "por Tailscale"
+        else -> "por internet (Funnel, más lento)"
+    }
+
+    /** Quien puso la dirección de Funnel en el campo de Tailscale: pasa a su propio campo. */
+    private fun ordenarDirecciones() {
+        val remota = prefs.getString("remota", "")?.trim().orEmpty()
+        if (remota.startsWith("https://") && prefs.getString("funnel", "").isNullOrBlank())
+            prefs.edit().putString("funnel", remota).putString("remota", "100.102.185.14").apply()
+    }
+
+    /**
+     * Cada minuto revisa cuál es la dirección más rápida que responde. Si es otra (se cayó la actual,
+     * o volviste a la casa), cambia sola sin cerrar lo que estás viendo.
+     */
+    private val vigilarDireccion: Runnable = object : Runnable {
+        override fun run() {
+            handler.postDelayed(this, 60_000)
+            val actual = api ?: return
+            if (conectando) return
+            thread {
+                val mejor = direcciones().firstOrNull { Immich.responde(it) } ?: return@thread
+                if (mejor == actual.base) return@thread
+                val nuevo = runCatching {
+                    Immich(mejor, clave(), token()).also {
+                        it.probar()
+                        it.conPareja = prefs.getBoolean("pareja", true) && it.hayPareja()
+                    }
+                }.getOrNull() ?: return@thread
+                runOnUiThread {
+                    if (api !== actual) return@runOnUiThread
+                    api = nuevo
+                    mostrarAviso("Conectado ${nombreDireccion(mejor)}", 3000)
+                    pila.lastOrNull()?.alEntrar()
+                }
+            }
+        }
+    }
+
     private fun conectar() {
         if (conectando) return
-        val local = Immich.normalizar(prefs.getString("local", "") ?: "")
-        val remota = Immich.normalizar(prefs.getString("remota", "") ?: "")
-        if ((clave().isBlank() && token().isBlank() && contrasenaPendiente == null) || (local.isBlank() && remota.isBlank())) {
+        ordenarDirecciones()
+        val candidatas = direcciones()
+        if ((clave().isBlank() && token().isBlank() && contrasenaPendiente == null) || candidatas.isEmpty()) {
             handler.post { abrirAjustes(primeraVez = true) }
             return
         }
         conectando = true
         mostrarAviso("Conectando con las fotos…", 0)
         thread {
-            val base = listOf(local, remota).filter { it.isNotBlank() }.firstOrNull { Immich.responde(it) }
+            val base = candidatas.firstOrNull { Immich.responde(it) }
             var error: String? = null
             var nuevo: Immich? = null
             if (base == null) {
-                error = "No encuentro Immich. ¿Está encendido el PC de Plex? Fuera de casa, ¿está activo Tailscale?"
+                error = "No encuentro Immich. ¿Está encendido el PC de Plex? Fuera de casa, revisa la dirección de Funnel en Ajustes."
             } else {
                 val r = runCatching {
                     contrasenaPendiente?.let { pw ->
@@ -188,7 +240,7 @@ class MainActivity : Activity() {
                 conectando = false
                 if (nuevo != null) {
                     api = nuevo
-                    mostrarAviso(if (base == local) "Conectado en la casa" else "Conectado por Tailscale", 2500)
+                    mostrarAviso("Conectado ${nombreDireccion(base!!)}", 2500)
                     if (pila.isEmpty()) abrir(PantallaInicio())
                 } else {
                     mostrarAviso(error ?: "Error", 8000)
@@ -1482,6 +1534,7 @@ class MainActivity : Activity() {
     // ================================================================ ajustes
 
     private fun abrirAjustes(primeraVez: Boolean) {
+        ordenarDirecciones()
         val caja = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24), dp(4), dp(24), dp(4))
@@ -1548,7 +1601,9 @@ class MainActivity : Activity() {
         par = fila(); columna = par.first
         val eLocal = campo("🏠 IP del PC de Plex (casa)", prefs.getString("local", "") ?: "", "ej. 192.168.1.50")
         columna = par.second
-        val eRemota = campo("🌐 IP de Tailscale (fuera de casa)", prefs.getString("remota", "") ?: "", "ej. 100.102.185.14")
+        val eRemota = campo("🛰 IP de Tailscale (fuera, rápida)", prefs.getString("remota", "") ?: "", "ej. 100.102.185.14")
+        columna = caja
+        val eFunnel = campo("🌐 Dirección por internet (Funnel, siempre funciona)", prefs.getString("funnel", "") ?: "", "https://plex.tail203bf.ts.net:8443")
         par = fila(); columna = par.first
         val eCorreo = campo("👤 Correo de Immich", prefs.getString("correo", "") ?: "", "el de Immich",
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
@@ -1571,12 +1626,14 @@ class MainActivity : Activity() {
                 val sinCambios = !primeraVez && pila.isNotEmpty() && eContrasena.text.isEmpty() &&
                     eLocal.text.toString().trim() == (prefs.getString("local", "") ?: "") &&
                     eRemota.text.toString().trim() == (prefs.getString("remota", "") ?: "") &&
+                    eFunnel.text.toString().trim() == (prefs.getString("funnel", "") ?: "") &&
                     eClave.text.toString().trim() == clave() &&
                     eCorreo.text.toString().trim() == (prefs.getString("correo", "") ?: "")
                 if (sinCambios) return@setPositiveButton
                 prefs.edit()
                     .putString("local", eLocal.text.toString().trim())
                     .putString("remota", eRemota.text.toString().trim())
+                    .putString("funnel", eFunnel.text.toString().trim())
                     .putString("clave", eClave.text.toString().trim())
                     .putString("correo", eCorreo.text.toString().trim())
                     .apply()
