@@ -1,0 +1,11 @@
+name: srplex-ofertas
+services:
+  ofertas:
+    build: ./servidor
+    container_name: srplex-ofertas
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8090:8090"
+    volumes:
+      - ./datos:/data

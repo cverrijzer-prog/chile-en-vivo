@@ -1,0 +1,37 @@
+# Sr. Plex Ofertas · servidor
+
+El «cerebro» que corre en el PC de Plex: busca precios en **Mercado Libre**, **eBay** y **SoloTodo**, guarda el historial de lo que sigues, avisa al celular cuando un precio baja (app **ntfy**) y manda un resumen diario.
+
+## Instalar en el PC de Plex
+
+1. Descarga esta carpeta en `C:\srplex-ofertas` (o donde prefieras).
+2. Copia `.env.ejemplo` como `.env` y complétalo. **El `.env` no se sube a GitHub ni se manda por chat.**
+3. En esa carpeta, abre una terminal y ejecuta:
+
+   ```
+   docker compose up -d --build
+   ```
+
+4. Abre `http://localhost:8090` en el PC. Desde el iPhone o la Shield, usa la IP de Tailscale del PC: `http://100.x.y.z:8090`.
+
+## Actualizar
+
+```
+docker compose up -d --build
+```
+
+Los datos (seguimientos e historial) quedan en la carpeta `datos/` y no se borran al actualizar.
+
+## Avisos en el celular
+
+1. Instala **ntfy** (gratis) en el iPhone.
+2. Suscríbete al mismo tema que pusiste en `NTFY_TEMA`.
+3. En la página → Ajustes → «Probar aviso».
+
+## Para las apps (Shield)
+
+- `GET /api/buscar?q=texto&fuentes=ml,ebay,solotodo`
+- `GET/POST /api/seguimientos`, `PATCH/DELETE /api/seguimientos/{id}`
+- `GET /api/seguimientos/{id}/historial`
+- `GET /api/solotodo/{id}/tiendas`
+- `GET /api/estado`
