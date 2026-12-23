@@ -157,8 +157,6 @@
       "youtube": ["ZnY8VXENFDc"], "rotulo": "abajo-izquierda" },
     { "nombre": "Sgto. Aldea · Pto. Aysén", "region": "Región de Aysén",
       "web": "https://tv.tustreaming.cl/player.php?id=rlntv" },
-    { "nombre": "Vista · Punta Arenas", "region": "Región de Magallanes",
-      "youtube": ["npCAZJt09UQ"] },
     { "nombre": "Beagle · Pto. Williams", "region": "Región de Magallanes",
       "youtube": ["aayN5gdk1O0"], "rotulo": "abajo-izquierda" }
   ],
