@@ -138,5 +138,10 @@ def borrar(uid):
     for sid in [s["id"] for s in db.q("SELECT id FROM seguimientos WHERE usuario_id=?", (uid,))]:
         db.insertar("DELETE FROM precios WHERE seguimiento_id=?", (sid,))
     db.insertar("DELETE FROM seguimientos WHERE usuario_id=?", (uid,))
+    # Sr. Plex Music (sus listas, favoritos, historial y estado)
+    for lid in [l["id"] for l in db.q("SELECT id FROM mus_listas WHERE usuario_id=?", (uid,))]:
+        db.insertar("DELETE FROM mus_lista_items WHERE lista_id=?", (lid,))
+    for t in ("mus_listas", "mus_favoritos", "mus_historial", "mus_estado"):
+        db.insertar(f"DELETE FROM {t} WHERE usuario_id=?", (uid,))
     db.insertar("DELETE FROM sesiones WHERE usuario_id=?", (uid,))
     db.insertar("DELETE FROM usuarios WHERE id=?", (uid,))

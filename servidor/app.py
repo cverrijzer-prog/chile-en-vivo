@@ -13,17 +13,19 @@ from pydantic import BaseModel
 
 import db
 import fuentes
+import musica
 import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.6.2"
+VERSION = "1.7.0"
 WEB = Path(__file__).parent / "web"
 
 
 @asynccontextmanager
 async def vida(app):
     db.con()
+    musica.iniciar()
     if not usuarios.asegurar_admin():
         logging.warning("Falta ADMIN_PIN (4 números) en el archivo .env: nadie puede entrar todavía.")
     tarea = asyncio.create_task(tareas.programador())
@@ -380,6 +382,228 @@ async def ml_codigo(c: Codigo, _=Depends(admin)):
 async def ml_cerrar(_=Depends(admin)):
     db.guardar_ajuste("ml_usuario", None)
     return {"ok": True}
+
+
+# ───────────────────────── Sr. Plex Music ─────────────────────────
+class Ficha(BaseModel):
+    fuente: str
+    ref: str
+    tipo: str = "pista"
+    titulo: str = ""
+    artista: Optional[str] = None
+    imagen: Optional[str] = None
+    duracion: Optional[float] = None
+    datos: dict = {}
+
+
+def _ficha(f: Ficha):
+    return f.model_dump()
+
+
+async def _o_error(coro):
+    try:
+        return await coro
+    except Exception as e:  # noqa: BLE001
+        logging.warning("Música: %s", e)
+        raise HTTPException(502, "La fuente no respondió. Intenta de nuevo.")
+
+
+@app.get("/music")
+async def music():
+    return FileResponse(WEB / "music.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/music/api/inicio")
+async def mus_inicio(u=Depends(yo)):
+    e = musica.estado(u["id"])
+    return {
+        "usuario": u["nombre"],
+        "seguir": e if e["cola"] else None,
+        "favoritos": musica.favoritos(u["id"])[:30],
+        "recientes": musica.historial(u["id"], 20),
+        "mas": musica.mas_escuchado(u["id"], 12),
+        "listas": musica.listas(u["id"]),
+        "sugerencias": musica.SUGERENCIAS,
+    }
+
+
+@app.get("/music/api/buscar")
+async def mus_buscar(q: str, fuentes_: Optional[str] = Query(None, alias="fuentes"), u=Depends(yo)):
+    f = tuple((fuentes_ or "radio,ia,audius").split(","))
+    return await musica.buscar(q.strip()[:100], f)
+
+
+@app.get("/music/api/radios")
+async def mus_radios(q: str = "", etiqueta: str = "", pais: str = "", u=Depends(yo)):
+    if not (q or etiqueta or pais):
+        pais = "CL"
+    return await _o_error(musica.radios(q=q[:60], etiqueta=etiqueta[:40], pais=pais[:2], n=60))
+
+
+@app.get("/music/api/radios/srplex")
+async def mus_radios_srplex(u=Depends(yo)):
+    return await musica.radios_srplex()
+
+
+@app.get("/music/api/ia/buscar")
+async def mus_ia_buscar(q: str, u=Depends(yo)):
+    return await _o_error(musica.ia_buscar(q.strip()[:100]))
+
+
+@app.get("/music/api/ia/album/{ident}")
+async def mus_ia_album(ident: str, u=Depends(yo)):
+    return await _o_error(musica.ia_album(ident))
+
+
+@app.get("/music/api/audius/destacados")
+async def mus_audius_destacados(genero: str = "", u=Depends(yo)):
+    return await _o_error(musica.audius_destacados(genero[:30]))
+
+
+@app.get("/music/api/audius/{tid}/audio")
+async def mus_audius_audio(tid: str, u=Depends(yo)):
+    return RedirectResponse(await musica.audius_audio(tid), status_code=302)
+
+
+@app.get("/music/api/img")
+async def mus_img(u: str, _=Depends(yo)):
+    r = await musica.caratula(u)
+    if not r:
+        raise HTTPException(404, "Sin carátula")
+    return FileResponse(r[0], media_type=r[1], headers={"Cache-Control": "public, max-age=2592000"})
+
+
+# Favoritos
+@app.get("/music/api/favoritos")
+async def mus_favoritos(u=Depends(yo)):
+    return musica.favoritos(u["id"])
+
+
+@app.post("/music/api/favoritos")
+async def mus_fav_poner(f: Ficha, u=Depends(yo)):
+    try:
+        return {"clave": musica.favorito(u["id"], _ficha(f), True)}
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.delete("/music/api/favoritos")
+async def mus_fav_quitar(clave: str, u=Depends(yo)):
+    musica.favorito(u["id"], clave, False)
+    return {"ok": True}
+
+
+# Historial y «seguir donde quedé»
+@app.post("/music/api/escuchado")
+async def mus_escuchado(f: Ficha, u=Depends(yo)):
+    try:
+        return {"clave": musica.escuchado(u["id"], _ficha(f))}
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/music/api/historial")
+async def mus_historial(u=Depends(yo)):
+    return {"recientes": musica.historial(u["id"], 100), "mas": musica.mas_escuchado(u["id"], 50)}
+
+
+class Estado(BaseModel):
+    cola: Optional[list] = None
+    pos: Optional[int] = None
+    segundos: Optional[float] = None
+    equipo: Optional[str] = None
+    ajustes: Optional[dict] = None
+
+
+@app.get("/music/api/estado")
+async def mus_estado(u=Depends(yo)):
+    return musica.estado(u["id"])
+
+
+@app.put("/music/api/estado")
+async def mus_estado_guardar(e: Estado, u=Depends(yo)):
+    try:
+        musica.guardar_estado(u["id"], e.cola, e.pos, e.segundos, e.equipo, e.ajustes)
+    except ValueError as x:
+        raise HTTPException(400, str(x))
+    return {"ok": True}
+
+
+# Listas
+class NuevaLista(BaseModel):
+    nombre: str
+    compartida: bool = False
+
+
+class CambioLista(BaseModel):
+    nombre: Optional[str] = None
+    compartida: Optional[bool] = None
+    claves: Optional[list[str]] = None
+
+
+@app.get("/music/api/listas")
+async def mus_listas(u=Depends(yo)):
+    return musica.listas(u["id"])
+
+
+@app.post("/music/api/listas")
+async def mus_lista_nueva(n: NuevaLista, u=Depends(yo)):
+    nombre = n.nombre.strip()[:60]
+    if not nombre:
+        raise HTTPException(400, "Falta el nombre")
+    lid = db.insertar("INSERT INTO mus_listas(usuario_id, nombre, compartida, creado) VALUES(?,?,?,?)",
+                      (u["id"], nombre, int(n.compartida), db.ahora()))
+    return {"id": lid}
+
+
+@app.get("/music/api/listas/{lid}")
+async def mus_lista(lid: int, u=Depends(yo)):
+    l = musica.lista(u["id"], lid)
+    if not l:
+        raise HTTPException(404, "No existe")
+    l["mia"] = l["usuario_id"] == u["id"]
+    l["items"] = musica.lista_items(lid)
+    return l
+
+
+@app.patch("/music/api/listas/{lid}")
+async def mus_lista_cambiar(lid: int, c: CambioLista, u=Depends(yo)):
+    if not musica.lista(u["id"], lid, para_editar=True):
+        raise HTTPException(404, "No existe o no es tuya")
+    if c.nombre and c.nombre.strip():
+        db.insertar("UPDATE mus_listas SET nombre=? WHERE id=?", (c.nombre.strip()[:60], lid))
+    if c.compartida is not None:
+        db.insertar("UPDATE mus_listas SET compartida=? WHERE id=?", (int(c.compartida), lid))
+    if c.claves is not None:
+        musica.lista_poner(lid, [k for k in c.claves if isinstance(k, str)])
+    return {"ok": True}
+
+
+@app.post("/music/api/listas/{lid}/agregar")
+async def mus_lista_agregar(lid: int, f: Ficha, u=Depends(yo)):
+    if not musica.lista(u["id"], lid, para_editar=True):
+        raise HTTPException(404, "No existe o no es tuya")
+    try:
+        clave = musica.guardar_item(_ficha(f))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    n = db.q("SELECT COALESCE(MAX(pos), -1) + 1 n FROM mus_lista_items WHERE lista_id=?", (lid,), uno=True)["n"]
+    db.insertar("INSERT INTO mus_lista_items(lista_id, pos, clave) VALUES(?,?,?)", (lid, n, clave))
+    return {"ok": True, "clave": clave}
+
+
+@app.delete("/music/api/listas/{lid}")
+async def mus_lista_borrar(lid: int, u=Depends(yo)):
+    if not musica.lista(u["id"], lid, para_editar=True):
+        raise HTTPException(404, "No existe o no es tuya")
+    db.insertar("DELETE FROM mus_lista_items WHERE lista_id=?", (lid,))
+    db.insertar("DELETE FROM mus_listas WHERE id=?", (lid,))
+    return {"ok": True}
+
+
+@app.get("/music/api/espacio")
+async def mus_espacio(u=Depends(yo)):
+    return {"caratulas": await asyncio.to_thread(musica.espacio_caratulas)}
 
 
 # ───────────────────────── Página web ─────────────────────────

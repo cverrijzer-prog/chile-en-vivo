@@ -35,3 +35,16 @@ Los datos (seguimientos e historial) quedan en la carpeta `datos/` y no se borra
 - `GET /api/seguimientos/{id}/historial`
 - `GET /api/solotodo/{id}/tiendas`
 - `GET /api/estado`
+
+## Sr. Plex Music (`/music`)
+
+Música desde el navegador del PC o del celular, con los mismos usuarios y PIN de Ofertas:
+
+- **Radios** (directorio Radio Browser + las radios de Sr. Plex En Vivo)
+- **Internet Archive** (solo conciertos con permiso, discos 78 rpm, sellos libres y dominio público)
+- **Audius** (artistas independientes)
+- **Spotify**: próximo paso
+
+Todo lo de cada usuario queda en el PC (carpeta `datos/`): favoritos, listas (se pueden compartir), historial, «seguir escuchando» y caché de carátulas (`datos/musica`).
+
+Desde fuera de la casa: `https://plex.tail203bf.ts.net/music`
