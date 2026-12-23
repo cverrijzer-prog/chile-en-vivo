@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-22 15:47",
+ "fecha": "2026-12-23 07:41",
  "listas": {
   "chile": [
    {
@@ -263,7 +263,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 3
+    "dias_caida": 4
    },
    {
     "nombre": "Vista Caleta · El Quisco",
@@ -277,7 +277,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 3
+    "dias_caida": 4
    },
    {
     "nombre": "Playa Grande · Cartagena",
@@ -456,7 +456,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "La Parva - Mirador de Fabres en vivo",
-      "via": "transmisiones"
+      "inicio": "2026-12-03T14:50:52+00:00"
      }
     ],
     "ok": true,
@@ -513,15 +513,14 @@
     "fuentes": [
      {
       "id": "jh6OzldccrM",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "La Parva - Base Alpha en vivo",
-      "via": "transmisiones"
+      "titulo": "La Parva - Base Alpha en vivo"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Parador · El Colorado",
@@ -745,12 +744,13 @@
     "fuentes": [
      {
       "id": "hls6fsRT7AE",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Monitor Sísmico Chile - EN VIVO 24/7 #temblor #terremoto #sismo #temblores"
+      "titulo": "Monitor Sísmico Chile - EN VIVO 24/7 #temblor #terremoto #sismo #temblores",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -852,7 +852,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 2
+    "dias_caida": 3
    },
    {
     "nombre": "Huaquén · Curepto",
@@ -872,7 +872,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Plaza · Curepto",
@@ -1398,10 +1398,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "AJeBdsnqYYw",
+      "id": "yXh058oSmE4",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ライブ】12/22 深夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
+      "titulo": "【ライブ】参議院 本会議｜議員定数削減法案 採決【LIVE】(2026年12月23日) ANN/テレ朝",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1560,10 +1560,10 @@
     "nombre": "Maho Beach",
     "fuentes": [
      {
-      "id": "DXpmtxHdQEk",
+      "id": "iSeH45R-8R0",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "✈️ LIVE December 22 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
+      "titulo": "✈️  Maho Beach St Maarten | Princess Juliana Airport Beach 24/7 | Tortuga Cam",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -1781,7 +1781,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 2
+    "dias_caida": 3
    },
    {
     "nombre": "Main Street",
@@ -1884,7 +1884,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Volcán Popocatépetl",
@@ -1989,56 +1989,5 @@
    }
   ]
  },
- "candidatos": [
-  {
-   "id": "_JQqNa_8mxY",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Live Camera Buenos Aires, Argentina- Obelisco en vivo-"
-  },
-  {
-   "id": "RaMdmGy08uc",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Live Camera Buenos Aires, Argentina/Obelisco - Tango"
-  },
-  {
-   "id": "6upX3DOqbtw",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Obelisco de la ciudad de Buenos Aires en directo de AlertasTransito",
-   "via": "transmisiones"
-  },
-  {
-   "id": "HTu0YdwpTZM",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Praia dos Ingleses em Florianópolis - SC 🏄‍♂️ Câmera Ao Vivo"
-  },
-  {
-   "id": "g5B5EJsTV0M",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "ceunQrvo2tQ",
-   "estado": "desconocido",
-   "embebible": null,
-   "titulo": ""
-  },
-  {
-   "id": "oRIDxB6neUc",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Burj Khalifa Dubai 24 hours live cam",
-   "via": "transmisiones"
-  },
-  {
-   "id": "sUJEGvqkAPs",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Dubai LIVE 🔴 | Mall Walk, Burj Khalifa & Stunning Skylines"
-  }
- ]
+ "candidatos": []
 }
