@@ -38,6 +38,10 @@
   #barra button:focus-visible, .fila:focus-visible { outline:3px solid #5aa9ff; }
   #progreso { position:absolute; left:0; bottom:0; height:4px; background:#3ecf6b; z-index:6; width:0; }
   #mini { left:calc(20px + env(safe-area-inset-left)); top:50%; transform:translateY(-50%); width:min(340px, 80vw); background:none; display:none; }
+  /* en pantallas tactiles: lista completa que se desliza con el dedo */
+  #mini.completa { top:calc(16px + env(safe-area-inset-top)); bottom:calc(16px + env(safe-area-inset-bottom)); transform:none; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; background:rgba(10,14,20,.55); padding:8px; border-radius:14px; }
+  #mini.completa .fila { opacity:.85; }
+  #mini.completa .fila.actual { opacity:1; outline:3px solid #3ecf6b; }
   .fila { display:flex; align-items:center; gap:12px; background:rgba(10,14,20,.8); border-radius:12px; padding:9px 14px; margin-bottom:8px; opacity:.6; cursor:pointer; }
   .fila.sel { opacity:1; outline:3px solid #5aa9ff; }
   .fila .n { font-size:22px; font-weight:900; color:#3ecf6b; min-width:40px; }
@@ -80,6 +84,7 @@
   <button id="bMundo" title="Cámaras del mundo">🌎 Mundo</button>
   <button id="bLista" title="Lista (←)">☰ Lista</button>
   <button id="bNerd" title="Vista nerd (→)">ℹ️ Nerd</button>
+  <button id="bTiempo" title="Tiempo de rotación (T)">⏱ 30 s</button>
   <button id="bSonido" title="Sonido de la cámara (M)">🔇</button>
   <button id="bRadio" title="Radio (R · [ ] cambia)">📻</button>
   <button id="bAjuste" title="Llenar / ajustar">⤢</button>
@@ -91,13 +96,20 @@
   <img src="/web/envivo.png" alt="">
   <div style="font-size:28px;font-weight:900">Sr. Plex <span style="color:#3ecf6b">En Vivo</span></div>
   <button id="bEmpezar">▶ Empezar</button>
-  <p>Cámaras en vivo de Chile y del mundo. Teclas: ↑↓ cambiar · ← lista · → nerd · espacio fijar · F pantalla completa · M sonido · R radio · [ ] emisora</p>
+  <p>Cámaras en vivo de Chile y del mundo. Teclas: ↑↓ cambiar · ← lista · → nerd · espacio fijar · F pantalla completa · M sonido · R radio · [ ] emisora · T tiempo</p>
 </div>
 
 <script>
 const $ = s => document.querySelector(s);
 const BASE = 'https://raw.githubusercontent.com/cverrijzer-prog/chile-en-vivo/main/lista/';
+const TIEMPOS = [5, 10, 15, 20, 30];
 const SEGUNDOS = () => Number(leer('segundos', 30)) || 30;
+function pintarTiempo() { $('#bTiempo').textContent = `⏱ ${SEGUNDOS()} s`; }
+function cambiarTiempo() {
+  const s = SEGUNDOS(), sig = TIEMPOS.find(t => t > s) || TIEMPOS[0];
+  guardar('segundos', sig); pintarTiempo(); inicioRot = Date.now();
+  avisoCorto(`⏱ Rotación: ${sig} s`);
+}
 const ESPERA_FALLA = 20000;   // si en 20 s no se ve, se prueba la siguiente fuente / cámara
 
 function leer(k, d) { try { const v = localStorage.getItem('envivo_' + k); return v === null ? d : v; } catch (e) { return d; } }
@@ -277,11 +289,26 @@ function pintarColeccion() { $('#bChile').classList.toggle('on', coleccion === '
 
 // ───────── Lista mini y vista nerd (una u otra) ─────────
 let selMini = 0, timerMini = null;
+const tactil = () => window.matchMedia && matchMedia('(pointer: coarse)').matches;
 function abrirMini() {
-  $('#nerd').style.display = 'none'; selMini = idx; pintarMini();
+  $('#nerd').style.display = 'none'; selMini = idx;
+  if (tactil()) pintarListaCompleta(); else pintarMini();
   $('#mini').style.display = 'block'; $('#banner').classList.add('oculto');
+  if (tactil()) { clearTimeout(timerBarra); $('#barra').classList.add('oculta'); const a = $('#mini .actual'); if (a) a.scrollIntoView({ block:'center' }); }
+}
+// celular: todas las camaras, se desliza con el dedo; tocar una la elige
+function pintarListaCompleta() {
+  const l = cams(); $('#mini').classList.add('completa');
+  $('#mini').innerHTML = l.map((c, n) => {
+    const lugar = coleccion === 'mundo' ? [c.ciudad, bandera(c.pais), c.region].filter(Boolean).join(' · ') : c.region;
+    return `<div class="fila ${n === idx ? 'actual' : ''}" data-n="${n}"><div class="n">${n + 1}</div><div style="min-width:0"><b>${esc(c.nombre)}</b><small>${esc(lugar)}</small></div></div>`;
+  }).join('');
+  $('#mini').querySelectorAll('.fila').forEach(f => f.onclick = e => { e.stopPropagation(); const n = Number(f.dataset.n); cerrarPaneles(); mostrarCamara(n); });
+  const espera = () => { clearTimeout(timerMini); timerMini = setTimeout(cerrarPaneles, 15000); };
+  $('#mini').onscroll = espera; $('#mini').ontouchstart = espera; espera();
 }
 function pintarMini() {
+  $('#mini').classList.remove('completa'); $('#mini').onscroll = null; $('#mini').ontouchstart = null;
   const l = cams(), filas = [-1, 0, 1].map(d => (selMini + d + l.length) % l.length);
   $('#mini').innerHTML = filas.map((n, k) => {
     const c = l[n], lugar = coleccion === 'mundo' ? [c.ciudad, bandera(c.pais), c.region].filter(Boolean).join(' · ') : c.region;
@@ -367,6 +394,7 @@ $('#bMundo').onclick = () => cambiarColeccion('mundo');
 $('#bLista').onclick = () => miniAbierta() ? cerrarPaneles() : abrirMini();
 $('#bNerd').onclick = () => nerdAbierta() ? cerrarPaneles() : abrirNerd();
 $('#bSonido').onclick = alternarSonido;
+$('#bTiempo').onclick = cambiarTiempo;
 $('#bRadio').onclick = () => radiosAbierta() ? cerrarPaneles() : abrirRadios();
 $('#bAjuste').onclick = () => { document.body.classList.toggle('contener'); guardar('contener', document.body.classList.contains('contener') ? 1 : 0); };
 $('#bPantalla').onclick = pantallaCompleta;
@@ -427,6 +455,7 @@ document.addEventListener('keydown', e => {
     case '[': radioSiguiente(-1); break;
     case '+': musica.volume = Math.min(1, musica.volume + .1); guardar('volumen', musica.volume); avisoCorto('🔊 ' + Math.round(musica.volume * 100) + '%'); break;
     case '-': musica.volume = Math.max(0, musica.volume - .1); guardar('volumen', musica.volume); avisoCorto('🔉 ' + Math.round(musica.volume * 100) + '%'); break;
+    case 't': case 'T': cambiarTiempo(); break;
     case 'c': case 'C': cambiarColeccion(coleccion === 'chile' ? 'mundo' : 'chile'); break;
     default: mostrarBarra(); return;
   }
@@ -453,7 +482,7 @@ async function empezar() {
   if (leer('contener', 0) == 1) document.body.classList.add('contener');
   await cargarListas(); pintarColeccion();
   if (!cams().length) { avisoCorto('No pude cargar la lista de cámaras'); return; }
-  mostrarCamara(idx); cargarClima(); mostrarBarra();
+  pintarTiempo(); mostrarCamara(idx); cargarClima(); mostrarBarra();
   if (urlRadio && radios.some(x => x.url === urlRadio)) tocarRadio(urlRadio); else urlRadio = '';
   setInterval(cargarClima, 30 * 60 * 1000);
   setInterval(cargarListas, 60 * 60 * 1000);   // toma cámaras nuevas sin recargar
