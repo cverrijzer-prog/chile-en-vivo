@@ -594,6 +594,40 @@ async def caratula(url):
     return ruta, tipo
 
 
+async def flujo(url, rango=None):
+    """Abre el audio en el PC y lo entrega por partes (radios en vivo o archivos con Range)."""
+    for _ in range(5):   # sigue redirecciones revisando cada destino
+        u = urlparse(url or "")
+        if u.scheme not in ("http", "https") or not u.hostname or not await asyncio.to_thread(_ip_publica, u.hostname):
+            return None
+        cab = {"Icy-MetaData": "0", **UA}
+        if rango:
+            cab["Range"] = rango
+        req = cliente().build_request("GET", url, headers=cab, timeout=httpx.Timeout(15, read=60))
+        r = await cliente().send(req, stream=True, follow_redirects=False)
+        if r.status_code in (301, 302, 303, 307, 308) and r.headers.get("location"):
+            await r.aclose()
+            url = str(httpx.URL(url).join(r.headers["location"]))
+            continue
+        tipo = r.headers.get("content-type", "audio/mpeg").split(";")[0]
+        if r.status_code not in (200, 206) or not (tipo.startswith("audio/") or tipo in ("application/ogg", "application/octet-stream", "video/mp2t")):
+            await r.aclose()
+            return None
+        cabeceras = {"Content-Type": tipo, "Cache-Control": "no-store", "Accept-Ranges": r.headers.get("accept-ranges", "none")}
+        for h in ("content-length", "content-range"):
+            if r.headers.get(h):
+                cabeceras[h.title()] = r.headers[h]
+
+        async def cuerpo():
+            try:
+                async for trozo in r.aiter_raw():
+                    yield trozo
+            finally:
+                await r.aclose()
+        return r.status_code, cabeceras, cuerpo()
+    return None
+
+
 def espacio_caratulas():
     total = n = 0
     for p in (CARPETA / "caratulas").rglob("*"):

@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Music">
-<link rel="apple-touch-icon" href="/web/music.png">
-<link rel="icon" href="/web/music.png">
+<link rel="apple-touch-icon" href="/web/music-180.png?v=2">
+<link rel="icon" href="/web/music.png?v=2">
 <title>Sr. Plex Music</title>
 <style>
   :root { --fondo:#0f1620; --panel:#16222f; --panel2:#1d2a3a; --texto:#e8edf3; --suave:#93a1b2; --verde:#3ecf6b; --rojo:#ff6b6b; --azul:#5aa9ff; --morado:#b48cff; }
@@ -88,6 +88,14 @@
   #grande .controles button.on { color:var(--morado); }
   #grande .vivo { text-align:center; color:var(--rojo); font-weight:800; margin-top:16px; letter-spacing:1px; }
   #grande h3 { margin:16px 0 6px; font-size:16px; color:var(--suave); }
+  .cal { display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:800; padding:3px 9px; border-radius:999px; background:#2b3b4f; color:var(--texto); border:0; }
+  .cal.alta { background:#30234d; color:var(--morado); } .cal.ahorro { background:#45311a; color:#ffb35c; } .cal.spotify { background:#173d24; color:#1ed760; }
+  #gCal { margin:10px auto 0; display:flex; font-size:14px; padding:6px 14px; }
+  #gCal.fija { cursor:default; }
+  #miniCal { font-size:10px; padding:1px 6px; margin-right:5px; vertical-align:1px; }
+  .buscador button.mic { width:48px; padding:0; font-size:20px; }
+  .buscador button.mic.oyendo { background:var(--rojo); animation:latido 1s infinite; }
+  @keyframes latido { 50% { opacity:.6; } }
   .caja { background:var(--panel); border-radius:14px; padding:14px; margin-bottom:12px; }
   .caja h3 { margin:0 0 8px; font-size:17px; }
   .ingreso { max-width:420px; margin:30px auto; text-align:center; }
@@ -104,12 +112,21 @@
   #toast { position:fixed; left:50%; bottom:calc(140px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px); background:#2b3b4f; padding:12px 18px; border-radius:12px; opacity:0; transition:.25s; pointer-events:none; z-index:30; max-width:90vw; text-align:center; }
   #toast.on { opacity:1; transform:translateX(-50%); }
   .cargando { color:var(--suave); padding:16px 4px; }
+  .eq { display:grid; grid-template-columns:repeat(10, 1fr); gap:4px; align-items:end; margin:10px 0 4px; }
+  .eq label { display:flex; flex-direction:column; align-items:center; gap:4px; font-size:10px; color:var(--suave); }
+  .eq input[type=range] { writing-mode:vertical-lr; direction:rtl; width:26px; height:130px; accent-color:var(--morado); }
+  .eq b { font-size:11px; color:var(--texto); font-weight:600; }
+  .deslizador { display:flex; align-items:center; gap:10px; margin:8px 0; }
+  .deslizador input { flex:1; accent-color:var(--morado); }
+  .deslizador span { min-width:58px; text-align:right; font-weight:700; }
+  .interruptor { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:6px 0; }
+  .interruptor input { width:22px; height:22px; accent-color:var(--morado); }
   @media (min-width:900px) { .cuadro { width:160px; } .cuadro .img { width:160px; height:160px; } }
 </style>
 </head>
 <body>
 <header>
-  <img src="/web/music.png" alt="" onerror="this.src='/web/logo.png'">
+  <img src="/web/music.png?v=2" alt="">
   <b>Sr. Plex <span>Music</span></b>
   <button class="yo" id="btnYo" style="display:none"></button>
 </header>
@@ -133,6 +150,7 @@
   <section id="v-buscar" class="vista">
     <form class="buscador" id="fBuscar">
       <input id="q" type="search" placeholder="Artista, canción, radio…" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="mic" data-para="q" title="Buscar con la voz">🎤</button>
       <button class="morado">Buscar</button>
     </form>
     <div class="chips" id="chFuentes"></div>
@@ -142,6 +160,7 @@
   <section id="v-radios" class="vista">
     <form class="buscador" id="fRadio">
       <input id="qr" type="search" placeholder="Nombre de la radio…" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="mic" data-para="qr" title="Buscar con la voz">🎤</button>
       <button class="morado">Buscar</button>
     </form>
     <div class="chips" id="chRadios"></div>
@@ -151,11 +170,12 @@
   <section id="v-biblio" class="vista"></section>
   <section id="v-detalle" class="vista"></section>
   <section id="v-ajustes" class="vista"></section>
+  <section id="v-config" class="vista"></section>
 </main>
 
 <div id="mini">
   <div class="img" id="miniImg"></div>
-  <div class="tx" id="miniTx"><div class="t" id="miniT"></div><div class="a" id="miniA"></div></div>
+  <div class="tx" id="miniTx"><div class="t" id="miniT"></div><div class="a"><span class="cal" id="miniCal"></span><span id="miniA"></span></div></div>
   <button id="miniFav" title="Favorito">♡</button>
   <button id="miniPlay" title="Pausa">⏸</button>
   <button id="miniSig" title="Siguiente">⏭</button>
@@ -167,6 +187,7 @@
   <button data-v="buscar"><b>🔍</b>Buscar</button>
   <button data-v="radios"><b>📻</b>Radios</button>
   <button data-v="biblio"><b>📚</b>Biblioteca</button>
+  <button data-v="config"><b>⚙️</b>Ajustes</button>
 </nav>
 
 <div id="grande">
@@ -174,6 +195,7 @@
   <div class="portada" id="gImg"></div>
   <div class="titulo" id="gT"></div>
   <div class="artista" id="gA"></div>
+  <button class="cal" id="gCal" title="Calidad de sonido"></button>
   <div id="gProgreso">
     <input type="range" id="gBarra" min="0" max="1000" value="0">
     <div class="tiempos"><span id="gYa">0:00</span><span id="gTotal">0:00</span></div>
@@ -222,7 +244,7 @@ const img = u => !u ? '' : (/^https?:\/\//.test(u) ? '/music/api/img?u=' + encod
 const fondo = (u, icono) => u ? `style="background-image:url('${esc(img(u))}')"` : '';
 const clave = it => it.clave || (it.fuente + ':' + it.ref);
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-const sePuede = it => !(it.fuente === 'radio' && it.datos && it.datos.https === false && location.protocol === 'https:');
+const sePuede = it => true;   // las radios http pasan por el PC (/music/api/flujo)
 
 // ───────── Ingreso (los mismos usuarios de Sr. Plex Ofertas) ─────────
 let ingUsuario = null, ingDigitos = '';
@@ -273,6 +295,7 @@ document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
   if (b.dataset.v === 'biblio') cargarBiblio();
   if (b.dataset.v === 'radios' && !$('#listaRadios').innerHTML) radiosDe({ pais:'CL' }, 'Chile');
   if (b.dataset.v === 'buscar') setTimeout(() => $('#q').focus(), 50);
+  if (b.dataset.v === 'config') pintarConfig();
 });
 function atras() { const v = pila.pop(); if (v) { verVista(v, false); if (v === 'biblio') cargarBiblio(); } }
 
@@ -325,7 +348,7 @@ async function alternarFav(it, boton) {
     if (si) await enviar('/music/api/favoritos', 'POST', it); else await enviar('/music/api/favoritos?clave=' + encodeURIComponent(k), 'DELETE');
     si ? favs.add(k) : favs.delete(k);
     if (boton) { boton.textContent = si ? '♥' : '♡'; boton.classList.toggle('on', si); }
-    pintarReproductor(); toast(si ? '♥ Guardado en favoritos' : 'Quitado de favoritos');
+    pintarReproductor(); toast(si ? (esSp(it) ? '♥ Guardado (también en tus «Me gusta» de Spotify)' : '♥ Guardado en favoritos') : 'Quitado de favoritos');
   } catch (e) { toast(e.message); }
 }
 
@@ -376,6 +399,7 @@ async function cargarInicio() {
   const v = $('#v-inicio'); v.innerHTML = '<div class="cargando">Cargando…</div>';
   let d; try { d = await api('/music/api/inicio'); } catch (e) { v.innerHTML = `<div class="error">${esc(e.message)}</div>`; return; }
   favs = new Set(d.favoritos.map(clave));
+  versionServidor = d.version;
   api('/music/api/spotify').then(e => { spEstado = e; }).catch(() => {});
   $('#btnYo').textContent = '👤 ' + d.usuario; $('#btnYo').style.display = ''; $('#nav').style.display = '';
   let h = '';
@@ -415,7 +439,7 @@ async function sugerencia(s, boton) {
 // ───────── Buscar ─────────
 const FUENTES = [['spotify', '🟢 Spotify'], ['radio', '📻 Radios'], ['ia', '💿 Internet Archive'], ['audius', '🎧 Audius']];
 let fuentesOn = new Set(['spotify', 'radio', 'ia', 'audius']);
-let spEstado = { configurado: false, conectado: false };
+let spEstado = { configurado: false, conectado: false }, versionServidor = '';
 function pintarChipsFuentes() {
   $('#chFuentes').innerHTML = FUENTES.map(([k, n]) => `<button class="chip ${fuentesOn.has(k) ? 'on' : ''}" data-f="${k}">${n}</button>`).join('');
   document.querySelectorAll('#chFuentes .chip').forEach(c => c.onclick = () => {
@@ -545,13 +569,37 @@ async function cargarBiblio() {
       <h2>🔥 Lo que más escuchas <small>últimos 90 días</small></h2>${filas(hi.mas.slice(0, 15))}
       <h2>🕘 Historial</h2>${filas(hi.recientes.slice(0, 30))}`;
     if (spEstado.conectado) {
-      v.insertAdjacentHTML('beforeend', '<h2>🟢 Tus listas de Spotify</h2><div id="spListas" class="cargando">Cargando…</div><h2>🟢 Tus «Me gusta» de Spotify</h2><div id="spGusta" class="cargando">Cargando…</div>');
-      api('/music/api/spotify/mis-listas').then(r => $('#spListas').outerHTML = r.length ? cuadros(r) : '<div class="aviso">Sin listas.</div>').catch(e => $('#spListas') && ($('#spListas').textContent = e.message));
-      api('/music/api/spotify/me-gusta').then(r => $('#spGusta').outerHTML = filas(r, { vacio: 'Sin canciones.' })).catch(e => $('#spGusta') && ($('#spGusta').textContent = e.message));
+      v.insertAdjacentHTML('afterbegin', '<div id="miSpotify"><h2>🟢 Mi Spotify</h2><div class="cargando">Cargando tu cuenta de Spotify…</div></div>');
+      cargarMiSpotify();
     }
     v.querySelectorAll('[data-lista]').forEach(b => b.onclick = () => abrirLista(Number(b.dataset.lista)));
     $('#bNueva').onclick = async () => { const n = prompt('Nombre de la lista:'); if (!n) return; await enviar('/music/api/listas', 'POST', { nombre: n }); cargarBiblio(); };
   } catch (e) { v.innerHTML = `<div class="error">${esc(e.message)}</div>`; }
+}
+
+// ───────── Mi Spotify (lo de la cuenta de cada usuario) ─────────
+async function cargarMiSpotify() {
+  const c = $('#miSpotify'); if (!c) return;
+  let d;
+  try { d = await api('/music/api/spotify/biblioteca'); } catch (e) { c.innerHTML = `<h2>🟢 Mi Spotify</h2><div class="error">${esc(e.message)}</div>`; return; }
+  d.gusta.forEach(x => favs.add(clave(x)));   // lo que te gusta en Spotify sale con ♥ también aquí
+  const sec = (t, html, extra = '') => html ? `<h2>${t} ${extra}</h2>${html}` : '';
+  c.innerHTML = '<h2 style="font-size:22px">🟢 Mi Spotify</h2>'
+    + sec('♥ Canciones que te gustan', d.gusta.length ? filas(d.gusta.slice(0, 10)) : '', `<small>${d.gusta_total ?? d.gusta.length}</small><button id="spGustaTodo" style="margin-left:auto;font-size:14px;padding:7px 12px">▶ Tocar todas</button>`)
+    + sec('📃 Tus listas', d.listas.length ? cuadros(d.listas) : '', `<small>${d.listas.length}</small>`)
+    + sec('💿 Álbumes guardados', d.albumes.length ? cuadros(d.albumes) : '', `<small>${d.albumes.length}</small>`)
+    + sec('🎤 Artistas que sigues', d.artistas.length ? cuadros(d.artistas.map(a => ({ ...a, artista: 'Artista' }))) : '', `<small>${d.artistas.length}</small>`)
+    + sec('🕘 Escuchado recientemente', d.recientes.length ? cuadros(d.recientes) : '')
+    + sec('🔥 Lo más escuchado este mes', d.top_mes.length ? filas(d.top_mes.slice(0, 10)) : '')
+    + sec('🏆 Lo más escuchado del año', d.top_anio.length ? cuadros(d.top_anio) : '')
+    + sec('⭐ Tus artistas favoritos', d.top_artistas.length ? cuadros(d.top_artistas) : '')
+    + (Object.keys(d.errores || {}).length ? `<div class="aviso">Spotify no entregó: ${Object.keys(d.errores).join(', ')}.</div>` : '')
+    + '<hr style="border:0;border-top:1px solid #22324a;margin:18px 0 0">';
+  if ($('#spGustaTodo')) $('#spGustaTodo').onclick = async () => {
+    toast('Cargando tus canciones…');
+    try { const todas = await api('/music/api/spotify/me-gusta'); todas.forEach(x => favs.add(clave(x))); reproducir(azar ? barajar(todas) : todas, 0); }
+    catch (e) { toast(e.message); }
+  };
 }
 
 // ───────── Ajustes ─────────
@@ -562,14 +610,11 @@ $('#btnYo').onclick = async () => {
     <div class="caja"><h3>Cuenta</h3><div class="aviso">${esc($('#btnYo').textContent)} · usuarios de Sr. Plex (los administra el admin en Ofertas).</div><button id="bSalir">Cerrar sesión</button></div>
     <div class="caja"><h3>Guardado en el PC de Plex</h3><div class="aviso">Favoritos, listas, historial y «seguir escuchando» quedan en el servidor, para todos tus equipos.<br>Carátulas en caché: ${esp.caratulas ? esp.caratulas.archivos + ' (' + esp.caratulas.mb + ' MB)' : '—'}</div></div>
     <div class="caja"><h3>🟢 Spotify</h3><div id="ajSp" class="aviso">Revisando…</div></div>
-    <div class="caja"><h3>Calidad de sonido <small class="aviso">(en este equipo)</small></h3>
-      <div class="chips" id="ajCal">${Object.entries(CALIDADES).map(([k, n]) => `<button class="chip ${calidadElegida === k ? 'on' : ''}" data-c="${k}">${n}</button>`).join('')}</div>
-      <div class="aviso">Ahora: <b>${CALIDADES[calidad()]}</b>. Automática: alta en la casa, normal por internet y ahorro con datos móviles (si el equipo lo informa).<br>
-      Elige entre versiones en Internet Archive (MP3 64 kbps / MP3 / FLAC) y la señal de cada radio. Audius y Spotify tienen calidad fija.</div></div>
     <div class="caja"><h3>Fuentes</h3><div class="aviso">🟢 Spotify (tu cuenta Premium) · 📻 Radios (Radio Browser) · 💿 Internet Archive (solo colecciones con permiso o licencia libre) · 🎧 Audius (artistas independientes).</div></div>
-    <div class="caja"><h3>Atajos de teclado</h3><div class="aviso">Espacio: pausa · N / P: siguiente / anterior · ← →: 10 segundos · F: favorito</div></div>`;
+    <div class="caja"><h3>Versión</h3><div class="aviso">Sr. Plex Music · servidor ${esc(versionServidor || '—')}</div></div>
+    <div class="caja"><h3>Atajos de teclado</h3><div class="aviso">Espacio: pausa · N / P: siguiente / anterior · ← →: 10 segundos · F: favorito</div></div>
+    <div class="aviso">Calidad, ecualizador y volumen: pestaña ⚙️ Ajustes.</div>`;
   $('#bSalir').onclick = async () => { await enviar('/api/salir', 'POST').catch(() => {}); location.reload(); };
-  v.querySelectorAll('#ajCal [data-c]').forEach(b => b.onclick = () => { elegirCalidad(b.dataset.c); $('#btnYo').click(); pila.pop(); });
   pintarAjustesSp();
 };
 async function pintarAjustesSp() {
@@ -608,6 +653,20 @@ function elegirCalidad(c) { calidadElegida = c; localStorage.setItem('mus_calida
 const variante = it => { const v = it.datos && it.datos.calidades; return v ? (v[calidad()] || v.normal) : null; };
 const urlDe = it => (variante(it) || {}).url || (it.datos && it.datos.url);
 const etiquetaCalidad = it => (variante(it) || {}).etiqueta || (it.datos && it.datos.calidad) || '';
+function nivelCalidad(it) {
+  if (!it) return '';
+  if (esSp(it)) return 'spotify';
+  const e = etiquetaCalidad(it), kb = (it.datos && it.datos.kbps) || 0;
+  if (/FLAC/.test(e) || kb >= 192) return 'alta';
+  if (/ 64$/.test(e) || (kb && kb <= 64)) return 'ahorro';
+  return '';
+}
+function textoCalidad(it) {
+  if (!it) return '';
+  if (esSp(it)) return '🟢 Spotify';
+  const e = etiquetaCalidad(it); if (!e) return '';
+  return ({ alta: '💎 ', ahorro: '💾 ' }[nivelCalidad(it)] || (it.tipo === 'radio' ? '📻 ' : '🎵 ')) + e;
+}
 
 // ───────── Reproductor ─────────
 let cola = [], pos = 0, azar = false, repetir = 0;   // repetir: 0 no, 1 todo, 2 una
@@ -709,15 +768,19 @@ function reproducir(lista, i, desde = 0) {
   cola = lista.slice(0, 500); pos = Math.max(0, Math.min(i, cola.length - 1));
   cargarActual(desde); guardarCola();
 }
-function cargarActual(desde = 0) {
+function cargarActual(desde = 0, quedarPausado = false) {
   const it = actual(); if (!it) return;
-  if (esSp(it)) spTocar(it, desde);
+  if (esSp(it)) { spTocar(it, desde); volumenSpotify(); }
   else {
-    if (!sePuede(it) || !urlDe(it)) { toast('No se puede tocar aquí: ' + it.titulo); return siguiente(); }
+    if (!urlDe(it)) { toast('No se puede tocar aquí: ' + it.titulo); return siguiente(); }
     if (sp.idActual) detenerSp();
-    audio.src = urlDe(it);
+    if (necesitaGrafo()) asegurarGrafo(false);
+    let u = urlDe(it);
+    // radios (y lo que falle directo) pasan por el PC: suenan las http y se pueden ecualizar
+    if (it.tipo === 'radio' || it._porPC) u = '/music/api/flujo?u=' + encodeURIComponent(u);
+    audio.src = u;
     if (desde && it.tipo !== 'radio') audio.addEventListener('loadedmetadata', () => { try { audio.currentTime = desde; } catch (e) {} }, { once: true });
-    audio.play().catch(() => toast('Toca ▶ para empezar'));
+    if (!quedarPausado) audio.play().catch(() => toast('Toca ▶ para empezar'));
   }
   pintarReproductor(); sesionMedios(it);
   document.querySelectorAll('.fila').forEach(f => { const x = contextos[f.dataset.ctx]?.[Number(f.dataset.i)]; f.classList.toggle('sonando', !!x && clave(x) === clave(it)); });
@@ -727,6 +790,7 @@ function cargarActual(desde = 0) {
 }
 function siguiente(manual = false) {
   if (!cola.length) return;
+  if (dormir.alFinal && !manual) { dormir.alFinal = false; pausar(); toast('😴 Buenas noches'); return; }
   if (repetir === 2 && !manual) { if (esSp(actual())) spTocar(actual()); else { audio.currentTime = 0; audio.play(); } return; }
   if (pos + 1 < cola.length) pos++;
   else if (repetir === 1 || manual) pos = 0;
@@ -740,7 +804,12 @@ function anterior() {
 function alternarPlay() { if (!actual()) return; pausado() ? seguir() : pausar(); }
 
 audio.addEventListener('ended', () => siguiente());
-audio.addEventListener('error', () => { if (!audio.getAttribute('src')) return; cargando = false; clearTimeout(tCarga); if (actual() && !esSp(actual())) { toast('No se pudo tocar «' + actual().titulo + '»'); setTimeout(() => siguiente(), 1200); } });
+audio.addEventListener('error', () => {
+  if (!audio.getAttribute('src')) return; cargando = false; clearTimeout(tCarga);
+  const it = actual(); if (!it || esSp(it)) return;
+  if (!it._porPC && it.tipo !== 'radio') { it._porPC = true; return cargarActual(audio.currentTime || 0); }   // segundo intento por el PC
+  toast('No se pudo tocar «' + it.titulo + '»'); setTimeout(() => siguiente(), 1200);
+});
 audio.addEventListener('play', pintarReproductor);
 let tCarga = null, cargando = false;
 audio.addEventListener('loadstart', () => {
@@ -776,7 +845,11 @@ function pintarReproductor() {
   $('#miniFav').style.color = fav ? 'var(--rojo)' : '';
   $('#gImg').style.backgroundImage = it.imagen ? `url('${img(it.imagen)}')` : ''; $('#gImg').textContent = it.imagen ? '' : (ICONO[it.tipo] || '🎵');
   $('#gT').textContent = it.titulo; $('#gA').textContent = it.artista || '';
-  $('#gFuente').textContent = [NOMBRE_FUENTE[it.fuente], etiquetaCalidad(it), cola.length > 1 ? `${pos + 1} de ${cola.length}` : ''].filter(Boolean).join(' · ');
+  $('#gFuente').textContent = [NOMBRE_FUENTE[it.fuente], cola.length > 1 ? `${pos + 1} de ${cola.length}` : ''].filter(Boolean).join(' · ');
+  const nc = nivelCalidad(it), txt = textoCalidad(it), cambia = !!(it.datos && it.datos.calidades);
+  for (const e of [$('#gCal'), $('#miniCal')]) { e.className = 'cal ' + nc; e.textContent = txt; e.style.display = txt ? '' : 'none'; }
+  $('#gCal').classList.toggle('fija', !cambia); $('#gCal').title = cambia ? 'Cambiar calidad' : 'Esta fuente tiene una sola calidad';
+  if (cambia) $('#gCal').textContent = txt + ' ▾';
   $('#gPlay').textContent = boton;
   $('#gProgreso').style.display = esRadio ? 'none' : ''; $('#gVivo').style.display = esRadio ? '' : 'none';
   $('#gFav').textContent = fav ? '♥ En favoritos' : '♡ Favorito';
@@ -805,6 +878,40 @@ $('#gAzar').onclick = () => {
   if (azar && cola.length > 2) { const it = actual(); cola = [it, ...barajar(cola.filter((_, i) => i !== pos))]; pos = 0; guardarCola(); }
   pintarReproductor();
 };
+$('#gCal').onclick = () => { const it = actual(); if (it && it.datos && it.datos.calidades) menuCalidad(); else if (it) toast(esSp(it) ? 'La calidad de Spotify la maneja Spotify según tu cuenta' : 'Esta canción tiene una sola calidad'); };
+function menuCalidad() {
+  const it = actual(), v = it.datos.calidades, d = $('#dlg');
+  d.innerHTML = `<h3 style="margin:0 0 10px">Calidad de sonido</h3>
+    ${['ahorro', 'normal', 'alta'].map(c => `<button class="op ${calidad() === c ? 'morado' : ''}" data-c="${c}">${CALIDADES[c].split(' (')[0]} <span class="aviso">· ${esc((v[c] || v.normal).etiqueta)}</span></button>`).join('')}
+    <div class="aviso">Queda guardada para este equipo. También en 👤 → Calidad de sonido.</div>
+    <button class="op" data-c="x" style="margin-top:8px">Cerrar</button>`;
+  d.querySelectorAll('button.op').forEach(b => b.onclick = () => {
+    d.close(); if (b.dataset.c === 'x') return;
+    const t = tiempo(); elegirCalidad(b.dataset.c); cargarActual(t); toast('Calidad: ' + textoCalidad(actual()));
+  });
+  d.showModal();
+}
+
+// Buscar con la voz (Chrome / Safari; en el celular también sirve el micrófono del teclado)
+const Reconocer = window.SpeechRecognition || window.webkitSpeechRecognition;
+document.querySelectorAll('button.mic').forEach(b => {
+  if (!Reconocer || !window.isSecureContext) { b.style.display = 'none'; return; }
+  b.onclick = () => {
+    const campo = $('#' + b.dataset.para), form = campo.closest('form');
+    if (b._r) { b._r.stop(); return; }
+    const r = new Reconocer(); b._r = r;
+    r.lang = aj.voz || 'es-CL'; r.interimResults = true; r.maxAlternatives = 1;
+    r.onstart = () => { b.classList.add('oyendo'); campo.placeholder = 'Te escucho…'; };
+    r.onresult = e => {
+      const t = [...e.results].map(x => x[0].transcript).join(' ').trim(); campo.value = t;
+      if (e.results[e.results.length - 1].isFinal && t) { r.stop(); form.requestSubmit(); }
+    };
+    r.onerror = e => toast(e.error === 'not-allowed' ? 'Permite el micrófono para esta página' : e.error === 'no-speech' ? 'No te escuché' : 'Micrófono: ' + e.error);
+    r.onend = () => { b.classList.remove('oyendo'); b._r = null; campo.placeholder = b.dataset.para === 'q' ? 'Artista, canción, radio…' : 'Nombre de la radio…'; };
+    r.start();
+  };
+});
+
 $('#gRep').onclick = () => { repetir = (repetir + 1) % 3; pintarReproductor(); toast(['Sin repetir', 'Repetir todo', 'Repetir esta canción'][repetir]); };
 
 // Pantalla de bloqueo del celular / CarPlay / teclas multimedia del PC
@@ -825,6 +932,160 @@ function guardarCola() { clearTimeout(tCola); tCola = setTimeout(() => guardarEs
 function guardarEstado(e) { if (!cola.length) return; enviar('/music/api/estado', 'PUT', { ...e, equipo: EQUIPO }).catch(() => {}); }
 setInterval(() => { if (!pausado() && actual() && actual().tipo !== 'radio') guardarEstado({ pos, segundos: tiempo() }); }, 15000);
 window.addEventListener('pagehide', () => { if (cola.length) fetch('/music/api/estado', { method:'PUT', keepalive:true, headers:{'Content-Type':'application/json'}, body: JSON.stringify({ pos, segundos: tiempo(), equipo: EQUIPO }) }).catch(() => {}); });
+
+// ───────── Sonido: ecualizador, volumen, refuerzo, volumen parejo, fundido, temporizador ─────────
+const BANDAS = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+const PERFILES = {
+  plano:    ['Plano',            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]],
+  bajos:    ['Más bajos',        [7, 6, 4, 2, 0, 0, 0, 0, 0, 0]],
+  voces:    ['Voces',            [-2, -2, -1, 1, 3, 4, 4, 2, 0, -1]],
+  rock:     ['Rock',             [5, 4, 2, -1, -2, -1, 2, 4, 5, 5]],
+  pop:      ['Pop',              [-1, 1, 3, 4, 3, 0, -1, -1, 1, 2]],
+  clasica:  ['Clásica',          [4, 3, 2, 1, 0, 0, 0, 2, 3, 4]],
+  baladas:  ['Baladas',          [3, 2, 1, 0, 1, 2, 3, 2, 1, 0]],
+  parlante: ['Parlante chico / auto', [-6, -3, 0, 2, 3, 3, 2, 3, 4, 3]],
+  propio:   ['Personalizado',    null],
+};
+const AJ_DEF = { eq: 'plano', propio: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], volumen: 1, refuerzo: 1, parejo: false, fundido: 0, voz: 'es-CL' };
+let aj = { ...AJ_DEF };
+try { aj = { ...AJ_DEF, ...JSON.parse(localStorage.getItem('mus_sonido') || '{}') }; } catch (e) {}
+function guardarAj() { try { localStorage.setItem('mus_sonido', JSON.stringify(aj)); } catch (e) {} }
+const curvaEq = () => aj.eq === 'propio' ? aj.propio : PERFILES[aj.eq][1];
+const necesitaGrafo = () => aj.eq !== 'plano' || aj.refuerzo > 1 || aj.parejo || (aj.fundido > 0 && IOS);
+const IOS = /iPhone|iPad/i.test(navigator.userAgent);
+
+const g = { ctx: null, filtros: [], comp: null, volumen: null, fundido: null, limite: null, fuente: null };
+function asegurarGrafo(recargar = true) {
+  if (g.ctx) { g.ctx.resume && g.ctx.resume(); return true; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+  const seguia = actual() && !esSp(actual()) && !audio.paused, t = audio.currentTime;
+  g.ctx = new AC();
+  audio.crossOrigin = 'anonymous';
+  g.fuente = g.ctx.createMediaElementSource(audio);
+  let nodo = g.fuente;
+  g.filtros = BANDAS.map((f, i) => {
+    const b = g.ctx.createBiquadFilter();
+    b.type = i === 0 ? 'lowshelf' : i === BANDAS.length - 1 ? 'highshelf' : 'peaking';
+    b.frequency.value = f; b.Q.value = 1.1; nodo.connect(b); nodo = b; return b;
+  });
+  g.comp = g.ctx.createDynamicsCompressor(); nodo.connect(g.comp);
+  g.volumen = g.ctx.createGain(); g.comp.connect(g.volumen);
+  g.fundido = g.ctx.createGain(); g.volumen.connect(g.fundido);
+  g.limite = g.ctx.createDynamicsCompressor();   // protección: evita que el refuerzo distorsione
+  g.limite.threshold.value = -1; g.limite.knee.value = 0; g.limite.ratio.value = 20; g.limite.attack.value = 0.003; g.limite.release.value = 0.1;
+  g.fundido.connect(g.limite); g.limite.connect(g.ctx.destination);
+  aplicarSonido();
+  // el audio que ya sonaba no venía preparado para procesarse: se recarga en el mismo segundo
+  if (recargar && actual() && !esSp(actual()) && audio.getAttribute('src')) cargarActual(t, !seguia);
+  return true;
+}
+function aplicarSonido() {
+  const curva = curvaEq();
+  if (g.ctx) {
+    g.filtros.forEach((b, i) => b.gain.setTargetAtTime(curva[i], g.ctx.currentTime, 0.05));
+    const c = g.comp;
+    if (aj.parejo) { c.threshold.value = -26; c.knee.value = 12; c.ratio.value = 4; c.attack.value = 0.01; c.release.value = 0.3; }
+    else { c.threshold.value = 0; c.knee.value = 0; c.ratio.value = 1; }
+    g.volumen.gain.setTargetAtTime(aj.volumen * aj.refuerzo * (aj.parejo ? 1.6 : 1), g.ctx.currentTime, 0.05);
+    audio.volume = 1;
+  } else {
+    audio.volume = Math.min(1, aj.volumen);
+  }
+  if (esSp(actual())) volumenSpotify();
+}
+let tVolSp = null;
+function volumenSpotify() {
+  clearTimeout(tVolSp);
+  tVolSp = setTimeout(() => {
+    const v = Math.round(Math.min(1, aj.volumen) * 100);
+    if (sp.destino === 'web' && !MOVIL && sp.player) sp.player.setVolume(v / 100);
+    else enviar('/music/api/spotify/control', 'POST', { accion: 'volumen', ms: v }).catch(() => {});
+  }, 300);
+}
+// fundido al empezar y al terminar cada canción
+function factorFundido() {
+  const it = actual(); if (!aj.fundido || !it || it.tipo === 'radio' || esSp(it)) return 1;
+  const t = audio.currentTime, d = audio.duration || 0;
+  return Math.max(0, Math.min(1, t / aj.fundido, d ? (d - t) / aj.fundido : 1));
+}
+function aplicarFundido() {
+  const f = factorFundido();
+  if (g.ctx) g.fundido.gain.setTargetAtTime(f, g.ctx.currentTime, 0.08);
+  else if (!IOS) audio.volume = Math.min(1, aj.volumen) * f;
+}
+audio.addEventListener('timeupdate', aplicarFundido);
+
+// Temporizador para dormir
+let dormir = { hasta: 0, alFinal: false, t: null };
+function ponerDormir(min) {
+  clearTimeout(dormir.t); dormir = { hasta: 0, alFinal: false, t: null };
+  if (min === 'fin') { dormir.alFinal = true; toast('😴 Se apaga al terminar esta canción'); }
+  else if (min > 0) { dormir.hasta = Date.now() + min * 60000; dormir.t = setTimeout(() => { pausar(); dormir.hasta = 0; toast('😴 Buenas noches'); pintarConfig(); }, min * 60000); toast(`😴 Se apaga en ${min} minutos`); }
+  else toast('Temporizador apagado');
+}
+
+// ───────── Pestaña ⚙️ Ajustes (se guardan en este equipo) ─────────
+function pintarConfig() {
+  const v = $('#v-config'), curva = curvaEq();
+  const restante = dormir.hasta ? Math.ceil((dormir.hasta - Date.now()) / 60000) : 0;
+  v.innerHTML = `
+    <div class="caja"><h3>🎚 Calidad de sonido</h3>
+      <div class="chips" id="cfCal">${Object.entries(CALIDADES).map(([k, n]) => `<button class="chip ${calidadElegida === k ? 'on' : ''}" data-c="${k}">${n}</button>`).join('')}</div>
+      <div class="aviso">Ahora: <b>${CALIDADES[calidad()]}</b>. Automática: alta en la casa, normal por internet, ahorro con datos móviles (si el equipo lo informa).
+      Internet Archive: MP3 64 / MP3 / FLAC · Radios: la mejor señal · Audius y Spotify: calidad fija.</div></div>
+
+    <div class="caja"><h3>🎛 Ecualizador</h3>
+      <div class="chips" id="cfEq">${Object.entries(PERFILES).map(([k, [n]]) => `<button class="chip ${aj.eq === k ? 'on' : ''}" data-e="${k}">${n}</button>`).join('')}</div>
+      <div class="eq" id="cfBandas">${BANDAS.map((f, i) => `<label><b>${curva[i] > 0 ? '+' : ''}${curva[i]}</b>
+        <input type="range" min="-12" max="12" step="1" value="${curva[i]}" data-i="${i}" aria-label="${f} Hz">
+        ${f >= 1000 ? f / 1000 + 'k' : f}</label>`).join('')}</div>
+      <div class="aviso">Mueve una barra y queda como «Personalizado». No aplica a Spotify (usa el ecualizador de su app).</div></div>
+
+    <div class="caja"><h3>🔊 Volumen</h3>
+      <div class="deslizador">🔈<input type="range" id="cfVol" min="0" max="100" value="${Math.round(aj.volumen * 100)}"><span id="cfVolN">${Math.round(aj.volumen * 100)} %</span></div>
+      <div class="aviso" style="margin-top:10px">Refuerzo para lo que suena bajo (con protección para que no distorsione)</div>
+      <div class="deslizador">📢<input type="range" id="cfRef" min="100" max="300" step="10" value="${Math.round(aj.refuerzo * 100)}"><span id="cfRefN">${aj.refuerzo > 1 ? '+' + Math.round((aj.refuerzo - 1) * 100) + ' %' : 'apagado'}</span></div>
+      <label class="interruptor"><span>📏 Volumen parejo <small class="aviso">(que ninguna canción suene mucho más fuerte)</small></span><input type="checkbox" id="cfParejo" ${aj.parejo ? 'checked' : ''}></label>
+      ${IOS ? '<div class="aviso">En el iPhone el volumen general es el de los botones del teléfono. Con ecualizador, refuerzo o volumen parejo activos, iOS puede pausar la música con la pantalla bloqueada.</div>' : ''}</div>
+
+    <div class="caja"><h3>🔀 Fundido entre canciones</h3>
+      <div class="chips" id="cfFun">${[0, 2, 4, 6, 8].map(n => `<button class="chip ${aj.fundido === n ? 'on' : ''}" data-f="${n}">${n ? n + ' s' : 'Apagado'}</button>`).join('')}</div>
+      <div class="aviso">La canción baja suave al terminar y la siguiente sube suave. No aplica a radios ni Spotify.</div></div>
+
+    <div class="caja"><h3>😴 Temporizador para dormir</h3>
+      <div class="chips" id="cfDormir">${[[0, 'Apagado'], [15, '15 min'], [30, '30 min'], [60, '1 hora'], ['fin', 'Al terminar la canción']].map(([m, n]) =>
+        `<button class="chip ${(m === 0 && !dormir.hasta && !dormir.alFinal) || (m === 'fin' && dormir.alFinal) ? 'on' : ''}" data-m="${m}">${n}</button>`).join('')}</div>
+      ${restante ? `<div class="aviso">Se apaga en ${restante} min.</div>` : ''}</div>
+
+    <div class="caja"><h3>🎤 Idioma del micrófono</h3>
+      <div class="chips" id="cfVoz">${[['es-CL', '🇨🇱 Español'], ['it-IT', '🇮🇹 Italiano'], ['pt-BR', '🇧🇷 Portugués'], ['en-US', '🇺🇸 Inglés']].map(([k, n]) => `<button class="chip ${aj.voz === k ? 'on' : ''}" data-v="${k}">${n}</button>`).join('')}</div>
+      <div class="aviso">${Reconocer && window.isSecureContext ? 'Para buscar canciones dichas en ese idioma.' : 'Este navegador no permite el micrófono en esta página (en el PC usa localhost o el enlace https; en el iPhone, Safari).'}</div></div>
+
+    <div class="aviso" style="text-align:center;margin:4px 0 20px">Cuenta, Spotify y versión: botón 👤 de arriba.</div>`;
+
+  v.querySelectorAll('#cfCal [data-c]').forEach(b => b.onclick = () => {
+    elegirCalidad(b.dataset.c); pintarConfig(); pintarReproductor();
+    if (actual() && actual().datos && actual().datos.calidades && !pausado()) cargarActual(tiempo());
+  });
+  v.querySelectorAll('#cfEq [data-e]').forEach(b => b.onclick = () => { aj.eq = b.dataset.e; guardarAj(); cambioSonido(); pintarConfig(); });
+  v.querySelectorAll('#cfBandas input').forEach(r => r.oninput = () => {
+    if (aj.eq !== 'propio') { aj.propio = [...curvaEq()]; aj.eq = 'propio'; v.querySelectorAll('#cfEq .chip').forEach(c => c.classList.toggle('on', c.dataset.e === 'propio')); }
+    aj.propio[Number(r.dataset.i)] = Number(r.value); r.previousElementSibling.textContent = (r.value > 0 ? '+' : '') + r.value;
+    guardarAj(); cambioSonido();
+  });
+  $('#cfVol').oninput = e => { aj.volumen = e.target.value / 100; $('#cfVolN').textContent = e.target.value + ' %'; guardarAj(); aplicarSonido(); };
+  $('#cfRef').oninput = e => { aj.refuerzo = e.target.value / 100; $('#cfRefN').textContent = aj.refuerzo > 1 ? '+' + Math.round((aj.refuerzo - 1) * 100) + ' %' : 'apagado'; guardarAj(); cambioSonido(); };
+  $('#cfParejo').onchange = e => { aj.parejo = e.target.checked; guardarAj(); cambioSonido(); };
+  v.querySelectorAll('#cfFun [data-f]').forEach(b => b.onclick = () => { aj.fundido = Number(b.dataset.f); guardarAj(); cambioSonido(); aplicarFundido(); pintarConfig(); });
+  v.querySelectorAll('#cfDormir [data-m]').forEach(b => b.onclick = () => { ponerDormir(b.dataset.m === 'fin' ? 'fin' : Number(b.dataset.m)); pintarConfig(); });
+  v.querySelectorAll('#cfVoz [data-v]').forEach(b => b.onclick = () => { aj.voz = b.dataset.v; guardarAj(); pintarConfig(); });
+}
+// el procesamiento se activa recién cuando hace falta (en el iPhone así no se corta con la pantalla bloqueada)
+function cambioSonido() {
+  if (necesitaGrafo() && !g.ctx) asegurarGrafo();
+  aplicarSonido();
+  if (g.ctx && !necesitaGrafo() && aj.volumen <= 1) { /* sigue conectado, pero en plano: no cambia el sonido */ }
+}
 
 // Teclado (PC)
 document.addEventListener('keydown', e => {

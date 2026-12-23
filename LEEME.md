@@ -45,7 +45,9 @@ Música desde el navegador del PC o del celular, con los mismos usuarios y PIN d
 - **Audius** (artistas independientes)
 - **Spotify** con la cuenta Premium de cada usuario (Ajustes → Conectar Spotify). Requiere `SPOTIFY_CLIENT_ID` y `SPOTIFY_CLIENT_SECRET` en el `.env`.
 
-Calidad de sonido por equipo (Ajustes): automática, ahorro, normal o alta (FLAC en Internet Archive cuando existe).
+Pestaña ⚙️ Ajustes (por equipo): calidad (automática, ahorro, normal, alta con FLAC), ecualizador de 10 bandas con perfiles, volumen con refuerzo, volumen parejo, fundido entre canciones, temporizador para dormir e idioma del micrófono.
+
+Las radios pasan por el PC (`/music/api/flujo`): así suenan también las http y se pueden ecualizar.
 
 Todo lo de cada usuario queda en el PC (carpeta `datos/`): favoritos, listas (se pueden compartir), historial, «seguir escuchando» y caché de carátulas (`datos/musica`).
 

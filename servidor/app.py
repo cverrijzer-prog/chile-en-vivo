@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -19,7 +19,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.8.0"
+VERSION = "1.8.1"
 WEB = Path(__file__).parent / "web"
 
 
@@ -420,6 +420,7 @@ async def mus_inicio(u=Depends(yo)):
     e = musica.estado(u["id"])
     return {
         "usuario": u["nombre"],
+        "version": VERSION,
         "seguir": e if e["cola"] else None,
         "favoritos": musica.favoritos(u["id"])[:30],
         "recientes": musica.historial(u["id"], 20),
@@ -483,6 +484,16 @@ async def mus_audius_audio(tid: str, u=Depends(yo)):
     return RedirectResponse(await musica.audius_audio(tid), status_code=302)
 
 
+@app.get("/music/api/flujo")
+async def mus_flujo(request: Request, u: str, _=Depends(yo)):
+    """Pasa el audio por el PC: así las radios http suenan en páginas https y el ecualizador puede procesarlas."""
+    r = await musica.flujo(u, request.headers.get("range"))
+    if not r:
+        raise HTTPException(502, "La radio no respondió")
+    estado, cabeceras, cuerpo = r
+    return StreamingResponse(cuerpo, status_code=estado, headers=cabeceras)
+
+
 @app.get("/music/api/img")
 async def mus_img(u: str, _=Depends(yo)):
     r = await musica.caratula(u)
@@ -497,18 +508,30 @@ async def mus_favoritos(u=Depends(yo)):
     return musica.favoritos(u["id"])
 
 
+async def _sync_spotify(uid, clave, si):
+    if not clave.startswith("spotify:") or "/" in clave.split(":", 1)[1]:
+        return None
+    try:
+        await spotify.me_gusta(uid, clave.split(":", 1)[1], si)
+        return True
+    except Exception as e:  # noqa: BLE001
+        logging.warning("Spotify ♡: %s", e)
+        return False
+
+
 @app.post("/music/api/favoritos")
 async def mus_fav_poner(f: Ficha, u=Depends(yo)):
     try:
-        return {"clave": musica.favorito(u["id"], _ficha(f), True)}
+        clave = musica.favorito(u["id"], _ficha(f), True)
     except ValueError as e:
         raise HTTPException(400, str(e))
+    return {"clave": clave, "spotify": await _sync_spotify(u["id"], clave, True)}
 
 
 @app.delete("/music/api/favoritos")
 async def mus_fav_quitar(clave: str, u=Depends(yo)):
     musica.favorito(u["id"], clave, False)
-    return {"ok": True}
+    return {"ok": True, "spotify": await _sync_spotify(u["id"], clave, False)}
 
 
 # Historial y «seguir donde quedé»
@@ -681,7 +704,22 @@ async def sp_mis_listas(u=Depends(yo)):
 
 @app.get("/music/api/spotify/me-gusta")
 async def sp_me_gusta(u=Depends(yo)):
-    return await _sp(spotify.mis_canciones(u["id"]))
+    return await _sp(spotify.mis_canciones(u["id"], tope=1000))
+
+
+@app.get("/music/api/spotify/biblioteca")
+async def sp_biblioteca(u=Depends(yo)):
+    return await _sp(spotify.biblioteca(u["id"]))
+
+
+@app.get("/music/api/spotify/artistas")
+async def sp_artistas(u=Depends(yo)):
+    return await _sp(spotify.mis_artistas(u["id"]))
+
+
+@app.get("/music/api/spotify/albumes")
+async def sp_albumes(u=Depends(yo)):
+    return await _sp(spotify.mis_albumes(u["id"]))
 
 
 @app.get("/music/api/spotify/dispositivos")
@@ -714,7 +752,8 @@ class ControlSp(BaseModel):
 @app.post("/music/api/spotify/control")
 async def sp_control(c: ControlSp, u=Depends(yo)):
     rutas = {"pausa": ("PUT", "/me/player/pause", None), "seguir": ("PUT", "/me/player/play", None),
-             "ir": ("PUT", "/me/player/seek", {"position_ms": max(0, c.ms)})}
+             "ir": ("PUT", "/me/player/seek", {"position_ms": max(0, c.ms)}),
+             "volumen": ("PUT", "/me/player/volume", {"volume_percent": max(0, min(100, c.ms))})}
     if c.accion not in rutas:
         raise HTTPException(400, "Acción desconocida")
     m, r, p = rutas[c.accion]

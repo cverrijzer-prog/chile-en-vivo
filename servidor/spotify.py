@@ -294,14 +294,100 @@ async def abrir(uid, ref):
     raise RuntimeError("No sé abrir eso")
 
 
+async def _paginas(uid, ruta, params, clave_items="items", tope=2000, guardar=300):
+    """Recorre las páginas de Spotify (50 por página) hasta `tope` elementos."""
+    out, offset = [], 0
+    while len(out) < tope:
+        d = await pedir(uid, "GET", ruta, {**params, "limit": 50, "offset": offset}, guardar=guardar)
+        bloque = d.get(clave_items) if clave_items in d else d
+        items = (bloque or {}).get("items") if isinstance(bloque, dict) else bloque
+        items = items or []
+        out += items
+        if len(items) < 50 or not (d.get("next") or (isinstance(bloque, dict) and bloque.get("next"))):
+            break
+        offset += 50
+    return out[:tope]
+
+
 async def mis_listas(uid):
-    d = await pedir(uid, "GET", "/me/playlists", {"limit": 50}, guardar=300)
-    return [lista_sp(p) for p in d.get("items") or [] if p]
+    return [lista_sp(p) for p in await _paginas(uid, "/me/playlists", {}, tope=300) if p and p.get("id")]
 
 
-async def mis_canciones(uid):
-    d = await pedir(uid, "GET", "/me/tracks", {"limit": 50}, guardar=300)
-    return [x for x in (pista(i.get("track")) for i in d.get("items") or []) if x]
+async def mis_canciones(uid, tope=2000):
+    return [x for x in (pista(i.get("track")) for i in await _paginas(uid, "/me/tracks", {}, tope=tope)) if x]
+
+
+async def mis_albumes(uid):
+    return [album(i["album"]) for i in await _paginas(uid, "/me/albums", {}, tope=500) if i.get("album")]
+
+
+async def mis_artistas(uid):
+    out, despues = [], None
+    for _ in range(10):   # esta lista va por cursor, no por número de página
+        p = {"type": "artist", "limit": 50}
+        if despues:
+            p["after"] = despues
+        d = (await pedir(uid, "GET", "/me/following", p, guardar=300)).get("artists") or {}
+        out += [artista(a) for a in d.get("items") or [] if a]
+        despues = (d.get("cursors") or {}).get("after")
+        if not despues:
+            break
+    return out
+
+
+async def recientes(uid):
+    d = await pedir(uid, "GET", "/me/player/recently-played", {"limit": 50}, guardar=60)
+    vistos, out = set(), []
+    for i in d.get("items") or []:
+        p = pista(i.get("track"))
+        if p and p["ref"] not in vistos:
+            vistos.add(p["ref"])
+            out.append(p)
+    return out
+
+
+async def top(uid, tipo="tracks", periodo="short_term"):
+    d = await pedir(uid, "GET", f"/me/top/{tipo}", {"limit": 50, "time_range": periodo}, guardar=3600)
+    if tipo == "artists":
+        return [artista(a) for a in d.get("items") or [] if a]
+    return [x for x in (pista(t) for t in d.get("items") or []) if x]
+
+
+async def biblioteca(uid):
+    """Todo lo de la cuenta de Spotify del usuario. Cada parte por separado: si una falla, las otras siguen."""
+    import asyncio
+    partes = {
+        "listas": mis_listas(uid), "gusta": mis_canciones(uid, tope=50), "albumes": mis_albumes(uid),
+        "artistas": mis_artistas(uid), "recientes": recientes(uid),
+        "top_mes": top(uid, "tracks", "short_term"), "top_anio": top(uid, "tracks", "long_term"),
+        "top_artistas": top(uid, "artists", "medium_term"),
+    }
+    res = await asyncio.gather(*partes.values(), return_exceptions=True)
+    salida, errores = {}, {}
+    for k, r in zip(partes, res):
+        if isinstance(r, SinConexion):
+            raise r
+        if isinstance(r, Exception):
+            salida[k], errores[k] = [], str(r)
+        else:
+            salida[k] = r
+    salida["errores"] = errores
+    try:
+        salida["gusta_total"] = (await pedir(uid, "GET", "/me/tracks", {"limit": 1}, guardar=300)).get("total")
+    except Exception:  # noqa: BLE001
+        salida["gusta_total"] = None
+    return salida
+
+
+async def me_gusta(uid, tid, si=True):
+    """♡ en Sr. Plex = «Me gusta» en Spotify (y al revés)."""
+    metodo = "PUT" if si else "DELETE"
+    try:
+        await pedir(uid, metodo, "/me/library", {"uris": f"spotify:track:{tid}"})
+    except RuntimeError:
+        await pedir(uid, metodo, "/me/tracks", {"ids": tid})   # forma antigua, por si acaso
+    for k in [k for k in _cache if k.startswith(f"{uid}|/me/tracks")]:
+        _cache.pop(k, None)
 
 
 async def dispositivos(uid):
