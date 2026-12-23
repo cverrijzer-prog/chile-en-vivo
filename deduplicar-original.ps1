@@ -22,6 +22,7 @@ Write-Host ("Grupos encontrados: {0}" -f $grupos.Count)
 function EsSubida($a) { return ([string]$a.originalPath) -match '^/(data|usr/src/app/upload)/' }
 # "_recuperado" marca una foto DISTINTA que comparte nombre con otra: no se quita, para que no cuente como "mismo nombre"
 function Base($a) { return ([IO.Path]::GetFileNameWithoutExtension([string]$a.originalFileName)).ToLower() }
+function BaseSinRec($a) { return (Base $a) -replace '_recuperado\d*$', '' }
 function EsWhatsApp($a) { return ($a.originalFileName -match '(?i)(-WA\d+|whatsapp)') -or ($a.originalPath -match '(?i)whatsapp') }
 function Fecha($a) {
     $t = $null
@@ -58,7 +59,14 @@ foreach ($g in $grupos) {
         $png = ([string]$a.originalFileName) -match '(?i)\.png$'
         # copia que genera la app del dron en el celular (RemoteMediaFile_...) de una foto original DJI_...
         $copiaDron = ([string]$queda.originalFileName -match '^(?i)DJI_') -and ([string]$a.originalFileName -match '^(?i)RemoteMediaFile_')
-        $seguro = $mismoNombre -or $copiaDron -or (-not $png -and (($fq -eq $fa) -or (EsWhatsApp $a) -or ([string]$a.originalPath -match 'date-unknown')))
+        # foto.jpg y foto_recuperado.jpg: es copia comprimida solo si la descartada pesa menos del 60 % de la que queda
+        # (si pesan parecido son fotos distintas con el mismo nombre, como las del dron: dudoso)
+        $copiaComprimida = (-not $mismoNombre) -and ((BaseSinRec $queda) -eq (BaseSinRec $a)) -and
+            ((Tamano $a) -gt 0) -and ((Tamano $a) -lt 0.6 * (Tamano $queda))
+        $parRecuperado = (-not $mismoNombre) -and ((BaseSinRec $queda) -eq (BaseSinRec $a))
+        # (en PowerShell -and y -or tienen la misma prioridad: todo va con parentesis)
+        $generico = (-not $png) -and (($fq -eq $fa) -or (EsWhatsApp $a) -or ([string]$a.originalPath -match 'date-unknown'))
+        $seguro = $mismoNombre -or $copiaDron -or $copiaComprimida -or ((-not $parRecuperado) -and $generico)
         if ($seguro) {
             if (EsSubida $a) { $aPapelera.Add([string]$a.id) } else { $descartar.Add([string]$a.originalPath) }
         }
