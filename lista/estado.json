@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-23 15:55",
+ "fecha": "2026-12-23 16:05",
  "listas": {
   "chile": [
    {
@@ -178,7 +178,8 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "🔴#EpicentroCam | CÁMARA EN VIVO DESDE VIÑA DEL MAR",
-      "via": "transmisiones"
+      "alto": 720,
+      "inicio": "2026-12-11T13:33:08+00:00"
      }
     ],
     "ok": true,
@@ -441,8 +442,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "La Parva - Parva Chica en vivo",
-      "alto": 1080,
-      "inicio": "2026-11-21T18:05:09+00:00"
+      "via": "transmisiones"
      }
     ],
     "ok": true,
@@ -471,8 +471,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "La Parva - Placa Comercial en vivo",
-      "alto": 1080,
-      "inicio": "2026-10-04T13:46:00+00:00"
+      "via": "transmisiones"
      }
     ],
     "ok": true,
@@ -1259,13 +1258,12 @@
     "fuentes": [
      {
       "id": "5lfWxoaPGRg",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Vatican Media Live - Español",
-      "via": "transmisiones"
+      "titulo": "Vatican Media Live - Español"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1699,13 +1697,12 @@
     "fuentes": [
      {
       "id": "VoKDW0yS8WY",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Sydney Harbour LIVE - 24/7",
-      "via": "transmisiones"
+      "titulo": "Sydney Harbour LIVE - 24/7"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1789,14 +1786,12 @@
     "fuentes": [
      {
       "id": "_0wPODlF9wU",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Main Street Livecam, Canmore, Alberta",
-      "alto": 720,
-      "inicio": "2024-03-07T18:39:00+00:00"
+      "titulo": "Main Street Livecam, Canmore, Alberta"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -2023,10 +2018,11 @@
  },
  "candidatos": [
   {
-   "id": "MSk3-fWyi5o",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
+   "id": "foNCd1HMwNU",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "San Fernando de Chile EN VIVO Señal 24/7",
+   "via": "transmisiones"
   }
  ]
 }
