@@ -20,7 +20,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.9.1"
+VERSION = "1.9.2"
 WEB = Path(__file__).parent / "web"
 
 
@@ -716,6 +716,11 @@ async def sp_me_gusta(u=Depends(yo)):
 @app.get("/music/api/spotify/biblioteca")
 async def sp_biblioteca(u=Depends(yo)):
     return await _sp(spotify.biblioteca(u["id"]))
+
+
+@app.get("/music/api/spotify/accesos")
+async def sp_accesos(u=Depends(yo)):
+    return await _sp(spotify.accesos(u["id"]))
 
 
 @app.get("/music/api/spotify/artistas")

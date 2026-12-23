@@ -346,6 +346,36 @@ async def recientes(uid):
     return out
 
 
+async def accesos(uid, n=8):
+    """Como los «accesos rápidos» de la app de Spotify: las listas, álbumes y artistas escuchados hace poco."""
+    d = await pedir(uid, "GET", "/me/player/recently-played", {"limit": 50}, guardar=60)
+    vistos, out = set(), []
+    for i in d.get("items") or []:
+        if len(out) >= n:
+            break
+        ctx = i.get("context") or {}
+        tipo, _, cid = (ctx.get("uri") or "").replace("spotify:", "").partition(":")
+        if not cid and i.get("track", {}).get("album", {}).get("id"):
+            tipo, cid = "album", i["track"]["album"]["id"]     # sin lista: el disco de la canción
+        if not cid or (tipo, cid) in vistos or tipo not in ("playlist", "album", "artist"):
+            continue
+        vistos.add((tipo, cid))
+        try:
+            if tipo == "playlist":
+                out.append(lista_sp(await pedir(uid, "GET", f"/playlists/{cid}", {"fields": "id,name,images,owner(display_name),external_urls"}, guardar=3600)))
+            elif tipo == "album":
+                out.append(album(await pedir(uid, "GET", f"/albums/{cid}", guardar=3600)))
+            else:
+                out.append(artista(await pedir(uid, "GET", f"/artists/{cid}", guardar=3600)))
+        except RuntimeError:
+            # Spotify no deja abrir sus listas editoriales (ej. «This Is…») a otras apps: se usa el disco de la canción
+            al = (i.get("track") or {}).get("album") or {}
+            if al.get("id") and ("album", al["id"]) not in vistos:
+                vistos.add(("album", al["id"]))
+                out.append(album(al))
+    return out
+
+
 async def top(uid, tipo="tracks", periodo="short_term"):
     d = await pedir(uid, "GET", f"/me/top/{tipo}", {"limit": 50, "time_range": periodo}, guardar=3600)
     if tipo == "artists":
@@ -357,7 +387,7 @@ async def biblioteca(uid):
     """Todo lo de la cuenta de Spotify del usuario. Cada parte por separado: si una falla, las otras siguen."""
     import asyncio
     partes = {
-        "listas": mis_listas(uid), "gusta": mis_canciones(uid, tope=50), "albumes": mis_albumes(uid),
+        "accesos": accesos(uid), "listas": mis_listas(uid), "gusta": mis_canciones(uid, tope=50), "albumes": mis_albumes(uid),
         "artistas": mis_artistas(uid), "recientes": recientes(uid),
         "top_mes": top(uid, "tracks", "short_term"), "top_anio": top(uid, "tracks", "long_term"),
         "top_artistas": top(uid, "artists", "medium_term"),

@@ -54,6 +54,12 @@
   .cuadro .t { font-size:14px; margin-top:6px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .cuadro .a { font-size:12px; color:var(--suave); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .cuadro.oculto { display:none; }
+  .accesos { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:6px; }
+  .acceso { display:flex; align-items:center; gap:10px; background:var(--panel); border-radius:8px; overflow:hidden; cursor:pointer; min-width:0; height:56px; }
+  .acceso:hover { background:var(--panel2); }
+  .acceso .img { width:56px; height:56px; flex:none; background:var(--panel2) center/cover; display:flex; align-items:center; justify-content:center; font-size:22px; }
+  .acceso b { font-size:13px; font-weight:700; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; padding-right:8px; }
+  @media (min-width:700px) { .accesos { grid-template-columns:repeat(4, 1fr); } .acceso { height:64px; } .acceso .img { width:64px; height:64px; } .acceso b { font-size:14px; } }
   .vertodo { display:block; margin:2px auto 8px; font-size:14px; padding:8px 16px; }
   @media (min-width:700px) { .carrusel { grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:18px 16px; } }
   .seguir { display:flex; gap:12px; align-items:center; background:linear-gradient(90deg,#2a1f45,#16222f); border-radius:16px; padding:12px; cursor:pointer; }
@@ -318,6 +324,11 @@ function filas(items, opciones = {}) {
     </div>`;
   }).join('');
 }
+function accesos(items) {
+  const ctx = 'c' + (++nCtx); contextos[ctx] = items;
+  return `<div class="accesos">${items.map((it, i) => `<div class="acceso cuadro-acceso" tabindex="0" data-ctx="${ctx}" data-i="${i}">
+    <div class="img" ${fondo(it.imagen)}>${it.imagen ? '' : '🎵'}</div><b>${esc(it.titulo)}</b></div>`).join('')}</div>`;
+}
 function cuadros(items) {
   const ctx = 'c' + (++nCtx); contextos[ctx] = items;
   return `<div class="carrusel">${items.map((it, i) => `<div class="cuadro" tabindex="0" data-ctx="${ctx}" data-i="${i}">
@@ -325,7 +336,7 @@ function cuadros(items) {
     <div class="t">${esc(it.titulo)}</div><div class="a">${esc(it.artista || NOMBRE_FUENTE[it.fuente] || '')}</div></div>`).join('')}</div>`;
 }
 document.addEventListener('click', e => {
-  const f = e.target.closest('.fila, .cuadro'); if (!f || !f.dataset.ctx) return;
+  const f = e.target.closest('.fila, .cuadro, .acceso'); if (!f || !f.dataset.ctx) return;
   const items = contextos[f.dataset.ctx], i = Number(f.dataset.i), it = items[i];
   const b = e.target.closest('button');
   if (b && b.dataset.a === 'fav') { e.stopPropagation(); alternarFav(it, b); return; }
@@ -423,7 +434,7 @@ async function cargarInicio() {
   versionServidor = d.version;
   api('/music/api/spotify').then(e => { spEstado = e; }).catch(() => {});
   $('#btnYo').textContent = '👤 ' + d.usuario; $('#btnYo').style.display = ''; $('#nav').style.display = '';
-  let h = '';
+  let h = '<div id="inicioAccesos"></div>';
   const s = d.seguir;
   if (s && s.cola.length && !actual()) {
     const it = s.cola[Math.min(s.pos, s.cola.length - 1)];
@@ -440,6 +451,7 @@ async function cargarInicio() {
   if ($('#btnSeguir')) $('#btnSeguir').onclick = () => reproducir(s.cola, s.pos, s.segundos);
   v.querySelectorAll('[data-s]').forEach(b => b.onclick = () => sugerencia(d.sugerencias[Number(b.dataset.s)], b));
   v.querySelectorAll('[data-lista]').forEach(b => b.onclick = () => abrirLista(Number(b.dataset.lista)));
+  api('/music/api/spotify').then(e => { spEstado = e; if (e.conectado) return api('/music/api/spotify/accesos').then(r => { if (r.length && $('#inicioAccesos')) $('#inicioAccesos').innerHTML = '<h2>🟢 Accesos rápidos</h2>' + accesos(r); }); }).catch(() => {});
   api('/music/api/audius/destacados').then(r => $('#audiusTop').outerHTML = cuadros(r)).catch(() => { if ($('#audiusTop')) $('#audiusTop').textContent = 'Audius no respondió.'; });
 }
 function cuadrosListas(ls) {
@@ -662,14 +674,16 @@ async function cargarMiSpotify() {
   const sec = (t, html, extra = '') => html ? `<h2>${t} ${extra}</h2>${html}` : '';
   const gusta = d.gusta_total ?? d.gusta.length;
   c.innerHTML = '<h2 style="font-size:22px">🟢 Mi Spotify</h2>'
-    + `<div class="seguir" id="spGustaTodo" style="margin-bottom:6px"><div class="img" style="background:linear-gradient(135deg,#5b3a9e,#1ed760);display:flex;align-items:center;justify-content:center;font-size:32px">♥</div>
-       <div style="flex:1"><div style="font-weight:800">Canciones que te gustan</div><div class="aviso" style="margin:0">${gusta} canciones · tocar todas</div></div><b style="font-size:28px">▶</b></div>`
+    + (d.accesos.length ? accesos(d.accesos) : '')
     + sec('📃 Tus listas', d.listas.length ? cuadros(d.listas) : '', `<small>${d.listas.length}</small>`)
-    + sec('💿 Álbumes guardados', d.albumes.length ? cuadros(d.albumes) : '', `<small>${d.albumes.length}</small>`)
     + sec('🕘 Escuchado recientemente', d.recientes.length ? cuadros(d.recientes) : '')
+    + sec('💿 Álbumes guardados', d.albumes.length ? cuadros(d.albumes) : '', `<small>${d.albumes.length}</small>`)
     + sec('🔥 Lo más escuchado este mes', d.top_mes.length ? cuadros(d.top_mes) : '')
     + sec('🏆 Lo más escuchado del año', d.top_anio.length ? cuadros(d.top_anio) : '')
     + sec('⭐ Tus artistas favoritos', d.top_artistas.length ? cuadros(d.top_artistas) : '')
+    + `<h2>♥ Canciones que te gustan <small>${gusta}</small></h2><div class="seguir" id="spGustaTodo" style="margin-bottom:6px"><div class="img" style="background:linear-gradient(135deg,#5b3a9e,#1ed760);display:flex;align-items:center;justify-content:center;font-size:32px">♥</div>
+       <div style="flex:1"><div style="font-weight:800">Tocar todas</div><div class="aviso" style="margin:0">${gusta} canciones</div></div><b style="font-size:28px">▶</b></div>`
+      + (d.gusta.length ? filas(d.gusta.slice(0, 5)) : '')
     + sec('🎤 Artistas que sigues', d.artistas.length ? cuadros(d.artistas.map(a => ({ ...a, artista: 'Artista' }))) : '', `<small>${d.artistas.length}</small>`)
     + (Object.keys(d.errores || {}).length ? `<div class="aviso">Spotify no entregó: ${Object.keys(d.errores).join(', ')}.</div>` : '')
     + '<hr style="border:0;border-top:1px solid #22324a;margin:18px 0 0">';
