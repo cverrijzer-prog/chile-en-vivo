@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-23 07:41",
+ "fecha": "2026-12-23 09:00",
  "listas": {
   "chile": [
    {
@@ -343,12 +343,13 @@
     "fuentes": [
      {
       "id": "C6x5KQnE3Nc",
-      "estado": "desconocido",
-      "embebible": null,
-      "titulo": ""
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "San Antonio  En Vivo",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -453,13 +454,12 @@
     "fuentes": [
      {
       "id": "6VuSjlG3qnE",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "La Parva - Mirador de Fabres en vivo",
-      "inicio": "2026-12-03T14:50:52+00:00"
+      "titulo": ""
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1401,7 +1401,7 @@
       "id": "yXh058oSmE4",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ライブ】参議院 本会議｜議員定数削減法案 採決【LIVE】(2026年12月23日) ANN/テレ朝",
+      "titulo": "【ライブ】参議院 本会議｜衆議院議員の定数削減法が成立　与党・国民などが賛成　比例代表３１削減へ【LIVE】(2026年12月23日) ANN/テレ朝",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1989,5 +1989,35 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "7wSw0irrS8I",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "EL QUISCO EN VIVO"
+  },
+  {
+   "id": "eXsmuv-oXTM",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "EN VIVO | Circuito Nacional de Voley Playa | Final en El Quisco"
+  },
+  {
+   "id": "SNije2YpDfo",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "8ebkIpP54bE",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Los Muertos Pier – The Heart of Puerto Vallarta 🇲🇽🌴"
+  },
+  {
+   "id": "_lC1gllVNI8",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Playa/Beach Olas Altas & Muelle/Pier Playa Los Muertos Zona Romántica/Romantic Zone Puerto Vallarta"
+  }
+ ]
 }
