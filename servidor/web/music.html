@@ -46,7 +46,7 @@
   .fila .acc button.on { color:var(--rojo); }
   .fila.apagada { opacity:.45; }
   .etq { display:inline-block; font-size:10px; font-weight:800; padding:1px 6px; border-radius:5px; margin-right:5px; vertical-align:1px; }
-  .e-radio { background:#16433a; color:#5fe0b5; } .e-ia { background:#3b3320; color:#f2cf73; } .e-audius { background:#3b1f45; color:#e58cff; } .e-spotify { background:#173d24; color:#1ed760; }
+  .e-local { background:#2f2b16; color:#ffe27a; } .e-radio { background:#16433a; color:#5fe0b5; } .e-ia { background:#3b3320; color:#f2cf73; } .e-audius { background:#3b1f45; color:#e58cff; } .e-spotify { background:#173d24; color:#1ed760; }
   /* tarjetas en carrusel */
   .carrusel { display:flex; gap:12px; overflow-x:auto; padding:2px 2px 10px; scroll-snap-type:x mandatory; }
   .cuadro { flex:none; width:140px; cursor:pointer; scroll-snap-align:start; border-radius:12px; }
@@ -360,7 +360,8 @@ function menuItem(it, enReproductor = false) {
     <button class="op" data-o="sig">▶ Tocar a continuación</button>
     <button class="op" data-o="cola">＋ Agregar al final de la cola</button>
     <button class="op" data-o="lista">📃 Agregar a una lista</button>
-    ${it.datos && it.datos.album ? '<button class="op" data-o="album">💿 Ver el álbum completo</button>' : ''}
+    ${it.fuente === 'ia' || (it.fuente === 'audius' && it.datos && it.datos.descargable) ? '<button class="op" data-o="guardar">⬇ Guardar en el PC (Mi música)</button>' : ''}
+    ${it.datos && it.datos.album && it.fuente !== 'local' ? '<button class="op" data-o="album">💿 Ver el álbum completo</button>' : ''}
     ${it.datos && it.datos.web ? `<a class="op" style="display:block;color:var(--azul);padding:10px 14px" href="${esc(it.datos.web)}" target="_blank" rel="noopener">↗ Ver en ${NOMBRE_FUENTE[it.fuente]}</a>` : ''}
     <button class="op" data-o="x" style="margin-top:8px">Cerrar</button>`;
   d.querySelectorAll('[data-cal]').forEach(b => b.onclick = () => {
@@ -371,6 +372,7 @@ function menuItem(it, enReproductor = false) {
     if (b.dataset.o === 'sig') { cola.splice(pos + 1, 0, it); guardarCola(); toast('Suena después de esta'); if (!actual()) reproducir([it], 0); }
     if (b.dataset.o === 'cola') { cola.push(it); guardarCola(); toast('Agregada a la cola'); if (cola.length === 1) reproducir(cola, 0); }
     if (b.dataset.o === 'lista') elegirLista(it);
+    if (b.dataset.o === 'guardar') enviar('/music/api/descargar', 'POST', { item: it, calidad: calidad() }).then(() => toast('⬇ Guardando en el PC… aparece en 💾 Mi música')).catch(e => toast(e.message));
     if (b.dataset.o === 'album') { $('#grande').classList.remove('on'); abrirAlbum(esSp(it) ? { fuente:'spotify', tipo:'album', ref: 'album/' + it.datos.album } : { fuente:'ia', tipo:'album', ref: it.datos.album, titulo: it.datos.album_titulo }); }
   });
   d.showModal();
@@ -437,8 +439,8 @@ async function sugerencia(s, boton) {
 }
 
 // ───────── Buscar ─────────
-const FUENTES = [['spotify', '🟢 Spotify'], ['radio', '📻 Radios'], ['ia', '💿 Internet Archive'], ['audius', '🎧 Audius']];
-let fuentesOn = new Set(['spotify', 'radio', 'ia', 'audius']);
+const FUENTES = [['local', '💾 Mi música'], ['spotify', '🟢 Spotify'], ['radio', '📻 Radios'], ['ia', '💿 Internet Archive'], ['audius', '🎧 Audius']];
+let fuentesOn = new Set(['local', 'spotify', 'radio', 'ia', 'audius']);
 let spEstado = { configurado: false, conectado: false }, versionServidor = '';
 function pintarChipsFuentes() {
   $('#chFuentes').innerHTML = FUENTES.map(([k, n]) => `<button class="chip ${fuentesOn.has(k) ? 'on' : ''}" data-f="${k}">${n}</button>`).join('');
@@ -457,6 +459,7 @@ async function buscar() {
   try {
     const d = await api('/music/api/buscar?q=' + encodeURIComponent(q) + '&fuentes=' + [...fuentesOn].join(',') + '&calidad=' + calidad());
     let h = '';
+    if (d.local && d.local.length) h += '<h2>💾 En tu PC</h2>' + filas(d.local);
     const s = d.spotify;
     if (s) {
       if (s.pistas.length) h += '<h2>🟢 Canciones en Spotify</h2>' + filas(s.pistas);
@@ -495,14 +498,21 @@ async function abrirAlbum(it) {
   verVista('detalle'); const v = $('#v-detalle');
   v.innerHTML = '<button onclick="atras()">← Atrás</button><div class="cargando">Abriendo…</div>';
   if (esSp(it)) return abrirSpotify(it, v);
+  if (it.fuente === 'local') return abrirLocal(it, v);
   try {
     const a = await api('/music/api/ia/album/' + encodeURIComponent(it.ref));
     v.innerHTML = `<button onclick="atras()">← Atrás</button>
       <div class="cabecera"><div class="img" ${fondo(a.imagen)}></div><div><h1>${esc(a.titulo)}</h1>
       <div class="a">${esc([a.artista, a.datos.fecha].filter(Boolean).join(' · '))}</div>
       <div class="a"><span class="etq e-ia">Archive</span>${a.pistas.length} pistas${a.datos.flac ? ' · <b style="color:var(--morado)">FLAC</b>' : ''} · <a style="color:var(--azul)" href="${esc(a.datos.web)}" target="_blank" rel="noopener">ver en archive.org</a></div></div></div>
-      <div class="botones"><button class="morado" id="aTodo">▶ Tocar todo</button><button id="aAzar">⇄ Aleatorio</button></div>
+      <div class="botones"><button class="morado" id="aTodo">▶ Tocar todo</button><button id="aAzar">⇄ Aleatorio</button><button id="aGuardar">⬇ Guardar en el PC</button></div>
       ${filas(a.pistas, { vacio: 'Este ítem no tiene audio en MP3.' })}`;
+    $('#aGuardar').onclick = async () => {
+      if (!confirm(`¿Guardar las ${a.pistas.length} pistas en I:\\Musica\\Descargas (${CALIDADES[calidad()].split(' (')[0]})?`)) return;
+      let ok = 0;
+      for (const [i, p] of a.pistas.entries()) { try { await enviar('/music/api/descargar', 'POST', { item: { ...p, datos: { ...p.datos, pista: i + 1 } }, calidad: calidad() }); ok++; } catch (e) { toast(e.message); break; } }
+      if (ok) toast(`⬇ Guardando ${ok} pistas en el PC. Aparecen en 💾 Mi música al terminar.`);
+    };
     $('#aTodo').onclick = () => a.pistas.length && reproducir(a.pistas, 0);
     $('#aAzar').onclick = () => { if (!a.pistas.length) return; azar = true; reproducir(barajar(a.pistas), 0); pintarReproductor(); };
   } catch (e) { v.innerHTML = `<button onclick="atras()">← Atrás</button><div class="error">${esc(e.message)}</div>`; }
@@ -563,11 +573,12 @@ async function cargarBiblio() {
   try {
     const [ls, fv, hi] = await Promise.all([api('/music/api/listas'), api('/music/api/favoritos'), api('/music/api/historial')]);
     favs = new Set(fv.map(clave));
-    v.innerHTML = `<h2>📃 Listas <button id="bNueva" style="margin-left:auto;font-size:14px;padding:7px 12px">＋ Nueva</button></h2>
+    v.innerHTML = `<div id="miMusica"></div><h2>📃 Listas <button id="bNueva" style="margin-left:auto;font-size:14px;padding:7px 12px">＋ Nueva</button></h2>
       ${ls.length ? cuadrosListas(ls) : '<div class="aviso">Aún no tienes listas.</div>'}
       <h2>♥ Favoritos <small>${fv.length}</small></h2>${filas(fv, { vacio: 'Toca ♡ en cualquier canción o radio.' })}
       <h2>🔥 Lo que más escuchas <small>últimos 90 días</small></h2>${filas(hi.mas.slice(0, 15))}
       <h2>🕘 Historial</h2>${filas(hi.recientes.slice(0, 30))}`;
+    cargarMiMusica();
     if (spEstado.conectado) {
       v.insertAdjacentHTML('afterbegin', '<div id="miSpotify"><h2>🟢 Mi Spotify</h2><div class="cargando">Cargando tu cuenta de Spotify…</div></div>');
       cargarMiSpotify();
@@ -575,6 +586,52 @@ async function cargarBiblio() {
     v.querySelectorAll('[data-lista]').forEach(b => b.onclick = () => abrirLista(Number(b.dataset.lista)));
     $('#bNueva').onclick = async () => { const n = prompt('Nombre de la lista:'); if (!n) return; await enviar('/music/api/listas', 'POST', { nombre: n }); cargarBiblio(); };
   } catch (e) { v.innerHTML = `<div class="error">${esc(e.message)}</div>`; }
+}
+
+// ───────── Mi música (I:\\Musica en el PC de Plex) ─────────
+async function cargarMiMusica() {
+  const c = $('#miMusica'); if (!c) return;
+  let r, al;
+  try { [r, al] = await Promise.all([api('/music/api/local'), api('/music/api/local/albumes')]); } catch (e) { c.innerHTML = ''; return; }
+  const rev = r.revision || {};
+  c.innerHTML = `<h2>💾 Mi música <small>${r.canciones} canciones · ${r.albumes} álbumes · ${r.gb} GB</small>
+      <button id="mmRevisar" style="margin-left:auto;font-size:14px;padding:7px 12px">${rev.revisando ? '⏳ Revisando…' : '↻ Revisar'}</button></h2>
+    ${!r.carpeta ? '<div class="error">No encuentro la carpeta I:\\Musica en el PC. Créala y reinicia el servidor.</div>'
+      : al.length ? cuadros(al) + '<div class="botones"><button id="mmArtistas">🎤 Ver por artista</button><button id="mmAzar">⇄ Tocar todo aleatorio</button></div>'
+      : '<div class="aviso">La carpeta I:\\Musica está vacía. Copia ahí tu música (Artista\\Álbum\\canciones) o guarda discos de Internet Archive con ⬇.</div>'}
+    ${rev.error ? `<div class="error">${esc(rev.error)}</div>` : ''}`;
+  $('#mmRevisar').onclick = async () => { await enviar('/music/api/local/revisar', 'POST'); toast('Revisando I:\\Musica…'); setTimeout(cargarMiMusica, 4000); };
+  if ($('#mmArtistas')) $('#mmArtistas').onclick = verArtistasLocal;
+  if ($('#mmAzar')) $('#mmAzar').onclick = async () => {
+    const todas = [];
+    for (const a of al.slice(0, 60)) { try { todas.push(...(await api('/music/api/local/album?' + new URLSearchParams({ artista: a.datos.artista || '', album: a.datos.album || '' }))).pistas); } catch (e) {} }
+    if (todas.length) { azar = true; reproducir(barajar(todas), 0); }
+  };
+}
+async function verArtistasLocal() {
+  verVista('detalle'); const v = $('#v-detalle');
+  const ar = await api('/music/api/local/artistas');
+  v.innerHTML = `<button onclick="atras()">← Atrás</button><h2>🎤 Artistas en tu PC <small>${ar.length}</small></h2>
+    ${ar.map((a, i) => `<div class="fila" tabindex="0" data-ar="${i}"><div class="img">🎤</div><div class="tx"><div class="t">${esc(a.artista || 'Sin artista')}</div>
+      <div class="a">${a.albumes} álbumes · ${a.canciones} canciones</div></div><div class="acc"><button>›</button></div></div>`).join('')}`;
+  v.querySelectorAll('[data-ar]').forEach(f => f.onclick = async () => {
+    const a = ar[Number(f.dataset.ar)];
+    verVista('detalle'); v.innerHTML = '<div class="cargando">Abriendo…</div>';
+    const al = await api('/music/api/local/albumes?artista=' + encodeURIComponent(a.artista || ''));
+    v.innerHTML = `<button onclick="verArtistasLocal()">← Artistas</button><h2>🎤 ${esc(a.artista || 'Sin artista')}</h2>${cuadros(al)}`;
+  });
+}
+async function abrirLocal(it, v) {
+  try {
+    const a = await api('/music/api/local/album?' + new URLSearchParams({ artista: it.datos.artista || '', album: it.datos.album || '' }));
+    v.innerHTML = `<button onclick="atras()">← Atrás</button>
+      <div class="cabecera"><div class="img" ${fondo(a.imagen)}>${a.imagen ? '' : '💿'}</div><div><h1>${esc(a.titulo)}</h1>
+      <div class="a">${esc(a.artista || '')}</div><div class="a"><span class="etq e-local">Mi música</span>${a.pistas.length} canciones · en tu PC</div></div></div>
+      <div class="botones"><button class="morado" id="aTodo">▶ Tocar todo</button><button id="aAzar">⇄ Aleatorio</button></div>
+      ${filas(a.pistas)}`;
+    $('#aTodo').onclick = () => reproducir(a.pistas, 0);
+    $('#aAzar').onclick = () => { azar = true; reproducir(barajar(a.pistas), 0); pintarReproductor(); };
+  } catch (e) { v.innerHTML = `<button onclick="atras()">← Atrás</button><div class="error">${esc(e.message)}</div>`; }
 }
 
 // ───────── Mi Spotify (lo de la cuenta de cada usuario) ─────────

@@ -9,3 +9,5 @@ services:
       - "8090:8090"
     volumes:
       - ./datos:/data
+      # Sr. Plex Music · «Mi música» (se puede cambiar con MUSICA_CARPETA en el .env)
+      - ${MUSICA_CARPETA:-I:/Musica}:/musica

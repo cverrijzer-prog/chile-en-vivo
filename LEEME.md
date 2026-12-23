@@ -47,6 +47,8 @@ Música desde el navegador del PC o del celular, con los mismos usuarios y PIN d
 
 Pestaña ⚙️ Ajustes (por equipo): calidad (automática, ahorro, normal, alta con FLAC), ecualizador de 10 bandas con perfiles, volumen con refuerzo, volumen parejo, fundido entre canciones, temporizador para dormir e idioma del micrófono.
 
+«💾 Mi música»: los archivos de `I:\Musica` (Artista\Álbum\canciones; MP3, FLAC, M4A, OGG). Se revisa sola cada 30 minutos. Ahí mismo quedan las descargas de Internet Archive y Audius (`I:\Musica\Descargas`). Otra carpeta: `MUSICA_CARPETA=D:/Otra` en el `.env`.
+
 Las radios pasan por el PC (`/music/api/flujo`): así suenan también las http y se pueden ecualizar.
 
 Todo lo de cada usuario queda en el PC (carpeta `datos/`): favoritos, listas (se pueden compartir), historial, «seguir escuchando» y caché de carátulas (`datos/musica`).

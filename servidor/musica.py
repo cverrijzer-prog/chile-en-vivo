@@ -486,6 +486,7 @@ def audius_ficha(t):
         "imagen": arte.get("480x480") or arte.get("150x150") or arte.get("1000x1000"),
         "duracion": t.get("duration"),
         "datos": {"url": f"/music/api/audius/{t['id']}/audio", "genero": t.get("genre"), "calidad": "MP3",
+                  "descargable": bool(t.get("downloadable") or t.get("is_downloadable")),
                   "web": ("https://audius.co" + t["permalink"]) if t.get("permalink") else None},
     }
 

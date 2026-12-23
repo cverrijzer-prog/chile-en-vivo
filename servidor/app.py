@@ -14,12 +14,13 @@ from pydantic import BaseModel
 import db
 import fuentes
 import musica
+import musica_local
 import spotify
 import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.8.1"
+VERSION = "1.9.0"
 WEB = Path(__file__).parent / "web"
 
 
@@ -28,11 +29,14 @@ async def vida(app):
     db.con()
     musica.iniciar()
     spotify.iniciar()
+    musica_local.iniciar()
+    tarea_musica = asyncio.create_task(musica_local.programador())
     if not usuarios.asegurar_admin():
         logging.warning("Falta ADMIN_PIN (4 números) en el archivo .env: nadie puede entrar todavía.")
     tarea = asyncio.create_task(tareas.programador())
     yield
     tarea.cancel()
+    tarea_musica.cancel()
 
 
 app = FastAPI(title="Sr. Plex Ofertas", version=VERSION, lifespan=vida, docs_url=None, redoc_url=None, openapi_url=None)
@@ -436,12 +440,14 @@ def _calidad(c):
 
 @app.get("/music/api/buscar")
 async def mus_buscar(q: str, fuentes_: Optional[str] = Query(None, alias="fuentes"), calidad: str = "normal", u=Depends(yo)):
-    f = tuple((fuentes_ or "spotify,radio,ia,audius").split(","))
+    f = tuple((fuentes_ or "local,spotify,radio,ia,audius").split(","))
     q = q.strip()[:100]
     tarea_sp = None
     if "spotify" in f and spotify.estado(u["id"])["conectado"]:
         tarea_sp = asyncio.create_task(spotify.buscar(u["id"], q))
     d = await musica.buscar(q, f, _calidad(calidad))
+    if "local" in f:
+        d["local"] = musica_local.buscar(q)
     if tarea_sp:
         try:
             d["spotify"] = await tarea_sp
@@ -769,6 +775,76 @@ async def sp_sonando(u=Depends(yo)):
     item = d.get("item") or {}
     return {"activo": True, "tocando": d.get("is_playing"), "ms": d.get("progress_ms"), "id": item.get("id"),
             "dispositivo": (d.get("device") or {}).get("name")}
+
+
+# Mi música (I:\Musica en el PC de Plex)
+@app.get("/music/api/local")
+async def loc_resumen(u=Depends(yo)):
+    return musica_local.resumen()
+
+
+@app.post("/music/api/local/revisar")
+async def loc_revisar(u=Depends(yo)):
+    asyncio.create_task(musica_local.revisar())
+    return {"ok": True}
+
+
+@app.get("/music/api/local/artistas")
+async def loc_artistas(u=Depends(yo)):
+    return musica_local.artistas()
+
+
+@app.get("/music/api/local/albumes")
+async def loc_albumes(artista: Optional[str] = None, u=Depends(yo)):
+    return musica_local.albumes(artista or None)
+
+
+@app.get("/music/api/local/album")
+async def loc_album(artista: str = "", album: str = "", u=Depends(yo)):
+    a = musica_local.album(artista or None, album or None)
+    if not a:
+        raise HTTPException(404, "No encontré ese álbum")
+    return a
+
+
+@app.get("/music/api/local/audio")
+async def loc_audio(r: str, u=Depends(yo)):
+    try:
+        p = musica_local._ruta_segura(r)
+    except ValueError:
+        raise HTTPException(400, "Ruta no válida")
+    if not p.is_file():
+        raise HTTPException(404, "El archivo ya no está")
+    return FileResponse(p, media_type=musica_local.TIPOS.get(p.suffix.lower(), "application/octet-stream"))
+
+
+@app.get("/music/api/local/caratula")
+async def loc_caratula(r: str, u=Depends(yo)):
+    try:
+        c = await asyncio.to_thread(musica_local.caratula, r)
+    except ValueError:
+        c = None
+    if not c:
+        raise HTTPException(404, "Sin carátula")
+    return Response(c[0], media_type=c[1], headers={"Cache-Control": "public, max-age=604800"})
+
+
+class Descarga(BaseModel):
+    item: Ficha
+    calidad: str = "alta"
+
+
+@app.post("/music/api/descargar")
+async def mus_descargar(d: Descarga, u=Depends(yo)):
+    try:
+        return await musica_local.descargar(_ficha(d.item), _calidad(d.calidad))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/music/api/descargas")
+async def mus_descargas(u=Depends(yo)):
+    return musica_local.descargas
 
 
 @app.get("/music/api/espacio")
