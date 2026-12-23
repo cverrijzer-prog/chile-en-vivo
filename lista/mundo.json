@@ -104,6 +104,10 @@
     { "nombre": "Plaza Colón", "ciudad": "Mar del Plata", "pais": "AR", "region": "América",
       "youtube": ["F3AmosgI4XM"] },
     { "nombre": "Playa de Copacabana", "ciudad": "Río de Janeiro", "pais": "BR", "region": "América",
-      "youtube": ["S5M3TbkUiKM"] }
+      "youtube": ["S5M3TbkUiKM"] },
+    { "nombre": "Volcán Kīlauea", "ciudad": "Hawái", "pais": "US", "region": "América",
+      "youtube": ["HggWKlZv9yk"], "rotulo": "abajo-derecha" },
+    { "nombre": "Playa de Monte Hermoso", "ciudad": "Monte Hermoso", "pais": "AR", "region": "América",
+      "youtube": ["aHO75Ik9z-Q"] }
   ]
 }
