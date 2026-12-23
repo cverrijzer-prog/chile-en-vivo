@@ -20,7 +20,8 @@ $grupos = @(Invoke-RestMethod "$base/duplicates" -Headers $h | ForEach-Object { 
 Write-Host ("Grupos encontrados: {0}" -f $grupos.Count)
 
 function EsSubida($a) { return ([string]$a.originalPath) -match '^/(data|usr/src/app/upload)/' }
-function Base($a) { return (([IO.Path]::GetFileNameWithoutExtension([string]$a.originalFileName)) -replace '(?i)_recuperado\d*$', '').ToLower() }
+# "_recuperado" marca una foto DISTINTA que comparte nombre con otra: no se quita, para que no cuente como "mismo nombre"
+function Base($a) { return ([IO.Path]::GetFileNameWithoutExtension([string]$a.originalFileName)).ToLower() }
 function EsWhatsApp($a) { return ($a.originalFileName -match '(?i)(-WA\d+|whatsapp)') -or ($a.originalPath -match '(?i)whatsapp') }
 function Fecha($a) {
     $t = $null
