@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-23 15:36",
+ "fecha": "2026-12-23 15:55",
  "listas": {
   "chile": [
    {
@@ -297,12 +297,13 @@
     "fuentes": [
      {
       "id": "obYSVVM7RB0",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Playa Chica Cartagena En Vivo"
+      "titulo": "Playa Chica Cartagena En Vivo",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -326,12 +327,13 @@
     "fuentes": [
      {
       "id": "pobB4JkToSo",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Puerto de San Antonio  En Vivo"
+      "titulo": "Puerto de San Antonio  En Vivo",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -340,12 +342,13 @@
     "fuentes": [
      {
       "id": "C6x5KQnE3Nc",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "San Antonio  En Vivo"
+      "titulo": "San Antonio  En Vivo",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -354,12 +357,13 @@
     "fuentes": [
      {
       "id": "U9YCYQe-VvE",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Avenida Chile Llolleo, En Vivo"
+      "titulo": "Avenida Chile Llolleo, En Vivo",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -368,9 +372,10 @@
     "fuentes": [
      {
       "id": "3xJf92yBv9E",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Desembocadura Rio Maipo En Vivo"
+      "titulo": "Desembocadura Rio Maipo En Vivo",
+      "via": "transmisiones"
      },
      {
       "id": "TFtUniwZs80",
@@ -379,7 +384,7 @@
       "titulo": "Desembocadura Rio Maipo En Vivo"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -403,12 +408,13 @@
     "fuentes": [
      {
       "id": "SFWOHB7eJRM",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "La Parva - Escuela de Ski en vivo"
+      "titulo": "La Parva - Escuela de Ski en vivo",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -417,12 +423,13 @@
     "fuentes": [
      {
       "id": "4SjBn7MXbaQ",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "La Parva - Sector 3100 en vivo"
+      "titulo": "La Parva - Sector 3100 en vivo",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -431,12 +438,14 @@
     "fuentes": [
      {
       "id": "j-JjlvLkxAQ",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "La Parva - Parva Chica en vivo"
+      "titulo": "La Parva - Parva Chica en vivo",
+      "alto": 1080,
+      "inicio": "2026-11-21T18:05:09+00:00"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -459,12 +468,14 @@
     "fuentes": [
      {
       "id": "rV6JR-lvNQk",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "La Parva - Placa Comercial en vivo"
+      "titulo": "La Parva - Placa Comercial en vivo",
+      "alto": 1080,
+      "inicio": "2026-10-04T13:46:00+00:00"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -473,12 +484,13 @@
     "fuentes": [
      {
       "id": "85IzX2kG90o",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "La Parva - Base Manzanito en vivo"
+      "titulo": "La Parva - Base Manzanito en vivo",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -487,12 +499,13 @@
     "fuentes": [
      {
       "id": "ebY0tHOjaXM",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "La Parva - Cima Tórtolas en vivo"
+      "titulo": "La Parva - Cima Tórtolas en vivo",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -1261,12 +1274,13 @@
     "fuentes": [
      {
       "id": "P9gFih_9T6k",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "🐠 Curaçao Sea Aquarium | Underwater LIVE Cam"
+      "titulo": "🐠 Curaçao Sea Aquarium | Underwater LIVE Cam",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -1533,12 +1547,13 @@
     "fuentes": [
      {
       "id": "_ZXMjk5K0_s",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "🌴 Eagle Beach | Costa Linda Beach Resort | Aruba | LIVE Cam"
+      "titulo": "🌴 Eagle Beach | Costa Linda Beach Resort | Aruba | LIVE Cam",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -1546,11 +1561,15 @@
     "nombre": "Maho Beach",
     "fuentes": [
      {
-      "canal": "@SHOWMECaribbean",
-      "estado": "desconocido"
+      "id": "00fgmkV1Huw",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "✈️ LIVE December 23 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
+      "via": "transmisiones",
+      "canal": "@SHOWMECaribbean"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -1559,12 +1578,13 @@
     "fuentes": [
      {
       "id": "IAkRcsPDO8w",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "🌴 Royal Sea Aquarium Resort | Curacao | LIVE Cam"
+      "titulo": "🌴 Royal Sea Aquarium Resort | Curacao | LIVE Cam",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -1589,12 +1609,13 @@
     "fuentes": [
      {
       "id": "-oiR7FxcwYU",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "🏨 Avila Beach Hotel | Curacao 🌴☀️ | LIVE Cam 1"
+      "titulo": "🏨 Avila Beach Hotel | Curacao 🌴☀️ | LIVE Cam 1",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -1768,12 +1789,14 @@
     "fuentes": [
      {
       "id": "_0wPODlF9wU",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Main Street Livecam, Canmore, Alberta"
+      "titulo": "Main Street Livecam, Canmore, Alberta",
+      "alto": 720,
+      "inicio": "2024-03-07T18:39:00+00:00"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -1966,173 +1989,44 @@
     "ok": false,
     "caida": false,
     "dias_caida": 0
+   },
+   {
+    "nombre": "Volcán Kīlauea",
+    "fuentes": [
+     {
+      "id": "HggWKlZv9yk",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "[V1cam] Kīlauea volcano, Hawaii (west Halemaʻumaʻu crater)",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Playa de Monte Hermoso",
+    "fuentes": [
+     {
+      "id": "aHO75Ik9z-Q",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": "Cámara en vivo desde la playa de Monte Hermoso"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
    }
   ]
  },
  "candidatos": [
   {
-   "id": "GTULOdlserM",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
-   "via": "transmisiones"
-  },
-  {
-   "id": "vtYE37EXEnU",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Cámara en vivo desde la playa"
-  },
-  {
-   "id": "bi_RghnyYjU",
+   "id": "MSk3-fWyi5o",
    "estado": "desconocido",
-   "embebible": true,
-   "titulo": "EN VIVO |  DEPORTES IQUIQUE v/s SAN LUIS | Sábado 29 agosto 2026 - #LigaDeAscenso"
-  },
-  {
-   "id": "7wdOjz6brLE",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "🔴 EN VIVO | DEPORTES IQUIQUE vs MAGALLANES | LIGA DE ASCENSO 2026 - MANOJITOS RADIO⚽",
-   "via": "transmisiones"
-  },
-  {
-   "id": "UpHOS_enhjI",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
-  },
-  {
-   "id": "Y7m3rAzL5vs",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Ledrium - Costanera Center, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
-  },
-  {
-   "id": "GJEz0Rtcubo",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
-  },
-  {
-   "id": "TyfO9jmC3BA",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "🔴 Andes Viewpoint EN VIVO [2K] | Panorámica de Santiago: Desde Cerro San Cristóbal a Puente Alto"
-  },
-  {
-   "id": "rBHhsZHAoCQ",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en vivo y en directo desde Santiago de Chile // Live and direct camera from Santiago, Chile"
-  },
-  {
-   "id": "baO8VpG9jKE",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "🔴 EN VIVO | Huachipato VS Deportes Temuco. Copa Chile. 28-06-2026.-.",
-   "via": "transmisiones"
-  },
-  {
-   "id": "bfv_ckd1cNg",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "🔴 EN VIVO | Universidad de Concepción VS Deportes Temuco. Ascenso Caixun. 24-10-2025.-."
-  },
-  {
-   "id": "hvpLf0TPk3k",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "🔴 EN VIVO | Deportes Temuco VS Huachipato. Copa Chile. 12-07-2026.-.",
-   "via": "transmisiones"
-  },
-  {
-   "id": "34ZWST1C0bk",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "The Tower of Pisa Live Cam  |  Italy |   |  Future Planet  |",
-   "via": "transmisiones"
-  },
-  {
-   "id": "-HC4-nHo4tE",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "Diemuix843s",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "WoVyNFnecwk",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "HrZO_GrUwZM",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "-8cRLxppNK4",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "jmReXRB0Yww",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cataratas do Iguazu - Argentina (ao vivo)"
-  },
-  {
-   "id": "2EbYCIHnZmw",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Puerto Iguazú en vivo: Cámaras en el  centro de la ciudad. #envivo #live #iguazu"
-  },
-  {
-   "id": "KfJuipWeN2w",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Camara en vivo por Montevideo, Uruguay",
-   "via": "transmisiones"
-  },
-  {
-   "id": "T2k6A5pa8sw",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Camara en vivo transito por Montevideo, Uruguay"
-  },
-  {
-   "id": "2JQl30G5m8I",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "The Giza Pyramids In Egypt 🇪🇬 Travel VLOG"
-  },
-  {
-   "id": "nzhqu7lmcDY",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Giza Pyramids Egypt live stream"
-  },
-  {
-   "id": "VwbEWxHdDt8",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Cámara en vivo 24/7 desde Puerto Caldera, Costa Rica"
-  },
-  {
-   "id": "HggWKlZv9yk",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "[V1cam] Kīlauea volcano, Hawaii (west Halemaʻumaʻu crater)",
-   "via": "transmisiones"
-  },
-  {
-   "id": "aHO75Ik9z-Q",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en vivo desde la playa de Monte Hermoso"
+   "embebible": false,
+   "titulo": ""
   }
  ]
 }
