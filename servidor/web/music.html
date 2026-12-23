@@ -285,7 +285,7 @@ function filas(items, opciones = {}) {
   const ctx = 'c' + (++nCtx); contextos[ctx] = items;
   return items.map((it, i) => {
     const k = clave(it), puede = sePuede(it), sonando = actual() && clave(actual()) === k;
-    const sub = [it.artista, it.duracion ? mmss(it.duracion) : '', it.veces ? it.veces + ' veces' : ''].filter(Boolean).join(' · ');
+    const sub = [it.artista, it.duracion ? mmss(it.duracion) : '', it.tipo !== 'album' ? etiquetaCalidad(it) : '', it.veces ? it.veces + ' veces' : ''].filter(Boolean).join(' · ');
     return `<div class="fila ${sonando ? 'sonando' : ''} ${puede ? '' : 'apagada'}" tabindex="0" data-ctx="${ctx}" data-i="${i}">
       <div class="img" ${fondo(it.imagen)}>${it.imagen ? '' : (ICONO[it.tipo] || '🎵')}</div>
       <div class="tx"><div class="t">${esc(it.titulo)}</div><div class="a"><span class="etq e-${it.fuente}">${NOMBRE_FUENTE[it.fuente] || it.fuente}</span>${esc(puede ? sub : 'Solo suena en la app de la TV (radio http)')}</div></div>
@@ -329,21 +329,26 @@ async function alternarFav(it, boton) {
   } catch (e) { toast(e.message); }
 }
 
-function menuItem(it) {
+function menuItem(it, enReproductor = false) {
   const d = $('#dlg');
-  d.innerHTML = `<h3 style="margin:0 0 4px">${esc(it.titulo)}</h3><div class="aviso">${esc(it.artista || '')}</div>
+  const conCalidad = enReproductor && (it.datos && it.datos.calidades);
+  d.innerHTML = `<h3 style="margin:0 0 4px">${esc(it.titulo)}</h3><div class="aviso">${esc([it.artista, etiquetaCalidad(it)].filter(Boolean).join(' · '))}</div>
+    ${conCalidad ? `<div class="chips" style="margin:6px 0 10px">${['ahorro', 'normal', 'alta'].map(c => `<button class="chip ${calidad() === c ? 'on' : ''}" data-cal="${c}">${CALIDADES[c].split(' (')[0]}</button>`).join('')}</div>` : ''}
     <button class="op" data-o="sig">▶ Tocar a continuación</button>
     <button class="op" data-o="cola">＋ Agregar al final de la cola</button>
     <button class="op" data-o="lista">📃 Agregar a una lista</button>
     ${it.datos && it.datos.album ? '<button class="op" data-o="album">💿 Ver el álbum completo</button>' : ''}
     ${it.datos && it.datos.web ? `<a class="op" style="display:block;color:var(--azul);padding:10px 14px" href="${esc(it.datos.web)}" target="_blank" rel="noopener">↗ Ver en ${NOMBRE_FUENTE[it.fuente]}</a>` : ''}
     <button class="op" data-o="x" style="margin-top:8px">Cerrar</button>`;
+  d.querySelectorAll('[data-cal]').forEach(b => b.onclick = () => {
+    d.close(); const t = tiempo(); elegirCalidad(b.dataset.cal); cargarActual(t); toast('Calidad: ' + etiquetaCalidad(actual()));
+  });
   d.querySelectorAll('button.op').forEach(b => b.onclick = () => {
     d.close();
     if (b.dataset.o === 'sig') { cola.splice(pos + 1, 0, it); guardarCola(); toast('Suena después de esta'); if (!actual()) reproducir([it], 0); }
     if (b.dataset.o === 'cola') { cola.push(it); guardarCola(); toast('Agregada a la cola'); if (cola.length === 1) reproducir(cola, 0); }
     if (b.dataset.o === 'lista') elegirLista(it);
-    if (b.dataset.o === 'album') abrirAlbum({ fuente:'ia', tipo:'album', ref: it.datos.album, titulo: it.datos.album_titulo });
+    if (b.dataset.o === 'album') { $('#grande').classList.remove('on'); abrirAlbum(esSp(it) ? { fuente:'spotify', tipo:'album', ref: 'album/' + it.datos.album } : { fuente:'ia', tipo:'album', ref: it.datos.album, titulo: it.datos.album_titulo }); }
   });
   d.showModal();
 }
@@ -371,6 +376,7 @@ async function cargarInicio() {
   const v = $('#v-inicio'); v.innerHTML = '<div class="cargando">Cargando…</div>';
   let d; try { d = await api('/music/api/inicio'); } catch (e) { v.innerHTML = `<div class="error">${esc(e.message)}</div>`; return; }
   favs = new Set(d.favoritos.map(clave));
+  api('/music/api/spotify').then(e => { spEstado = e; }).catch(() => {});
   $('#btnYo').textContent = '👤 ' + d.usuario; $('#btnYo').style.display = ''; $('#nav').style.display = '';
   let h = '';
   const s = d.seguir;
@@ -400,15 +406,16 @@ async function sugerencia(s, boton) {
   document.querySelectorAll('#v-inicio [data-s]').forEach(b => b.classList.toggle('on', b === boton));
   const c = $('#sugerido'); c.innerHTML = '<div class="cargando">Buscando…</div>';
   const [r, a] = await Promise.all([
-    api('/music/api/radios?etiqueta=' + encodeURIComponent(s.radio)).catch(() => []),
+    api('/music/api/radios?etiqueta=' + encodeURIComponent(s.radio) + '&calidad=' + calidad()).catch(() => []),
     api('/music/api/ia/buscar?q=' + encodeURIComponent(s.ia)).catch(() => []),
   ]);
   c.innerHTML = (r.length ? '<h2>📻 Radios</h2>' + filas(r.slice(0, 8)) : '') + (a.length ? '<h2>💿 En Internet Archive</h2>' + cuadros(a) : '') || '<div class="aviso">No encontré nada.</div>';
 }
 
 // ───────── Buscar ─────────
-const FUENTES = [['radio', '📻 Radios'], ['ia', '💿 Internet Archive'], ['audius', '🎧 Audius']];
-let fuentesOn = new Set(['radio', 'ia', 'audius']);
+const FUENTES = [['spotify', '🟢 Spotify'], ['radio', '📻 Radios'], ['ia', '💿 Internet Archive'], ['audius', '🎧 Audius']];
+let fuentesOn = new Set(['spotify', 'radio', 'ia', 'audius']);
+let spEstado = { configurado: false, conectado: false };
 function pintarChipsFuentes() {
   $('#chFuentes').innerHTML = FUENTES.map(([k, n]) => `<button class="chip ${fuentesOn.has(k) ? 'on' : ''}" data-f="${k}">${n}</button>`).join('');
   document.querySelectorAll('#chFuentes .chip').forEach(c => c.onclick = () => {
@@ -424,14 +431,23 @@ async function buscar() {
   $('#q').blur();
   const c = $('#resultados'); c.innerHTML = '<div class="cargando">Buscando en todas las fuentes…</div>';
   try {
-    const d = await api('/music/api/buscar?q=' + encodeURIComponent(q) + '&fuentes=' + [...fuentesOn].join(','));
+    const d = await api('/music/api/buscar?q=' + encodeURIComponent(q) + '&fuentes=' + [...fuentesOn].join(',') + '&calidad=' + calidad());
     let h = '';
+    const s = d.spotify;
+    if (s) {
+      if (s.pistas.length) h += '<h2>🟢 Canciones en Spotify</h2>' + filas(s.pistas);
+      if (s.artistas.length) h += '<h2>🟢 Artistas</h2>' + cuadros(s.artistas);
+      if (s.albumes.length) h += '<h2>🟢 Álbumes</h2>' + cuadros(s.albumes);
+      if (s.listas.length) h += '<h2>🟢 Listas de Spotify</h2>' + cuadros(s.listas);
+    } else if (fuentesOn.has('spotify') && !spEstado.conectado) {
+      h += `<div class="aviso">🟢 Spotify no está conectado. <a href="#" onclick="$('#btnYo').click();return false" style="color:var(--morado)">Conéctalo en Ajustes</a> para buscar todo su catálogo.</div>`;
+    }
     if (d.audius && d.audius.length) h += '<h2>🎧 Canciones en Audius</h2>' + filas(d.audius);
     if (d.ia && d.ia.length) h += '<h2>💿 Álbumes y conciertos en Internet Archive</h2>' + cuadros(d.ia);
     if (d.radio && d.radio.length) h += '<h2>📻 Radios</h2>' + filas(d.radio);
     const errores = Object.keys(d.errores || {}).map(k => NOMBRE_FUENTE[k]);
     if (errores.length) h += `<div class="error">No respondió: ${errores.join(', ')}</div>`;
-    c.innerHTML = h || `<div class="aviso">No encontré «${esc(q)}». Los artistas comerciales (ej. Laura Pausini) van a estar cuando conectemos Spotify; mientras, prueba en Radios.</div>`;
+    c.innerHTML = h || `<div class="aviso">No encontré «${esc(q)}».</div>`;
   } catch (e) { c.innerHTML = `<div class="error">${esc(e.message)}</div>`; }
 }
 
@@ -445,24 +461,40 @@ async function radiosDe(filtro, nombre, boton) {
   document.querySelectorAll('#chRadios .chip').forEach(b => b.classList.toggle('on', boton ? b === boton : b.textContent === nombre || b.textContent.endsWith(nombre)));
   const c = $('#listaRadios'); c.innerHTML = '<div class="cargando">Buscando radios…</div>';
   try {
-    const r = filtro === 'srplex' ? await api('/music/api/radios/srplex') : await api('/music/api/radios?' + new URLSearchParams(filtro));
-    const fav = [...favs].filter(k => k.startsWith('radio:'));
-    c.innerHTML = filas(r, { vacio: 'No encontré radios.' }) + (fav.length ? '' : '');
+    const r = filtro === 'srplex' ? await api('/music/api/radios/srplex') : await api('/music/api/radios?' + new URLSearchParams({ ...filtro, calidad: calidad() }));
+    c.innerHTML = filas(r, { vacio: 'No encontré radios.' });
   } catch (e) { c.innerHTML = `<div class="error">${esc(e.message)}</div>`; }
 }
 
-// ───────── Álbum (Internet Archive) y listas ─────────
+// ───────── Álbum (Internet Archive / Spotify) y listas ─────────
 async function abrirAlbum(it) {
   verVista('detalle'); const v = $('#v-detalle');
   v.innerHTML = '<button onclick="atras()">← Atrás</button><div class="cargando">Abriendo…</div>';
+  if (esSp(it)) return abrirSpotify(it, v);
   try {
     const a = await api('/music/api/ia/album/' + encodeURIComponent(it.ref));
     v.innerHTML = `<button onclick="atras()">← Atrás</button>
       <div class="cabecera"><div class="img" ${fondo(a.imagen)}></div><div><h1>${esc(a.titulo)}</h1>
       <div class="a">${esc([a.artista, a.datos.fecha].filter(Boolean).join(' · '))}</div>
-      <div class="a"><span class="etq e-ia">Archive</span>${a.pistas.length} pistas · <a style="color:var(--azul)" href="${esc(a.datos.web)}" target="_blank" rel="noopener">ver en archive.org</a></div></div></div>
-      <div class="botones"><button class="morado" id="aTodo">▶ Tocar todo</button><button id="aAzar">🔀 Aleatorio</button></div>
+      <div class="a"><span class="etq e-ia">Archive</span>${a.pistas.length} pistas${a.datos.flac ? ' · <b style="color:var(--morado)">FLAC</b>' : ''} · <a style="color:var(--azul)" href="${esc(a.datos.web)}" target="_blank" rel="noopener">ver en archive.org</a></div></div></div>
+      <div class="botones"><button class="morado" id="aTodo">▶ Tocar todo</button><button id="aAzar">⇄ Aleatorio</button></div>
       ${filas(a.pistas, { vacio: 'Este ítem no tiene audio en MP3.' })}`;
+    $('#aTodo').onclick = () => a.pistas.length && reproducir(a.pistas, 0);
+    $('#aAzar').onclick = () => { if (!a.pistas.length) return; azar = true; reproducir(barajar(a.pistas), 0); pintarReproductor(); };
+  } catch (e) { v.innerHTML = `<button onclick="atras()">← Atrás</button><div class="error">${esc(e.message)}</div>`; }
+}
+
+async function abrirSpotify(it, v) {
+  try {
+    const a = await api('/music/api/spotify/abrir?ref=' + encodeURIComponent(it.ref));
+    const esArtista = it.ref.startsWith('artist/');
+    v.innerHTML = `<button onclick="atras()">← Atrás</button>
+      <div class="cabecera"><div class="img" style="${esArtista ? 'border-radius:50%;' : ''}${a.imagen ? "background-image:url('" + esc(img(a.imagen)) + "')" : ''}"></div><div><h1>${esc(a.titulo)}</h1>
+      <div class="a">${esc(a.artista || '')}</div>
+      <div class="a"><span class="etq e-spotify">Spotify</span>${a.pistas.length} canciones${a.datos.web ? ` · <a style="color:var(--azul)" href="${esc(a.datos.web)}" target="_blank" rel="noopener">abrir en Spotify</a>` : ''}</div></div></div>
+      <div class="botones"><button class="morado" id="aTodo">▶ Tocar todo</button><button id="aAzar">⇄ Aleatorio</button></div>
+      ${filas(a.pistas, { vacio: 'Sin canciones disponibles.' })}
+      ${a.albumes && a.albumes.length ? '<h2>Discos</h2>' + cuadros(a.albumes) : ''}`;
     $('#aTodo').onclick = () => a.pistas.length && reproducir(a.pistas, 0);
     $('#aAzar').onclick = () => { if (!a.pistas.length) return; azar = true; reproducir(barajar(a.pistas), 0); pintarReproductor(); };
   } catch (e) { v.innerHTML = `<button onclick="atras()">← Atrás</button><div class="error">${esc(e.message)}</div>`; }
@@ -476,7 +508,7 @@ async function abrirLista(id) {
     v.innerHTML = `<button onclick="atras()">← Atrás</button>
       <div class="cabecera"><div class="img" ${fondo((l.items.find(x => x.imagen) || {}).imagen)}>${l.items.some(x => x.imagen) ? '' : '📃'}</div><div><h1>${esc(l.nombre)}</h1>
       <div class="a">${l.items.length} canciones${l.compartida ? ' · compartida con la familia' : ''}</div></div></div>
-      <div class="botones"><button class="morado" id="lTodo">▶ Tocar</button><button id="lAzar">🔀 Aleatorio</button>
+      <div class="botones"><button class="morado" id="lTodo">▶ Tocar</button><button id="lAzar">⇄ Aleatorio</button>
       ${l.mia ? `<button id="lCompartir">${l.compartida ? '🔒 Dejar de compartir' : '👨‍👩‍👧 Compartir'}</button><button id="lNombre">✏️</button><button id="lBorrar">🗑</button>` : ''}</div>
       ${l.mia && l.items.length ? '<div class="aviso">Para quitar una canción: ⋯ → Quitar de esta lista.</div>' : ''}
       <div id="lItems">${filas(l.items, { vacio: 'Lista vacía. Agrega canciones con ⋯ → Agregar a una lista.' })}</div>`;
@@ -512,6 +544,11 @@ async function cargarBiblio() {
       <h2>♥ Favoritos <small>${fv.length}</small></h2>${filas(fv, { vacio: 'Toca ♡ en cualquier canción o radio.' })}
       <h2>🔥 Lo que más escuchas <small>últimos 90 días</small></h2>${filas(hi.mas.slice(0, 15))}
       <h2>🕘 Historial</h2>${filas(hi.recientes.slice(0, 30))}`;
+    if (spEstado.conectado) {
+      v.insertAdjacentHTML('beforeend', '<h2>🟢 Tus listas de Spotify</h2><div id="spListas" class="cargando">Cargando…</div><h2>🟢 Tus «Me gusta» de Spotify</h2><div id="spGusta" class="cargando">Cargando…</div>');
+      api('/music/api/spotify/mis-listas').then(r => $('#spListas').outerHTML = r.length ? cuadros(r) : '<div class="aviso">Sin listas.</div>').catch(e => $('#spListas') && ($('#spListas').textContent = e.message));
+      api('/music/api/spotify/me-gusta').then(r => $('#spGusta').outerHTML = filas(r, { vacio: 'Sin canciones.' })).catch(e => $('#spGusta') && ($('#spGusta').textContent = e.message));
+    }
     v.querySelectorAll('[data-lista]').forEach(b => b.onclick = () => abrirLista(Number(b.dataset.lista)));
     $('#bNueva').onclick = async () => { const n = prompt('Nombre de la lista:'); if (!n) return; await enviar('/music/api/listas', 'POST', { nombre: n }); cargarBiblio(); };
   } catch (e) { v.innerHTML = `<div class="error">${esc(e.message)}</div>`; }
@@ -524,16 +561,148 @@ $('#btnYo').onclick = async () => {
   v.innerHTML = `<button onclick="atras()">← Atrás</button>
     <div class="caja"><h3>Cuenta</h3><div class="aviso">${esc($('#btnYo').textContent)} · usuarios de Sr. Plex (los administra el admin en Ofertas).</div><button id="bSalir">Cerrar sesión</button></div>
     <div class="caja"><h3>Guardado en el PC de Plex</h3><div class="aviso">Favoritos, listas, historial y «seguir escuchando» quedan en el servidor, para todos tus equipos.<br>Carátulas en caché: ${esp.caratulas ? esp.caratulas.archivos + ' (' + esp.caratulas.mb + ' MB)' : '—'}</div></div>
-    <div class="caja"><h3>Fuentes</h3><div class="aviso">📻 Radios (Radio Browser) · 💿 Internet Archive (solo colecciones con permiso o licencia libre) · 🎧 Audius (artistas independientes).<br>🟢 Spotify: próximo paso.</div></div>
+    <div class="caja"><h3>🟢 Spotify</h3><div id="ajSp" class="aviso">Revisando…</div></div>
+    <div class="caja"><h3>Calidad de sonido <small class="aviso">(en este equipo)</small></h3>
+      <div class="chips" id="ajCal">${Object.entries(CALIDADES).map(([k, n]) => `<button class="chip ${calidadElegida === k ? 'on' : ''}" data-c="${k}">${n}</button>`).join('')}</div>
+      <div class="aviso">Ahora: <b>${CALIDADES[calidad()]}</b>. Automática: alta en la casa, normal por internet y ahorro con datos móviles (si el equipo lo informa).<br>
+      Elige entre versiones en Internet Archive (MP3 64 kbps / MP3 / FLAC) y la señal de cada radio. Audius y Spotify tienen calidad fija.</div></div>
+    <div class="caja"><h3>Fuentes</h3><div class="aviso">🟢 Spotify (tu cuenta Premium) · 📻 Radios (Radio Browser) · 💿 Internet Archive (solo colecciones con permiso o licencia libre) · 🎧 Audius (artistas independientes).</div></div>
     <div class="caja"><h3>Atajos de teclado</h3><div class="aviso">Espacio: pausa · N / P: siguiente / anterior · ← →: 10 segundos · F: favorito</div></div>`;
   $('#bSalir').onclick = async () => { await enviar('/api/salir', 'POST').catch(() => {}); location.reload(); };
+  v.querySelectorAll('#ajCal [data-c]').forEach(b => b.onclick = () => { elegirCalidad(b.dataset.c); $('#btnYo').click(); pila.pop(); });
+  pintarAjustesSp();
 };
+async function pintarAjustesSp() {
+  const c = $('#ajSp'); if (!c) return;
+  try { spEstado = await api('/music/api/spotify'); } catch (e) { c.textContent = e.message; return; }
+  if (!spEstado.configurado) { c.innerHTML = 'Falta poner SPOTIFY_CLIENT_ID y SPOTIFY_CLIENT_SECRET en el archivo .env del PC de Plex y reiniciar el servidor.'; return; }
+  if (!spEstado.conectado) {
+    c.innerHTML = `Conecta tu cuenta Premium para buscar y escuchar todo el catálogo de Spotify.<div class="botones"><button class="morado" id="spConectar">Conectar Spotify</button></div>
+      <div class="aviso">Ojo: se conecta por el enlace de internet (plex.tail203bf.ts.net), así que haz este paso desde ahí.</div>`;
+    $('#spConectar').onclick = () => { location.href = '/music/spotify/conectar'; };
+    return;
+  }
+  let ds = [];
+  try { ds = await api('/music/api/spotify/dispositivos'); } catch (e) {}
+  const ops = [...(MOVIL ? [] : [['web', '💻 Este navegador']]), ['', '📱 El equipo con Spotify abierto'], ...ds.map(d => [d.id, (d.tipo === 'Smartphone' ? '📱 ' : d.tipo === 'TV' || d.tipo === 'CastVideo' ? '📺 ' : '🔊 ') + d.nombre])];
+  c.innerHTML = `Conectado como <b>${esc(spEstado.nombre || '—')}</b>.
+    <div class="aviso" style="margin-top:10px">¿Dónde suena Spotify?</div>
+    <div class="chips" id="spDest">${ops.map(([id, n]) => `<button class="chip ${sp.destino === id ? 'on' : ''}" data-d="${esc(id)}">${esc(n)}</button>`).join('')}</div>
+    ${MOVIL ? '<div class="aviso">En el celular, Spotify suena por su propia app: déjala abierta (sigue sonando en CarPlay). Sr. Plex Music la controla.</div>' : ''}
+    <div class="botones"><button id="spSalir">Desconectar Spotify</button></div>`;
+  c.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { sp.destino = b.dataset.d; localStorage.setItem('mus_sp_destino', sp.destino); pintarAjustesSp(); toast('Spotify sonará en: ' + b.textContent); });
+  $('#spSalir').onclick = async () => { if (!confirm('¿Desconectar tu cuenta de Spotify?')) return; await enviar('/music/api/spotify', 'DELETE'); spEstado.conectado = false; pintarAjustesSp(); };
+}
+
+// ───────── Calidad ─────────
+const CALIDADES = { auto: '🤖 Automática', ahorro: '💾 Ahorro de datos', normal: '🎵 Normal', alta: '💎 Alta (FLAC si existe)' };
+let calidadElegida = localStorage.getItem('mus_calidad') || 'auto';
+function calidad() {
+  if (calidadElegida !== 'auto') return calidadElegida;
+  const c = navigator.connection || {};
+  if (c.saveData || c.type === 'cellular' || /(^|-)2g|3g/.test(c.effectiveType || '')) return 'ahorro';
+  // en la casa (PC, wifi local o Tailscale) → alta; por el enlace de internet → normal
+  return /^(localhost|127\.|192\.168\.|10\.|100\.)/.test(location.hostname) ? 'alta' : 'normal';
+}
+function elegirCalidad(c) { calidadElegida = c; localStorage.setItem('mus_calidad', c); }
+const variante = it => { const v = it.datos && it.datos.calidades; return v ? (v[calidad()] || v.normal) : null; };
+const urlDe = it => (variante(it) || {}).url || (it.datos && it.datos.url);
+const etiquetaCalidad = it => (variante(it) || {}).etiqueta || (it.datos && it.datos.calidad) || '';
 
 // ───────── Reproductor ─────────
 let cola = [], pos = 0, azar = false, repetir = 0;   // repetir: 0 no, 1 todo, 2 una
 const actual = () => cola[pos];
 const barajar = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
-const urlDe = it => it.datos && it.datos.url;
+const esSp = it => it && it.fuente === 'spotify';
+
+// Motor de Spotify: reproductor oficial en el navegador del PC, o Spotify Connect (app de Spotify del celular / TV)
+const MOVIL = /Android|iPhone|iPad/i.test(navigator.userAgent);
+const sp = { player: null, webId: null, listo: null, destino: localStorage.getItem('mus_sp_destino') || (MOVIL ? '' : 'web'),
+  pausado: true, ms: 0, dur: 0, t0: 0, idActual: null, sondeo: null, fin: false };
+function spCargarSDK() {
+  if (sp.listo) return sp.listo;
+  sp.listo = new Promise((ok, mal) => {
+    window.onSpotifyWebPlaybackSDKReady = () => {
+      sp.player = new Spotify.Player({ name: 'Sr. Plex Music · ' + EQUIPO, volume: 0.8,
+        getOAuthToken: cb => api('/music/api/spotify/token').then(d => cb(d.token)).catch(e => toast(e.message)) });
+      sp.player.addListener('ready', ({ device_id }) => { sp.webId = device_id; ok(device_id); });
+      sp.player.addListener('not_ready', () => { sp.webId = null; });
+      for (const ev of ['initialization_error', 'authentication_error', 'account_error'])
+        sp.player.addListener(ev, ({ message }) => { toast('Spotify: ' + (ev === 'account_error' ? 'esta cuenta no es Premium' : message)); mal(new Error(message)); });
+      sp.player.addListener('player_state_changed', st => {
+        if (!st || !esSp(actual())) return;
+        const t = st.track_window.current_track || {};
+        const termino = st.paused && st.position === 0 && sp.idActual && (st.track_window.previous_tracks || []).some(x => x.id === sp.idActual);
+        sp.pausado = st.paused; sp.ms = st.position; sp.dur = st.duration; sp.t0 = performance.now();
+        if (t.id) sp.idActual = t.id;
+        cargando = false; pintarReproductor();
+        if (termino && !sp.fin) { sp.fin = true; siguiente(); }
+      });
+      sp.player.connect();
+    };
+    const s = document.createElement('script'); s.src = 'https://sdk.scdn.co/spotify-player.js'; document.head.appendChild(s);
+    setTimeout(() => mal(new Error('El reproductor de Spotify no cargó')), 20000);
+  });
+  return sp.listo;
+}
+async function spDestino() {
+  if (sp.destino === 'web' && !MOVIL) { await spCargarSDK(); return sp.webId; }
+  if (sp.destino && sp.destino !== 'web') return sp.destino;
+  // sin destino: el equipo con Spotify abierto
+  const ds = await api('/music/api/spotify/dispositivos');
+  const d = ds.find(x => x.activo) || ds[0];
+  if (!d) throw new Error('Abre la app de Spotify en este equipo y vuelve a tocar ▶');
+  return d.id;
+}
+async function spTocar(it, desde = 0) {
+  audio.pause(); audio.removeAttribute('src'); audio.load();
+  cargando = true; sp.fin = false; sp.idActual = it.ref; sp.ms = desde * 1000; sp.dur = (it.duracion || 0) * 1000; sp.t0 = performance.now(); sp.pausado = false;
+  pintarReproductor();
+  try {
+    if (sp.player) sp.player.activateElement && sp.player.activateElement();
+    const dispositivo = await spDestino();
+    await enviar('/music/api/spotify/tocar', 'POST', { dispositivo, uris: [it.datos.uri], posicion: 0, ms: Math.round(desde * 1000) });
+    if (sp.destino !== 'web' || MOVIL) spSondear();
+  } catch (e) { cargando = false; sp.pausado = true; pintarReproductor(); toast(e.message); }
+}
+function spSondear() {   // con Spotify Connect no llegan avisos: se pregunta cada 3 s
+  clearInterval(sp.sondeo);
+  sp.sondeo = setInterval(async () => {
+    if (!esSp(actual()) || (sp.destino === 'web' && !MOVIL)) return clearInterval(sp.sondeo);
+    try {
+      const s = await api('/music/api/spotify/sonando');
+      cargando = false;
+      const iba = sp.ms, dur = sp.dur;
+      if (s.activo && s.id === sp.idActual) { sp.pausado = !s.tocando; sp.ms = s.ms || 0; sp.t0 = performance.now(); }
+      const termino = (s.activo && s.id !== sp.idActual && iba > dur - 6000) || (!s.tocando && (s.ms || 0) === 0 && iba > dur - 6000);
+      pintarReproductor();
+      if (termino && !sp.fin && dur) { sp.fin = true; siguiente(); }
+    } catch (e) {}
+  }, 3000);
+}
+const spPosicion = () => (sp.ms + (sp.pausado ? 0 : performance.now() - sp.t0)) / 1000;
+
+// Acciones comunes (sirven para audio normal y Spotify)
+const pausado = () => esSp(actual()) ? sp.pausado : audio.paused;
+const tiempo = () => esSp(actual()) ? spPosicion() : audio.currentTime;
+const duracion = () => esSp(actual()) ? sp.dur / 1000 : (audio.duration || (actual() || {}).duracion || 0);
+function irA(seg) {
+  seg = Math.max(0, seg);
+  if (!esSp(actual())) { audio.currentTime = seg; return; }
+  sp.ms = seg * 1000; sp.t0 = performance.now();
+  if (sp.destino === 'web' && !MOVIL && sp.player) sp.player.seek(seg * 1000); else enviar('/music/api/spotify/control', 'POST', { accion: 'ir', ms: Math.round(seg * 1000) }).catch(e => toast(e.message));
+}
+function pausar() {
+  if (!esSp(actual())) return audio.pause();
+  sp.ms = spPosicion() * 1000; sp.pausado = true; pintarReproductor(); guardarEstado({ segundos: tiempo() });
+  if (sp.destino === 'web' && !MOVIL && sp.player) sp.player.pause(); else enviar('/music/api/spotify/control', 'POST', { accion: 'pausa' }).catch(() => {});
+}
+function seguir() {
+  if (!esSp(actual())) return audio.play().catch(() => {});
+  sp.pausado = false; sp.t0 = performance.now(); pintarReproductor();
+  if (sp.destino === 'web' && !MOVIL && sp.player) sp.player.resume(); else enviar('/music/api/spotify/control', 'POST', { accion: 'seguir' }).catch(() => {});
+}
+function detenerSp() { if (sp.player && !sp.pausado) sp.player.pause(); else if (!sp.pausado && sp.idActual) enviar('/music/api/spotify/control', 'POST', { accion: 'pausa' }).catch(() => {}); sp.pausado = true; clearInterval(sp.sondeo); }
 
 let tEscuchado = null;
 function reproducir(lista, i, desde = 0) {
@@ -542,10 +711,14 @@ function reproducir(lista, i, desde = 0) {
 }
 function cargarActual(desde = 0) {
   const it = actual(); if (!it) return;
-  if (!sePuede(it) || !urlDe(it)) { toast('No se puede tocar aquí: ' + it.titulo); return siguiente(); }
-  audio.src = urlDe(it);
-  if (desde && it.tipo !== 'radio') audio.addEventListener('loadedmetadata', () => { try { audio.currentTime = desde; } catch (e) {} }, { once: true });
-  audio.play().catch(() => toast('Toca ▶ para empezar'));
+  if (esSp(it)) spTocar(it, desde);
+  else {
+    if (!sePuede(it) || !urlDe(it)) { toast('No se puede tocar aquí: ' + it.titulo); return siguiente(); }
+    if (sp.idActual) detenerSp();
+    audio.src = urlDe(it);
+    if (desde && it.tipo !== 'radio') audio.addEventListener('loadedmetadata', () => { try { audio.currentTime = desde; } catch (e) {} }, { once: true });
+    audio.play().catch(() => toast('Toca ▶ para empezar'));
+  }
   pintarReproductor(); sesionMedios(it);
   document.querySelectorAll('.fila').forEach(f => { const x = contextos[f.dataset.ctx]?.[Number(f.dataset.i)]; f.classList.toggle('sonando', !!x && clave(x) === clave(it)); });
   clearTimeout(tEscuchado);
@@ -554,52 +727,57 @@ function cargarActual(desde = 0) {
 }
 function siguiente(manual = false) {
   if (!cola.length) return;
-  if (repetir === 2 && !manual) { audio.currentTime = 0; audio.play(); return; }
+  if (repetir === 2 && !manual) { if (esSp(actual())) spTocar(actual()); else { audio.currentTime = 0; audio.play(); } return; }
   if (pos + 1 < cola.length) pos++;
   else if (repetir === 1 || manual) pos = 0;
-  else { audio.pause(); pintarReproductor(); return; }
+  else { pausar(); pintarReproductor(); return; }
   cargarActual(); guardarEstado({ pos, segundos: 0 });
 }
 function anterior() {
-  if (audio.currentTime > 4 && actual()?.tipo !== 'radio') { audio.currentTime = 0; return; }
+  if (tiempo() > 4 && actual()?.tipo !== 'radio') { irA(0); return; }
   pos = pos > 0 ? pos - 1 : cola.length - 1; cargarActual(); guardarEstado({ pos, segundos: 0 });
 }
-function alternarPlay() { if (!actual()) return; audio.paused ? audio.play().catch(() => {}) : audio.pause(); }
+function alternarPlay() { if (!actual()) return; pausado() ? seguir() : pausar(); }
 
 audio.addEventListener('ended', () => siguiente());
-audio.addEventListener('error', () => { cargando = false; clearTimeout(tCarga); if (actual()) { toast('No se pudo tocar «' + actual().titulo + '»'); setTimeout(() => siguiente(), 1200); } });
+audio.addEventListener('error', () => { if (!audio.getAttribute('src')) return; cargando = false; clearTimeout(tCarga); if (actual() && !esSp(actual())) { toast('No se pudo tocar «' + actual().titulo + '»'); setTimeout(() => siguiente(), 1200); } });
 audio.addEventListener('play', pintarReproductor);
 let tCarga = null, cargando = false;
 audio.addEventListener('loadstart', () => {
+  if (!audio.getAttribute('src')) return;
   cargando = true; pintarReproductor(); clearTimeout(tCarga);
-  tCarga = setTimeout(() => { if (cargando && actual()) { toast('«' + actual().titulo + '» no partió. Paso a la siguiente.'); siguiente(); } }, 20000);
+  tCarga = setTimeout(() => { if (cargando && actual() && !esSp(actual())) { toast('«' + actual().titulo + '» no partió. Paso a la siguiente.'); siguiente(); } }, 20000);
 });
 audio.addEventListener('playing', () => { cargando = false; clearTimeout(tCarga); pintarReproductor(); });
-audio.addEventListener('pause', () => { pintarReproductor(); guardarEstado({ segundos: audio.currentTime }); });
-audio.addEventListener('timeupdate', () => {
-  const it = actual(), d = audio.duration || it?.duracion || 0;
-  const p = it && it.tipo !== 'radio' && d ? audio.currentTime / d : 0;
+audio.addEventListener('pause', () => { if (esSp(actual())) return; pintarReproductor(); guardarEstado({ segundos: audio.currentTime }); });
+function pintarTiempo() {
+  const it = actual(); if (!it) return;
+  const d = duracion(), t = tiempo();
+  const p = it.tipo !== 'radio' && d ? Math.min(1, t / d) : 0;
   $('#miniBarra').style.width = (p * 100) + '%';
-  if ($('#grande').classList.contains('on') && !arrastrando) { $('#gBarra').value = Math.round(p * 1000); $('#gYa').textContent = mmss(audio.currentTime); $('#gTotal').textContent = mmss(d); }
-  if ('mediaSession' in navigator && d && it.tipo !== 'radio' && isFinite(d)) try { navigator.mediaSession.setPositionState({ duration: d, position: Math.min(audio.currentTime, d), playbackRate: 1 }); } catch (e) {}
-});
+  if ($('#grande').classList.contains('on') && !arrastrando) { $('#gBarra').value = Math.round(p * 1000); $('#gYa').textContent = mmss(t); $('#gTotal').textContent = mmss(d); }
+  if ('mediaSession' in navigator && d && it.tipo !== 'radio' && isFinite(d)) try { navigator.mediaSession.setPositionState({ duration: d, position: Math.min(t, d), playbackRate: 1 }); } catch (e) {}
+}
+audio.addEventListener('timeupdate', pintarTiempo);
+setInterval(() => { if (esSp(actual()) && !sp.pausado) pintarTiempo(); }, 500);
 let arrastrando = false;
-$('#gBarra').addEventListener('input', () => { arrastrando = true; $('#gYa').textContent = mmss((audio.duration || 0) * $('#gBarra').value / 1000); });
-$('#gBarra').addEventListener('change', () => { arrastrando = false; if (audio.duration) audio.currentTime = audio.duration * $('#gBarra').value / 1000; });
+$('#gBarra').addEventListener('input', () => { arrastrando = true; $('#gYa').textContent = mmss(duracion() * $('#gBarra').value / 1000); });
+$('#gBarra').addEventListener('change', () => { arrastrando = false; if (duracion()) irA(duracion() * $('#gBarra').value / 1000); });
 
 function pintarReproductor() {
   const it = actual();
   $('#mini').classList.toggle('on', !!it);
   if (!it) return;
-  const fav = favs.has(clave(it)), esRadio = it.tipo === 'radio';
+  const fav = favs.has(clave(it)), esRadio = it.tipo === 'radio', pa = pausado();
+  const boton = cargando && !pa ? '⏳' : (pa ? '▶' : '⏸');
   $('#miniImg').style.backgroundImage = it.imagen ? `url('${img(it.imagen)}')` : '';
   $('#miniT').textContent = it.titulo; $('#miniA').textContent = it.artista || NOMBRE_FUENTE[it.fuente];
-  $('#miniPlay').textContent = cargando && !audio.paused ? '⏳' : (audio.paused ? '▶' : '⏸'); $('#miniFav').textContent = fav ? '♥' : '♡';
+  $('#miniPlay').textContent = boton; $('#miniFav').textContent = fav ? '♥' : '♡';
   $('#miniFav').style.color = fav ? 'var(--rojo)' : '';
   $('#gImg').style.backgroundImage = it.imagen ? `url('${img(it.imagen)}')` : ''; $('#gImg').textContent = it.imagen ? '' : (ICONO[it.tipo] || '🎵');
   $('#gT').textContent = it.titulo; $('#gA').textContent = it.artista || '';
-  $('#gFuente').textContent = NOMBRE_FUENTE[it.fuente] + (cola.length > 1 ? ` · ${pos + 1} de ${cola.length}` : '');
-  $('#gPlay').textContent = cargando && !audio.paused ? '⏳' : (audio.paused ? '▶' : '⏸');
+  $('#gFuente').textContent = [NOMBRE_FUENTE[it.fuente], etiquetaCalidad(it), cola.length > 1 ? `${pos + 1} de ${cola.length}` : ''].filter(Boolean).join(' · ');
+  $('#gPlay').textContent = boton;
   $('#gProgreso').style.display = esRadio ? 'none' : ''; $('#gVivo').style.display = esRadio ? '' : 'none';
   $('#gFav').textContent = fav ? '♥ En favoritos' : '♡ Favorito';
   $('#gAzar').classList.toggle('on', azar); $('#gRep').classList.toggle('on', repetir > 0); $('#gRep').textContent = repetir === 2 ? '↻¹' : '↻';
@@ -614,14 +792,14 @@ function pintarCola() {
     pos = pos + 1 + Number(f.dataset.i); cargarActual(); guardarEstado({ pos, segundos: 0 });
   });
 }
-$('#miniTx').onclick = $('#miniImg').onclick = () => { $('#grande').classList.add('on'); pintarReproductor(); };
+$('#miniTx').onclick = $('#miniImg').onclick = () => { $('#grande').classList.add('on'); pintarReproductor(); pintarTiempo(); };
 $('#gCerrar').onclick = () => $('#grande').classList.remove('on');
 $('#miniPlay').onclick = $('#gPlay').onclick = alternarPlay;
 $('#miniSig').onclick = $('#gSig').onclick = () => siguiente(true);
 $('#gAnt').onclick = anterior;
 $('#miniFav').onclick = $('#gFav').onclick = () => actual() && alternarFav(actual());
 $('#gLista').onclick = () => actual() && elegirLista(actual());
-$('#gMas').onclick = () => actual() && menuItem(actual());
+$('#gMas').onclick = () => actual() && menuItem(actual(), true);
 $('#gAzar').onclick = () => {
   azar = !azar;
   if (azar && cola.length > 2) { const it = actual(); cola = [it, ...barajar(cola.filter((_, i) => i !== pos))]; pos = 0; guardarCola(); }
@@ -636,8 +814,8 @@ function sesionMedios(it) {
     title: it.titulo, artist: it.artista || NOMBRE_FUENTE[it.fuente], album: (it.datos && it.datos.album_titulo) || 'Sr. Plex Music',
     artwork: it.imagen ? [{ src: /^https:/.test(it.imagen) ? it.imagen : new URL(it.imagen, location.href).href, sizes: '512x512' }] : [{ src: '/web/music.png', sizes: '512x512' }],
   });
-  const acc = { play: () => audio.play(), pause: () => audio.pause(), nexttrack: () => siguiente(true), previoustrack: anterior,
-    seekto: d => { if (it.tipo !== 'radio') audio.currentTime = d.seekTime; } };
+  const acc = { play: seguir, pause: pausar, nexttrack: () => siguiente(true), previoustrack: anterior,
+    seekto: d => { if (it.tipo !== 'radio') irA(d.seekTime); } };
   for (const [k, f] of Object.entries(acc)) try { navigator.mediaSession.setActionHandler(k, f); } catch (e) {}
 }
 
@@ -645,8 +823,8 @@ function sesionMedios(it) {
 let tCola = null;
 function guardarCola() { clearTimeout(tCola); tCola = setTimeout(() => guardarEstado({ cola, pos, segundos: 0 }), 800); }
 function guardarEstado(e) { if (!cola.length) return; enviar('/music/api/estado', 'PUT', { ...e, equipo: EQUIPO }).catch(() => {}); }
-setInterval(() => { if (!audio.paused && actual() && actual().tipo !== 'radio') guardarEstado({ pos, segundos: audio.currentTime }); }, 15000);
-window.addEventListener('pagehide', () => { if (cola.length) fetch('/music/api/estado', { method:'PUT', keepalive:true, headers:{'Content-Type':'application/json'}, body: JSON.stringify({ pos, segundos: audio.currentTime, equipo: EQUIPO }) }).catch(() => {}); });
+setInterval(() => { if (!pausado() && actual() && actual().tipo !== 'radio') guardarEstado({ pos, segundos: tiempo() }); }, 15000);
+window.addEventListener('pagehide', () => { if (cola.length) fetch('/music/api/estado', { method:'PUT', keepalive:true, headers:{'Content-Type':'application/json'}, body: JSON.stringify({ pos, segundos: tiempo(), equipo: EQUIPO }) }).catch(() => {}); });
 
 // Teclado (PC)
 document.addEventListener('keydown', e => {
@@ -660,12 +838,17 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'n' || e.key === 'N' || e.key === 'MediaTrackNext') siguiente(true);
   else if (e.key === 'p' || e.key === 'P' || e.key === 'MediaTrackPrevious') anterior();
   else if (e.key === 'f' || e.key === 'F') actual() && alternarFav(actual());
-  else if (e.key === 'ArrowRight' && actual()?.tipo !== 'radio' && !document.activeElement.matches('.fila,.cuadro')) audio.currentTime += 10;
-  else if (e.key === 'ArrowLeft' && actual()?.tipo !== 'radio' && !document.activeElement.matches('.fila,.cuadro')) audio.currentTime -= 10;
+  else if (e.key === 'ArrowRight' && actual()?.tipo !== 'radio' && !document.activeElement.matches('.fila,.cuadro')) irA(tiempo() + 10);
+  else if (e.key === 'ArrowLeft' && actual()?.tipo !== 'radio' && !document.activeElement.matches('.fila,.cuadro')) irA(tiempo() - 10);
   else if (e.key === 'Escape' || e.key === 'Backspace') { if ($('#grande').classList.contains('on')) $('#grande').classList.remove('on'); else atras(); }
 });
 
 // Partida
+const vuelta = new URLSearchParams(location.search).get('spotify');
+if (vuelta) {
+  history.replaceState(null, '', '/music');
+  setTimeout(() => toast({ ok: '🟢 Spotify conectado', cancelado: 'Conexión con Spotify cancelada', error: 'No se pudo conectar Spotify. Revisa el .env del PC.' }[vuelta] || ''), 600);
+}
 verVista('inicio', false);
 cargarInicio();
 </script>

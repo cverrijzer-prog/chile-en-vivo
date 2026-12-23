@@ -17,6 +17,7 @@ import json
 import logging
 import os
 import random
+import re
 import socket
 import time
 from pathlib import Path
@@ -297,7 +298,7 @@ def radio_ficha(x):
     }
 
 
-async def radios(q="", etiqueta="", pais="", n=40):
+async def radios(q="", etiqueta="", pais="", n=40, calidad="normal"):
     params = {"limit": n, "hidebroken": "true", "order": "clickcount", "reverse": "true"}
     if q:
         params["name"] = q
@@ -306,13 +307,34 @@ async def radios(q="", etiqueta="", pais="", n=40):
     if pais:
         params["countrycode"] = pais.upper()
     d = await rb("stations/search", params)
-    vistos, out = set(), []
+    # Una misma radio suele tener varias señales (64, 128, 320 kbps): se deja la que pide la calidad
+    grupos, orden_ = {}, []
     for x in d:
         f = radio_ficha(x)
-        k = f["titulo"].lower()
-        if f["datos"]["url"] and k not in vistos:
-            vistos.add(k)
-            out.append(f)
+        if not f["datos"]["url"]:
+            continue
+        k = re.sub(r"\W+", "", f["titulo"].lower())
+        if k not in grupos:
+            grupos[k] = []
+            orden_.append(k)
+        grupos[k].append(f)
+
+    def puntaje(f):
+        kb = f["datos"].get("kbps") or 0
+        https = 0 if f["datos"]["https"] else 1000   # primero las que suenan en el navegador
+        if calidad == "alta":
+            return https - kb
+        if calidad == "ahorro":
+            return https + (kb if kb else 999)
+        return https + abs((kb or 128) - 128)
+
+    out = []
+    for k in orden_:
+        f = sorted(grupos[k], key=puntaje)[0]
+        kb = f["datos"].get("kbps")
+        f["datos"]["calidad"] = f"{kb} kbps" if kb else None
+        f["datos"]["senales"] = len(grupos[k])
+        out.append(f)
     return out
 
 
@@ -377,28 +399,42 @@ def _segundos(v):
         return None
 
 
+IA_ALTA = ("Flac", "24bit Flac")
+IA_NORMAL = ("VBR MP3", "MP3", "256Kbps MP3", "320Kbps MP3", "128Kbps MP3", "Ogg Vorbis")
+IA_AHORRO = ("64Kbps MP3",)
+ETIQUETA = {"Flac": "FLAC", "24bit Flac": "FLAC 24 bit", "VBR MP3": "MP3", "MP3": "MP3", "256Kbps MP3": "MP3 256",
+            "320Kbps MP3": "MP3 320", "128Kbps MP3": "MP3 128", "Ogg Vorbis": "OGG", "64Kbps MP3": "MP3 64"}
+
+
 async def ia_album(ident):
     d = await pedir_json(f"https://archive.org/metadata/{quote(ident)}", guardar=3600)
     meta = d.get("metadata") or {}
-    archivos = d.get("files") or []
-    # preferir MP3 (lo que suena en todos los equipos); si no hay, OGG
-    for formato in (("VBR MP3", "MP3", "128Kbps MP3", "64Kbps MP3"), ("Ogg Vorbis",)):
-        pistas = [f for f in archivos if f.get("format") in formato and f.get("source") != "metadata"]
-        if pistas:
-            break
-    vistos, lista_ = set(), []
-    for f in pistas:
-        base = f["name"].rsplit(".", 1)[0]
-        if base in vistos:
+    # Cada canción puede venir en varias calidades (FLAC original + MP3 + MP3 64 kbps): se agrupan
+    grupos = {}
+    for f in d.get("files") or []:
+        if f.get("format") not in IA_ALTA + IA_NORMAL + IA_AHORRO:
             continue
-        vistos.add(base)
-        lista_.append(f)
+        base = re.sub(r"_(64kb|vbr|128kb)$", "", f["name"].rsplit(".", 1)[0])
+        grupos.setdefault(base, []).append(f)
 
-    def orden(f):
-        t = str(f.get("track") or "").split("/")[0]
-        return (int(t) if t.isdigit() else 9999, f["name"])
+    def elegir(fs, formatos):
+        for fmt in formatos:
+            for f in fs:
+                if f.get("format") == fmt:
+                    return f
+        return None
 
-    lista_.sort(key=orden)
+    def url(f):
+        return f"https://archive.org/download/{quote(ident)}/{quote(f['name'])}"
+
+    def orden(item):
+        fs = item[1]
+        for f in fs:
+            t = str(f.get("track") or "").split("/")[0]
+            if t.isdigit():
+                return (int(t), item[0])
+        return (9999, item[0])
+
     creador = meta.get("creator")
     if isinstance(creador, list):
         creador = ", ".join(creador[:2])
@@ -408,17 +444,27 @@ async def ia_album(ident):
         "datos": {"fecha": meta.get("date") or meta.get("year"), "licencia": meta.get("licenseurl"),
                   "web": f"https://archive.org/details/{ident}"},
     }
-    pistas_ = []
-    for f in lista_:
+    pistas_, hay_flac = [], False
+    for base, fs in sorted(grupos.items(), key=orden):
+        normal = elegir(fs, IA_NORMAL)
+        alta = elegir(fs, IA_ALTA) or normal
+        ahorro = elegir(fs, IA_AHORRO) or normal
+        principal = normal or alta
+        if not principal:
+            continue
+        hay_flac = hay_flac or alta.get("format") in IA_ALTA
+        info = next((f for f in fs if f.get("title")), principal)
+        calidades = {k: {"url": url(f), "etiqueta": ETIQUETA.get(f.get("format"), f.get("format"))}
+                     for k, f in (("ahorro", ahorro), ("normal", principal), ("alta", alta)) if f}
         pistas_.append({
-            "fuente": "ia", "tipo": "pista", "ref": f"{ident}/{f['name']}",
-            "titulo": f.get("title") or f["name"].rsplit("/", 1)[-1].rsplit(".", 1)[0],
-            "artista": f.get("creator") or f.get("artist") or creador, "imagen": album["imagen"],
-            "duracion": _segundos(f.get("length")),
-            "datos": {"url": f"https://archive.org/download/{quote(ident)}/{quote(f['name'])}", "album": ident,
-                      "album_titulo": album["titulo"]},
+            "fuente": "ia", "tipo": "pista", "ref": f"{ident}/{principal['name']}",
+            "titulo": info.get("title") or base.rsplit("/", 1)[-1],
+            "artista": info.get("creator") or info.get("artist") or creador, "imagen": album["imagen"],
+            "duracion": _segundos(info.get("length") or principal.get("length")),
+            "datos": {"url": url(principal), "calidades": calidades, "album": ident, "album_titulo": album["titulo"]},
         })
     album["pistas"] = pistas_
+    album["datos"]["flac"] = hay_flac
     return album
 
 
@@ -439,7 +485,7 @@ def audius_ficha(t):
         "artista": usuario.get("name") or usuario.get("handle"),
         "imagen": arte.get("480x480") or arte.get("150x150") or arte.get("1000x1000"),
         "duracion": t.get("duration"),
-        "datos": {"url": f"/music/api/audius/{t['id']}/audio", "genero": t.get("genre"),
+        "datos": {"url": f"/music/api/audius/{t['id']}/audio", "genero": t.get("genre"), "calidad": "MP3",
                   "web": ("https://audius.co" + t["permalink"]) if t.get("permalink") else None},
     }
 
@@ -487,10 +533,10 @@ async def audius_audio(tid):
 
 
 # ───────────────────────── Buscar en todo ─────────────────────────
-async def buscar(q, fuentes=("radio", "ia", "audius")):
+async def buscar(q, fuentes=("radio", "ia", "audius"), calidad="normal"):
     tareas = {}
     if "radio" in fuentes:
-        tareas["radio"] = radios(q=q, n=15)
+        tareas["radio"] = radios(q=q, n=25, calidad=calidad)
     if "ia" in fuentes:
         tareas["ia"] = ia_buscar(q, n=20)
     if "audius" in fuentes:

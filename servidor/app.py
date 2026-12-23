@@ -14,11 +14,12 @@ from pydantic import BaseModel
 import db
 import fuentes
 import musica
+import spotify
 import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.7.1"
+VERSION = "1.8.0"
 WEB = Path(__file__).parent / "web"
 
 
@@ -26,6 +27,7 @@ WEB = Path(__file__).parent / "web"
 async def vida(app):
     db.con()
     musica.iniciar()
+    spotify.iniciar()
     if not usuarios.asegurar_admin():
         logging.warning("Falta ADMIN_PIN (4 números) en el archivo .env: nadie puede entrar todavía.")
     tarea = asyncio.create_task(tareas.programador())
@@ -427,17 +429,33 @@ async def mus_inicio(u=Depends(yo)):
     }
 
 
+def _calidad(c):
+    return c if c in ("ahorro", "normal", "alta") else "normal"
+
+
 @app.get("/music/api/buscar")
-async def mus_buscar(q: str, fuentes_: Optional[str] = Query(None, alias="fuentes"), u=Depends(yo)):
-    f = tuple((fuentes_ or "radio,ia,audius").split(","))
-    return await musica.buscar(q.strip()[:100], f)
+async def mus_buscar(q: str, fuentes_: Optional[str] = Query(None, alias="fuentes"), calidad: str = "normal", u=Depends(yo)):
+    f = tuple((fuentes_ or "spotify,radio,ia,audius").split(","))
+    q = q.strip()[:100]
+    tarea_sp = None
+    if "spotify" in f and spotify.estado(u["id"])["conectado"]:
+        tarea_sp = asyncio.create_task(spotify.buscar(u["id"], q))
+    d = await musica.buscar(q, f, _calidad(calidad))
+    if tarea_sp:
+        try:
+            d["spotify"] = await tarea_sp
+        except Exception as e:  # noqa: BLE001
+            logging.warning("Spotify buscar: %s", e)
+            d["spotify"] = None
+            d["errores"]["spotify"] = str(e)
+    return d
 
 
 @app.get("/music/api/radios")
-async def mus_radios(q: str = "", etiqueta: str = "", pais: str = "", u=Depends(yo)):
+async def mus_radios(q: str = "", etiqueta: str = "", pais: str = "", calidad: str = "normal", u=Depends(yo)):
     if not (q or etiqueta or pais):
         pais = "CL"
-    return await _o_error(musica.radios(q=q[:60], etiqueta=etiqueta[:40], pais=pais[:2], n=60))
+    return await _o_error(musica.radios(q=q[:60], etiqueta=etiqueta[:40], pais=pais[:2], n=80, calidad=_calidad(calidad)))
 
 
 @app.get("/music/api/radios/srplex")
@@ -599,6 +617,119 @@ async def mus_lista_borrar(lid: int, u=Depends(yo)):
     db.insertar("DELETE FROM mus_lista_items WHERE lista_id=?", (lid,))
     db.insertar("DELETE FROM mus_listas WHERE id=?", (lid,))
     return {"ok": True}
+
+
+# Spotify (cuenta Premium de cada usuario)
+@app.get("/music/spotify/conectar")
+async def sp_conectar(u=Depends(yo)):
+    if not spotify.configurado():
+        raise HTTPException(400, "Falta SPOTIFY_CLIENT_ID y SPOTIFY_CLIENT_SECRET en el .env del PC")
+    return RedirectResponse(spotify.url_conectar(u["id"]), status_code=302)
+
+
+@app.get("/music/spotify/callback")
+async def sp_callback(code: str = "", state: str = "", error: str = ""):
+    if error or not code:
+        return RedirectResponse("/music?spotify=cancelado", status_code=302)
+    try:
+        await spotify.recibir(code, state)
+    except Exception as e:  # noqa: BLE001
+        logging.warning("Spotify conectar: %s", e)
+        return RedirectResponse("/music?spotify=error", status_code=302)
+    return RedirectResponse("/music?spotify=ok", status_code=302)
+
+
+@app.get("/music/api/spotify")
+async def sp_estado(u=Depends(yo)):
+    return spotify.estado(u["id"])
+
+
+@app.delete("/music/api/spotify")
+async def sp_desconectar(u=Depends(yo)):
+    spotify.desconectar(u["id"])
+    return {"ok": True}
+
+
+@app.get("/music/api/spotify/token")
+async def sp_token(u=Depends(yo)):
+    """Para el reproductor oficial de Spotify en el navegador de este mismo usuario."""
+    t = await spotify.acceso(u["id"])
+    if not t:
+        raise HTTPException(409, "Conecta tu cuenta de Spotify en Ajustes")
+    return {"token": t}
+
+
+async def _sp(coro):
+    try:
+        return await coro
+    except spotify.SinConexion as e:
+        raise HTTPException(409, str(e))
+    except Exception as e:  # noqa: BLE001
+        logging.warning("Spotify: %s", e)
+        raise HTTPException(502, str(e))
+
+
+@app.get("/music/api/spotify/abrir")
+async def sp_abrir(ref: str, u=Depends(yo)):
+    return await _sp(spotify.abrir(u["id"], ref))
+
+
+@app.get("/music/api/spotify/mis-listas")
+async def sp_mis_listas(u=Depends(yo)):
+    return await _sp(spotify.mis_listas(u["id"]))
+
+
+@app.get("/music/api/spotify/me-gusta")
+async def sp_me_gusta(u=Depends(yo)):
+    return await _sp(spotify.mis_canciones(u["id"]))
+
+
+@app.get("/music/api/spotify/dispositivos")
+async def sp_dispositivos(u=Depends(yo)):
+    return await _sp(spotify.dispositivos(u["id"]))
+
+
+class TocarSp(BaseModel):
+    dispositivo: str
+    uris: list[str]
+    posicion: int = 0
+    ms: int = 0
+
+
+@app.post("/music/api/spotify/tocar")
+async def sp_tocar(t: TocarSp, u=Depends(yo)):
+    uris = [x for x in t.uris if x.startswith("spotify:track:")][:100]
+    if not uris:
+        raise HTTPException(400, "Nada que tocar")
+    cuerpo = {"uris": uris, "offset": {"position": max(0, min(t.posicion, len(uris) - 1))}, "position_ms": max(0, t.ms)}
+    await _sp(spotify.pedir(u["id"], "PUT", "/me/player/play", {"device_id": t.dispositivo}, cuerpo))
+    return {"ok": True}
+
+
+class ControlSp(BaseModel):
+    accion: str          # pausa / seguir / ir
+    ms: int = 0
+
+
+@app.post("/music/api/spotify/control")
+async def sp_control(c: ControlSp, u=Depends(yo)):
+    rutas = {"pausa": ("PUT", "/me/player/pause", None), "seguir": ("PUT", "/me/player/play", None),
+             "ir": ("PUT", "/me/player/seek", {"position_ms": max(0, c.ms)})}
+    if c.accion not in rutas:
+        raise HTTPException(400, "Acción desconocida")
+    m, r, p = rutas[c.accion]
+    await _sp(spotify.pedir(u["id"], m, r, p))
+    return {"ok": True}
+
+
+@app.get("/music/api/spotify/sonando")
+async def sp_sonando(u=Depends(yo)):
+    d = await _sp(spotify.pedir(u["id"], "GET", "/me/player"))
+    if not d:
+        return {"activo": False}
+    item = d.get("item") or {}
+    return {"activo": True, "tocando": d.get("is_playing"), "ms": d.get("progress_ms"), "id": item.get("id"),
+            "dispositivo": (d.get("device") or {}).get("name")}
 
 
 @app.get("/music/api/espacio")

@@ -43,7 +43,9 @@ Música desde el navegador del PC o del celular, con los mismos usuarios y PIN d
 - **Radios** (directorio Radio Browser + las radios de Sr. Plex En Vivo)
 - **Internet Archive** (solo conciertos con permiso, discos 78 rpm, sellos libres y dominio público)
 - **Audius** (artistas independientes)
-- **Spotify**: próximo paso
+- **Spotify** con la cuenta Premium de cada usuario (Ajustes → Conectar Spotify). Requiere `SPOTIFY_CLIENT_ID` y `SPOTIFY_CLIENT_SECRET` en el `.env`.
+
+Calidad de sonido por equipo (Ajustes): automática, ahorro, normal o alta (FLAC en Internet Archive cuando existe).
 
 Todo lo de cada usuario queda en el PC (carpeta `datos/`): favoritos, listas (se pueden compartir), historial, «seguir escuchando» y caché de carátulas (`datos/musica`).
 
