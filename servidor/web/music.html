@@ -567,8 +567,14 @@ function anterior() {
 function alternarPlay() { if (!actual()) return; audio.paused ? audio.play().catch(() => {}) : audio.pause(); }
 
 audio.addEventListener('ended', () => siguiente());
-audio.addEventListener('error', () => { if (actual()) { toast('No se pudo tocar «' + actual().titulo + '»'); setTimeout(() => siguiente(), 1200); } });
+audio.addEventListener('error', () => { cargando = false; clearTimeout(tCarga); if (actual()) { toast('No se pudo tocar «' + actual().titulo + '»'); setTimeout(() => siguiente(), 1200); } });
 audio.addEventListener('play', pintarReproductor);
+let tCarga = null, cargando = false;
+audio.addEventListener('loadstart', () => {
+  cargando = true; pintarReproductor(); clearTimeout(tCarga);
+  tCarga = setTimeout(() => { if (cargando && actual()) { toast('«' + actual().titulo + '» no partió. Paso a la siguiente.'); siguiente(); } }, 20000);
+});
+audio.addEventListener('playing', () => { cargando = false; clearTimeout(tCarga); pintarReproductor(); });
 audio.addEventListener('pause', () => { pintarReproductor(); guardarEstado({ segundos: audio.currentTime }); });
 audio.addEventListener('timeupdate', () => {
   const it = actual(), d = audio.duration || it?.duracion || 0;
@@ -588,12 +594,12 @@ function pintarReproductor() {
   const fav = favs.has(clave(it)), esRadio = it.tipo === 'radio';
   $('#miniImg').style.backgroundImage = it.imagen ? `url('${img(it.imagen)}')` : '';
   $('#miniT').textContent = it.titulo; $('#miniA').textContent = it.artista || NOMBRE_FUENTE[it.fuente];
-  $('#miniPlay').textContent = audio.paused ? '▶' : '⏸'; $('#miniFav').textContent = fav ? '♥' : '♡';
+  $('#miniPlay').textContent = cargando && !audio.paused ? '⏳' : (audio.paused ? '▶' : '⏸'); $('#miniFav').textContent = fav ? '♥' : '♡';
   $('#miniFav').style.color = fav ? 'var(--rojo)' : '';
   $('#gImg').style.backgroundImage = it.imagen ? `url('${img(it.imagen)}')` : ''; $('#gImg').textContent = it.imagen ? '' : (ICONO[it.tipo] || '🎵');
   $('#gT').textContent = it.titulo; $('#gA').textContent = it.artista || '';
   $('#gFuente').textContent = NOMBRE_FUENTE[it.fuente] + (cola.length > 1 ? ` · ${pos + 1} de ${cola.length}` : '');
-  $('#gPlay').textContent = audio.paused ? '▶' : '⏸';
+  $('#gPlay').textContent = cargando && !audio.paused ? '⏳' : (audio.paused ? '▶' : '⏸');
   $('#gProgreso').style.display = esRadio ? 'none' : ''; $('#gVivo').style.display = esRadio ? '' : 'none';
   $('#gFav').textContent = fav ? '♥ En favoritos' : '♡ Favorito';
   $('#gAzar').classList.toggle('on', azar); $('#gRep').classList.toggle('on', repetir > 0); $('#gRep').textContent = repetir === 2 ? '↻¹' : '↻';

@@ -14,6 +14,7 @@ import asyncio
 import hashlib
 import ipaddress
 import json
+import logging
 import os
 import random
 import socket
@@ -470,13 +471,18 @@ async def audius_audio(tid):
     """Dirección real del audio (Audius la entrega en uno de sus nodos)."""
     p = {"app_name": APP, "no_redirect": "true"}
     try:
-        r = await cliente().get(f"{AUDIUS}/tracks/{quote(tid)}/stream", params=p, headers=_audius_cab())
-        if r.status_code == 200:
+        # sin seguir redirecciones: si Audius responde con el audio mismo, no hay que descargarlo entero
+        r = await cliente().get(f"{AUDIUS}/tracks/{quote(tid)}/stream", params=p, headers=_audius_cab(),
+                                follow_redirects=False, timeout=8)
+        if r.status_code in (301, 302, 303, 307, 308) and r.headers.get("location", "").startswith("https://"):
+            return r.headers["location"]
+        if r.status_code == 200 and "json" in r.headers.get("content-type", ""):
             url = (r.json() or {}).get("data")
             if isinstance(url, str) and url.startswith("https://"):
                 return url
-    except Exception:  # noqa: BLE001
-        pass
+        logging.warning("Audius %s: respuesta %s", tid, r.status_code)
+    except Exception as e:  # noqa: BLE001
+        logging.warning("Audius %s: %s", tid, e)
     return f"{AUDIUS}/tracks/{quote(tid)}/stream?app_name={APP}"
 
 
