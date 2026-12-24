@@ -352,7 +352,7 @@ window.__cvMute = $silencio;
     override fun onStart() {
         super.onStart()
         RadioApp.alFallar = { mostrarAviso(it) }
-        RadioApp.entrar(this, radios.firstOrNull { it.url == urlRadio }?.nombre ?: "la radio")
+        RadioApp.entrar(this, nombreRadio("la radio"))
         if (urlRadio.isNotEmpty()) silenciarCamaras(true)
     }
 
@@ -632,7 +632,7 @@ window.__cvMute = $silencio;
 
     private fun abrirAjustes(volviendo: Boolean = false) {
         if (!volviendo) posMenu = 0
-        val nombreRadio = radios.firstOrNull { it.url == urlRadio }?.nombre ?: "Apagada"
+        val nombreRadio = if (urlRadio.isEmpty()) "Apagada" else nombreRadio("radio")
         // orden fijo: Chile y Mundo siempre en el mismo lugar. La colección que se está viendo abre su lista;
         // la otra cambia a esa colección.
         val rojas = camaras.count { marcadaRoja(it) }.let { if (it > 0) " · 🔴 $it sin señal" else "" }
@@ -1277,31 +1277,36 @@ window.__cvMute = $silencio;
             .show().also { fondoTransparente(it) }
     }
 
+    /** Nombre de la radio elegida: de nuestra lista o, si vino del directorio, el que se guardó al elegirla. */
+    private fun nombreRadio(siNo: String): String =
+        radios.firstOrNull { it.url == urlRadio }?.nombre
+            ?: prefs.getString("radio_nombre", null)?.takeIf { urlRadio.isNotEmpty() } ?: siNo
+
+    /** Música por categoría (igual que Sr. Plex Music): primero la categoría y después la radio. */
     private fun elegirRadio() {
-        val nombres = (listOf("Apagada") + radios.map { it.nombre }).toTypedArray()
-        val actual = radios.indexOfFirst { it.url == urlRadio } + 1
-        var marcada = actual
-        dialogo()
-            .setTitle("Música · OK la hace sonar, OK de nuevo la deja")
-            .setSingleChoiceItems(nombres, actual) { d, cual ->
-                // primer OK: suena al tiro (para probarla); segundo OK sobre la misma: la deja y cierra
-                val cerrar = cual == marcada
-                marcada = cual
-                if (cerrar) d.dismiss()
-                if (cerrar && (if (cual == 0) urlRadio.isEmpty() else urlRadio == radios[cual - 1].url)) return@setSingleChoiceItems
-                if (cual == 0) {
+        RadioDirectorio.elegir(
+            this, { dialogo() }, { b -> b.show().also { fondoTransparente(it) } },
+            titulo = "Música · ahora: " + (if (urlRadio.isEmpty()) "apagada" else nombreRadio("radio")),
+            arriba = listOf("🔇 Apagada" to ""),
+            srPlex = radios.map { it.nombre to it.url },
+            urlActual = urlRadio,
+            aviso = { mostrarAviso(it, 4000) },
+            probar = true,
+            alElegir = { nombre, url ->
+                if (url.isEmpty()) {
                     urlRadio = ""
                     detenerRadio()
                     silenciarCamaras(false)
                     mostrarAviso("Música apagada")
-                } else {
-                    urlRadio = radios[cual - 1].url
+                } else if (url != urlRadio) {
+                    prefs.edit().putString("radio_nombre", nombre).apply()
+                    urlRadio = url
                     iniciarRadio()
-                    mostrarAviso("Música: " + radios[cual - 1].nombre)
+                    mostrarAviso("Música: $nombre")
                 }
-            }
-            .setOnDismissListener { pantallaCompleta(); volverAlMenu() }
-            .show().also { fondoTransparente(it) }
+            },
+            alCerrar = { pantallaCompleta(); volverAlMenu() }
+        )
     }
 
     // ---------------------------------------------------------------- actualización de la app
@@ -1372,7 +1377,7 @@ window.__cvMute = $silencio;
     private fun iniciarRadio() {
         val url = urlRadio
         if (url.isEmpty()) return
-        RadioApp.cambiar(this, url, radios.firstOrNull { it.url == url }?.nombre ?: "la radio")
+        RadioApp.cambiar(this, url, nombreRadio("la radio"))
         silenciarCamaras(true)
     }
 
