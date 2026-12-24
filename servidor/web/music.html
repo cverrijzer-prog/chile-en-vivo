@@ -1304,7 +1304,10 @@ function pintarConfig() {
       <div class="chips" id="cfVoz">${[['es-CL', '🇨🇱 Español'], ['it-IT', '🇮🇹 Italiano'], ['pt-BR', '🇧🇷 Portugués'], ['en-US', '🇺🇸 Inglés']].map(([k, n]) => `<button class="chip ${aj.voz === k ? 'on' : ''}" data-v="${k}">${n}</button>`).join('')}</div>
       <div class="aviso">${Reconocer && window.isSecureContext ? 'Para buscar canciones dichas en ese idioma.' : 'Este navegador no permite el micrófono en esta página (en el PC usa localhost o el enlace https; en el iPhone, Safari).'}</div></div>
 
+    ${NATIVO ? `<div class="caja"><h3>📺 Esta TV</h3><div class="aviso">App ${esc(SrPlex.version())} · conectada por ${esc(SrPlex.direccion())}</div>
+      <div class="botones"><button id="cfDir">🌐 Dirección del servidor</button><button id="cfAct">⬇ Buscar actualización</button><button id="cfSalir">🚪 Salir de la app</button></div></div>` : ''}
     <div class="aviso" style="text-align:center;margin:4px 0 20px">Cuenta, Spotify y versión: botón 👤 de arriba.</div>`;
+  if (NATIVO) { $('#cfDir').onclick = () => SrPlex.cambiarServidor(); $('#cfAct').onclick = () => SrPlex.buscarActualizacion(); $('#cfSalir').onclick = () => { if (confirm('¿Salir de Sr. Plex Music? Se corta la música.')) SrPlex.salir(); }; }
 
   v.querySelectorAll('#cfCal [data-c]').forEach(b => b.onclick = () => {
     elegirCalidad(b.dataset.c); pintarConfig(); pintarReproductor();
@@ -1329,6 +1332,14 @@ function cambioSonido() {
   if (necesitaGrafo() && !g.ctx) asegurarGrafo();
   aplicarSonido();
   if (g.ctx && !necesitaGrafo() && aj.volumen <= 1) { /* sigue conectado, pero en plano: no cambia el sonido */ }
+}
+
+// Botón Menú del control: abre ⚙️ Ajustes
+function abrirAjustesTV() {
+  if ($('#dlg').open) $('#dlg').close();
+  $('#grande').classList.remove('on', 'protector');
+  pila = []; verVista('config', false); pintarConfig();
+  setTimeout(() => (document.querySelector('#v-config button, #v-config .chip') || document.body).focus(), 80);
 }
 
 // ───────── Navegación con el control en la TV ─────────
