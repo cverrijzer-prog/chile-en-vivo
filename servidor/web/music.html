@@ -132,6 +132,7 @@
   .interruptor input { width:22px; height:22px; accent-color:var(--morado); }
   /* ───────── Modo TV (app de Android TV o ?tv=1) ───────── */
   body.tv { font-size:20px; padding:0 0 0 120px; }
+  body.tv.sinSesion { padding-left:0; }   /* sin menú al costado: la pantalla de ingreso va centrada */
   body.tv header { padding:16px 40px; }
   body.tv header b { font-size:28px; } body.tv header img { width:48px; height:48px; }
   body.tv main { max-width:none; padding:10px 48px 140px; }
@@ -325,7 +326,7 @@ const sePuede = it => true;   // las radios http pasan por el PC (/music/api/flu
 // ───────── Ingreso (los mismos usuarios de Sr. Plex Ofertas) ─────────
 let ingUsuario = null, ingDigitos = '';
 async function mostrarIngreso() {
-  verVista('ingreso'); $('#nav').style.display = 'none'; $('#btnYo').style.display = 'none';
+  verVista('ingreso'); $('#nav').style.display = 'none'; $('#btnYo').style.display = 'none'; document.body.classList.add('sinSesion');
   $('#ingError').textContent = '';
   let d;
   try { d = await (await fetch('/api/usuarios/nombres')).json(); } catch (e) { $('#ingError').textContent = 'No hay conexión con el servidor'; return; }
@@ -507,7 +508,7 @@ async function cargarInicio() {
   favs = new Set(d.favoritos.map(clave));
   versionServidor = d.version;
   api('/music/api/spotify').then(e => { spEstado = e; }).catch(() => {});
-  $('#btnYo').textContent = '👤 ' + d.usuario; $('#btnYo').style.display = ''; $('#nav').style.display = '';
+  $('#btnYo').textContent = '👤 ' + d.usuario; $('#btnYo').style.display = ''; $('#nav').style.display = ''; document.body.classList.remove('sinSesion');
   let h = '<div id="inicioAccesos"></div>';
   const s = d.seguir;
   if (s && s.cola.length && !actual()) {
