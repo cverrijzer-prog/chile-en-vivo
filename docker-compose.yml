@@ -14,7 +14,7 @@ services:
 
   # Sr. Plex Cámaras (web): reenvía el video del NVR al navegador, sin convertirlo y sin abrir puertos
   camaras:
-    image: alexxit/go2rtc:1.9.7
+    image: alexxit/go2rtc:latest
     container_name: srplex-camaras
     restart: unless-stopped
     env_file: .env

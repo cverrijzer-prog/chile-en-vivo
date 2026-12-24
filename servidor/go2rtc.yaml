@@ -10,6 +10,17 @@ webrtc:
   listen: ""
 log:
   level: warn
+# Las señales secundarias quedan siempre conectadas: la grilla aparece casi al tiro (go2rtc v1.9.11 o más nuevo).
+# Se precargan las cámaras 1 a 8; si alguna no existe, go2rtc solo lo anota en el registro.
+preload:
+  cam1_sub: "video"
+  cam2_sub: "video"
+  cam3_sub: "video"
+  cam4_sub: "video"
+  cam5_sub: "video"
+  cam6_sub: "video"
+  cam7_sub: "video"
+  cam8_sub: "video"
 streams:
   cam1: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/101
   cam1_sub: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/102
