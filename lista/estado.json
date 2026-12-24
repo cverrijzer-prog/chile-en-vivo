@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-24 07:46",
+ "fecha": "2026-12-24 09:00",
  "listas": {
   "chile": [
    {
@@ -727,13 +727,12 @@
     "fuentes": [
      {
       "id": "hls6fsRT7AE",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Monitor Sísmico Chile - EN VIVO 24/7 #temblor #terremoto #sismo #temblores",
-      "via": "transmisiones"
+      "titulo": "Monitor Sísmico Chile - EN VIVO 24/7 #temblor #terremoto #sismo #temblores"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1339,7 +1338,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "EUMETSAT Earth view - Europe",
-      "via": "transmisiones"
+      "inicio": "2026-05-06T14:46:36+00:00"
      }
     ],
     "ok": true,
@@ -1379,10 +1378,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "XVULp1Ln87A",
+      "id": "RJq2VU9icfA",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ライブ】12/24 夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
+      "titulo": "【ライブ】京成押上線脱線 最新映像　車両分割し撤去へ【LIVE】(2026年12月24日) ANN/テレ朝",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1396,13 +1395,12 @@
     "fuentes": [
      {
       "id": "Sv9hcJ3k5h4",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "【4K】富士山ライブカメラ / 4K Live Camera Mt.FUJI　～河口湖～富士山パノラマロープウェイ",
-      "via": "transmisiones"
+      "titulo": "【4K】富士山ライブカメラ / 4K Live Camera Mt.FUJI　～河口湖～富士山パノラマロープウェイ"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -2012,5 +2010,30 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "3WEPv6Cg_vk",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Camara el Faro La Serena - Live Cam"
+  },
+  {
+   "id": "LPp8giPK3dE",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Camara el Faro La Serena - Live Cam"
+  },
+  {
+   "id": "mXJRFGHATaw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena #marejadas"
+  },
+  {
+   "id": "b9ngj8RhwTQ",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena"
+  }
+ ]
 }
