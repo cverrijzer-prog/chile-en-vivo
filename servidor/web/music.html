@@ -275,6 +275,9 @@ function tamanoTV(k) {
   k = TAMANOS_TV[k] ? k : (localStorage.getItem('mus_tv_tam') || 'mediano');
   try { localStorage.setItem('mus_tv_tam', k); } catch (e) {}
   document.querySelector('meta[name=viewport]').setAttribute('content', 'width=' + TAMANOS_TV[k][1]);
+  // por si el equipo no hace caso del ancho: se achica con zoom
+  document.documentElement.style.zoom = '';
+  setTimeout(() => { const w = window.innerWidth, meta = TAMANOS_TV[k][1]; if (w < meta * 0.9) document.documentElement.style.zoom = (w / meta).toFixed(3); }, 400);
 }
 tamanoTV();
 const EQUIPO = NATIVO ? 'TV' : /Android/i.test(navigator.userAgent) ? 'Android' : /iPhone|iPad/i.test(navigator.userAgent) ? 'iPhone' : 'PC';
