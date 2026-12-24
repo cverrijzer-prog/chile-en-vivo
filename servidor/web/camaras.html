@@ -150,9 +150,12 @@ class Vivo {
       if (this.video.paused) this.video.play().catch(() => {});
     }, 1000);
     this.video.onplaying = null;
+    const inicio = Date.now();
     const revisar = () => {
       if (this.src !== src) return;
       if (this.video.videoWidth > 0 && this.video.currentTime > 0) { this.intentos = 0; this.alEstado(null); }
+      // llegan datos pero no hay imagen (el equipo dice que puede con H.265, pero no): se pasa a la otra señal
+      else if (this.respaldo && Date.now() - inicio > 7000) this.sinFormato();
       else this.tImagen = setTimeout(revisar, 700);
     };
     clearTimeout(this.tImagen); this.tImagen = setTimeout(revisar, 700);
