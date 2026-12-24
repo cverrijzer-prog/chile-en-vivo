@@ -162,6 +162,8 @@
   body.tv #grande.protector .titulo { font-size:40px; } body.tv #grande.protector .artista { font-size:26px; }
   body.tv dialog { width:min(60vw, 640px); font-size:20px; }
   body.tv .eq input[type=range] { height:180px; }
+  body.tv input[type=range].editando { outline:4px solid #ffb35c !important; accent-color:#ffb35c; }
+  body.tv input[type=range]:focus:not(.editando)::after { content:''; }
 </style>
 </head>
 <body>
@@ -387,6 +389,7 @@ document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
   if (b.dataset.v === 'config') pintarConfig();
 });
 function atras() {
+  if (typeof soltarBarra === 'function' && soltarBarra()) return true;
   const d = $('#dlg'); if (d && d.open) { d.close(); return true; }
   if ($('#grande').classList.contains('on')) { $('#grande').classList.remove('on'); return true; }
   const v = pila.pop(); if (v) { verVista(v, false); if (v === 'biblio') cargarBiblio(); return true; }
@@ -431,7 +434,7 @@ document.addEventListener('click', e => {
   tocarItem(items, i);
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && document.activeElement && document.activeElement.matches('.fila, .cuadro')) { document.activeElement.click(); e.preventDefault(); }
+  if (e.key === 'Enter' && document.activeElement && document.activeElement.matches('.fila, .cuadro, .acceso, .seguir')) { document.activeElement.click(); e.preventDefault(); }
 });
 function tocarItem(items, i) {
   const it = items[i];
@@ -526,7 +529,7 @@ async function cargarInicio() {
   if (s && s.cola.length && !actual()) {
     const it = s.cola[Math.min(s.pos, s.cola.length - 1)];
     h += `<h2>Seguir escuchando <small>${s.equipo ? 'desde ' + esc(s.equipo) : ''}</small></h2>
-      <div class="seguir" id="btnSeguir"><div class="img" ${fondo(it.imagen)}></div><div style="flex:1;min-width:0"><div class="t" style="font-weight:800">${esc(it.titulo)}</div>
+      <div class="seguir" id="btnSeguir" tabindex="0"><div class="img" ${fondo(it.imagen)}></div><div style="flex:1;min-width:0"><div class="t" style="font-weight:800">${esc(it.titulo)}</div>
       <div class="a" style="color:var(--suave);font-size:13px">${esc(it.artista || '')}${it.tipo === 'pista' && s.segundos > 5 ? ' · desde ' + mmss(s.segundos) : ''}</div></div><b style="font-size:28px">▶</b></div>`;
   }
   if (d.recientes.length) h += '<h2>Escuchado hace poco</h2>' + cuadros(d.recientes);
@@ -768,7 +771,7 @@ async function cargarMiSpotify() {
     + sec('🔥 Lo más escuchado este mes', d.top_mes.length ? cuadros(d.top_mes) : '')
     + sec('🏆 Lo más escuchado del año', d.top_anio.length ? cuadros(d.top_anio) : '')
     + sec('⭐ Tus artistas favoritos', d.top_artistas.length ? cuadros(d.top_artistas) : '')
-    + `<h2>♥ Canciones que te gustan <small>${gusta}</small></h2><div class="seguir" id="spGustaTodo" style="margin-bottom:6px"><div class="img" style="background:linear-gradient(135deg,#5b3a9e,#1ed760);display:flex;align-items:center;justify-content:center;font-size:32px">♥</div>
+    + `<h2>♥ Canciones que te gustan <small>${gusta}</small></h2><div class="seguir" id="spGustaTodo" tabindex="0" style="margin-bottom:6px"><div class="img" style="background:linear-gradient(135deg,#5b3a9e,#1ed760);display:flex;align-items:center;justify-content:center;font-size:32px">♥</div>
        <div style="flex:1"><div style="font-weight:800">Tocar todas</div><div class="aviso" style="margin:0">${gusta} canciones</div></div><b style="font-size:28px">▶</b></div>`
       + (d.gusta.length ? filas(d.gusta.slice(0, 5)) : '')
     + sec('🎤 Artistas que sigues', d.artistas.length ? cuadros(d.artistas.map(a => ({ ...a, artista: 'Artista' }))) : '', `<small>${d.artistas.length}</small>`)
@@ -1270,7 +1273,7 @@ function pintarConfig() {
       <div class="eq" id="cfBandas">${BANDAS.map((f, i) => `<label><b>${curva[i] > 0 ? '+' : ''}${curva[i]}</b>
         <input type="range" min="-12" max="12" step="1" value="${curva[i]}" data-i="${i}" aria-label="${f} Hz">
         ${f >= 1000 ? f / 1000 + 'k' : f}</label>`).join('')}</div>
-      <div class="aviso">Mueve una barra y queda como «Personalizado». No aplica a Spotify (usa el ecualizador de su app).</div></div>
+      <div class="aviso">Mueve una barra y queda como «Personalizado». No aplica a Spotify (usa el ecualizador de su app).${TV ? '<br>📺 Con el control: OK sobre una barra para moverla (se pone naranja), OK de nuevo para soltarla.' : ''}</div></div>
 
     <div class="caja"><h3>🔊 Volumen</h3>
       <div class="deslizador">🔈<input type="range" id="cfVol" min="0" max="100" value="${Math.round(aj.volumen * 100)}"><span id="cfVolN">${Math.round(aj.volumen * 100)} %</span></div>
@@ -1321,6 +1324,66 @@ function cambioSonido() {
   aplicarSonido();
   if (g.ctx && !necesitaGrafo() && aj.volumen <= 1) { /* sigue conectado, pero en plano: no cambia el sonido */ }
 }
+
+// ───────── Navegación con el control en la TV ─────────
+// Las flechas siempre mueven entre botones. Las barras (volumen, ecualizador) se cambian solo
+// después de apretar OK sobre ellas; OK o Atrás las suelta.
+let barraEditando = null;
+function soltarBarra() { if (barraEditando) { barraEditando.classList.remove('editando'); barraEditando = null; return true; } return false; }
+function enfocables() {
+  const raiz = $('#dlg').open ? $('#dlg') : ($('#grande').classList.contains('on') ? $('#grande') : document);
+  const extra = raiz === document ? [...document.querySelectorAll('nav button, header button')] : [];
+  return [...new Set([...raiz.querySelectorAll('button, a[href], input, select, .fila, .cuadro, .acceso, .seguir, [tabindex]'), ...extra])]
+    .filter(e => { if (e.disabled || e.tabIndex < 0 && !e.matches('.fila,.cuadro,.acceso,.seguir')) return false;
+      const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.oculto'); });
+}
+function moverFoco(dir) {
+  const act = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+  const lista = enfocables();
+  const primeroVisible = () => lista.find(e => !e.closest('nav') && !e.closest('header') && !e.closest('#mini') && e.getBoundingClientRect().top >= 60);
+  if (!act || !lista.includes(act)) { (primeroVisible() || lista[0])?.focus(); return; }
+  // desde el menú del costado, → entra al contenido de la pantalla
+  if (dir === 'ArrowRight' && act.closest('nav')) { const e = primeroVisible(); if (e) { e.focus({ preventScroll: true }); return; } }
+  const a = act.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+  let mejor = null, pmejor = Infinity;
+  for (const e of lista) {
+    if (e === act || e.contains(act) || act.contains(e)) continue;
+    // ↑ ↓ no saltan entre el menú del costado y el contenido
+    if ((dir === 'ArrowUp' || dir === 'ArrowDown') && !!e.closest('nav') !== !!act.closest('nav')) continue;
+    const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    // distancia hacia el lado pedido + cuánto se sale de la misma fila/columna (0 si se superponen)
+    const solapeX = Math.max(0, Math.max(a.left, r.left) - Math.min(a.right, r.right)), solapeY = Math.max(0, Math.max(a.top, r.top) - Math.min(a.bottom, r.bottom));
+    let p, o;
+    if (dir === 'ArrowRight') { if (r.left < a.right - 4) continue; p = r.left - a.right; o = solapeY * 3 + Math.abs(y - ay) * 0.1; }
+    else if (dir === 'ArrowLeft') { if (r.right > a.left + 4) continue; p = a.left - r.right; o = solapeY * 3 + Math.abs(y - ay) * 0.1; }
+    else if (dir === 'ArrowDown') { if (r.top < a.bottom - 4) continue; p = r.top - a.bottom; o = solapeX + Math.abs(x - ax) * 0.05; }
+    else { if (r.bottom > a.top + 4) continue; p = a.top - r.bottom; o = solapeX + Math.abs(x - ax) * 0.05; }
+    const puntaje = p + o;
+    if (puntaje < pmejor) { pmejor = puntaje; mejor = e; }
+  }
+  if (mejor) { mejor.focus({ preventScroll: true }); mejor.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }
+}
+if (TV) document.addEventListener('keydown', e => {
+  const act = document.activeElement;
+  const flecha = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key);
+  // barra en edición: las flechas cambian el valor
+  if (barraEditando && act === barraEditando) {
+    if (flecha) {
+      const paso = Number(act.step || 1) * ((e.key === 'ArrowUp' || e.key === 'ArrowRight') ? 1 : -1);
+      act.value = Math.min(Number(act.max), Math.max(Number(act.min), Number(act.value) + paso));
+      act.dispatchEvent(new Event('input', { bubbles: true })); act.dispatchEvent(new Event('change', { bubbles: true }));
+      e.preventDefault(); e.stopImmediatePropagation(); return;
+    }
+    if (e.key === 'Enter' || e.key === 'Escape') { soltarBarra(); e.preventDefault(); e.stopImmediatePropagation(); return; }
+  }
+  if (e.key === 'Enter' && act && act.matches('input[type=range]')) { soltarBarra(); barraEditando = act; act.classList.add('editando'); e.preventDefault(); e.stopImmediatePropagation(); return; }
+  if (e.key === 'Enter' && act && act.matches('input[type=checkbox]')) { act.click(); e.preventDefault(); return; }
+  if (!flecha) return;
+  // en un cuadro de texto, ← → mueven el cursor
+  if (act && act.matches('input[type=search], input[type=text], textarea') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  moverFoco(e.key);
+}, true);
 
 // Teclado (PC)
 document.addEventListener('keydown', e => {
