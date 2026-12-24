@@ -1435,7 +1435,7 @@ class MainActivity : Activity() {
     private fun nombreRadioActual(): String = when (val u = urlRadio()) {
         "" -> "sonido de las cámaras"
         "-" -> "sin sonido"
-        else -> radios.firstOrNull { it.second == u }?.first ?: "radio"
+        else -> radios.firstOrNull { it.second == u }?.first ?: prefs.getString("radio_nombre", null) ?: "radio"
     }
 
     private fun cargarRadios() {
@@ -1454,21 +1454,23 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Sonido por categoría (igual que Sr. Plex Music): primero la categoría y después la radio. */
     private fun elegirRadio(listo: () -> Unit, alCerrar: () -> Unit = {}) {
-        val nombres = listOf("🔈 Sonido de las cámaras", "🔇 Sin sonido") + radios.map { "🎵 " + it.first }
-        val urls = listOf("", "-") + radios.map { it.second }
-        val actual = urls.indexOf(urlRadio()).coerceAtLeast(0)
-        dialogo().setTitle("Sonido")
-            .setSingleChoiceItems(nombres.toTypedArray(), actual) { d, i ->
-                prefs.edit().putString("radio", urls[i]).apply()
-                d.dismiss()
+        RadioDirectorio.elegir(
+            this, { dialogo() }, { b -> b.show().also { estiloMenu(it); ajustarAncho(it) } },
+            titulo = "Sonido · ahora: ${nombreRadioActual()}",
+            arriba = listOf("🔈 Sonido de las cámaras" to "", "🔇 Sin sonido" to "-"),
+            srPlex = radios,
+            urlActual = urlRadio(),
+            aviso = { mostrarAviso(it, 3000) },
+            alElegir = { nombre, url ->
+                prefs.edit().putString("radio", url).putString("radio_nombre", nombre).apply()
                 iniciarRadio()
                 completo?.let { it.ponerSilencio(musica()); it.iniciar() }
                 listo()
-            }
-            .setNegativeButton("Cancelar", null)
-            .setOnDismissListener { alCerrar() }
-            .show().also { estiloMenu(it); ajustarAncho(it) }
+            },
+            alCerrar = alCerrar
+        )
     }
 
     private fun iniciarRadio() {
