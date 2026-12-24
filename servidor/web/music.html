@@ -131,7 +131,7 @@
   .interruptor { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:6px 0; }
   .interruptor input { width:22px; height:22px; accent-color:var(--morado); }
   /* ───────── Modo TV (app de Android TV o ?tv=1) ───────── */
-  body.tv { font-size:20px; padding:0 0 0 120px; }
+  body.tv { font-size:17px; padding:0 0 0 120px; }
   body.tv.sinSesion { padding-left:0; }   /* sin menú al costado: la pantalla de ingreso va centrada */
   body.tv header { padding:16px 40px; }
   body.tv header b { font-size:28px; } body.tv header img { width:48px; height:48px; }
@@ -268,6 +268,15 @@ const ICONO = { radio:'📻', album:'💿', pista:'🎵' };
 const NATIVO = !!(window.SrPlex && window.SrPlex.tocar);   // dentro de la app de Android TV
 const TV = NATIVO || new URLSearchParams(location.search).has('tv');
 if (TV) document.body.classList.add('tv');
+// En la TV la página se dibuja como una pantalla más ancha y se achica para que quepa más (se cambia en ⚙️ Ajustes)
+const TAMANOS_TV = { chico: ['Chico', 1920], mediano: ['Mediano', 1600], grande: ['Grande', 1280] };
+function tamanoTV(k) {
+  if (!TV) return;
+  k = TAMANOS_TV[k] ? k : (localStorage.getItem('mus_tv_tam') || 'mediano');
+  try { localStorage.setItem('mus_tv_tam', k); } catch (e) {}
+  document.querySelector('meta[name=viewport]').setAttribute('content', 'width=' + TAMANOS_TV[k][1]);
+}
+tamanoTV();
 const EQUIPO = NATIVO ? 'TV' : /Android/i.test(navigator.userAgent) ? 'Android' : /iPhone|iPad/i.test(navigator.userAgent) ? 'iPhone' : 'PC';
 function audioNativo() {
   const ev = {}, st = { src: '', pausado: true, t: 0, d: NaN, vol: 1 };
@@ -1276,6 +1285,9 @@ function pintarConfig() {
         `<button class="chip ${(m === 0 && !dormir.hasta && !dormir.alFinal) || (m === 'fin' && dormir.alFinal) ? 'on' : ''}" data-m="${m}">${n}</button>`).join('')}</div>
       ${restante ? `<div class="aviso">Se apaga en ${restante} min.</div>` : ''}</div>
 
+    ${TV ? `<div class="caja"><h3>📺 Tamaño en la TV</h3>
+      <div class="chips" id="cfTam">${Object.entries(TAMANOS_TV).map(([k, [n]]) => `<button class="chip ${(localStorage.getItem('mus_tv_tam') || 'mediano') === k ? 'on' : ''}" data-t="${k}">${n}</button>`).join('')}</div>
+      <div class="aviso">Chico muestra más cosas en la pantalla; Grande se lee mejor de lejos.</div></div>` : ''}
     <div class="caja"><h3>🎤 Idioma del micrófono</h3>
       <div class="chips" id="cfVoz">${[['es-CL', '🇨🇱 Español'], ['it-IT', '🇮🇹 Italiano'], ['pt-BR', '🇧🇷 Portugués'], ['en-US', '🇺🇸 Inglés']].map(([k, n]) => `<button class="chip ${aj.voz === k ? 'on' : ''}" data-v="${k}">${n}</button>`).join('')}</div>
       <div class="aviso">${Reconocer && window.isSecureContext ? 'Para buscar canciones dichas en ese idioma.' : 'Este navegador no permite el micrófono en esta página (en el PC usa localhost o el enlace https; en el iPhone, Safari).'}</div></div>
@@ -1297,6 +1309,7 @@ function pintarConfig() {
   $('#cfParejo').onchange = e => { aj.parejo = e.target.checked; guardarAj(); cambioSonido(); };
   v.querySelectorAll('#cfFun [data-f]').forEach(b => b.onclick = () => { aj.fundido = Number(b.dataset.f); guardarAj(); cambioSonido(); aplicarFundido(); pintarConfig(); });
   v.querySelectorAll('#cfDormir [data-m]').forEach(b => b.onclick = () => { ponerDormir(b.dataset.m === 'fin' ? 'fin' : Number(b.dataset.m)); pintarConfig(); });
+  v.querySelectorAll('#cfTam [data-t]').forEach(b => b.onclick = () => { tamanoTV(b.dataset.t); pintarConfig(); setTimeout(() => $('#cfTam .on')?.focus(), 100); });
   v.querySelectorAll('#cfVoz [data-v]').forEach(b => b.onclick = () => { aj.voz = b.dataset.v; guardarAj(); pintarConfig(); });
 }
 // el procesamiento se activa recién cuando hace falta (en el iPhone así no se corta con la pantalla bloqueada)
