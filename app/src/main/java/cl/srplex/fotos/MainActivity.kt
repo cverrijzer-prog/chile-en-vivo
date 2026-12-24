@@ -2003,7 +2003,7 @@ class MainActivity : Activity() {
                     nueva.numero <= Actualizador.versionActual ->
                         if (manual) mostrarAviso("Ya tienes la última versión (v${BuildConfig.VERSION_NAME})", 5000)
                     manual -> confirmarActualizacion(nueva)
-                    else -> mostrarAviso("Hay una versión nueva (v${Actualizador.nombreDe(nueva.numero)}). Menú → Ajustes → Buscar actualización", 8000)
+                    else -> mostrarAviso("Hay una versión nueva (v${Actualizador.visible(nueva)}). Menú → Ajustes → Buscar actualización", 8000)
                 }
             }
         }
@@ -2011,7 +2011,7 @@ class MainActivity : Activity() {
 
     private fun confirmarActualizacion(v: Actualizador.Version) {
         dialogo().setTitle("Actualización disponible")
-            .setMessage("Tienes la v${BuildConfig.VERSION_NAME} y está disponible la v${Actualizador.nombreDe(v.numero)}. ¿Descargarla e instalarla?")
+            .setMessage("Tienes la v${BuildConfig.VERSION_NAME} y está disponible la v${Actualizador.visible(v)}. ¿Descargarla e instalarla?")
             .setPositiveButton("Actualizar") { _, _ -> descargarEInstalar(v) }
             .setNegativeButton("Ahora no", null).show().also { estiloMenu(it) }
     }

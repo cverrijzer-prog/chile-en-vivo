@@ -5,6 +5,7 @@ plugins {
 
 val repo = System.getenv("GITHUB_REPOSITORY") ?: ""
 val numeroVersion = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+val versionSrPlex = rootProject.file("version-srplex.txt").readText().trim()
 
 android {
     namespace = "cl.srplex.fotos"
@@ -15,8 +16,10 @@ android {
         minSdk = 21
         targetSdk = 34
         versionCode = numeroVersion
-        // desde la compilación 36 es la versión 2 (2.0, 2.1, …); el número interno sigue correlativo
-        versionName = if (numeroVersion >= 36) "2.${numeroVersion - 36}" else "1.$numeroVersion"
+        // Versión visible común a Sr. Plex En Vivo, Fotos y Cámaras: se sube junta en las tres (archivo version-srplex.txt).
+        // El número interno (versionCode) sigue siendo la compilación de GitHub.
+        versionName = versionSrPlex
+        buildConfigField("String", "VERSION_SRPLEX", "\"$versionSrPlex\"")
         buildConfigField("int", "BASE_V2", "36")
         buildConfigField("String", "REPO", "\"$repo\"")
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
