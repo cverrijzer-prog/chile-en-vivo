@@ -103,9 +103,10 @@ const soportados = () => CODECS.filter(c => MS && MS.isTypeSupported(`video/mp4;
 const nombreCodec = v => /hvc1|hev1/.test(v) ? 'H.265' : /avc1/.test(v) ? 'H.264' : '';
 class Vivo {
   constructor(video, alEstado) { this.video = video; this.alEstado = alEstado; this.src = null; this.intentos = 0; }
-  abrir(src) { this.cerrar(); this.src = src; this.conectar(); }
+  // si la señal principal (H.265) no se puede mostrar, cambia sola a la secundaria
+  abrir(src, respaldo) { this.cerrar(); this.src = src; this.respaldo = respaldo || null; this.conectar(); }
   cerrar() {
-    this.src = null; clearTimeout(this.tReintento); clearInterval(this.tVivo);
+    this.src = null; clearTimeout(this.tReintento); clearInterval(this.tVivo); clearTimeout(this.tFormato); clearTimeout(this.tImagen);
     if (this.ws) { this.ws.onclose = null; this.ws.close(); this.ws = null; }
     this.video.removeAttribute('src'); this.video.load();
   }
@@ -119,7 +120,11 @@ class Vivo {
     ms.addEventListener('sourceopen', () => {
       const ws = this.ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/camaras/ws?src=' + src);
       ws.binaryType = 'arraybuffer';
-      ws.onopen = () => ws.send(JSON.stringify({ type: 'mse', value: soportados() }));
+      ws.onopen = () => {
+        ws.send(JSON.stringify({ type: 'mse', value: soportados() }));
+        clearTimeout(this.tFormato);
+        this.tFormato = setTimeout(() => { if (!this.sb && this.src === src) this.sinFormato(); }, 6000);
+      };
       ws.onmessage = ev => {
         if (typeof ev.data === 'string') {
           const m = JSON.parse(ev.data);
@@ -127,7 +132,8 @@ class Vivo {
             this.codec = nombreCodec(m.value); if (this.alCodec) this.alCodec(this.codec);
             try { this.sb = ms.addSourceBuffer(m.value); this.sb.mode = 'segments'; } catch (e) { this.alEstado('Formato de video no compatible con este navegador (' + m.value + ')'); return; }
             this.sb.addEventListener('updateend', () => this.vaciar());
-          } else if (m.type === 'error') this.alEstado(/codec/i.test(m.value || '') ? 'Esta cámara está en H.265: cámbiala a H.264 en el NVR para verla aquí' : 'La cámara no respondió (' + (m.value || '') + ')');
+          } else if (m.type === 'error' && this.respaldo) { this.sinFormato(); }
+          else if (m.type === 'error') this.alEstado(/codec/i.test(m.value || '') ? 'Esta cámara está en H.265: cámbiala a H.264 en el NVR para verla aquí' : 'La cámara no respondió (' + (m.value || '') + ')');
           return;
         }
         this.cola.push(ev.data); this.vaciar();
@@ -150,6 +156,10 @@ class Vivo {
       else this.tImagen = setTimeout(revisar, 700);
     };
     clearTimeout(this.tImagen); this.tImagen = setTimeout(revisar, 700);
+  }
+  sinFormato() {
+    if (this.respaldo && this.respaldo !== this.src) { const r = this.respaldo; this.respaldo = null; this.cerrar(); this.src = r; this.conectar(); if (this.alCambio) this.alCambio(); }
+    else this.alEstado('Esta cámara está en H.265: cámbiala a H.264 en el NVR para verla aquí');
   }
   vaciar() {
     if (!this.sb || this.sb.updating || !this.cola.length) return;
@@ -189,7 +199,7 @@ function pintarGrilla() {
   vivos = [...g.querySelectorAll('.cam')].map((el, i) => {
     const v = new Vivo(el.querySelector('video'), t => { el.classList.toggle('ok', !t); if (t) el.querySelector('.estado').textContent = t; });
     v.alCodec = c => { el.querySelector('.codec').textContent = c; };
-    v.abrir(`cam${camaras[i].n}${hd ? '' : '_sub'}`);
+    v.abrir(hd ? `cam${camaras[i].n}` : `cam${camaras[i].n}_sub`, hd ? `cam${camaras[i].n}_sub` : null);
     el.onclick = () => abrirGrande(i);
     el.onkeydown = e => { if (e.key === 'Enter') abrirGrande(i); };
     return v;
@@ -217,7 +227,8 @@ function abrirGrande(i) {
   vivos.forEach(v => v.cerrar());   // la grilla se pausa mientras se ve una grande
   if (!grandeVivo) grandeVivo = new Vivo($('#vGrande'), t => { $('#gNombre').textContent = c.nombre + (t ? ' · ' + t : ''); });
   grandeVivo.alEstado = t => { $('#gNombre').textContent = camaras[actualG].nombre + (t ? ' · ' + t : ''); };
-  grandeVivo.abrir(`cam${c.n}`);
+  grandeVivo.alCambio = () => { $('#gNombre').textContent = camaras[actualG].nombre + ' · señal secundaria'; };
+  grandeVivo.abrir(`cam${c.n}`, `cam${c.n}_sub`);
 }
 function cerrarGrande() {
   $('#grande').classList.remove('on'); if (grandeVivo) grandeVivo.cerrar();
