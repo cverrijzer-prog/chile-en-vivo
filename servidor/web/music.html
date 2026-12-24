@@ -447,8 +447,23 @@ document.addEventListener('click', e => {
   if (b && b.dataset.a === 'mas') { e.stopPropagation(); menuItem(it); return; }
   tocarItem(items, i);
 });
+// OK dos veces seguidas sobre la canción que está sonando: pantalla completa
+let okDobleT = 0, okDobleTimer = null;
 document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && document.activeElement && document.activeElement.matches('.fila, .cuadro, .acceso, .seguir')) { document.activeElement.click(); e.preventDefault(); }
+  const f = document.activeElement;
+  if (e.key !== 'Enter' || !f || !f.matches('.fila, .cuadro, .acceso, .seguir')) return;
+  e.preventDefault();
+  if (f.matches('.fila.sonando')) {
+    if (okDobleTimer && Date.now() - okDobleT < 600) { clearTimeout(okDobleTimer); okDobleTimer = null; abrirPantallaCompleta(); return; }
+    okDobleT = Date.now(); clearTimeout(okDobleTimer);
+    okDobleTimer = setTimeout(() => { okDobleTimer = null; f.click(); }, 450);
+    return;
+  }
+  f.click();
+});
+document.addEventListener('dblclick', e => {
+  const f = e.target.closest('.fila.sonando');
+  if (f && !e.target.closest('button')) { clearTimeout(okDobleTimer); okDobleTimer = null; abrirPantallaCompleta(); }
 });
 function tocarItem(items, i) {
   const it = items[i];
@@ -1099,12 +1114,20 @@ function pintarCola() {
     pos = pos + 1 + Number(f.dataset.i); cargarActual(); guardarEstado({ pos, segundos: 0 });
   });
 }
-$('#miniTx').onclick = $('#miniImg').onclick = $('#miniGrande').onclick = () => {
+let focoAntesGrande = null;
+function abrirPantallaCompleta() {
+  if (!actual()) return;
+  if (!$('#grande').classList.contains('on')) focoAntesGrande = document.activeElement;
   $('#grande').classList.add('on'); pintarReproductor(); pintarTiempo();
   if (TV) setTimeout(() => $('#gPlay').focus(), 50);   // en la TV, el control queda en ⏯
-};
+}
+$('#miniTx').onclick = $('#miniImg').onclick = $('#miniGrande').onclick = abrirPantallaCompleta;
 $('#miniTx').addEventListener('keydown', e => { if (e.key === 'Enter') { $('#miniTx').click(); e.preventDefault(); } });
-$('#gCerrar').onclick = () => { $('#grande').classList.remove('on', 'protector'); if (TV) setTimeout(() => $('#miniGrande').focus(), 50); };
+$('#gCerrar').onclick = () => {
+  $('#grande').classList.remove('on', 'protector');
+  const f = focoAntesGrande; focoAntesGrande = null;
+  if (TV) setTimeout(() => (f && document.body.contains(f) && f.getBoundingClientRect().width ? f : $('#miniGrande')).focus({ preventScroll: true }), 50);
+};
 $('#miniPlay').onclick = $('#gPlay').onclick = alternarPlay;
 $('#miniSig').onclick = $('#gSig').onclick = () => siguiente(true);
 $('#gAnt').onclick = anterior;
@@ -1440,7 +1463,41 @@ function moverFoco(dir) {
     const puntaje = p + o;
     if (puntaje < pmejor) { pmejor = puntaje; mejor = e; }
   }
+  // ↓ desde lo último de la lista (o desde algo tapado por el reproductor): baja al reproductor
+  const mini = $('#mini');
+  if (dir === 'ArrowDown' && !act.closest('#mini') && !act.closest('nav') && raizNormal() && mini && getComputedStyle(mini).display !== 'none'
+      && (!mejor || mejor.getBoundingClientRect().top >= mini.getBoundingClientRect().top || mejor.closest('#mini'))) {
+    $('#miniTx').focus({ preventScroll: true }); return;
+  }
   if (mejor) { mejor.focus({ preventScroll: true }); mejor.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }
+}
+function raizNormal() { return !$('#dlg').open && !$('#grande').classList.contains('on'); }
+let okT0 = 0, okLargo = false, okSintetico = false;
+if (TV) {
+  document.documentElement.style.scrollPaddingBottom = '140px';   // que lo enfocado no quede tapado por el reproductor
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || okSintetico) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (!e.repeat) { okT0 = Date.now(); okLargo = false; return; }
+    if (!okLargo && okT0 && Date.now() - okT0 > 800 && actual()) { okLargo = true; abrirPantallaCompleta(); }
+  }, true);
+  document.addEventListener('keyup', e => {
+    if (e.key !== 'Enter' || okSintetico) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const corto = okT0 && !okLargo; okT0 = 0;
+    if (corto) okCorto();
+  }, true);
+}
+// el OK corto hace lo de siempre: el botón, la fila, la barra o el cuadro de búsqueda
+function okCorto() {
+  const act = document.activeElement || document.body;
+  okSintetico = true;
+  let sigue = true;
+  try { sigue = act.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true })); }
+  finally { okSintetico = false; }
+  if (!sigue) return;
+  if (act.matches('input[type=search], input[type=text]') && act.form) act.form.requestSubmit();
+  else if (act.matches('button, a[href], .chip, summary, [tabindex]:not(.fila):not(.cuadro):not(.acceso):not(.seguir)') && act !== document.body) act.click();
 }
 if (TV) document.addEventListener('keydown', e => {
   const act = document.activeElement;
