@@ -1495,7 +1495,7 @@ class MainActivity : Activity() {
 
     private fun nombreRadio(): String = when (val u = urlRadio()) {
         "-", "" -> "sin música"
-        else -> radios.firstOrNull { it.second == u }?.first ?: "radio"
+        else -> radios.firstOrNull { it.second == u }?.first ?: prefs.getString("radio_nombre", null) ?: "radio"
     }
 
     private fun cargarRadios() {
@@ -1849,17 +1849,22 @@ class MainActivity : Activity() {
             .setNegativeButton("Cancelar", null).show().also { estiloMenu(it) }
     }
 
+    /** Música por categoría (igual que Sr. Plex Music): primero la categoría y después la radio. */
     private fun elegirRadio(listo: () -> Unit) {
-        val nombres = listOf("🔇 Sin música") + radios.map { "🎵 " + it.first }
-        val urls = listOf("-") + radios.map { it.second }
-        val actual = urls.indexOf(urlRadio()).coerceAtLeast(0)
-        dialogo().setTitle("Música de la presentación")
-            .setSingleChoiceItems(nombres.toTypedArray(), actual) { d, i ->
-                prefs.edit().putString("radio", urls[i]).apply(); d.dismiss()
-                // si la presentación está sonando, cambia al tiro (antes recién cambiaba en la próxima)
+        RadioDirectorio.elegir(
+            this, { dialogo() }, { b -> b.show().also { estiloMenu(it); ajustarAncho(it) } },
+            titulo = "Música de la presentación · ahora: ${nombreRadio()}",
+            arriba = listOf("🔇 Sin música" to "-"),
+            srPlex = radios,
+            urlActual = urlRadio(),
+            aviso = { mostrarAviso(it, 3000) },
+            alElegir = { nombre, url ->
+                prefs.edit().putString("radio", url).putString("radio_nombre", nombre).apply()
+                // si la presentación está sonando, cambia al tiro
                 if (conMusica) iniciarRadio() else mostrarAviso("Sonará en la presentación: ${nombreRadio()}", 3000)
                 listo()
-            }.setNegativeButton("Cancelar", null).show().also { estiloMenu(it); ajustarAncho(it) }
+            }
+        )
     }
 
     // ---------------------------------------------------------------- reproductor de videos
