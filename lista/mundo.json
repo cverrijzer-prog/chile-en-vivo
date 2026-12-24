@@ -108,6 +108,8 @@
     { "nombre": "Volcán Kīlauea", "ciudad": "Hawái", "pais": "US", "region": "América",
       "youtube": ["HggWKlZv9yk"], "rotulo": "abajo-derecha" },
     { "nombre": "Playa de Monte Hermoso", "ciudad": "Monte Hermoso", "pais": "AR", "region": "América",
-      "youtube": ["aHO75Ik9z-Q"] }
+      "youtube": ["aHO75Ik9z-Q"] },
+    { "nombre": "Praia dos Ingleses", "ciudad": "Florianópolis", "pais": "BR", "region": "América",
+      "youtube": ["3zIAAYG67xU"] }
   ]
 }
