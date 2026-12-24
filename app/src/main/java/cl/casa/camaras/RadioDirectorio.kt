@@ -84,7 +84,8 @@ object RadioDirectorio {
     }
 
     /**
-     * Menú de dos pasos: primero la categoría y después la radio. Atrás en las radios vuelve a las categorías.
+     * Menú de dos pasos: primero la categoría y después la radio. Atrás en las radios vuelve a las categorías
+     * y Atrás en las categorías cierra. Si la última vez se eligió una radio de una categoría, se abre directo ahí.
      * @param arriba opciones fijas del principio (texto a url), por ejemplo «Sin música».
      * @param probar true: el primer OK hace sonar la radio y un segundo OK sobre la misma la deja y cierra.
      * @param alElegir se llama con (nombre, url) de lo elegido.
@@ -102,52 +103,75 @@ object RadioDirectorio {
         alElegir: (String, String) -> Unit,
         alCerrar: () -> Unit = {}
     ) {
-        var siguePaso = false
-        val nombres = arriba.map { it.first } + CATEGORIAS.map { it.nombre }
-        val marcada = arriba.indexOfFirst { it.second == urlActual }
-        mostrar(
-            crear().setTitle(titulo)
-                .setSingleChoiceItems(nombres.toTypedArray(), marcada) { d, i ->
-                    if (i < arriba.size) { d.dismiss(); alElegir(arriba[i].first, arriba[i].second); return@setSingleChoiceItems }
-                    val c = CATEGORIAS[i - arriba.size]
-                    siguePaso = true
-                    d.dismiss()
-                    val volver = { elegir(act, crear, mostrar, titulo, arriba, srPlex, urlActual, aviso, probar, alElegir, alCerrar) }
-                    if (c === SR_PLEX) { lista(act, crear, mostrar, c.nombre, srPlex, urlActual, probar, alElegir, volver, alCerrar); return@setSingleChoiceItems }
-                    aviso("Buscando radios: ${c.nombre}…")
-                    thread {
-                        val r = runCatching { radiosDe(c) }
-                        principal.post {
-                            if (act.isFinishing) return@post
-                            val l = r.getOrNull()
-                            if (l.isNullOrEmpty()) { aviso(if (r.isFailure) "No se pudo cargar el directorio de radios" else "No hay radios en ${c.nombre}"); volver() }
-                            else lista(act, crear, mostrar, c.nombre, l, urlActual, probar, alElegir, volver, alCerrar)
-                        }
-                    }
-                }
-                .setNegativeButton("Cancelar", null)
-                .setOnDismissListener { if (!siguePaso) alCerrar() }
-        )
+        val prefs = act.getSharedPreferences("radio_directorio", Activity.MODE_PRIVATE)
+        val m = Menu(act, crear, mostrar, titulo, arriba, srPlex, aviso, probar, alCerrar, prefs)
+        m.url = urlActual
+        m.alElegir = { n, u, c ->
+            m.url = u
+            prefs.edit().putString("categoria", c?.nombre).apply()   // null = una opción de arriba
+            alElegir(n, u)
+        }
+        val ultima = CATEGORIAS.firstOrNull { it.nombre == prefs.getString("categoria", null) }
+        if (ultima != null && arriba.none { it.second == urlActual }) m.abrir(ultima) else m.categorias()
     }
 
-    private fun lista(
-        act: Activity, crear: () -> AlertDialog.Builder, mostrar: (AlertDialog.Builder) -> AlertDialog,
-        titulo: String, radios: List<Pair<String, String>>, urlActual: String, probar: Boolean,
-        alElegir: (String, String) -> Unit, volver: () -> Unit, alCerrar: () -> Unit
+    private class Menu(
+        val act: Activity, val crear: () -> AlertDialog.Builder, val mostrar: (AlertDialog.Builder) -> AlertDialog,
+        val titulo: String, val arriba: List<Pair<String, String>>, val srPlex: List<Pair<String, String>>,
+        val aviso: (String) -> Unit, val probar: Boolean, val alCerrar: () -> Unit,
+        val prefs: android.content.SharedPreferences
     ) {
-        var vuelve = false
-        var marcada = radios.indexOfFirst { it.second == urlActual }
-        mostrar(
-            crear().setTitle(if (probar) "$titulo · OK la hace sonar, OK de nuevo la deja" else titulo)
-                .setSingleChoiceItems(radios.map { "🎵 " + it.first }.toTypedArray(), marcada) { d, i ->
-                    val otraVez = i == marcada
-                    marcada = i
-                    if (!probar || otraVez) d.dismiss()
-                    if (!(probar && otraVez)) alElegir(radios[i].first, radios[i].second)
+        var url = ""
+        var alElegir: (String, String, Categoria?) -> Unit = { _, _, _ -> }
+
+        fun categorias() {
+            var siguePaso = false
+            val nombres = arriba.map { it.first } + CATEGORIAS.map { it.nombre }
+            val guardada = CATEGORIAS.indexOfFirst { it.nombre == prefs.getString("categoria", null) }
+            val marcada = arriba.indexOfFirst { it.second == url }.takeIf { it >= 0 }
+                ?: if (guardada >= 0) arriba.size + guardada else -1
+            mostrar(
+                crear().setTitle(titulo)
+                    .setSingleChoiceItems(nombres.toTypedArray(), marcada) { d, i ->
+                        if (i < arriba.size) { d.dismiss(); alElegir(arriba[i].first, arriba[i].second, null); return@setSingleChoiceItems }
+                        siguePaso = true
+                        d.dismiss()
+                        abrir(CATEGORIAS[i - arriba.size])
+                    }
+                    .setNegativeButton("Cancelar", null)
+                    .setOnDismissListener { if (!siguePaso) alCerrar() }
+            )
+        }
+
+        fun abrir(c: Categoria) {
+            if (c === SR_PLEX) { lista(c, srPlex); return }
+            aviso("Buscando radios: ${c.nombre}…")
+            thread {
+                val r = runCatching { radiosDe(c) }
+                principal.post {
+                    if (act.isFinishing) return@post
+                    val l = r.getOrNull()
+                    if (l.isNullOrEmpty()) { aviso(if (r.isFailure) "No se pudo cargar el directorio de radios" else "No hay radios en ${c.nombre}"); categorias() }
+                    else lista(c, l)
                 }
-                .setNegativeButton("← Categorías") { _, _ -> vuelve = true }
-                .setOnCancelListener { vuelve = true }
-                .setOnDismissListener { if (vuelve) volver() else alCerrar() }
-        )
+            }
+        }
+
+        private fun lista(c: Categoria, radios: List<Pair<String, String>>) {
+            var vuelve = false
+            var marcada = radios.indexOfFirst { it.second == url }
+            mostrar(
+                crear().setTitle(if (probar) "${c.nombre} · OK la hace sonar, OK de nuevo la deja" else c.nombre)
+                    .setSingleChoiceItems(radios.map { "🎵 " + it.first }.toTypedArray(), marcada) { d, i ->
+                        val otraVez = i == marcada
+                        marcada = i
+                        if (!probar || otraVez) d.dismiss()
+                        if (!(probar && otraVez)) alElegir(radios[i].first, radios[i].second, c)
+                    }
+                    .setNegativeButton("← Categorías") { _, _ -> vuelve = true }
+                    .setOnCancelListener { vuelve = true }
+                    .setOnDismissListener { if (vuelve) categorias() else alCerrar() }
+            )
+        }
     }
 }

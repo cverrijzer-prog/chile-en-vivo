@@ -22,6 +22,10 @@ object Actualizador {
     /** Nombre visible de una compilación: 1.N antes de la versión 2; después 2.0, 2.1, … */
     fun nombreDe(n: Int): String = if (n >= BuildConfig.BASE_V2) "2.${n - BuildConfig.BASE_V2}" else "1.$n"
 
+    /** Versión visible de una publicación: la que viene en su título («… v3.0 (compilación v1.N)»). */
+    fun visible(v: Version): String =
+        Regex("""v(\d+\.\d+) \(""").find(v.nombre)?.groupValues?.get(1) ?: nombreDe(v.numero)
+
     /** Número de la versión instalada (es el número de compilación de GitHub). */
     val versionActual: Int get() = BuildConfig.VERSION_CODE
 
