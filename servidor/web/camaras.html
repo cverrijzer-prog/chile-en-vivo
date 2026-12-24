@@ -30,7 +30,9 @@
   .cam .codec { position:absolute; right:8px; bottom:8px; font-size:10px; color:#ccc; background:#0008; padding:1px 6px; border-radius:5px; }
   #grande { position:fixed; inset:0; z-index:20; background:#000; display:none; }
   #grande.on { display:block; }
-  #grande video { width:100%; height:100%; object-fit:contain; }
+  #grande video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+  #vGrandeHD { opacity:0; transition:opacity .3s; }
+  #vGrandeHD.on { opacity:1; }
   #grande .barra { position:absolute; left:0; right:0; top:0; display:flex; align-items:center; gap:10px; padding:calc(12px + env(safe-area-inset-top)) 14px 12px; background:linear-gradient(#000c, transparent); }
   #grande .barra b { font-size:18px; }
   #grande .barra .der { margin-left:auto; display:flex; gap:8px; }
@@ -76,6 +78,7 @@
 </main>
 <div id="grande">
   <video id="vGrande" muted autoplay playsinline></video>
+  <video id="vGrandeHD" muted autoplay playsinline></video>
   <div class="barra"><button id="gCerrar">✕</button><b id="gNombre"></b>
     <div class="der"><button id="gAnt" title="Anterior">◀</button><button id="gSig" title="Siguiente">▶</button><button id="gPantalla" title="Pantalla completa">⤢</button></div></div>
 </div>
@@ -253,19 +256,38 @@ document.addEventListener('keydown', e => {
 });
 $('#bCalidad').onclick = () => { hd = !hd; localStorage.setItem('cam_hd', hd ? '1' : '0'); pintarGrilla(); };
 
+// Vista grande: parte al tiro con la señal secundaria (ya precargada) y prueba la principal por detrás.
+// Si la principal llega a mostrar imagen, cambia sola a HD; si no, se queda con la secundaria sin esperar.
+let hdVivo = null, tHD = null;
+const hdFalla = new Set();   // cámaras cuya principal no se pudo ver en esta visita
+function cerrarHD() { clearTimeout(tHD); if (hdVivo) hdVivo.cerrar(); $('#vGrandeHD').classList.remove('on'); }
 function abrirGrande(i) {
   actualG = (i + camaras.length) % camaras.length;
-  const c = camaras[actualG];
+  const c = camaras[actualG], n = actualG;
   $('#gNombre').textContent = c.nombre;
   $('#grande').classList.add('on');
   vivos.forEach(v => v.cerrar());   // la grilla se pausa mientras se ve una grande
-  if (!grandeVivo) grandeVivo = new Vivo($('#vGrande'), t => { $('#gNombre').textContent = c.nombre + (t ? ' · ' + t : ''); });
-  grandeVivo.alEstado = t => { $('#gNombre').textContent = camaras[actualG].nombre + (t ? ' · ' + t : ''); };
-  grandeVivo.alCambio = () => { $('#gNombre').textContent = camaras[actualG].nombre + ' · señal secundaria'; };
-  grandeVivo.abrir(`cam${c.n}`, `cam${c.n}_sub`);
+  cerrarHD();
+  let enHD = false;
+  const rotulo = t => { $('#gNombre').textContent = camaras[actualG].nombre + (t ? ' · ' + t : (enHD ? ' · HD' : '')); };
+  if (!grandeVivo) grandeVivo = new Vivo($('#vGrande'), rotulo);
+  grandeVivo.alEstado = t => { if (!enHD) rotulo(t); };
+  grandeVivo.alCambio = null;
+  grandeVivo.abrir(`cam${c.n}_sub`);
+  if (hdFalla.has(c.n)) return;
+  if (!hdVivo) hdVivo = new Vivo($('#vGrandeHD'), () => {});
+  hdVivo.alCambio = null;
+  hdVivo.alEstado = t => {
+    if (actualG !== n) return;
+    if (enHD) { rotulo(t); return; }
+    if (t === null) { enHD = true; clearTimeout(tHD); $('#vGrandeHD').classList.add('on'); grandeVivo.cerrar(); rotulo(null); }
+    else if (/H\.265|compatible|no respondió/.test(t)) { hdFalla.add(c.n); cerrarHD(); }
+  };
+  hdVivo.abrir(`cam${c.n}`);
+  tHD = setTimeout(() => { if (!enHD) { hdFalla.add(c.n); cerrarHD(); } }, 12000);
 }
 function cerrarGrande() {
-  $('#grande').classList.remove('on'); if (grandeVivo) grandeVivo.cerrar();
+  $('#grande').classList.remove('on'); if (grandeVivo) grandeVivo.cerrar(); cerrarHD();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   pintarGrilla();
 }
@@ -281,7 +303,7 @@ document.addEventListener('keydown', e => {
 });
 // sin mirar la pestaña, se cortan los videos (no gasta internet ni el NVR)
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { vivos.forEach(v => v.cerrar()); if (grandeVivo) grandeVivo.cerrar(); }
+  if (document.hidden) { vivos.forEach(v => v.cerrar()); if (grandeVivo) grandeVivo.cerrar(); cerrarHD(); }
   else if ($('#grande').classList.contains('on')) abrirGrande(actualG); else if (camaras.length) pintarGrilla();
 });
 
