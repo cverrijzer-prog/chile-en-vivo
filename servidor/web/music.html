@@ -130,6 +130,37 @@
   .deslizador span { min-width:58px; text-align:right; font-weight:700; }
   .interruptor { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:6px 0; }
   .interruptor input { width:22px; height:22px; accent-color:var(--morado); }
+  /* ───────── Modo TV (app de Android TV o ?tv=1) ───────── */
+  body.tv { font-size:20px; padding:0 0 0 120px; }
+  body.tv header { padding:16px 40px; }
+  body.tv header b { font-size:28px; } body.tv header img { width:48px; height:48px; }
+  body.tv main { max-width:none; padding:10px 48px 140px; }
+  body.tv nav { top:0; bottom:0; left:0; right:auto; width:120px; flex-direction:column; justify-content:center; gap:10px; padding:10px; }
+  body.tv nav button { flex:none; font-size:15px; padding:14px 6px; border-radius:14px; }
+  body.tv nav button b { font-size:30px; }
+  body.tv #mini { left:140px; right:24px; bottom:20px; max-width:none; padding:12px; }
+  body.tv #mini .img { width:64px; height:64px; }
+  body.tv #mini .t { font-size:20px; }
+  body.tv .fila .t { font-size:19px; } body.tv .fila .a { font-size:15px; }
+  body.tv .fila .img { width:64px; height:64px; }
+  body.tv h2 { font-size:26px; margin-top:28px; }
+  body.tv .carrusel { grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:22px 20px; }
+  body.tv .cuadro .t { font-size:17px; }
+  body.tv .accesos { grid-template-columns:repeat(4, 1fr); }
+  body.tv .chip { font-size:18px; padding:10px 18px; }
+  body.tv button { font-size:18px; }
+  body.tv :focus { outline:4px solid #fff !important; outline-offset:3px; }
+  body.tv .fila:focus, body.tv .cuadro:focus, body.tv .acceso:focus { background:#30234d; transform:scale(1.03); transition:transform .12s; }
+  body.tv nav button:focus { background:#30234d; color:#fff; }
+  body.tv #grande { padding:30px 80px; }
+  body.tv #grande .portada { width:min(42vh, 420px); }
+  body.tv #grande.protector .top, body.tv #grande.protector .controles, body.tv #grande.protector .botones,
+  body.tv #grande.protector h3, body.tv #grande.protector #gCola, body.tv #grande.protector #gCal { display:none; }
+  body.tv #grande.protector { justify-content:center; background:radial-gradient(circle at 50% 35%, #2a1f45, #05070b 75%); }
+  body.tv #grande.protector .portada { width:min(60vh, 560px); }
+  body.tv #grande.protector .titulo { font-size:40px; } body.tv #grande.protector .artista { font-size:26px; }
+  body.tv dialog { width:min(60vw, 640px); font-size:20px; }
+  body.tv .eq input[type=range] { height:180px; }
 </style>
 </head>
 <body>
@@ -233,8 +264,45 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const NOMBRE_FUENTE = { radio:'Radio', ia:'Archive', audius:'Audius', spotify:'Spotify', local:'Mi música' };
 const ICONO = { radio:'📻', album:'💿', pista:'🎵' };
-const EQUIPO = /Android/i.test(navigator.userAgent) ? 'Android' : /iPhone|iPad/i.test(navigator.userAgent) ? 'iPhone' : 'PC';
-const audio = $('#audio');
+const NATIVO = !!(window.SrPlex && window.SrPlex.tocar);   // dentro de la app de Android TV
+const TV = NATIVO || new URLSearchParams(location.search).has('tv');
+if (TV) document.body.classList.add('tv');
+const EQUIPO = NATIVO ? 'TV' : /Android/i.test(navigator.userAgent) ? 'Android' : /iPhone|iPad/i.test(navigator.userAgent) ? 'iPhone' : 'PC';
+function audioNativo() {
+  const ev = {}, st = { src: '', pausado: true, t: 0, d: NaN, vol: 1 };
+  const emitir = (n, x) => (ev[n] || []).forEach(f => f(x));
+  window.srplexNativo = j => {
+    if (j.e === 'estado') {
+      const antes = st.pausado; st.pausado = j.pausado; st.t = j.t || 0; st.d = j.d || NaN;
+      if (!j.cargando && !j.pausado) emitir('playing');
+      if (antes !== j.pausado) emitir(j.pausado ? 'pause' : 'play');
+      emitir('timeupdate');
+      if (j.d) emitir('loadedmetadata');
+    } else if (j.e === 'fin') { st.pausado = true; emitir('ended'); }
+    else if (j.e === 'error') emitir('error');
+  };
+  const a = {
+    addEventListener(n, f, o) { (ev[n] = ev[n] || []).push(o && o.once ? function g(x) { ev[n] = ev[n].filter(h => h !== g); f(x); } : f); },
+    getAttribute(n) { return n === 'src' ? st.src : null; },
+    removeAttribute() { st.src = ''; },
+    load() {}, crossOrigin: null,
+    play() { if (st.src) SrPlex.seguir(); return Promise.resolve(); },
+    pause() { SrPlex.pausar(); },
+    get paused() { return st.pausado; },
+    get currentTime() { return st.t; }, set currentTime(v) { st.t = v; SrPlex.irA(v); },
+    get duration() { return st.d; },
+    get volume() { return st.vol; }, set volume(v) { st.vol = v; SrPlex.volumen(v); },
+    get src() { return st.src; },
+    set src(u) {
+      st.src = u; st.t = 0; st.d = NaN; st.pausado = false;
+      const it = actual() || {};
+      emitir('loadstart');
+      SrPlex.tocar(u, it.titulo || '', it.artista || '', /^https?:/.test(it.imagen || '') ? it.imagen : '', a._desde || 0); a._desde = 0;
+    },
+  };
+  return a;
+}
+const audio = NATIVO ? audioNativo() : $('#audio');
 
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2400); }
 
@@ -305,7 +373,13 @@ document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
   if (b.dataset.v === 'buscar') setTimeout(() => $('#q').focus(), 50);
   if (b.dataset.v === 'config') pintarConfig();
 });
-function atras() { const v = pila.pop(); if (v) { verVista(v, false); if (v === 'biblio') cargarBiblio(); } }
+function atras() {
+  const d = $('#dlg'); if (d && d.open) { d.close(); return true; }
+  if ($('#grande').classList.contains('on')) { $('#grande').classList.remove('on'); return true; }
+  const v = pila.pop(); if (v) { verVista(v, false); if (v === 'biblio') cargarBiblio(); return true; }
+  if (vistaActual !== 'inicio') { verVista('inicio', false); cargarInicio(); return true; }
+  return false;
+}
 
 // ───────── Filas y tarjetas ─────────
 let favs = new Set();
@@ -703,10 +777,12 @@ $('#btnYo').onclick = async () => {
     <div class="caja"><h3>Guardado en el PC de Plex</h3><div class="aviso">Favoritos, listas, historial y «seguir escuchando» quedan en el servidor, para todos tus equipos.<br>Carátulas en caché: ${esp.caratulas ? esp.caratulas.archivos + ' (' + esp.caratulas.mb + ' MB)' : '—'}</div></div>
     <div class="caja"><h3>🟢 Spotify</h3><div id="ajSp" class="aviso">Revisando…</div></div>
     <div class="caja"><h3>Fuentes</h3><div class="aviso">🟢 Spotify (tu cuenta Premium) · 📻 Radios (Radio Browser) · 💿 Internet Archive (solo colecciones con permiso o licencia libre) · 🎧 Audius (artistas independientes).</div></div>
-    <div class="caja"><h3>Versión</h3><div class="aviso">Sr. Plex Music · servidor ${esc(versionServidor || '—')}</div></div>
+    <div class="caja"><h3>Versión</h3><div class="aviso">Sr. Plex Music · servidor ${esc(versionServidor || '—')}${NATIVO ? ' · app TV ' + esc(SrPlex.version()) + '<br>Conectado por: ' + esc(SrPlex.direccion()) : ''}</div>
+      ${NATIVO ? '<div class="botones"><button id="tvAct">⬇ Buscar actualización</button><button id="tvDir">🌐 Cambiar dirección</button></div>' : ''}</div>
     <div class="caja"><h3>Atajos de teclado</h3><div class="aviso">Espacio: pausa · N / P: siguiente / anterior · ← →: 10 segundos · F: favorito</div></div>
     <div class="aviso">Calidad, ecualizador y volumen: pestaña ⚙️ Ajustes.</div>`;
   $('#bSalir').onclick = async () => { await enviar('/api/salir', 'POST').catch(() => {}); location.reload(); };
+  if (NATIVO) { $('#tvAct').onclick = () => SrPlex.buscarActualizacion(); $('#tvDir').onclick = () => SrPlex.cambiarServidor(); }
   pintarAjustesSp();
 };
 async function pintarAjustesSp() {
@@ -767,7 +843,7 @@ const barajar = l => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { cons
 const esSp = it => it && it.fuente === 'spotify';
 
 // Motor de Spotify: reproductor oficial en el navegador del PC, o Spotify Connect (app de Spotify del celular / TV)
-const MOVIL = /Android|iPhone|iPad/i.test(navigator.userAgent);
+const MOVIL = NATIVO || /Android|iPhone|iPad/i.test(navigator.userAgent);
 const sp = { player: null, webId: null, listo: null, destino: localStorage.getItem('mus_sp_destino') || (MOVIL ? '' : 'web'),
   pausado: true, ms: 0, dur: 0, t0: 0, idActual: null, sondeo: null, fin: false };
 function spCargarSDK() {
@@ -801,10 +877,16 @@ function spCargarSDK() {
 async function spDestino() {
   if (sp.destino === 'web' && !MOVIL) { await spCargarSDK(); return sp.webId; }
   if (sp.destino && sp.destino !== 'web') return sp.destino;
-  // sin destino: el equipo con Spotify abierto
-  const ds = await api('/music/api/spotify/dispositivos');
-  const d = ds.find(x => x.activo) || ds[0];
-  if (!d) throw new Error('Abre la app de Spotify en este equipo y vuelve a tocar ▶');
+  // sin destino: esta TV (app de Spotify) o el equipo con Spotify abierto
+  const buscarEste = ds => NATIVO ? ds.find(x => x.nombre && SrPlex.equipo() && x.nombre.toLowerCase().includes(SrPlex.equipo().toLowerCase().slice(0, 12))) : null;
+  let ds = await api('/music/api/spotify/dispositivos');
+  let d = buscarEste(ds) || (NATIVO ? null : (ds.find(x => x.activo) || ds[0]));
+  if (!d && NATIVO && SrPlex.abrirSpotify()) {
+    toast('Abriendo Spotify en esta TV…');
+    for (let i = 0; i < 6 && !d; i++) { await new Promise(r => setTimeout(r, 2000)); ds = await api('/music/api/spotify/dispositivos'); d = buscarEste(ds) || ds.find(x => x.tipo === 'TV' || x.tipo === 'CastVideo'); }
+  }
+  if (!d && NATIVO) d = ds.find(x => x.activo) || ds[0];
+  if (!d) throw new Error(NATIVO ? 'Instala la app de Spotify en esta TV para escuchar Spotify' : 'Abre la app de Spotify en este equipo y vuelve a tocar ▶');
   return d.id;
 }
 async function spTocar(it, desde = 0) {
@@ -882,9 +964,12 @@ function cargarActual(desde = 0, quedarPausado = false) {
     let u = urlDe(it);
     // radios (y lo que falle directo) pasan por el PC: suenan las http y se pueden ecualizar
     if (it.tipo === 'radio' || it._porPC) u = '/music/api/flujo?u=' + encodeURIComponent(u);
-    audio.src = u;
-    if (desde && it.tipo !== 'radio') audio.addEventListener('loadedmetadata', () => { try { audio.currentTime = desde; } catch (e) {} }, { once: true });
-    if (!quedarPausado) audio.play().catch(() => toast('Toca ▶ para empezar'));
+    if (NATIVO) { audio._desde = it.tipo !== 'radio' ? desde : 0; audio.src = u; if (quedarPausado) audio.pause(); }
+    else {
+      audio.src = u;
+      if (desde && it.tipo !== 'radio') audio.addEventListener('loadedmetadata', () => { try { audio.currentTime = desde; } catch (e) {} }, { once: true });
+      if (!quedarPausado) audio.play().catch(() => toast('Toca ▶ para empezar'));
+    }
   }
   pintarReproductor(); sesionMedios(it);
   document.querySelectorAll('.fila').forEach(f => { const x = contextos[f.dataset.ctx]?.[Number(f.dataset.i)]; f.classList.toggle('sonando', !!x && clave(x) === clave(it)); });
@@ -937,8 +1022,20 @@ let arrastrando = false;
 $('#gBarra').addEventListener('input', () => { arrastrando = true; $('#gYa').textContent = mmss(duracion() * $('#gBarra').value / 1000); });
 $('#gBarra').addEventListener('change', () => { arrastrando = false; if (duracion()) irA(duracion() * $('#gBarra').value / 1000); });
 
+let tProtector = null;
+function protector() {   // en la TV: tras 2 minutos sin tocar nada, la carátula grande
+  clearTimeout(tProtector);
+  if (!TV) return;
+  tProtector = setTimeout(() => { if (actual() && !pausado() && !$('#dlg').open) { $('#grande').classList.add('on', 'protector'); pintarReproductor(); pintarTiempo(); } }, 120000);
+}
+['keydown', 'click', 'touchstart'].forEach(n => document.addEventListener(n, () => {
+  if ($('#grande').classList.contains('protector')) $('#grande').classList.remove('protector');
+  protector();
+}, true));
 function pintarReproductor() {
   const it = actual();
+  if (NATIVO) SrPlex.pantallaEncendida(!!it && !pausado());
+  protector();
   $('#mini').classList.toggle('on', !!it);
   if (!it) return;
   const fav = favs.has(clave(it)), esRadio = it.tipo === 'radio', pa = pausado();
@@ -998,7 +1095,23 @@ function menuCalidad() {
 
 // Buscar con la voz (Chrome / Safari; en el celular también sirve el micrófono del teclado)
 const Reconocer = window.SpeechRecognition || window.webkitSpeechRecognition;
+// En la app de TV: el micrófono del control (lo maneja Android)
+let campoVoz = null;
+window.dictadoParcial = t => { if (campoVoz) campoVoz.value = t; };
+window.dictado = t => {
+  document.querySelectorAll('button.mic').forEach(x => x.classList.remove('oyendo'));
+  if (!campoVoz) campoVoz = vistaActual === 'radios' ? $('#qr') : $('#q');
+  if (t) { campoVoz.value = t; campoVoz.closest('form').requestSubmit(); }
+  campoVoz = null;
+};
+function escucharTV(para) {
+  if (vistaActual !== 'buscar' && vistaActual !== 'radios') { pila = []; verVista('buscar', false); }
+  campoVoz = $('#' + (para || (vistaActual === 'radios' ? 'qr' : 'q')));
+  document.querySelectorAll('button.mic').forEach(x => x.classList.toggle('oyendo', x.dataset.para === campoVoz.id));
+  SrPlex.dictar();
+}
 document.querySelectorAll('button.mic').forEach(b => {
+  if (NATIVO) { b.onclick = () => escucharTV(b.dataset.para); return; }
   if (!Reconocer || !window.isSecureContext) { b.style.display = 'none'; return; }
   b.onclick = () => {
     const campo = $('#' + b.dataset.para), form = campo.closest('form');
@@ -1055,7 +1168,7 @@ let aj = { ...AJ_DEF };
 try { aj = { ...AJ_DEF, ...JSON.parse(localStorage.getItem('mus_sonido') || '{}') }; } catch (e) {}
 function guardarAj() { try { localStorage.setItem('mus_sonido', JSON.stringify(aj)); } catch (e) {} }
 const curvaEq = () => aj.eq === 'propio' ? aj.propio : PERFILES[aj.eq][1];
-const necesitaGrafo = () => aj.eq !== 'plano' || aj.refuerzo > 1 || aj.parejo || (aj.fundido > 0 && IOS);
+const necesitaGrafo = () => !NATIVO && (aj.eq !== 'plano' || aj.refuerzo > 1 || aj.parejo || (aj.fundido > 0 && IOS));
 const IOS = /iPhone|iPad/i.test(navigator.userAgent);
 
 const g = { ctx: null, filtros: [], comp: null, volumen: null, fundido: null, limite: null, fuente: null };
@@ -1084,6 +1197,7 @@ function asegurarGrafo(recargar = true) {
   return true;
 }
 function aplicarSonido() {
+  if (NATIVO) { SrPlex.sonido(JSON.stringify({ curva: curvaEq(), volumen: aj.volumen, refuerzo: aj.refuerzo, parejo: aj.parejo })); if (esSp(actual())) volumenSpotify(); return; }
   const curva = curvaEq();
   if (g.ctx) {
     g.filtros.forEach((b, i) => b.gain.setTargetAtTime(curva[i], g.ctx.currentTime, 0.05));
@@ -1203,8 +1317,8 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'n' || e.key === 'N' || e.key === 'MediaTrackNext') siguiente(true);
   else if (e.key === 'p' || e.key === 'P' || e.key === 'MediaTrackPrevious') anterior();
   else if (e.key === 'f' || e.key === 'F') actual() && alternarFav(actual());
-  else if (e.key === 'ArrowRight' && actual()?.tipo !== 'radio' && !document.activeElement.matches('.fila,.cuadro')) irA(tiempo() + 10);
-  else if (e.key === 'ArrowLeft' && actual()?.tipo !== 'radio' && !document.activeElement.matches('.fila,.cuadro')) irA(tiempo() - 10);
+  else if (e.key === 'ArrowRight' && !TV && actual()?.tipo !== 'radio' && !document.activeElement.matches('.fila,.cuadro')) irA(tiempo() + 10);
+  else if (e.key === 'ArrowLeft' && !TV && actual()?.tipo !== 'radio' && !document.activeElement.matches('.fila,.cuadro')) irA(tiempo() - 10);
   else if (e.key === 'Escape' || e.key === 'Backspace') { if ($('#grande').classList.contains('on')) $('#grande').classList.remove('on'); else atras(); }
 });
 
