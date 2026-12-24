@@ -1,0 +1,45 @@
+# Sr. Plex Cámaras (web) · go2rtc lee las cámaras del NVR de la casa.
+# El usuario y la clave del NVR van en el .env (NVR_IP, NVR_USUARIO, NVR_CLAVE), nunca aquí.
+# Solo se usa dentro del PC de Plex: no publica ningún puerto.
+api:
+  listen: ":1984"
+  origin: "*"
+rtsp:
+  listen: ""
+webrtc:
+  listen: ""
+log:
+  level: warn
+streams:
+  cam1: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/101
+  cam1_sub: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/102
+  cam2: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/201
+  cam2_sub: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/202
+  cam3: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/301
+  cam3_sub: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/302
+  cam4: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/401
+  cam4_sub: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/402
+  cam5: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/501
+  cam5_sub: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/502
+  cam6: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/601
+  cam6_sub: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/602
+  cam7: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/701
+  cam7_sub: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/702
+  cam8: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/801
+  cam8_sub: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/802
+  cam9: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/901
+  cam9_sub: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/902
+  cam10: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/1001
+  cam10_sub: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/1002
+  cam11: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/1101
+  cam11_sub: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/1102
+  cam12: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/1201
+  cam12_sub: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/1202
+  cam13: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/1301
+  cam13_sub: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/1302
+  cam14: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/1401
+  cam14_sub: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/1402
+  cam15: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/1501
+  cam15_sub: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/1502
+  cam16: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/1601
+  cam16_sub: rtsp://${NVR_USUARIO}:${NVR_CLAVE}@${NVR_IP}:554/Streaming/Channels/1602

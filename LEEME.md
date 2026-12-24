@@ -56,3 +56,12 @@ Las radios pasan por el PC (`/music/api/flujo`): así suenan también las http y
 Todo lo de cada usuario queda en el PC (carpeta `datos/`): favoritos, listas (se pueden compartir), historial, «seguir escuchando» y caché de carátulas (`datos/musica`).
 
 Desde fuera de la casa: `https://plex.tail203bf.ts.net/music`
+
+
+## Sr. Plex Cámaras (`/camaras`)
+
+Las cámaras del NVR de la casa en el navegador (PC de la oficina, celular, Hisense), con los mismos usuarios y PIN.
+Solo por la red de la casa o Tailscale: `http://100.102.185.14:8090/camaras` (por el enlace de internet queda bloqueado).
+
+En el `.env`: `NVR_IP`, `NVR_USUARIO`, `NVR_CLAVE`, `NVR_CAMARAS` y, si quieres, `NVR_NOMBRES` (separados por coma).
+El video lo reenvía el contenedor `srplex-camaras` (go2rtc), sin convertirlo y sin abrir puertos.

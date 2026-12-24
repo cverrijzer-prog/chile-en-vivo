@@ -1,5 +1,6 @@
 """Sr. Plex Ofertas · servidor ("cerebro") que corre en el PC de Plex."""
 import asyncio
+import ipaddress
 import logging
 import os
 import re
@@ -7,8 +8,8 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
-from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, WebSocket
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -22,7 +23,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.11.0"
+VERSION = "1.12.0"
 WEB = Path(__file__).parent / "web"
 
 
@@ -415,6 +416,86 @@ async def _o_error(coro):
     except Exception as e:  # noqa: BLE001
         logging.warning("Música: %s", e)
         raise HTTPException(502, "La fuente no respondió. Intenta de nuevo.")
+
+
+# ───────────────────────── Sr. Plex Cámaras (web) ─────────────────────────
+# El video lo entrega go2rtc (contenedor «camaras», sin puertos abiertos) y pasa por aquí con la sesión de Sr. Plex.
+# Solo se abre por la red de la casa o Tailscale (dirección IP); por el enlace de internet (Funnel) queda bloqueado.
+GO2RTC = os.environ.get("GO2RTC_URL", "ws://camaras:1984")
+
+
+def _solo_red_privada(host: str):
+    h = (host or "").split(":")[0].strip("[]").lower()
+    if h in ("localhost", "127.0.0.1"):
+        return True
+    try:
+        ip = ipaddress.ip_address(h)
+        return ip.is_private or ip in ipaddress.ip_network("100.64.0.0/10")
+    except ValueError:
+        return False   # nombres como plex.…ts.net (Funnel): no
+
+
+def _camaras():
+    n = max(1, min(16, int(os.environ.get("NVR_CAMARAS", "7") or 7)))
+    nombres = [x.strip() for x in (os.environ.get("NVR_NOMBRES") or "").split(",")]
+    return [{"n": i, "nombre": (nombres[i - 1] if i - 1 < len(nombres) and nombres[i - 1] else f"Cámara {i}")} for i in range(1, n + 1)]
+
+
+@app.get("/camaras")
+async def camaras_pagina(request: Request):
+    if not _solo_red_privada(request.headers.get("host")):
+        return HTMLResponse("<h2 style='font-family:sans-serif;color:#ddd;background:#111;padding:30px'>🔒 Las cámaras de la casa solo se ven "
+                            "desde la red de la casa o con Tailscale: http://100.102.185.14:8090/camaras</h2>", status_code=403)
+    return FileResponse(WEB / "camaras.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/camaras/api/lista")
+async def camaras_lista(request: Request, u=Depends(yo)):
+    if not _solo_red_privada(request.headers.get("host")):
+        raise HTTPException(403, "Solo desde la casa o Tailscale")
+    return {"camaras": _camaras(), "configurado": bool(os.environ.get("NVR_USUARIO") and os.environ.get("NVR_IP"))}
+
+
+@app.websocket("/camaras/ws")
+async def camaras_ws(ws: WebSocket, src: str):
+    import websockets
+    if not _solo_red_privada(ws.headers.get("host")) or not usuarios.por_token(ws.cookies.get(usuarios.COOKIE)):
+        await ws.close(code=4403)
+        return
+    if not re.fullmatch(r"cam([1-9]|1[0-6])(_sub)?", src):
+        await ws.close(code=4400)
+        return
+    await ws.accept()
+    try:
+        async with websockets.connect(f"{GO2RTC}/api/ws?src={src}", max_size=None, open_timeout=10) as g:
+            async def hacia_go2rtc():
+                while True:
+                    m = await ws.receive()
+                    if m.get("type") == "websocket.disconnect":
+                        break
+                    if m.get("text") is not None:
+                        await g.send(m["text"])
+                    elif m.get("bytes") is not None:
+                        await g.send(m["bytes"])
+
+            async def hacia_navegador():
+                async for m in g:
+                    if isinstance(m, bytes):
+                        await ws.send_bytes(m)
+                    else:
+                        await ws.send_text(m)
+
+            tareas = [asyncio.create_task(hacia_go2rtc()), asyncio.create_task(hacia_navegador())]
+            _, pendientes = await asyncio.wait(tareas, return_when=asyncio.FIRST_COMPLETED)
+            for t in pendientes:
+                t.cancel()
+    except Exception as e:  # noqa: BLE001
+        logging.info("Cámaras %s: %s", src, e)
+    finally:
+        try:
+            await ws.close()
+        except Exception:  # noqa: BLE001
+            pass
 
 
 @app.get("/music")

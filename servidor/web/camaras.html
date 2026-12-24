@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101418">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cámaras">
+<link rel="apple-touch-icon" href="/web/camaras.png">
+<link rel="icon" href="/web/camaras.png">
+<title>Sr. Plex Cámaras</title>
+<style>
+  :root { --fondo:#0d1014; --panel:#171c22; --panel2:#212831; --texto:#e8edf3; --suave:#93a1b2; --naranjo:#ff9b3d; --rojo:#ff5a5a; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--fondo); color:var(--texto); font:16px/1.4 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+  header { position:sticky; top:0; z-index:5; background:#101418; padding:calc(10px + env(safe-area-inset-top)) 14px 10px; display:flex; align-items:center; gap:10px; }
+  header img { width:34px; height:34px; border-radius:8px; }
+  header b { font-size:20px; font-weight:900; } header span { color:var(--naranjo); font-weight:800; }
+  header .der { margin-left:auto; display:flex; gap:8px; align-items:center; }
+  button { font:inherit; border:0; border-radius:12px; cursor:pointer; color:var(--texto); background:var(--panel2); padding:8px 12px; }
+  button:focus-visible, .cam:focus-visible { outline:3px solid var(--naranjo); outline-offset:2px; }
+  main { padding:10px; max-width:1600px; margin:0 auto; }
+  .grilla { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap:10px; }
+  .grilla.cols2 { grid-template-columns:repeat(2, 1fr); } .grilla.cols3 { grid-template-columns:repeat(3, 1fr); } .grilla.cols4 { grid-template-columns:repeat(4, 1fr); }
+  .cam { position:relative; aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden; cursor:pointer; }
+  .cam video { width:100%; height:100%; object-fit:contain; background:#000; display:block; }
+  .cam .nombre { position:absolute; left:8px; top:8px; background:#000a; padding:3px 9px; border-radius:8px; font-size:13px; font-weight:700; }
+  .cam .estado { position:absolute; left:0; right:0; bottom:0; top:0; display:flex; align-items:center; justify-content:center; color:var(--suave); font-size:14px; text-align:center; padding:10px; pointer-events:none; }
+  .cam .vivo { position:absolute; right:8px; top:8px; font-size:11px; font-weight:800; color:#fff; background:var(--rojo); padding:2px 7px; border-radius:6px; display:none; }
+  .cam.ok .vivo { display:block; } .cam.ok .estado { display:none; }
+  #grande { position:fixed; inset:0; z-index:20; background:#000; display:none; }
+  #grande.on { display:block; }
+  #grande video { width:100%; height:100%; object-fit:contain; }
+  #grande .barra { position:absolute; left:0; right:0; top:0; display:flex; align-items:center; gap:10px; padding:calc(12px + env(safe-area-inset-top)) 14px 12px; background:linear-gradient(#000c, transparent); }
+  #grande .barra b { font-size:18px; }
+  #grande .barra .der { margin-left:auto; display:flex; gap:8px; }
+  .aviso { color:var(--suave); font-size:14px; margin:8px 4px; }
+  .error { color:#ffb4b4; }
+  .caja { background:var(--panel); border-radius:14px; padding:16px; max-width:440px; margin:30px auto; text-align:center; }
+  #ingUsuarios { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  #ingUsuarios button { font-size:18px; padding:14px 20px; min-width:130px; }
+  .puntos { display:flex; justify-content:center; gap:16px; margin:18px 0; }
+  .puntos i { width:20px; height:20px; border-radius:50%; border:2px solid var(--suave); }
+  .puntos i.lleno { background:var(--naranjo); border-color:var(--naranjo); }
+  .teclado { display:grid; grid-template-columns:repeat(3, 80px); gap:10px; justify-content:center; margin-bottom:12px; }
+  .teclado button { font-size:24px; font-weight:800; height:60px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="/web/camaras.png" alt="">
+  <b>Sr. Plex <span>Cámaras</span></b>
+  <div class="der">
+    <button id="bCols" title="Cambiar la grilla">▦</button>
+    <button id="bCalidad" title="Calidad de la grilla">SD</button>
+    <button id="bYo" style="display:none"></button>
+  </div>
+</header>
+<main>
+  <section id="ingreso" style="display:none">
+    <div class="caja">
+      <h3 id="ingTitulo">¿Quién eres?</h3>
+      <div id="ingUsuarios"></div>
+      <div id="ingPin" style="display:none"><div class="puntos" id="ingPuntos"></div><div class="teclado" id="ingTeclado"></div><button id="ingVolver">← Cambiar usuario</button></div>
+      <div id="ingError" class="error"></div>
+    </div>
+  </section>
+  <div id="aviso" class="aviso"></div>
+  <div id="grilla" class="grilla"></div>
+</main>
+<div id="grande">
+  <video id="vGrande" muted autoplay playsinline></video>
+  <div class="barra"><button id="gCerrar">✕</button><b id="gNombre"></b>
+    <div class="der"><button id="gAnt" title="Anterior">◀</button><button id="gSig" title="Siguiente">▶</button><button id="gPantalla" title="Pantalla completa">⤢</button></div></div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+async function api(ruta, op = {}) {
+  const r = await fetch(ruta, { headers:{'Content-Type':'application/json'}, credentials:'same-origin', ...op });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { ingreso(); throw new Error('Ingresa con tu usuario'); }
+  if (!r.ok) throw new Error(d.detail || ('Error ' + r.status));
+  return d;
+}
+
+// ───────── Video en vivo (go2rtc por MSE: el navegador recibe el video tal cual, sin convertir) ─────────
+const MS = window.ManagedMediaSource || window.MediaSource;
+const CODECS = ['avc1.640029', 'avc1.64002A', 'avc1.640033', 'hvc1.1.6.L153.B0', 'mp4a.40.2', 'mp4a.40.5', 'flac', 'opus'];
+const soportados = () => CODECS.filter(c => MS && MS.isTypeSupported(`video/mp4; codecs="${c}"`)).join();
+class Vivo {
+  constructor(video, alEstado) { this.video = video; this.alEstado = alEstado; this.src = null; this.intentos = 0; }
+  abrir(src) { this.cerrar(); this.src = src; this.conectar(); }
+  cerrar() {
+    this.src = null; clearTimeout(this.tReintento); clearInterval(this.tVivo);
+    if (this.ws) { this.ws.onclose = null; this.ws.close(); this.ws = null; }
+    this.video.removeAttribute('src'); this.video.load();
+  }
+  conectar() {
+    if (!MS) { this.alEstado('Este navegador no puede mostrar video en vivo'); return; }
+    const src = this.src; if (!src) return;
+    this.alEstado('Conectando…');
+    const ms = new MS(); this.cola = []; this.sb = null;
+    if (window.ManagedMediaSource) this.video.disableRemotePlayback = true;
+    this.video.src = URL.createObjectURL(ms);
+    ms.addEventListener('sourceopen', () => {
+      const ws = this.ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/camaras/ws?src=' + src);
+      ws.binaryType = 'arraybuffer';
+      ws.onopen = () => ws.send(JSON.stringify({ type: 'mse', value: soportados() }));
+      ws.onmessage = ev => {
+        if (typeof ev.data === 'string') {
+          const m = JSON.parse(ev.data);
+          if (m.type === 'mse') {
+            try { this.sb = ms.addSourceBuffer(m.value); this.sb.mode = 'segments'; } catch (e) { this.alEstado('Formato de video no compatible con este navegador (' + m.value + ')'); return; }
+            this.sb.addEventListener('updateend', () => this.vaciar());
+          } else if (m.type === 'error') this.alEstado('La cámara no respondió');
+          return;
+        }
+        this.cola.push(ev.data); this.vaciar();
+      };
+      ws.onclose = () => { if (this.src === src) { this.alEstado('Reconectando…'); this.tReintento = setTimeout(() => this.conectar(), Math.min(15000, 1500 * ++this.intentos)); } };
+    }, { once: true });
+    this.video.play().catch(() => {});
+    clearInterval(this.tVivo);
+    // se mantiene «en vivo»: si se atrasa, salta al final de lo recibido
+    this.tVivo = setInterval(() => {
+      const b = this.video.buffered; if (!b.length) return;
+      const fin = b.end(b.length - 1);
+      if (fin - this.video.currentTime > 2.5) this.video.currentTime = fin - 0.5;
+      if (this.video.paused) this.video.play().catch(() => {});
+    }, 1000);
+    this.video.onplaying = () => { this.intentos = 0; this.alEstado(null); };
+  }
+  vaciar() {
+    if (!this.sb || this.sb.updating || !this.cola.length) return;
+    try {
+      const b = this.sb.buffered;   // guarda solo los últimos ~20 s
+      if (b.length && this.video.currentTime - b.start(0) > 30) { this.sb.remove(b.start(0), this.video.currentTime - 10); return; }
+      this.sb.appendBuffer(this.cola.shift());
+    } catch (e) { this.cola = []; }
+  }
+}
+
+// ───────── Grilla ─────────
+let camaras = [], vivos = [], grandeVivo = null, actualG = 0;
+let cols = localStorage.getItem('cam_cols') || 'auto', hd = localStorage.getItem('cam_hd') === '1';
+function pintarGrilla() {
+  const g = $('#grilla');
+  g.className = 'grilla' + (cols === 'auto' ? '' : ' cols' + cols);
+  $('#bCols').textContent = cols === 'auto' ? '▦' : cols + '×';
+  $('#bCalidad').textContent = hd ? 'HD' : 'SD';
+  vivos.forEach(v => v.cerrar());
+  g.innerHTML = camaras.map((c, i) => `<div class="cam" tabindex="0" data-i="${i}"><video muted autoplay playsinline></video>
+    <div class="nombre">${esc(c.nombre)}</div><div class="vivo">● EN VIVO</div><div class="estado">Conectando…</div></div>`).join('');
+  vivos = [...g.querySelectorAll('.cam')].map((el, i) => {
+    const v = new Vivo(el.querySelector('video'), t => { el.classList.toggle('ok', !t); if (t) el.querySelector('.estado').textContent = t; });
+    v.abrir(`cam${camaras[i].n}${hd ? '' : '_sub'}`);
+    el.onclick = () => abrirGrande(i);
+    el.onkeydown = e => { if (e.key === 'Enter') abrirGrande(i); };
+    return v;
+  });
+}
+$('#bCols').onclick = () => { cols = { auto: '2', '2': '3', '3': '4', '4': 'auto' }[cols]; localStorage.setItem('cam_cols', cols); pintarGrilla(); };
+$('#bCalidad').onclick = () => { hd = !hd; localStorage.setItem('cam_hd', hd ? '1' : '0'); pintarGrilla(); };
+
+function abrirGrande(i) {
+  actualG = (i + camaras.length) % camaras.length;
+  const c = camaras[actualG];
+  $('#gNombre').textContent = c.nombre;
+  $('#grande').classList.add('on');
+  vivos.forEach(v => v.cerrar());   // la grilla se pausa mientras se ve una grande
+  if (!grandeVivo) grandeVivo = new Vivo($('#vGrande'), t => { $('#gNombre').textContent = c.nombre + (t ? ' · ' + t : ''); });
+  grandeVivo.alEstado = t => { $('#gNombre').textContent = camaras[actualG].nombre + (t ? ' · ' + t : ''); };
+  grandeVivo.abrir(`cam${c.n}`);
+}
+function cerrarGrande() {
+  $('#grande').classList.remove('on'); if (grandeVivo) grandeVivo.cerrar();
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  pintarGrilla();
+}
+$('#gCerrar').onclick = cerrarGrande;
+$('#gAnt').onclick = () => abrirGrande(actualG - 1);
+$('#gSig').onclick = () => abrirGrande(actualG + 1);
+$('#gPantalla').onclick = () => document.fullscreenElement ? document.exitFullscreen() : $('#grande').requestFullscreen().catch(() => {});
+document.addEventListener('keydown', e => {
+  if (!$('#grande').classList.contains('on')) return;
+  if (e.key === 'Escape' || e.key === 'Backspace') cerrarGrande();
+  else if (e.key === 'ArrowRight') abrirGrande(actualG + 1);
+  else if (e.key === 'ArrowLeft') abrirGrande(actualG - 1);
+});
+// sin mirar la pestaña, se cortan los videos (no gasta internet ni el NVR)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { vivos.forEach(v => v.cerrar()); if (grandeVivo) grandeVivo.cerrar(); }
+  else if ($('#grande').classList.contains('on')) abrirGrande(actualG); else if (camaras.length) pintarGrilla();
+});
+
+// ───────── Ingreso (mismos usuarios y PIN de Sr. Plex) ─────────
+let ingU = null, ingD = '';
+async function ingreso() {
+  $('#ingreso').style.display = ''; $('#grilla').innerHTML = ''; $('#aviso').textContent = '';
+  const d = await (await fetch('/api/usuarios/nombres')).json();
+  $('#ingTitulo').textContent = '¿Quién eres?'; $('#ingPin').style.display = 'none'; $('#ingUsuarios').style.display = '';
+  $('#ingUsuarios').innerHTML = d.usuarios.map(u => `<button data-id="${u.id}" data-n="${esc(u.nombre)}">👤 ${esc(u.nombre)}</button>`).join('');
+  document.querySelectorAll('#ingUsuarios button').forEach(b => b.onclick = () => {
+    ingU = Number(b.dataset.id); ingD = '';
+    $('#ingTitulo').textContent = 'PIN de ' + b.dataset.n; $('#ingUsuarios').style.display = 'none'; $('#ingPin').style.display = '';
+    $('#ingTeclado').innerHTML = ['1','2','3','4','5','6','7','8','9','⌫','0','✓'].map(t => `<button data-t="${t}">${t}</button>`).join('');
+    document.querySelectorAll('#ingTeclado button').forEach(x => x.onclick = () => tecla(x.dataset.t));
+    puntos();
+  });
+}
+function puntos() { $('#ingPuntos').innerHTML = [0,1,2,3].map(i => `<i class="${i < ingD.length ? 'lleno' : ''}"></i>`).join(''); }
+async function tecla(t) {
+  if (t === '⌫') ingD = ingD.slice(0, -1); else if (t !== '✓' && ingD.length < 4) ingD += t;
+  puntos();
+  if (ingD.length === 4) {
+    const pin = ingD; ingD = ''; puntos();
+    try { await api('/api/ingresar', { method: 'POST', body: JSON.stringify({ usuario_id: ingU, pin }) }); location.reload(); }
+    catch (e) { $('#ingError').textContent = e.message; }
+  }
+}
+document.addEventListener('keydown', e => { if ($('#ingPin').style.display !== 'none' && $('#ingreso').style.display !== 'none') { if (/^[0-9]$/.test(e.key)) tecla(e.key); else if (e.key === 'Backspace') tecla('⌫'); } });
+$('#ingVolver').onclick = ingreso;
+
+// ───────── Partida ─────────
+(async () => {
+  try {
+    const d = await api('/camaras/api/lista');
+    camaras = d.camaras;
+    if (!d.configurado) $('#aviso').innerHTML = '⚠️ Falta poner <b>NVR_USUARIO</b> y <b>NVR_CLAVE</b> en el archivo .env del PC de Plex y reiniciar el servidor.';
+    const yo = await api('/api/yo').catch(() => null);
+    if (yo && yo.nombre) { $('#bYo').textContent = '👤 ' + yo.nombre; $('#bYo').style.display = ''; }
+    pintarGrilla();
+  } catch (e) { if (!/Ingresa/.test(e.message)) $('#aviso').textContent = e.message; }
+})();
+$('#bYo').onclick = async () => { if (confirm('¿Cerrar sesión?')) { await fetch('/api/salir', { method: 'POST' }); location.reload(); } };
+</script>
+</body>
+</html>

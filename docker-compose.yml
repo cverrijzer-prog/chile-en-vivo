@@ -11,3 +11,12 @@ services:
       - ./datos:/data
       # Sr. Plex Music · «Mi música» (se puede cambiar con MUSICA_CARPETA en el .env)
       - ${MUSICA_CARPETA:-I:/Musica}:/musica
+
+  # Sr. Plex Cámaras (web): reenvía el video del NVR al navegador, sin convertirlo y sin abrir puertos
+  camaras:
+    image: alexxit/go2rtc:1.9.7
+    container_name: srplex-camaras
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./servidor/go2rtc.yaml:/config/go2rtc.yaml:ro
