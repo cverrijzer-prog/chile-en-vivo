@@ -231,6 +231,7 @@ class MainActivity : Activity() {
         @JavascriptInterface fun cambiarServidor() { principal.post { pedirServidor(primeraVez = false) } }
         @JavascriptInterface fun buscarActualizacion() { principal.post { revisarActualizacion(avisarSiNoHay = true) } }
         @JavascriptInterface fun direccion(): String = base
+        @JavascriptInterface fun salir() { principal.post { cerrar() } }
         // sonido nativo
         @JavascriptInterface fun tocar(url: String, titulo: String, artista: String, imagen: String, desde: Double) {
             principal.post {
@@ -352,7 +353,7 @@ class MainActivity : Activity() {
             when (e.keyCode) {
                 KeyEvent.KEYCODE_BACK -> {
                     // en la portada: se cierra la app y se corta la música (también la de Spotify)
-                    web.evaluateJavascript("window.atras ? window.atras() : false") { r -> if (r != "true") cerrar() }
+                    web.evaluateJavascript("window.atras ? window.atras() : false") { r -> if (r != "true") preguntarSalir() }
                     return true
                 }
                 KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE -> {
@@ -362,7 +363,10 @@ class MainActivity : Activity() {
                 KeyEvent.KEYCODE_MEDIA_PREVIOUS, KeyEvent.KEYCODE_MEDIA_REWIND -> {
                     web.evaluateJavascript("window.anterior && anterior()", null); return true }
                 KeyEvent.KEYCODE_SEARCH, KeyEvent.KEYCODE_VOICE_ASSIST -> { escuchar(); return true }
-                KeyEvent.KEYCODE_MENU -> { pedirServidor(primeraVez = false); return true }
+                KeyEvent.KEYCODE_MENU -> {   // Menú: abre ⚙️ Ajustes de la página (ahí está «Salir» y la dirección)
+                    web.evaluateJavascript("window.abrirAjustesTV ? (abrirAjustesTV(), true) : false") { r -> if (r != "true") pedirServidor(primeraVez = false) }
+                    return true
+                }
             }
         }
         if (e.keyCode in setOf(KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_SEARCH, KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
@@ -418,6 +422,15 @@ class MainActivity : Activity() {
         web.resumeTimers()
     }
 
+    private fun preguntarSalir() {
+        AlertDialog.Builder(this)
+            .setTitle("¿Salir de Sr. Plex Music?")
+            .setMessage("Se corta la música.")
+            .setPositiveButton("Salir") { _, _ -> cerrar() }
+            .setNegativeButton("Seguir escuchando", null)
+            .show()
+    }
+
     /** Cierra la app y corta todo lo que suena. */
     private fun cerrar() {
         Motor.detener()
@@ -446,7 +459,10 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         Motor.aviso = null; Motor.alSiguiente = null; Motor.alAnterior = null
         Motor.detener()
-        if (isFinishing) pausarSpotify()   // también al cerrarla desde «recientes»
+        if (isFinishing) {   // también al cerrarla desde «recientes»
+            pausarSpotify()
+            stopService(Intent(this, Servicio::class.java))
+        }
         runCatching { reconocedor?.destroy() }
         web.destroy()
         super.onDestroy()

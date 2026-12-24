@@ -47,6 +47,7 @@
         <service
             android:name=".Servicio"
             android:exported="true"
+            android:stopWithTask="true"
             android:foregroundServiceType="mediaPlayback">
             <intent-filter>
                 <action android:name="androidx.media3.session.MediaSessionService" />
