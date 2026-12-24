@@ -629,8 +629,11 @@ async function buscar() {
 }
 
 // ───────── Radios ─────────
-const GENEROS = [['🇨🇱 Chile', { pais:'CL' }], ['💕 Baladas', { etiqueta:'ballad' }], ['🇮🇹 Italiana', { etiqueta:'italian' }], ['🇧🇷 Brasileña', { etiqueta:'mpb' }],
-  ['🎙 Noticias', { etiqueta:'news', pais:'CL' }], ['📼 80s', { etiqueta:'80s' }], ['🎷 Jazz', { etiqueta:'jazz' }], ['🎻 Clásica', { etiqueta:'classical' }], ['⭐ Sr. Plex', 'srplex']];
+// Mismas categorías en Sr. Plex En Vivo, Fotos y Cámaras (RadioDirectorio.kt)
+const GENEROS = [['⭐ Sr. Plex', 'srplex'], ['🇨🇱 Chile', { pais:'CL' }], ['🎙 Noticias', { etiqueta:'news', pais:'CL' }],
+  ['💕 Baladas', { etiqueta:'ballad' }], ['🇮🇹 Italiana', { etiqueta:'italian' }], ['🇧🇷 Brasileña', { etiqueta:'mpb' }],
+  ['📼 80s', { etiqueta:'80s' }], ['📀 90s', { etiqueta:'90s' }], ['🎸 Rock', { etiqueta:'rock' }], ['🤘 Heavy metal', { etiqueta:'heavy metal' }],
+  ['🎷 Jazz', { etiqueta:'jazz' }], ['🎻 Clásica', { etiqueta:'classical' }], ['🎄 Festividades', { etiqueta:'christmas' }]];
 $('#chRadios').innerHTML = GENEROS.map(([n], i) => `<button class="chip" data-g="${i}">${n}</button>`).join('');
 document.querySelectorAll('#chRadios .chip').forEach(b => b.onclick = () => { const [n, f] = GENEROS[Number(b.dataset.g)]; radiosDe(f, n, b); });
 $('#fRadio').onsubmit = e => { e.preventDefault(); const q = $('#qr').value.trim(); if (q) radiosDe({ q }, '«' + q + '»'); };
