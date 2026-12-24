@@ -35,9 +35,9 @@ class Servicio : MediaSessionService() {
     override fun onGetSession(info: MediaSession.ControllerInfo): MediaSession? = sesion
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        // si se cierra la app desde «recientes» y no está sonando, se apaga todo
-        val p = sesion?.player
-        if (p == null || !p.playWhenReady) stopSelf()
+                // se cerró la app desde «recientes»: se corta la música
+        sesion?.player?.stop()
+        stopSelf()
     }
 
     override fun onDestroy() {

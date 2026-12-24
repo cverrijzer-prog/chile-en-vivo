@@ -351,8 +351,8 @@ class MainActivity : Activity() {
         if (e.action == KeyEvent.ACTION_UP) {
             when (e.keyCode) {
                 KeyEvent.KEYCODE_BACK -> {
-                    // en la portada: la app pasa a segundo plano y la música sigue
-                    web.evaluateJavascript("window.atras ? window.atras() : false") { r -> if (r != "true") moveTaskToBack(true) }
+                    // en la portada: se cierra la app y se corta la música (también la de Spotify)
+                    web.evaluateJavascript("window.atras ? window.atras() : false") { r -> if (r != "true") cerrar() }
                     return true
                 }
                 KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE -> {
@@ -418,9 +418,35 @@ class MainActivity : Activity() {
         web.resumeTimers()
     }
 
+    /** Cierra la app y corta todo lo que suena. */
+    private fun cerrar() {
+        Motor.detener()
+        pausarSpotify()
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        stopService(Intent(this, Servicio::class.java))
+        finishAndRemoveTask()
+    }
+
+    /** Spotify suena en su propia app: se le pide pausa a través del servidor. */
+    private fun pausarSpotify() {
+        if (base.isBlank()) return
+        val cookie = android.webkit.CookieManager.getInstance().getCookie(base).orEmpty()
+        Thread {
+            runCatching {
+                val c = java.net.URL("$base/music/api/spotify/control").openConnection() as java.net.HttpURLConnection
+                c.requestMethod = "POST"; c.doOutput = true; c.connectTimeout = 3000; c.readTimeout = 4000
+                c.setRequestProperty("Content-Type", "application/json")
+                if (cookie.isNotBlank()) c.setRequestProperty("Cookie", cookie)
+                c.outputStream.use { it.write("""{"accion":"pausa"}""".toByteArray()) }
+                c.responseCode; c.disconnect()
+            }
+        }.start()
+    }
+
     override fun onDestroy() {
         Motor.aviso = null; Motor.alSiguiente = null; Motor.alAnterior = null
         Motor.detener()
+        if (isFinishing) pausarSpotify()   // también al cerrarla desde «recientes»
         runCatching { reconocedor?.destroy() }
         web.destroy()
         super.onDestroy()
