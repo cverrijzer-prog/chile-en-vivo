@@ -49,6 +49,8 @@ Pestaña ⚙️ Ajustes (por equipo): calidad (automática, ahorro, normal, alta
 
 «💾 Mi música»: los archivos de `I:\Musica` (Artista\Álbum\canciones; MP3, FLAC, M4A, OGG). Se revisa sola cada 30 minutos. Ahí mismo quedan las descargas de Internet Archive y Audius (`I:\Musica\Descargas`). Otra carpeta: `MUSICA_CARPETA=D:/Otra` en el `.env`.
 
+📝 Letras: primero la guardada en tu archivo (o un `.lrc` al lado de la canción); si no hay, LRCLIB (lrclib.net, base abierta de la comunidad). Se guardan en el PC.
+
 Las radios pasan por el PC (`/music/api/flujo`): así suenan también las http y se pueden ecualizar.
 
 Todo lo de cada usuario queda en el PC (carpeta `datos/`): favoritos, listas (se pueden compartir), historial, «seguir escuchando» y caché de carátulas (`datos/musica`).

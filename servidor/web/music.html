@@ -97,6 +97,14 @@
   #grande .controles button.on { color:var(--morado); }
   #grande .vivo { text-align:center; color:var(--rojo); font-weight:800; margin-top:16px; letter-spacing:1px; }
   #grande h3 { margin:16px 0 6px; font-size:16px; color:var(--suave); }
+  #gLetra { max-height:42vh; overflow-y:auto; text-align:center; padding:10px 4px 40px; scroll-behavior:smooth; -webkit-mask-image:linear-gradient(transparent, #000 12%, #000 85%, transparent); mask-image:linear-gradient(transparent, #000 12%, #000 85%, transparent); }
+  #gLetra p { margin:0; padding:5px 0; font-size:19px; line-height:1.35; color:#ffffff70; transition:color .25s, transform .25s; white-space:pre-wrap; }
+  #gLetra.sinc p.ahora { color:#fff; font-weight:800; transform:scale(1.05); }
+  #gLetra:not(.sinc) p { color:#e8edf3; font-size:17px; }
+  #gLetra .fuenteLetra { font-size:12px; color:var(--suave); margin-top:14px; }
+  #grande.con-letra h3, #grande.con-letra #gCola { display:none; }
+  #grande.con-letra .portada { width:min(40vw, 22vh, 260px); margin:10px auto 8px; }
+  @media (min-width:900px) { #gLetra { max-height:46vh; } #gLetra p { font-size:24px; } }
   .cal { display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:800; padding:3px 9px; border-radius:999px; background:#2b3b4f; color:var(--texto); border:0; }
   .cal.alta { background:#30234d; color:var(--morado); } .cal.ahorro { background:#45311a; color:#ffb35c; } .cal.spotify { background:#173d24; color:#1ed760; }
   #gCal { margin:10px auto 0; display:flex; font-size:14px; padding:6px 14px; }
@@ -163,6 +171,8 @@
   body.tv #grande.protector .titulo { font-size:40px; } body.tv #grande.protector .artista { font-size:26px; }
   body.tv dialog { width:min(60vw, 640px); font-size:20px; }
   body.tv .eq input[type=range] { height:180px; }
+  body.tv #gLetra p { font-size:28px; }
+  body.tv #grande.protector.con-letra #gLetra { display:block !important; max-height:34vh; }
   body.tv input[type=range].editando { outline:4px solid #ffb35c !important; accent-color:#ffb35c; }
   body.tv input[type=range]:focus:not(.editando)::after { content:''; }
 </style>
@@ -255,7 +265,9 @@
   <div class="botones" style="justify-content:center">
     <button id="gFav">♡ Favorito</button>
     <button id="gLista">＋ A una lista</button>
+    <button id="gLetraBtn">📝 Letra</button>
   </div>
+  <div id="gLetra" style="display:none"></div>
   <h3>A continuación</h3>
   <div id="gCola"></div>
 </div>
@@ -1028,6 +1040,7 @@ audio.addEventListener('playing', () => { cargando = false; clearTimeout(tCarga)
 audio.addEventListener('pause', () => { if (esSp(actual())) return; pintarReproductor(); guardarEstado({ segundos: audio.currentTime }); });
 function pintarTiempo() {
   const it = actual(); if (!it) return;
+  marcarLetra();
   const d = duracion(), t = tiempo();
   const p = it.tipo !== 'radio' && d ? Math.min(1, t / d) : 0;
   $('#miniBarra').style.width = (p * 100) + '%';
@@ -1074,6 +1087,8 @@ function pintarReproductor() {
   $('#gFav').textContent = fav ? '♥ En favoritos' : '♡ Favorito';
   $('#gAzar').classList.toggle('on', azar); $('#gRep').classList.toggle('on', repetir > 0); $('#gRep').textContent = repetir === 2 ? '↻¹' : '↻';
   if ($('#grande').classList.contains('on')) pintarCola();
+  if ($('#grande').classList.contains('con-letra')) cargarLetra();
+  $('#gLetraBtn').style.display = it.tipo === 'radio' ? 'none' : '';
 }
 function pintarCola() {
   const resto = cola.slice(pos + 1, pos + 51);
@@ -1101,6 +1116,53 @@ $('#gAzar').onclick = () => {
   if (azar && cola.length > 2) { const it = actual(); cola = [it, ...barajar(cola.filter((_, i) => i !== pos))]; pos = 0; guardarCola(); }
   pintarReproductor();
 };
+// ───────── Letras (tu música del PC, y si no, LRCLIB) ─────────
+let letra = { clave: null, lineas: null, idx: -1 };
+async function cargarLetra() {
+  const it = actual(), c = $('#gLetra');
+  if (!it || !$('#grande').classList.contains('con-letra')) return;
+  if (letra.clave === clave(it)) return;
+  letra = { clave: clave(it), lineas: null, idx: -1 };
+  c.classList.remove('sinc');
+  if (it.tipo === 'radio') { c.innerHTML = '<p>Las radios no traen letra.</p>'; return; }
+  c.innerHTML = '<p>Buscando la letra…</p>';
+  let d;
+  try { d = await enviar('/music/api/letra', 'POST', it); } catch (e) { c.innerHTML = `<p>${esc(e.message)}</p>`; return; }
+  if (letra.clave !== clave(actual() || {})) return;   // ya cambió de canción
+  if (d.instrumental && !d.texto) { c.innerHTML = '<p>🎼 Instrumental</p>'; return; }
+  if (!d.texto && !d.sincronizada) { c.innerHTML = '<p>No encontré la letra de esta canción.</p>'; return; }
+  const pie = `<div class="fuenteLetra">${d.fuente === 'archivo' ? 'Letra guardada en tu archivo' : 'Letra de LRCLIB (comunidad)'}${d.sincronizada ? ' · sincronizada' : ''}</div>`;
+  if (d.sincronizada && d.sincronizada.length) {
+    letra.lineas = d.sincronizada;
+    c.classList.add('sinc');
+    c.innerHTML = d.sincronizada.map((x, i) => `<p data-i="${i}">${esc(x.l || '♪')}</p>`).join('') + pie;
+    // tocar una línea salta a ese momento
+    c.querySelectorAll('p').forEach(p => p.onclick = () => irA(letra.lineas[Number(p.dataset.i)].t));
+    marcarLetra(true);
+  } else {
+    c.innerHTML = d.texto.split('\n').map(l => `<p>${esc(l) || '&nbsp;'}</p>`).join('') + pie;
+  }
+}
+function marcarLetra(forzar = false) {
+  if (!letra.lineas || !$('#grande').classList.contains('con-letra')) return;
+  const t = tiempo() + 0.3;
+  let i = -1;
+  for (let k = 0; k < letra.lineas.length; k++) { if (letra.lineas[k].t <= t) i = k; else break; }
+  if (i === letra.idx && !forzar) return;
+  letra.idx = i;
+  const c = $('#gLetra');
+  c.querySelectorAll('p.ahora').forEach(p => p.classList.remove('ahora'));
+  const p = c.querySelector(`p[data-i="${Math.max(0, i)}"]`);
+  if (p) { if (i >= 0) p.classList.add('ahora'); c.scrollTop = p.offsetTop - c.clientHeight / 2 + p.clientHeight / 2; }
+}
+$('#gLetraBtn').onclick = () => {
+  const g = $('#grande'), on = !g.classList.contains('con-letra');
+  g.classList.toggle('con-letra', on);
+  $('#gLetra').style.display = on ? '' : 'none';
+  $('#gLetraBtn').textContent = on ? '📝 Ocultar letra' : '📝 Letra';
+  if (on) { letra.clave = null; cargarLetra(); }
+};
+
 $('#gCal').onclick = () => { const it = actual(); if (it && it.datos && it.datos.calidades) menuCalidad(); else if (it) toast(esSp(it) ? 'La calidad de Spotify la maneja Spotify según tu cuenta' : 'Esta canción tiene una sola calidad'); };
 function menuCalidad() {
   const it = actual(), v = it.datos.calidades, d = $('#dlg');

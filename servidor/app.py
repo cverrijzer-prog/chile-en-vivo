@@ -16,12 +16,13 @@ import db
 import fuentes
 import musica
 import musica_local
+import letras
 import spotify
 import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.10.5"
+VERSION = "1.11.0"
 WEB = Path(__file__).parent / "web"
 
 
@@ -31,6 +32,7 @@ async def vida(app):
     musica.iniciar()
     spotify.iniciar()
     musica_local.iniciar()
+    letras.iniciar()
     tarea_musica = asyncio.create_task(musica_local.programador())
     if not usuarios.asegurar_admin():
         logging.warning("Falta ADMIN_PIN (4 números) en el archivo .env: nadie puede entrar todavía.")
@@ -856,6 +858,14 @@ async def mus_descargar(d: Descarga, u=Depends(yo)):
 @app.get("/music/api/descargas")
 async def mus_descargas(u=Depends(yo)):
     return musica_local.descargas
+
+
+@app.post("/music/api/letra")
+async def mus_letra(f: Ficha, u=Depends(yo)):
+    try:
+        return await letras.buscar(_ficha(f))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 @app.get("/music/api/espacio")
