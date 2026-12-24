@@ -29,17 +29,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           N="${{ github.run_number }}"
-          if [ "$N" -ge 230 ]; then V="2.$((N - 230))"; else V="1.$N"; fi
+          V="$(tr -d '[:space:]' < version-srplex.txt)"
           cp app/build/outputs/apk/release/app-release.apk ChileEnVivo.apk
           cp ChileEnVivo.apk "ChileEnVivo-v$V.apk"
           echo "${{ github.run_number }}" > version.txt
+          echo "${{ github.run_number }} $V" > version3.txt
           TITULO="Sr. Plex En Vivo v$V (compilación v1.$N)"
           if gh release delete ultima --yes --cleanup-tag 2>/dev/null || ! gh release view ultima >/dev/null 2>&1; then
-            gh release create ultima ChileEnVivo.apk "ChileEnVivo-v$V.apk" version.txt \
+            gh release create ultima ChileEnVivo.apk "ChileEnVivo-v$V.apk" version.txt version3.txt \
               --title "$TITULO" --notes "APK para instalar en Android TV. Compilado automáticamente."
           else
             # GitHub a veces no deja borrar la publicación: se reemplazan sus archivos y su título
-            gh release upload ultima ChileEnVivo.apk "ChileEnVivo-v$V.apk" version.txt --clobber
+            gh release upload ultima ChileEnVivo.apk "ChileEnVivo-v$V.apk" version.txt version3.txt --clobber
             gh release edit ultima --title "$TITULO"
             for a in $(gh api repos/${{ github.repository }}/releases/tags/ultima --jq ".assets[] | select(.name|test(\"^ChileEnVivo-v[0-9.]+\\\\.apk$\")) | select(.name != \"ChileEnVivo-v$V.apk\") | .id"); do
               gh api -X DELETE repos/${{ github.repository }}/releases/assets/$a || true

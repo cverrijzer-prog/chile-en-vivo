@@ -8,6 +8,7 @@ val repo = System.getenv("GITHUB_REPOSITORY") ?: ""
 val urlLista = if (repo.isNotEmpty()) "https://raw.githubusercontent.com/$repo/main/lista/camaras.json" else ""
 val urlMundo = if (repo.isNotEmpty()) "https://raw.githubusercontent.com/$repo/main/lista/mundo.json" else ""
 val numeroVersion = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+val versionSrPlex = rootProject.file("version-srplex.txt").readText().trim()
 
 android {
     namespace = "cl.camaras.envivo"
@@ -18,8 +19,10 @@ android {
         minSdk = 21
         targetSdk = 34
         versionCode = numeroVersion
-        // desde la compilación 230 es la versión 2 (2.0, 2.1, …); el número interno sigue correlativo
-        versionName = if (numeroVersion >= 230) "2.${numeroVersion - 230}" else "1.$numeroVersion"
+        // Versión visible común a Sr. Plex En Vivo, Fotos y Cámaras: se sube junta en las tres (archivo version-srplex.txt).
+        // El número interno (versionCode) sigue siendo la compilación de GitHub.
+        versionName = versionSrPlex
+        buildConfigField("String", "VERSION_SRPLEX", "\"$versionSrPlex\"")
         buildConfigField("int", "BASE_V2", "230")
         // Casi todos los Android TV usan ARM; así la APK pesa la mitad.
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }

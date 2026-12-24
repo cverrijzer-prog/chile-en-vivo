@@ -26,6 +26,10 @@ object Actualizador {
     /** Nombre visible de una compilación: 1.N antes de la versión 2; después 2.0, 2.1, … */
     fun nombreDe(n: Int): String = if (n >= BuildConfig.BASE_V2) "2.${n - BuildConfig.BASE_V2}" else "1.$n"
 
+    /** Versión visible de una publicación: la que viene en su título («… v3.0 (compilación v1.N)»). */
+    fun visible(v: Version): String =
+        Regex("""v(\d+\.\d+) \(""").find(v.nombre)?.groupValues?.get(1) ?: nombreDe(v.numero)
+
     /** Número de la versión instalada (es el número de compilación de GitHub). */
     val versionActual: Int get() = BuildConfig.VERSION_CODE
 
@@ -35,12 +39,15 @@ object Actualizador {
         // Primero un archivo chico junto al APK: no cuenta para el límite de consultas de GitHub.
         runCatching {
             val base = "https://github.com/${BuildConfig.REPO}/releases/download/ultima/"
-            val con = URL(base + "version.txt?t=" + System.currentTimeMillis()).openConnection() as HttpURLConnection
+            val con = URL(base + "version3.txt?t=" + System.currentTimeMillis()).openConnection() as HttpURLConnection
             con.connectTimeout = 10_000; con.readTimeout = 10_000
             con.setRequestProperty("User-Agent", "ChileEnVivo")
             val texto = try { con.inputStream.bufferedReader().use { it.readText() } } finally { con.disconnect() }
-            val n = texto.trim().toInt()
-            return Version(n, "Sr. Plex En Vivo v${nombreDe(n)}", base + "ChileEnVivo.apk")
+            // «N V» (desde la v3.0); las versiones anteriores solo traían N
+            val partes = texto.trim().split(Regex("\\s+"))
+            val n = partes[0].toInt()
+            val v = partes.getOrNull(1) ?: nombreDe(n)
+            return Version(n, "Sr. Plex En Vivo v$v (compilación v1.$n)", base + "ChileEnVivo.apk")
         }
         val con = URL("https://api.github.com/repos/${BuildConfig.REPO}/releases/tags/ultima")
             .openConnection() as HttpURLConnection
