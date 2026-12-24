@@ -142,6 +142,7 @@
   body.tv #mini { left:140px; right:24px; bottom:20px; max-width:none; padding:12px; }
   body.tv #mini .img { width:64px; height:64px; }
   body.tv #mini .t { font-size:20px; }
+  body.tv #miniTx:focus { outline:4px solid #fff; border-radius:10px; }
   body.tv .fila .t { font-size:19px; } body.tv .fila .a { font-size:15px; }
   body.tv .fila .img { width:64px; height:64px; }
   body.tv h2 { font-size:26px; margin-top:28px; }
@@ -217,10 +218,11 @@
 
 <div id="mini">
   <div class="img" id="miniImg"></div>
-  <div class="tx" id="miniTx"><div class="t" id="miniT"></div><div class="a"><span class="cal" id="miniCal"></span><span id="miniA"></span></div></div>
+  <div class="tx" id="miniTx" tabindex="0" title="Ver en pantalla completa"><div class="t" id="miniT"></div><div class="a"><span class="cal" id="miniCal"></span><span id="miniA"></span></div></div>
   <button id="miniFav" title="Favorito">♡</button>
   <button id="miniPlay" title="Pausa">⏸</button>
   <button id="miniSig" title="Siguiente">⏭</button>
+  <button id="miniGrande" title="Pantalla completa">⤢</button>
   <div class="barra"><i id="miniBarra"></i></div>
 </div>
 
@@ -391,7 +393,7 @@ document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
 function atras() {
   if (typeof soltarBarra === 'function' && soltarBarra()) return true;
   const d = $('#dlg'); if (d && d.open) { d.close(); return true; }
-  if ($('#grande').classList.contains('on')) { $('#grande').classList.remove('on'); return true; }
+  if ($('#grande').classList.contains('on')) { $('#gCerrar').click(); return true; }
   const v = pila.pop(); if (v) { verVista(v, false); if (v === 'biblio') cargarBiblio(); return true; }
   if (vistaActual !== 'inicio') { verVista('inicio', false); cargarInicio(); return true; }
   return false;
@@ -1082,8 +1084,12 @@ function pintarCola() {
     pos = pos + 1 + Number(f.dataset.i); cargarActual(); guardarEstado({ pos, segundos: 0 });
   });
 }
-$('#miniTx').onclick = $('#miniImg').onclick = () => { $('#grande').classList.add('on'); pintarReproductor(); pintarTiempo(); };
-$('#gCerrar').onclick = () => $('#grande').classList.remove('on');
+$('#miniTx').onclick = $('#miniImg').onclick = $('#miniGrande').onclick = () => {
+  $('#grande').classList.add('on'); pintarReproductor(); pintarTiempo();
+  if (TV) setTimeout(() => $('#gPlay').focus(), 50);   // en la TV, el control queda en ⏯
+};
+$('#miniTx').addEventListener('keydown', e => { if (e.key === 'Enter') { $('#miniTx').click(); e.preventDefault(); } });
+$('#gCerrar').onclick = () => { $('#grande').classList.remove('on', 'protector'); if (TV) setTimeout(() => $('#miniGrande').focus(), 50); };
 $('#miniPlay').onclick = $('#gPlay').onclick = alternarPlay;
 $('#miniSig').onclick = $('#gSig').onclick = () => siguiente(true);
 $('#gAnt').onclick = anterior;
