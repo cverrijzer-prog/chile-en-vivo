@@ -19,9 +19,8 @@
   header .der { margin-left:auto; display:flex; gap:8px; align-items:center; }
   button { font:inherit; border:0; border-radius:12px; cursor:pointer; color:var(--texto); background:var(--panel2); padding:8px 12px; }
   button:focus-visible, .cam:focus-visible { outline:3px solid var(--naranjo); outline-offset:2px; }
-  main { padding:10px; max-width:1600px; margin:0 auto; }
-  .grilla { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap:10px; }
-  .grilla.cols2 { grid-template-columns:repeat(2, 1fr); } .grilla.cols3 { grid-template-columns:repeat(3, 1fr); } .grilla.cols4 { grid-template-columns:repeat(4, 1fr); }
+  main { padding:8px 10px; }
+  .grilla { display:grid; gap:8px; justify-content:center; }
   .cam { position:relative; aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden; cursor:pointer; }
   .cam video { width:100%; height:100%; object-fit:contain; background:#000; display:block; }
   .cam .nombre { position:absolute; left:8px; top:8px; background:#000a; padding:3px 9px; border-radius:8px; font-size:13px; font-weight:700; }
@@ -35,6 +34,8 @@
   #grande .barra { position:absolute; left:0; right:0; top:0; display:flex; align-items:center; gap:10px; padding:calc(12px + env(safe-area-inset-top)) 14px 12px; background:linear-gradient(#000c, transparent); }
   #grande .barra b { font-size:18px; }
   #grande .barra .der { margin-left:auto; display:flex; gap:8px; }
+  #aviso:empty { display:none; }
+  #diag { white-space:pre-wrap; font:12px/1.4 ui-monospace, Consolas, monospace; background:#0008; padding:10px; border-radius:10px; max-height:40vh; overflow:auto; display:none; }
   .aviso { color:var(--suave); font-size:14px; margin:8px 4px; }
   .error { color:#ffb4b4; }
   .caja { background:var(--panel); border-radius:14px; padding:16px; max-width:440px; margin:30px auto; text-align:center; }
@@ -54,6 +55,7 @@
   <div class="der">
     <button id="bCols" title="Cambiar la grilla">▦</button>
     <button id="bCalidad" title="Calidad de la grilla">SD</button>
+    <button id="bDiag" title="Diagnóstico">🩺</button>
     <button id="bYo" style="display:none"></button>
   </div>
 </header>
@@ -67,6 +69,7 @@
     </div>
   </section>
   <div id="aviso" class="aviso"></div>
+  <pre id="diag"></pre>
   <div id="grilla" class="grilla"></div>
 </main>
 <div id="grande">
@@ -161,9 +164,23 @@ class Vivo {
 // ───────── Grilla ─────────
 let camaras = [], vivos = [], grandeVivo = null, actualG = 0;
 let cols = localStorage.getItem('cam_cols') || 'auto', hd = localStorage.getItem('cam_hd') === '1';
+// Que quepan todas en la pantalla, sin bajar: se elige el tamaño más grande posible
+function encajar() {
+  const g = $('#grilla'), n = camaras.length; if (!n) return;
+  const W = window.innerWidth - 24, H = window.innerHeight - $('header').offsetHeight - 40 - ($('#aviso').offsetHeight || 0) - ($('#diag').offsetHeight || 0), gap = 8;
+  let mejor = { c: 1, w: 0 };
+  const opciones = cols === 'auto' ? Array.from({ length: n }, (_, i) => i + 1) : [Number(cols)];
+  for (const c of opciones) {
+    const filas = Math.ceil(n / c);
+    const w = Math.min((W - gap * (c - 1)) / c, ((H - gap * (filas - 1)) / filas) * 16 / 9);
+    if (w > mejor.w) mejor = { c, w };
+  }
+  g.style.gridTemplateColumns = `repeat(${mejor.c}, ${Math.max(160, Math.floor(mejor.w))}px)`;
+}
+window.addEventListener('resize', encajar);
 function pintarGrilla() {
   const g = $('#grilla');
-  g.className = 'grilla' + (cols === 'auto' ? '' : ' cols' + cols);
+  g.className = 'grilla';
   $('#bCols').textContent = cols === 'auto' ? '▦' : cols + '×';
   $('#bCalidad').textContent = hd ? 'HD' : 'SD';
   vivos.forEach(v => v.cerrar());
@@ -177,7 +194,18 @@ function pintarGrilla() {
     el.onkeydown = e => { if (e.key === 'Enter') abrirGrande(i); };
     return v;
   });
+  encajar();
 }
+$('#bDiag').onclick = async () => {
+  const d = $('#diag');
+  if (d.style.display === 'block') { d.style.display = 'none'; encajar(); return; }
+  d.style.display = 'block'; d.textContent = 'Preguntando a la cámara 1…'; encajar();
+  try {
+    const r = await api('/camaras/api/diagnostico?n=1');
+    d.textContent = Object.entries(r).map(([k, v]) => `── ${k} ──\n` + (v.error || (v.estado + '\n' + v.respuesta))).join('\n\n');
+  } catch (e) { d.textContent = e.message; }
+  encajar();
+};
 $('#bCols').onclick = () => { cols = { auto: '2', '2': '3', '3': '4', '4': 'auto' }[cols]; localStorage.setItem('cam_cols', cols); pintarGrilla(); };
 $('#bCalidad').onclick = () => { hd = !hd; localStorage.setItem('cam_hd', hd ? '1' : '0'); pintarGrilla(); };
 

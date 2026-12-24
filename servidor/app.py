@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
 
+import httpx
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, WebSocket
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -23,7 +24,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.12.1"
+VERSION = "1.12.2"
 WEB = Path(__file__).parent / "web"
 
 
@@ -454,6 +455,28 @@ async def camaras_lista(request: Request, u=Depends(yo)):
     if not _solo_red_privada(request.headers.get("host")):
         raise HTTPException(403, "Solo desde la casa o Tailscale")
     return {"camaras": _camaras(), "configurado": bool(os.environ.get("NVR_USUARIO") and os.environ.get("NVR_IP"))}
+
+
+@app.get("/camaras/api/diagnostico")
+async def camaras_diag(request: Request, n: int = 1, u=Depends(yo)):
+    """Pregunta a go2rtc qué entrega la cámara (formato, resolución o el error del NVR), sin mostrar la clave."""
+    if not _solo_red_privada(request.headers.get("host")):
+        raise HTTPException(403, "Solo desde la casa o Tailscale")
+    base = GO2RTC.replace("ws://", "http://").replace("wss://", "https://")
+    out = {}
+    for src in (f"cam{n}_sub", f"cam{n}"):
+        try:
+            async with httpx.AsyncClient(timeout=15) as c:
+                r = await c.get(f"{base}/api/streams", params={"src": src, "video": "all", "audio": "all"})
+            texto = r.text
+            clave = os.environ.get("NVR_CLAVE") or ""
+            if clave:
+                texto = texto.replace(clave, "****")
+            texto = re.sub(r"(rtsp://[^:/@]+:)[^@]+@", r"\1****@", texto)
+            out[src] = {"estado": r.status_code, "respuesta": texto[:3000]}
+        except Exception as e:  # noqa: BLE001
+            out[src] = {"error": str(e)}
+    return out
 
 
 @app.websocket("/camaras/ws")
