@@ -2,6 +2,7 @@
 import asyncio
 import logging
 import os
+import re
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
@@ -20,7 +21,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.9.2"
+VERSION = "1.9.3"
 WEB = Path(__file__).parent / "web"
 
 
@@ -743,6 +744,7 @@ class TocarSp(BaseModel):
     uris: list[str]
     posicion: int = 0
     ms: int = 0
+    contexto: Optional[str] = None   # lista o álbum de donde viene: así Spotify lo registra como «escuchado»
 
 
 @app.post("/music/api/spotify/tocar")
@@ -750,7 +752,11 @@ async def sp_tocar(t: TocarSp, u=Depends(yo)):
     uris = [x for x in t.uris if x.startswith("spotify:track:")][:100]
     if not uris:
         raise HTTPException(400, "Nada que tocar")
-    cuerpo = {"uris": uris, "offset": {"position": max(0, min(t.posicion, len(uris) - 1))}, "position_ms": max(0, t.ms)}
+    pos = max(0, min(t.posicion, len(uris) - 1))
+    if t.contexto and re.fullmatch(r"spotify:(playlist|album):[A-Za-z0-9]+", t.contexto):
+        cuerpo = {"context_uri": t.contexto, "offset": {"uri": uris[pos]}, "position_ms": max(0, t.ms)}
+    else:
+        cuerpo = {"uris": uris, "offset": {"position": pos}, "position_ms": max(0, t.ms)}
     await _sp(spotify.pedir(u["id"], "PUT", "/me/player/play", {"device_id": t.dispositivo}, cuerpo))
     return {"ok": True}
 

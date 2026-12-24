@@ -783,9 +783,11 @@ function spCargarSDK() {
       sp.player.addListener('player_state_changed', st => {
         if (!st || !esSp(actual())) return;
         const t = st.track_window.current_track || {};
+        const paso = t.id && sp.idActual && t.id !== sp.idActual && (st.track_window.previous_tracks || []).some(x => x.id === sp.idActual);
+        if (paso && !sp.fin) { sp.fin = true; return spPasoSolo(t.id); }
         const termino = st.paused && st.position === 0 && sp.idActual && (st.track_window.previous_tracks || []).some(x => x.id === sp.idActual);
         sp.pausado = st.paused; sp.ms = st.position; sp.dur = st.duration; sp.t0 = performance.now();
-        if (t.id) sp.idActual = t.id;
+        if (t.id && !sp.idActual) sp.idActual = t.id;
         cargando = false; pintarReproductor();
         if (termino && !sp.fin) { sp.fin = true; siguiente(); }
       });
@@ -812,7 +814,7 @@ async function spTocar(it, desde = 0) {
   try {
     if (sp.player) sp.player.activateElement && sp.player.activateElement();
     const dispositivo = await spDestino();
-    await enviar('/music/api/spotify/tocar', 'POST', { dispositivo, uris: [it.datos.uri], posicion: 0, ms: Math.round(desde * 1000) });
+    await enviar('/music/api/spotify/tocar', 'POST', { dispositivo, uris: [it.datos.uri], posicion: 0, ms: Math.round(desde * 1000), contexto: it.datos.contexto || null });
     if (sp.destino !== 'web' || MOVIL) spSondear();
   } catch (e) { cargando = false; sp.pausado = true; pintarReproductor(); toast(e.message); }
 }
@@ -827,9 +829,19 @@ function spSondear() {   // con Spotify Connect no llegan avisos: se pregunta ca
       if (s.activo && s.id === sp.idActual) { sp.pausado = !s.tocando; sp.ms = s.ms || 0; sp.t0 = performance.now(); }
       const termino = (s.activo && s.id !== sp.idActual && iba > dur - 6000) || (!s.tocando && (s.ms || 0) === 0 && iba > dur - 6000);
       pintarReproductor();
-      if (termino && !sp.fin && dur) { sp.fin = true; siguiente(); }
+      if (termino && !sp.fin && dur) { sp.fin = true; if (s.activo && s.id && s.id !== sp.idActual) spPasoSolo(s.id); else siguiente(); }
     } catch (e) {}
   }, 3000);
+}
+// Con una lista, Spotify pasa solo a la siguiente canción: si es la misma que sigue en nuestra cola, no se vuelve a pedir
+function spPasoSolo(nuevoId) {
+  const sig = cola[pos + 1];
+  if (sig && esSp(sig) && sig.ref === nuevoId && repetir !== 2) {
+    pos++; sp.idActual = nuevoId; sp.fin = false; sp.ms = 0; sp.dur = (sig.duracion || 0) * 1000; sp.t0 = performance.now(); sp.pausado = false;
+    pintarReproductor(); sesionMedios(sig); guardarEstado({ pos, segundos: 0 });
+    clearTimeout(tEscuchado); tEscuchado = setTimeout(() => enviar('/music/api/escuchado', 'POST', sig).catch(() => {}), 20000);
+    document.querySelectorAll('.fila').forEach(f => { const x = contextos[f.dataset.ctx]?.[Number(f.dataset.i)]; f.classList.toggle('sonando', !!x && clave(x) === clave(sig)); });
+  } else siguiente();
 }
 const spPosicion = () => (sp.ms + (sp.pausado ? 0 : performance.now() - sp.t0)) / 1000;
 

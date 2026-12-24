@@ -267,6 +267,8 @@ async def abrir(uid, ref):
         a = await pedir(uid, "GET", f"/albums/{sid}", guardar=3600)
         base = album(a)
         base["pistas"] = [x for x in (pista(t, a) for t in (a.get("tracks") or {}).get("items") or []) if x]
+        for x in base["pistas"]:
+            x["datos"]["contexto"] = f"spotify:album:{sid}"
         return base
     if tipo == "playlist":
         p = await pedir(uid, "GET", f"/playlists/{sid}", guardar=600)
@@ -277,6 +279,8 @@ async def abrir(uid, ref):
                 pistas = _items_lista(await pedir(uid, "GET", f"/playlists/{sid}/items", {"limit": 100}, guardar=600))
             except RuntimeError:
                 pass
+        for x in pistas:
+            x["datos"]["contexto"] = f"spotify:playlist:{sid}"
         base["pistas"] = pistas
         return base
     if tipo == "artist":
@@ -347,18 +351,16 @@ async def recientes(uid):
 
 
 async def accesos(uid, n=8):
-    """Como los «accesos rápidos» de la app de Spotify: las listas, álbumes y artistas escuchados hace poco."""
+    """Parecido a los «accesos rápidos» de la app de Spotify (que Spotify no comparte):
+    las listas, álbumes y artistas escuchados hace poco, y si faltan, tus listas."""
     d = await pedir(uid, "GET", "/me/player/recently-played", {"limit": 50}, guardar=60)
     vistos, out = set(), []
     for i in d.get("items") or []:
         if len(out) >= n:
             break
-        ctx = i.get("context") or {}
-        tipo, _, cid = (ctx.get("uri") or "").replace("spotify:", "").partition(":")
-        if not cid and i.get("track", {}).get("album", {}).get("id"):
-            tipo, cid = "album", i["track"]["album"]["id"]     # sin lista: el disco de la canción
+        tipo, _, cid = ((i.get("context") or {}).get("uri") or "").replace("spotify:", "").partition(":")
         if not cid or (tipo, cid) in vistos or tipo not in ("playlist", "album", "artist"):
-            continue
+            continue   # canciones sueltas: no cuentan
         vistos.add((tipo, cid))
         try:
             if tipo == "playlist":
@@ -368,11 +370,13 @@ async def accesos(uid, n=8):
             else:
                 out.append(artista(await pedir(uid, "GET", f"/artists/{cid}", guardar=3600)))
         except RuntimeError:
-            # Spotify no deja abrir sus listas editoriales (ej. «This Is…») a otras apps: se usa el disco de la canción
-            al = (i.get("track") or {}).get("album") or {}
-            if al.get("id") and ("album", al["id"]) not in vistos:
-                vistos.add(("album", al["id"]))
-                out.append(album(al))
+            pass   # listas de Spotify («This Is…»): bloqueadas para otras apps
+    if len(out) < n:
+        try:
+            ya = {x["ref"] for x in out}
+            out += [x for x in await mis_listas(uid) if x["ref"] not in ya][: n - len(out)]
+        except RuntimeError:
+            pass
     return out
 
 
