@@ -320,8 +320,14 @@ async def _paginas(uid, ruta, params, clave_items="items", tope=2000, guardar=30
     return out[:tope]
 
 
+def de_spotify(p):
+    """Listas hechas por Spotify («This Is…», «Mix…»): Spotify no deja que otras apps lean sus canciones."""
+    return ((p.get("owner") or {}).get("id") or "").lower() == "spotify"
+
+
 async def mis_listas(uid):
-    return [lista_sp(p) for p in await _paginas(uid, "/me/playlists", {}, tope=300) if p and p.get("id")]
+    return [lista_sp(p) for p in await _paginas(uid, "/me/playlists", {}, tope=300)
+            if p and p.get("id") and not de_spotify(p)]
 
 
 async def mis_canciones(uid, tope=2000):
@@ -402,7 +408,10 @@ async def accesos(uid, n=8):
         tipo, _, cid = uri.replace("spotify:", "").partition(":")
         try:
             if tipo == "playlist":
-                out.append(lista_sp(await pedir(uid, "GET", f"/playlists/{cid}", {"fields": "id,name,images,owner(display_name),external_urls"}, guardar=3600)))
+                pl = await pedir(uid, "GET", f"/playlists/{cid}", {"fields": "id,name,images,owner(id,display_name),external_urls"}, guardar=3600)
+                if de_spotify(pl):
+                    continue   # no se puede abrir: quedaría con 0 canciones
+                out.append(lista_sp(pl))
             elif tipo == "album":
                 out.append(album(await pedir(uid, "GET", f"/albums/{cid}", guardar=3600)))
             elif tipo == "artist":
