@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-25 15:48",
+ "fecha": "2026-12-25 20:42",
  "listas": {
   "chile": [
    {
@@ -410,7 +410,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "La Parva - Sector 3100 en vivo",
-      "via": "transmisiones"
+      "inicio": "2026-10-06T17:05:01+00:00"
      }
     ],
     "ok": true,
@@ -1379,10 +1379,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "SGkdqETVUtM",
+      "id": "PP0Af6WDWo8",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ライブ】12/25 深夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
+      "titulo": "【ライブ】年末年始の渋滞状況は？ 高速道路の様子を24時間配信 東名・中央道・関越道・東北道【LIVE】(2026年12月26日～) ANN/テレ朝",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1805,12 +1805,13 @@
     "fuentes": [
      {
       "id": "TmtVbezZaqg",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Leavenworth Washington Live Webcam from Kris Kringl!"
+      "titulo": "Leavenworth Washington Live Webcam from Kris Kringl!",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -2027,38 +2028,11 @@
  },
  "candidatos": [
   {
-   "id": "PaUWO3CBfhs",
-   "estado": "no_en_vivo",
+   "id": "NrBYYNV-_Nc",
+   "estado": "en_vivo",
    "embebible": true,
-   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
+   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena",
    "via": "transmisiones"
-  },
-  {
-   "id": "taOCx7RDNQo",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "Diemuix843s",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "WoVyNFnecwk",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "rSEES5QaBkM",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Buenos Aires Live Camera, Argentina/Obelisco - Tango"
-  },
-  {
-   "id": "_JQqNa_8mxY",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Live Camera Buenos Aires, Argentina- Obelisco en vivo-"
   }
  ]
 }
