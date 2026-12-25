@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-24 15:36",
+ "fecha": "2026-12-25 07:39",
  "listas": {
   "chile": [
    {
@@ -59,7 +59,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 2
+    "dias_caida": 3
    },
    {
     "nombre": "Muelle 1 · Coquimbo",
@@ -305,7 +305,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Puerto · San Antonio",
@@ -319,7 +319,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Puerto 2 · San Antonio",
@@ -444,7 +444,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 2
+    "dias_caida": 3
    },
    {
     "nombre": "Plaza · La Parva",
@@ -503,7 +503,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 2
+    "dias_caida": 3
    },
    {
     "nombre": "Parador · El Colorado",
@@ -841,16 +841,16 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 4
+    "dias_caida": 5
    },
    {
     "nombre": "Huaquén · Curepto",
     "fuentes": [
      {
       "id": "MSk3-fWyi5o",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": false,
-      "titulo": ""
+      "titulo": "En Vivo / Live: Huequén, Curepto – Panoramic View from Firefighters Camera"
      },
      {
       "id": "eunoJ4p_hVY",
@@ -866,8 +866,8 @@
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Plaza · Curepto",
@@ -1379,10 +1379,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "aF3xp_bEx_c",
+      "id": "YojZZHXyUa4",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ライブ】12/24 深夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
+      "titulo": "【私的訓練で陸自隊員死亡】小泉大臣「特別防衛監察」の初期報告へ「陸自が犯罪性など矮小化」と指摘/など【ニュースまとめ】(2026年12月22日～25日) ANN/テレ朝 LIVE",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1541,10 +1541,10 @@
     "nombre": "Maho Beach",
     "fuentes": [
      {
-      "id": "dwFo_3-AGYE",
+      "id": "iSeH45R-8R0",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "✈️ LIVE December 24 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
+      "titulo": "✈️  Maho Beach St Maarten | Princess Juliana Airport Beach 24/7 | Tortuga Cam",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -1693,11 +1693,15 @@
     "nombre": "Playa Bloubergstrand",
     "fuentes": [
      {
-      "canal": "@TableMountainLiveStream",
-      "estado": "desconocido"
+      "id": "vOLCjL4kv-w",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "LIVE Table Mountain & Bloubergstrand Beach Camera | 24/7 Cape Town South Africa Live Stream",
+      "via": "transmisiones",
+      "canal": "@TableMountainLiveStream"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -1874,7 +1878,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 3
+    "dias_caida": 4
    },
    {
     "nombre": "Volcán Popocatépetl",
@@ -2005,169 +2009,22 @@
     "ok": false,
     "caida": false,
     "dias_caida": 0
+   },
+   {
+    "nombre": "Praia dos Ingleses",
+    "fuentes": [
+     {
+      "id": "3zIAAYG67xU",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": "Praia dos Ingleses em Florianópolis 🏄‍♂️ Câmera Ao Vivo"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
    }
   ]
  },
- "candidatos": [
-  {
-   "id": "PaUWO3CBfhs",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
-   "via": "transmisiones"
-  },
-  {
-   "id": "va_6mY23eUM",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Playa Cavancha - Iquique - Chile",
-   "via": "transmisiones"
-  },
-  {
-   "id": "UpHOS_enhjI",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
-  },
-  {
-   "id": "Y7m3rAzL5vs",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Ledrium - Costanera Center, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
-  },
-  {
-   "id": "GJEz0Rtcubo",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
-  },
-  {
-   "id": "7mz0yp5nA2k",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "TyfO9jmC3BA",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "🔴 Andes Viewpoint EN VIVO [2K] | Panorámica de Santiago: Desde Cerro San Cristóbal a Puente Alto"
-  },
-  {
-   "id": "E9FK3QGdpqE",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Cámara en vivo y en directo - Live and direct camera desde Ñuñoa Santiago Chile + música chill",
-   "via": "transmisiones"
-  },
-  {
-   "id": "XN3VvuEJWVA",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "w3OPOJ_7foQ",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "FFq-Ry7WC8o",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "PUNTA ARENAS | LIVE CAM"
-  },
-  {
-   "id": "34ZWST1C0bk",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "The Tower of Pisa Live Cam  |  Italy |   |  Future Planet  |",
-   "via": "transmisiones"
-  },
-  {
-   "id": "-HC4-nHo4tE",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "itq0f5RO9RY",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Operative Live Cam at Panama Canal"
-  },
-  {
-   "id": "2JQl30G5m8I",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "The Giza Pyramids In Egypt 🇪🇬 Travel VLOG"
-  },
-  {
-   "id": "nzhqu7lmcDY",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Giza Pyramids Egypt live stream"
-  },
-  {
-   "id": "cKba5JJoxR4",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Live Camera Buenos Aires, Argentina/Obelisco - Tango",
-   "via": "transmisiones"
-  },
-  {
-   "id": "_JQqNa_8mxY",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Live Camera Buenos Aires, Argentina- Obelisco en vivo-"
-  },
-  {
-   "id": "6upX3DOqbtw",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Obelisco de la ciudad de Buenos Aires en directo de AlertasTransito",
-   "via": "transmisiones"
-  },
-  {
-   "id": "mKhIqz-UMuA",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Lima, Perú (4K)"
-  },
-  {
-   "id": "UwdghOblns0",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Lima - Miraflores Live cam - PERU #livecamera #livestream #livenews #livestreetcameras #walkingtour",
-   "via": "transmisiones"
-  },
-  {
-   "id": "SxeF3INAxT8",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "En Vivo desde Punta del Este",
-   "via": "transmisiones"
-  },
-  {
-   "id": "RhNfpYOERB0",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "TJ1IfRERuQc",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "3zIAAYG67xU",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Praia dos Ingleses em Florianópolis 🏄‍♂️ Câmera Ao Vivo"
-  },
-  {
-   "id": "DqwPoUmLqj8",
-   "estado": "desconocido",
-   "embebible": null,
-   "titulo": ""
-  }
- ]
+ "candidatos": []
 }
