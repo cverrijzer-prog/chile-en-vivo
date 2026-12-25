@@ -4,6 +4,7 @@ import ipaddress
 import logging
 import os
 import re
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
@@ -24,7 +25,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.12.9"
+VERSION = "1.12.10"
 WEB = Path(__file__).parent / "web"
 
 
@@ -39,7 +40,9 @@ async def vida(app):
     if not usuarios.asegurar_admin():
         logging.warning("Falta ADMIN_PIN (4 números) en el archivo .env: nadie puede entrar todavía.")
     tarea = asyncio.create_task(tareas.programador())
+    tarea_tv = asyncio.create_task(vigilar_spotify_tv())
     yield
+    tarea_tv.cancel()
     tarea.cancel()
     tarea_musica.cancel()
 
@@ -851,6 +854,33 @@ class TocarSp(BaseModel):
     posicion: int = 0
     ms: int = 0
     contexto: Optional[str] = None   # lista o álbum de donde viene: así Spotify lo registra como «escuchado»
+    tv: bool = False                 # lo pidió la app de la TV (si la app se cierra, se pausa Spotify)
+
+
+# Spotify que la app de la TV hizo sonar: mientras la app está abierta pregunta «¿qué suena?» cada 3 s.
+# Si deja de preguntar (la cerraron, aunque sea desde las apps recientes), el servidor pausa Spotify.
+_sp_tv: dict = {}
+
+
+async def vigilar_spotify_tv():
+    while True:
+        await asyncio.sleep(15)
+        for uid, e in list(_sp_tv.items()):
+            if time.time() - e["visto"] < 45:
+                continue
+            _sp_tv.pop(uid, None)
+            try:
+                d = await spotify.pedir(uid, "GET", "/me/player")
+                if not d or not d.get("is_playing") or (d.get("device") or {}).get("id") != e["dispositivo"]:
+                    continue
+                ctx = (d.get("context") or {}).get("uri")
+                uri = (d.get("item") or {}).get("uri")
+                # solo si sigue sonando lo que puso Sr. Plex (no algo que alguien puso después desde Spotify)
+                if (e["contexto"] and ctx == e["contexto"]) or (not e["contexto"] and uri in e["uris"]):
+                    await spotify.pedir(uid, "PUT", "/me/player/pause", {"device_id": e["dispositivo"]})
+                    logging.info("Spotify pausado: la app de la TV se cerró")
+            except Exception as ex:  # noqa: BLE001
+                logging.warning("No pude pausar Spotify de la TV: %s", ex)
 
 
 @app.post("/music/api/spotify/tocar")
@@ -864,6 +894,11 @@ async def sp_tocar(t: TocarSp, u=Depends(yo)):
     else:
         cuerpo = {"uris": uris, "offset": {"position": pos}, "position_ms": max(0, t.ms)}
     await _sp(spotify.pedir(u["id"], "PUT", "/me/player/play", {"device_id": t.dispositivo}, cuerpo))
+    if t.tv:
+        _sp_tv[u["id"]] = {"dispositivo": t.dispositivo, "visto": time.time(), "uris": set(uris),
+                           "contexto": cuerpo.get("context_uri")}
+    else:
+        _sp_tv.pop(u["id"], None)
     return {"ok": True}
 
 
@@ -885,7 +920,9 @@ async def sp_control(c: ControlSp, u=Depends(yo)):
 
 
 @app.get("/music/api/spotify/sonando")
-async def sp_sonando(u=Depends(yo)):
+async def sp_sonando(tv: bool = False, u=Depends(yo)):
+    if tv and u["id"] in _sp_tv:
+        _sp_tv[u["id"]]["visto"] = time.time()
     d = await _sp(spotify.pedir(u["id"], "GET", "/me/player"))
     if not d:
         return {"activo": False}

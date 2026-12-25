@@ -143,14 +143,19 @@
   body.tv.sinSesion { padding-left:0; }   /* sin menú al costado: la pantalla de ingreso va centrada */
   body.tv header { padding:16px 40px; }
   body.tv header b { font-size:28px; } body.tv header img { width:48px; height:48px; }
-  body.tv main { max-width:none; padding:10px 48px 140px; }
+  body.tv main { max-width:none; padding:10px 48px 300px; }
   body.tv nav { top:0; bottom:0; left:0; right:auto; width:120px; flex-direction:column; justify-content:center; gap:10px; padding:10px; }
   body.tv nav button { flex:none; font-size:15px; padding:14px 6px; border-radius:14px; }
   body.tv nav button b { font-size:30px; }
-  body.tv #mini { left:140px; right:24px; bottom:20px; max-width:none; padding:12px; }
-  body.tv #mini .img { width:64px; height:64px; }
-  body.tv #mini .t { font-size:20px; }
-  body.tv #miniTx:focus { outline:4px solid #fff; border-radius:10px; }
+  body.tv #mini { left:140px; right:24px; bottom:20px; max-width:none; padding:20px 28px; gap:28px; border-radius:24px; }
+  body.tv #mini .img { width:190px; height:190px; border-radius:16px; }
+  body.tv #mini .t { font-size:46px; font-weight:700; }
+  body.tv #mini .a { font-size:30px; margin-top:6px; }
+  body.tv #miniCal { font-size:20px; padding:3px 12px; }
+  body.tv #mini button { width:110px; height:110px; font-size:58px; border-radius:20px; }
+  body.tv #mini .barra { height:6px; left:28px; right:28px; bottom:8px; }
+  body.tv #miniTx { padding:10px 14px; }
+  body.tv #miniTx:focus { outline:5px solid #fff; border-radius:14px; }
   body.tv .fila .t { font-size:19px; } body.tv .fila .a { font-size:15px; }
   body.tv .fila .img { width:64px; height:64px; }
   body.tv h2 { font-size:26px; margin-top:28px; }
@@ -454,9 +459,10 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || !f || !f.matches('.fila, .cuadro, .acceso, .seguir')) return;
   e.preventDefault();
   if (f.matches('.fila.sonando')) {
-    if (okDobleTimer && Date.now() - okDobleT < 600) { clearTimeout(okDobleTimer); okDobleTimer = null; abrirPantallaCompleta(); return; }
-    okDobleT = Date.now(); clearTimeout(okDobleTimer);
-    okDobleTimer = setTimeout(() => { okDobleTimer = null; f.click(); }, 450);
+    // ya está sonando: un OK no la vuelve a empezar; el segundo OK (antes de 2 s) abre la pantalla completa
+    if (Date.now() - okDobleT < 2000) { okDobleT = 0; abrirPantallaCompleta(); return; }
+    okDobleT = Date.now();
+    toast('Está sonando · OK otra vez: pantalla completa');
     return;
   }
   f.click();
@@ -944,7 +950,7 @@ async function spTocar(it, desde = 0) {
   try {
     if (sp.player) sp.player.activateElement && sp.player.activateElement();
     const dispositivo = await spDestino();
-    await enviar('/music/api/spotify/tocar', 'POST', { dispositivo, uris: [it.datos.uri], posicion: 0, ms: Math.round(desde * 1000), contexto: it.datos.contexto || null });
+    await enviar('/music/api/spotify/tocar', 'POST', { dispositivo, uris: [it.datos.uri], posicion: 0, ms: Math.round(desde * 1000), contexto: it.datos.contexto || null, tv: NATIVO });
     if (sp.destino !== 'web' || MOVIL) spSondear();
   } catch (e) { cargando = false; sp.pausado = true; pintarReproductor(); toast(e.message); }
 }
@@ -953,7 +959,7 @@ function spSondear() {   // con Spotify Connect no llegan avisos: se pregunta ca
   sp.sondeo = setInterval(async () => {
     if (!esSp(actual()) || (sp.destino === 'web' && !MOVIL)) return clearInterval(sp.sondeo);
     try {
-      const s = await api('/music/api/spotify/sonando');
+      const s = await api('/music/api/spotify/sonando' + (NATIVO ? '?tv=1' : ''));
       cargando = false;
       const iba = sp.ms, dur = sp.dur;
       if (s.activo && s.id === sp.idActual) { sp.pausado = !s.tocando; sp.ms = s.ms || 0; sp.t0 = performance.now(); }
@@ -1442,13 +1448,20 @@ function enfocables() {
     .filter(e => { if (e.disabled || e.tabIndex < 0 && !e.matches('.fila,.cuadro,.acceso,.seguir')) return false;
       const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('.oculto'); });
 }
+// lo último marcado en el contenido (para volver ahí desde el menú del costado)
+let ultimoContenido = null;
+document.addEventListener('focusin', e => { const t = e.target; if (t.closest && !t.closest('nav, header, #mini, #grande, #dlg')) ultimoContenido = t; });
 function moverFoco(dir) {
   const act = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
   const lista = enfocables();
   const primeroVisible = () => lista.find(e => !e.closest('nav') && !e.closest('header') && !e.closest('#mini') && e.getBoundingClientRect().top >= 60);
   if (!act || !lista.includes(act)) { (primeroVisible() || lista[0])?.focus(); return; }
   // desde el menú del costado, → entra al contenido de la pantalla
-  if (dir === 'ArrowRight' && act.closest('nav')) { const e = primeroVisible(); if (e) { e.focus({ preventScroll: true }); return; } }
+  if (dir === 'ArrowRight' && act.closest('nav')) {
+    const u = ultimoContenido && document.body.contains(ultimoContenido) && lista.includes(ultimoContenido) ? ultimoContenido : null;
+    if (u) { u.focus({ preventScroll: true }); u.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+    const e = primeroVisible(); if (e) { e.focus({ preventScroll: true }); return; }
+  }
   const a = act.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
   let mejor = null, pmejor = Infinity;
   for (const e of lista) {
@@ -1475,19 +1488,22 @@ function moverFoco(dir) {
   if (mejor) { mejor.focus({ preventScroll: true }); mejor.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }
 }
 function raizNormal() { return !$('#dlg').open && !$('#grande').classList.contains('on'); }
-let okT0 = 0, okLargo = false, okSintetico = false;
+let okT0 = 0, okLargo = false, okSintetico = false, okLargoTimer = null;
 if (TV) {
-  document.documentElement.style.scrollPaddingBottom = '140px';   // que lo enfocado no quede tapado por el reproductor
+  document.documentElement.style.scrollPaddingBottom = '290px';   // que lo enfocado no quede tapado por el reproductor
   document.addEventListener('keydown', e => {
     if (e.key !== 'Enter' || okSintetico) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    if (!e.repeat) { okT0 = Date.now(); okLargo = false; return; }
-    if (!okLargo && okT0 && Date.now() - okT0 > 800 && actual()) { okLargo = true; abrirPantallaCompleta(); }
+    if (e.repeat) return;
+    okT0 = Date.now(); okLargo = false;
+    clearTimeout(okLargoTimer);
+    okLargoTimer = setTimeout(() => { if (okT0 && actual()) { okLargo = true; abrirPantallaCompleta(); } }, 800);
   }, true);
   document.addEventListener('keyup', e => {
     if (e.key !== 'Enter' || okSintetico) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    const corto = okT0 && !okLargo; okT0 = 0;
+    clearTimeout(okLargoTimer);
+    const corto = okT0 && !okLargo && Date.now() - okT0 < 800; okT0 = 0;
     if (corto) okCorto();
   }, true);
 }
