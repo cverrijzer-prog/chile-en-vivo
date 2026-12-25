@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-25 07:39",
+ "fecha": "2026-12-25 09:00",
  "listas": {
   "chile": [
    {
@@ -392,13 +392,12 @@
     "fuentes": [
      {
       "id": "SFWOHB7eJRM",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "La Parva - Escuela de Ski en vivo",
-      "via": "transmisiones"
+      "titulo": "La Parva - Escuela de Ski en vivo"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -407,13 +406,12 @@
     "fuentes": [
      {
       "id": "4SjBn7MXbaQ",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "La Parva - Sector 3100 en vivo",
-      "via": "transmisiones"
+      "titulo": "La Parva - Sector 3100 en vivo"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -422,13 +420,12 @@
     "fuentes": [
      {
       "id": "j-JjlvLkxAQ",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "La Parva - Parva Chica en vivo",
-      "via": "transmisiones"
+      "titulo": "La Parva - Parva Chica en vivo"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -451,13 +448,12 @@
     "fuentes": [
      {
       "id": "rV6JR-lvNQk",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "La Parva - Placa Comercial en vivo",
-      "via": "transmisiones"
+      "titulo": "La Parva - Placa Comercial en vivo"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -466,13 +462,12 @@
     "fuentes": [
      {
       "id": "85IzX2kG90o",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "La Parva - Base Manzanito en vivo",
-      "via": "transmisiones"
+      "titulo": "La Parva - Base Manzanito en vivo"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -481,13 +476,12 @@
     "fuentes": [
      {
       "id": "ebY0tHOjaXM",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "La Parva - Cima Tórtolas en vivo",
-      "via": "transmisiones"
+      "titulo": "La Parva - Cima Tórtolas en vivo"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1379,10 +1373,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "YojZZHXyUa4",
+      "id": "q1hAt9J-krE",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【私的訓練で陸自隊員死亡】小泉大臣「特別防衛監察」の初期報告へ「陸自が犯罪性など矮小化」と指摘/など【ニュースまとめ】(2026年12月22日～25日) ANN/テレ朝 LIVE",
+      "titulo": "【ライブ】京成押上線脱線 発生3日目夜 車両分割し撤去へ 26日も始発再開｢見込めず｣【LIVE】(2026年12月25日) ANN/テレ朝",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -2026,5 +2020,42 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "RdfZX_ChX3E",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro Monumental La Serena, Chile"
+  },
+  {
+   "id": "_RaP1Sin4yc",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro Monumental La Serena, Chile"
+  },
+  {
+   "id": "UsRstXnc5p0",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Marejadas Anormales - La Serena en vivo"
+  },
+  {
+   "id": "SJrM5KozfAI",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro Monumental La Serena, Chile #marejadas #camaraenvivo #laserena"
+  },
+  {
+   "id": "79PtdSvv1Xc",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "San Antonio en Vivo"
+  },
+  {
+   "id": "OXuPPX6M_2s",
+   "estado": "desconocido",
+   "embebible": null,
+   "titulo": ""
+  }
+ ]
 }
