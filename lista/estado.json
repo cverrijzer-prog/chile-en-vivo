@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-25 09:00",
+ "fecha": "2026-12-25 15:36",
  "listas": {
   "chile": [
    {
@@ -392,12 +392,13 @@
     "fuentes": [
      {
       "id": "SFWOHB7eJRM",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "La Parva - Escuela de Ski en vivo"
+      "titulo": "La Parva - Escuela de Ski en vivo",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -406,12 +407,13 @@
     "fuentes": [
      {
       "id": "4SjBn7MXbaQ",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "La Parva - Sector 3100 en vivo"
+      "titulo": "La Parva - Sector 3100 en vivo",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -420,12 +422,13 @@
     "fuentes": [
      {
       "id": "j-JjlvLkxAQ",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "La Parva - Parva Chica en vivo"
+      "titulo": "La Parva - Parva Chica en vivo",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -448,12 +451,13 @@
     "fuentes": [
      {
       "id": "rV6JR-lvNQk",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "La Parva - Placa Comercial en vivo"
+      "titulo": "La Parva - Placa Comercial en vivo",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -462,12 +466,13 @@
     "fuentes": [
      {
       "id": "85IzX2kG90o",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "La Parva - Base Manzanito en vivo"
+      "titulo": "La Parva - Base Manzanito en vivo",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -476,12 +481,13 @@
     "fuentes": [
      {
       "id": "ebY0tHOjaXM",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "La Parva - Cima Tórtolas en vivo"
+      "titulo": "La Parva - Cima Tórtolas en vivo",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -1373,10 +1379,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "q1hAt9J-krE",
+      "id": "SGkdqETVUtM",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ライブ】京成押上線脱線 発生3日目夜 車両分割し撤去へ 26日も始発再開｢見込めず｣【LIVE】(2026年12月25日) ANN/テレ朝",
+      "titulo": "【ライブ】12/25 深夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1535,10 +1541,10 @@
     "nombre": "Maho Beach",
     "fuentes": [
      {
-      "id": "iSeH45R-8R0",
+      "id": "BLB_Cvgj4Jo",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "✈️  Maho Beach St Maarten | Princess Juliana Airport Beach 24/7 | Tortuga Cam",
+      "titulo": "✈️ LIVE December 25 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -2022,40 +2028,150 @@
  },
  "candidatos": [
   {
-   "id": "RdfZX_ChX3E",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Faro Monumental La Serena, Chile"
-  },
-  {
-   "id": "_RaP1Sin4yc",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Faro Monumental La Serena, Chile"
-  },
-  {
-   "id": "UsRstXnc5p0",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Marejadas Anormales - La Serena en vivo"
-  },
-  {
-   "id": "SJrM5KozfAI",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Faro Monumental La Serena, Chile #marejadas #camaraenvivo #laserena"
-  },
-  {
-   "id": "79PtdSvv1Xc",
+   "id": "GTULOdlserM",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "San Antonio en Vivo"
+   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
+   "via": "transmisiones"
   },
   {
-   "id": "OXuPPX6M_2s",
+   "id": "2ufdbrGXqHI",
    "estado": "desconocido",
-   "embebible": null,
+   "embebible": false,
    "titulo": ""
+  },
+  {
+   "id": "Fc8OHbjpsyw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
+  },
+  {
+   "id": "Y7m3rAzL5vs",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Ledrium - Costanera Center, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
+  },
+  {
+   "id": "GJEz0Rtcubo",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
+  },
+  {
+   "id": "7mz0yp5nA2k",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "V1_f8en9fVM",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "zbV46DoxI5M",
+   "estado": "no_en_vivo",
+   "embebible": false,
+   "titulo": "[GRABADO] Viña del Mar 🇨🇱 Cámara urbana | Chile Live Webcam 15-16 de Julio 2026"
+  },
+  {
+   "id": "4rNrlxPv078",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "Bq7dsuG68KI",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "🔴 EN VIVO 🎄 | Livecam centro de Puerto Montt",
+   "via": "transmisiones"
+  },
+  {
+   "id": "Ti_o3qoiE-Y",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "🔴 EN VIVO | Cobreloa vs Puerto Montt 🦊 La Gran Previa desde Calama | Alta Frecuencia",
+   "via": "transmisiones"
+  },
+  {
+   "id": "34ZWST1C0bk",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "The Tower of Pisa Live Cam  |  Italy |   |  Future Planet  |",
+   "via": "transmisiones"
+  },
+  {
+   "id": "-HC4-nHo4tE",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "RzUxLKtg48s",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "2JQl30G5m8I",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "The Giza Pyramids In Egypt 🇪🇬 Travel VLOG"
+  },
+  {
+   "id": "nzhqu7lmcDY",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Giza Pyramids Egypt live stream"
+  },
+  {
+   "id": "UwdghOblns0",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Lima - Miraflores Live cam - PERU #livecamera #livestream #livenews #livestreetcameras #walkingtour",
+   "via": "transmisiones"
+  },
+  {
+   "id": "mKhIqz-UMuA",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Lima, Perú (4K)"
+  },
+  {
+   "id": "FzieisDxCKY",
+   "estado": "no_en_vivo",
+   "embebible": false,
+   "titulo": "Cartagena Colombia Live webcam"
+  },
+  {
+   "id": "pGfeCgCs6Q4",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "E6I6bLaiqXs",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Webcam cartagena"
+  },
+  {
+   "id": "HrZO_GrUwZM",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "KfJuipWeN2w",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Camara en vivo por Montevideo, Uruguay",
+   "via": "transmisiones"
+  },
+  {
+   "id": "T2k6A5pa8sw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Camara en vivo transito por Montevideo, Uruguay"
   }
  ]
 }
