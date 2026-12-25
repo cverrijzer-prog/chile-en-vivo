@@ -90,6 +90,11 @@ def iniciar():
         );
         """
     )
+    # de qué lista o álbum venía cada canción escuchada (para «Escuchado hace poco»)
+    try:
+        db.con().execute("ALTER TABLE mus_historial ADD COLUMN origen TEXT")
+    except Exception:  # noqa: BLE001  (ya existe)
+        pass
     db.con().commit()
     (CARPETA / "caratulas").mkdir(parents=True, exist_ok=True)
 
@@ -151,11 +156,17 @@ def favorito(uid, it, si=True):
     return clave
 
 
-def escuchado(uid, it):
+def escuchado(uid, it, origen=None):
     clave = guardar_item(it)
+    ori = None
+    if isinstance(origen, dict) and origen.get("tipo") == "album":
+        try:
+            ori = guardar_item({k: origen.get(k) for k in ("fuente", "ref", "tipo", "titulo", "artista", "imagen", "datos")})
+        except ValueError:
+            ori = None
     ultimo = db.q("SELECT clave FROM mus_historial WHERE usuario_id=? ORDER BY id DESC LIMIT 1", (uid,), uno=True)
     if not ultimo or ultimo["clave"] != clave:
-        db.insertar("INSERT INTO mus_historial(usuario_id, clave, fecha) VALUES(?,?,?)", (uid, clave, db.ahora()))
+        db.insertar("INSERT INTO mus_historial(usuario_id, clave, fecha, origen) VALUES(?,?,?,?)", (uid, clave, db.ahora(), ori))
     # el historial guarda los últimos 2000 de cada usuario
     db.insertar(
         "DELETE FROM mus_historial WHERE usuario_id=? AND id NOT IN "
@@ -166,6 +177,39 @@ def escuchado(uid, it):
 def historial(uid, n=50):
     filas = db.q("SELECT clave, MAX(id) m FROM mus_historial WHERE usuario_id=? GROUP BY clave ORDER BY m DESC LIMIT ?", (uid, n))
     return fichas([f["clave"] for f in filas])
+
+
+def escuchado_hace_poco(uid, n=20):
+    """Las listas, álbumes y radios escuchados hace poco (no canción por canción).
+    Si una canción no venía de una lista o álbum abierto, se muestra su álbum cuando se conoce."""
+    filas = db.q("SELECT clave, origen FROM mus_historial WHERE usuario_id=? ORDER BY id DESC LIMIT 500", (uid,))
+    pistas = {f["clave"]: f for f in fichas(list({x["clave"] for x in filas if not x["origen"]}))}
+    origenes = {f["clave"]: f for f in fichas(list({x["origen"] for x in filas if x["origen"]}))}
+    out, vistos = [], set()
+    for x in filas:
+        if len(out) >= n:
+            break
+        it = origenes.get(x["origen"]) if x["origen"] else None
+        if not it:
+            p = pistas.get(x["clave"])
+            if not p:
+                continue
+            d = p.get("datos") or {}
+            if p["fuente"] == "spotify" and d.get("album"):
+                it = {"fuente": "spotify", "tipo": "album", "ref": "album/" + d["album"], "titulo": d.get("album_titulo") or p["titulo"],
+                      "artista": p.get("artista"), "imagen": p.get("imagen"), "datos": {}}
+            elif p["fuente"] == "local" and d.get("album"):
+                art = (p.get("artista") or "").split(" · ")[0]
+                it = {"fuente": "local", "tipo": "album", "ref": f"album/{art}/{d['album']}", "titulo": d.get("album_titulo") or d["album"],
+                      "artista": art, "imagen": p.get("imagen"), "datos": {"artista": art, "album": d["album"]}}
+            else:
+                it = p   # radios y canciones sueltas sin álbum conocido
+        k = f"{it['fuente']}:{it['ref']}"
+        if k in vistos:
+            continue
+        vistos.add(k)
+        out.append(it)
+    return out
 
 
 def mas_escuchado(uid, n=20, dias=90):

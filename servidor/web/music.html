@@ -392,7 +392,10 @@ $('#ingVolver').onclick = () => mostrarIngreso();
 
 // ───────── Vistas ─────────
 let vistaActual = 'inicio', pila = [];
+// la lista o álbum abierto, y de dónde viene la cola que suena (para «Escuchado hace poco»)
+let albumAbierto = null, origenCola = null;
 function verVista(v, guardarPila = true) {
+  albumAbierto = null;
   if (guardarPila && v !== vistaActual && vistaActual !== 'ingreso') pila.push(vistaActual);
   vistaActual = v;
   document.querySelectorAll('.vista').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
@@ -655,6 +658,7 @@ async function radiosDe(filtro, nombre, boton) {
 // ───────── Álbum (Internet Archive / Spotify) y listas ─────────
 async function abrirAlbum(it) {
   verVista('detalle'); const v = $('#v-detalle');
+  albumAbierto = { fuente: it.fuente, ref: it.ref, tipo: 'album', titulo: it.titulo, artista: it.artista, imagen: it.imagen, datos: it.datos || {} };
   v.innerHTML = '<button onclick="atras()">← Atrás</button><div class="cargando">Abriendo…</div>';
   if (esSp(it)) return abrirSpotify(it, v);
   if (it.fuente === 'local') return abrirLocal(it, v);
@@ -975,7 +979,7 @@ function spPasoSolo(nuevoId) {
   if (sig && esSp(sig) && sig.ref === nuevoId && repetir !== 2) {
     pos++; sp.idActual = nuevoId; sp.fin = false; sp.ms = 0; sp.dur = (sig.duracion || 0) * 1000; sp.t0 = performance.now(); sp.pausado = false;
     pintarReproductor(); sesionMedios(sig); guardarEstado({ pos, segundos: 0 });
-    clearTimeout(tEscuchado); tEscuchado = setTimeout(() => enviar('/music/api/escuchado', 'POST', sig).catch(() => {}), 20000);
+    clearTimeout(tEscuchado); tEscuchado = setTimeout(() => enviar('/music/api/escuchado', 'POST', { ...sig, origen: origenCola }).catch(() => {}), 20000);
     document.querySelectorAll('.fila').forEach(f => { const x = contextos[f.dataset.ctx]?.[Number(f.dataset.i)]; f.classList.toggle('sonando', !!x && clave(x) === clave(sig)); });
   } else siguiente();
 }
@@ -1005,6 +1009,7 @@ function detenerSp() { if (sp.player && !sp.pausado) sp.player.pause(); else if 
 
 let tEscuchado = null;
 function reproducir(lista, i, desde = 0) {
+  origenCola = vistaActual === 'detalle' && albumAbierto ? albumAbierto : null;
   cola = lista.slice(0, 500); pos = Math.max(0, Math.min(i, cola.length - 1));
   cargarActual(desde); guardarCola();
 }
@@ -1029,7 +1034,7 @@ function cargarActual(desde = 0, quedarPausado = false) {
   document.querySelectorAll('.fila').forEach(f => { const x = contextos[f.dataset.ctx]?.[Number(f.dataset.i)]; f.classList.toggle('sonando', !!x && clave(x) === clave(it)); });
   clearTimeout(tEscuchado);
   // cuenta como escuchada a los 20 s (radios: al tiro)
-  tEscuchado = setTimeout(() => enviar('/music/api/escuchado', 'POST', it).catch(() => {}), it.tipo === 'radio' ? 1000 : 20000);
+  tEscuchado = setTimeout(() => enviar('/music/api/escuchado', 'POST', { ...it, origen: it.tipo === 'radio' ? null : origenCola }).catch(() => {}), it.tipo === 'radio' ? 1000 : 20000);
 }
 function siguiente(manual = false) {
   if (!cola.length) return;

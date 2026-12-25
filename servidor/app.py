@@ -25,7 +25,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.12.11"
+VERSION = "1.12.12"
 WEB = Path(__file__).parent / "web"
 
 
@@ -408,10 +408,11 @@ class Ficha(BaseModel):
     imagen: Optional[str] = None
     duracion: Optional[float] = None
     datos: dict = {}
+    origen: Optional[dict] = None   # solo en «escuchado»: la lista o álbum desde donde se tocó
 
 
 def _ficha(f: Ficha):
-    return f.model_dump()
+    return f.model_dump(exclude={"origen"})
 
 
 async def _o_error(coro):
@@ -537,7 +538,7 @@ async def mus_inicio(u=Depends(yo)):
         "version": VERSION,
         "seguir": e if e["cola"] else None,
         "favoritos": musica.favoritos(u["id"])[:30],
-        "recientes": musica.historial(u["id"], 20),
+        "recientes": musica.escuchado_hace_poco(u["id"], 20),
         "mas": musica.mas_escuchado(u["id"], 12),
         "listas": musica.listas(u["id"]),
         "sugerencias": musica.SUGERENCIAS,
@@ -654,7 +655,7 @@ async def mus_fav_quitar(clave: str, u=Depends(yo)):
 @app.post("/music/api/escuchado")
 async def mus_escuchado(f: Ficha, u=Depends(yo)):
     try:
-        return {"clave": musica.escuchado(u["id"], _ficha(f))}
+        return {"clave": musica.escuchado(u["id"], _ficha(f), f.origen)}
     except ValueError as e:
         raise HTTPException(400, str(e))
 
