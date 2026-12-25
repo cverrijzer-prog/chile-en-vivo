@@ -72,6 +72,13 @@ def iniciar():
             nombre TEXT,
             conectado TEXT
         );
+        -- listas y álbumes de Spotify que se tocaron desde Sr. Plex (para ordenar los accesos rápidos)
+        CREATE TABLE IF NOT EXISTS mus_sp_tocado (
+            usuario_id INTEGER,
+            uri TEXT,
+            t REAL
+        );
+        CREATE INDEX IF NOT EXISTS mus_sp_tocado_u ON mus_sp_tocado(usuario_id, t);
         """
     )
     db.con().commit()
@@ -350,24 +357,55 @@ async def recientes(uid):
     return out
 
 
+def anotar_tocado(uid, uri):
+    """Una lista o álbum que se tocó desde Sr. Plex. Se guardan los últimos 30 días."""
+    c = db.con()
+    c.execute("DELETE FROM mus_sp_tocado WHERE t < ?", (time.time() - 30 * 86400,))
+    c.execute("INSERT INTO mus_sp_tocado (usuario_id, uri, t) VALUES (?, ?, ?)", (uid, uri, time.time()))
+    c.commit()
+
+
 async def accesos(uid, n=8):
-    """Parecido a los «accesos rápidos» de la app de Spotify (que Spotify no comparte):
-    las listas, álbumes y artistas escuchados hace poco, y si faltan, tus listas."""
+    """Parecido a los «accesos rápidos» de la app de Spotify (que Spotify no comparte).
+    Se ordenan por lo que MÁS escuchas, con un empujón a lo más reciente:
+      · cada canción de las últimas 50 escuchadas en Spotify suma 1 a su lista, álbum o artista;
+      · cada vez que tocaste esa lista o álbum desde Sr. Plex en los últimos 30 días suma 2;
+      · lo escuchado más recientemente suma un poco más (8, 7, 6… según el orden).
+    Si faltan, se completa con tus listas."""
+    puntos, ultimo = {}, {}
     d = await pedir(uid, "GET", "/me/player/recently-played", {"limit": 50}, guardar=60)
-    vistos, out = set(), []
+    orden = []
     for i in d.get("items") or []:
+        uri = (i.get("context") or {}).get("uri") or ""
+        tipo = uri.replace("spotify:", "").partition(":")[0]
+        if tipo not in ("playlist", "album", "artist"):
+            continue   # canciones sueltas: no cuentan
+        puntos[uri] = puntos.get(uri, 0) + 1
+        if uri not in orden:
+            orden.append(uri)
+    filas = db.con().execute(
+        "SELECT uri, COUNT(*), MAX(t) FROM mus_sp_tocado WHERE usuario_id=? AND t>? GROUP BY uri",
+        (uid, time.time() - 30 * 86400)).fetchall()
+    for uri, veces, t in filas:
+        puntos[uri] = puntos.get(uri, 0) + 2 * veces
+        ultimo[uri] = t
+    # empujón por lo reciente: primero lo de Spotify, después lo tocado desde Sr. Plex
+    recientes_sp = orden[:8]
+    recientes_sr = [u for u, _ in sorted(ultimo.items(), key=lambda x: -x[1])][:8]
+    for lista_rec in (recientes_sp, recientes_sr):
+        for k, uri in enumerate(lista_rec):
+            puntos[uri] = puntos.get(uri, 0) + (8 - k) * 0.5
+    out = []
+    for uri in sorted(puntos, key=lambda u: -puntos[u]):
         if len(out) >= n:
             break
-        tipo, _, cid = ((i.get("context") or {}).get("uri") or "").replace("spotify:", "").partition(":")
-        if not cid or (tipo, cid) in vistos or tipo not in ("playlist", "album", "artist"):
-            continue   # canciones sueltas: no cuentan
-        vistos.add((tipo, cid))
+        tipo, _, cid = uri.replace("spotify:", "").partition(":")
         try:
             if tipo == "playlist":
                 out.append(lista_sp(await pedir(uid, "GET", f"/playlists/{cid}", {"fields": "id,name,images,owner(display_name),external_urls"}, guardar=3600)))
             elif tipo == "album":
                 out.append(album(await pedir(uid, "GET", f"/albums/{cid}", guardar=3600)))
-            else:
+            elif tipo == "artist":
                 out.append(artista(await pedir(uid, "GET", f"/artists/{cid}", guardar=3600)))
         except RuntimeError:
             pass   # listas de Spotify («This Is…»): bloqueadas para otras apps

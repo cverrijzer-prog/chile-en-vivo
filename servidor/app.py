@@ -25,7 +25,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.12.10"
+VERSION = "1.12.11"
 WEB = Path(__file__).parent / "web"
 
 
@@ -894,6 +894,8 @@ async def sp_tocar(t: TocarSp, u=Depends(yo)):
     else:
         cuerpo = {"uris": uris, "offset": {"position": pos}, "position_ms": max(0, t.ms)}
     await _sp(spotify.pedir(u["id"], "PUT", "/me/player/play", {"device_id": t.dispositivo}, cuerpo))
+    if cuerpo.get("context_uri"):
+        spotify.anotar_tocado(u["id"], cuerpo["context_uri"])
     if t.tv:
         _sp_tv[u["id"]] = {"dispositivo": t.dispositivo, "visto": time.time(), "uris": set(uris),
                            "contexto": cuerpo.get("context_uri")}
