@@ -34,6 +34,7 @@ CLAVE = os.environ["IMMICH_API_KEY"]
 SALIDA = os.environ.get("SALIDA", "/salida")
 FOTOS = os.environ.get("FOTOS", "/fotos")          # J:\ montado (solo en «aplicar» / «deshacer»)
 HILOS = int(os.environ.get("HILOS", "3"))
+TODO = os.environ.get("TODO") == "1"      # revisar todas las fotos (mucho más lento)
 
 S = requests.Session()
 S.headers.update({"x-api-key": CLAVE, "Accept": "application/json"})
@@ -86,7 +87,7 @@ def modelos():
 def todas_las_fotos():
     fotos, pagina = [], 1
     while pagina:
-        r = pedir("POST", "/search/metadata", json={"type": "IMAGE", "withExif": True, "size": 1000, "page": pagina}).json()
+        r = pedir("POST", "/search/metadata", json={"type": "IMAGE", "withExif": True, "withPeople": True, "size": 1000, "page": pagina}).json()
         for a in r["assets"]["items"]:
             if a.get("isTrashed"):
                 continue
@@ -96,6 +97,28 @@ def todas_las_fotos():
         if len(fotos) % 5000 < 1000:
             log(f"  {len(fotos)} fotos...")
     return fotos
+
+
+# Búsqueda inteligente de Immich: usa lo que Immich ya calculó de cada foto, así que es instantánea.
+BUSQUEDAS = ["foto girada de lado", "a photo rotated 90 degrees, sideways", "an upside down photo",
+             "imagen de costado, personas acostadas de lado", "sideways picture of people"]
+
+
+def candidatas_rapidas():
+    """Las fotos que la búsqueda inteligente de Immich encuentra más «giradas» (las primeras 3.000 de cada búsqueda)."""
+    ids = set()
+    for q in BUSQUEDAS:
+        for pagina in (1, 2, 3):
+            try:
+                r = pedir("POST", "/search/smart", json={"query": q, "type": "IMAGE", "size": 1000, "page": pagina}).json()
+            except Exception as e:
+                log(f"  (la búsqueda «{q}» falló: {e})")
+                break
+            items = r["assets"]["items"]
+            ids.update(a["id"] for a in items)
+            if not r["assets"].get("nextPage"):
+                break
+    return ids
 
 
 def imagen(asset_id, tam):
@@ -145,11 +168,14 @@ def puntaje_clip(im, modelo, textos):
     """Para cada posición (0, 90, 180, 270 antihorario): parecido promedio con las 3 frases que mejor calzan."""
     p = []
     for k in range(4):
+        if k == 2 and not TODO:
+            p.append(-10.0)   # de cabeza es muy raro: se omite para ir más rápido
+            continue
         e = vector(ml({"clip": {"visual": {"modelName": modelo}}}, jpg(girar(im, k)))["clip"])
         sims = sorted((sum(a * b for a, b in zip(e, t)) for t in textos), reverse=True)
         p.append(sum(sims[:3]) / 3)
     m = max(p)
-    ex = [math.exp(100 * (x - m)) for x in p]
+    ex = [math.exp(100 * (x - m)) if x > -9 else 0.0 for x in p]
     s = sum(ex)
     return [x / s for x in ex]
 
@@ -238,7 +264,15 @@ def plan():
                 except Exception:
                     pass
         log(f"Retomando: {len(hechos)} ya revisadas")
-    pendientes = [a for a in fotos if a["id"] not in hechos]
+    if TODO:
+        revisar = fotos
+    else:
+        con_caras = {a["id"] for a in fotos if a.get("people")}
+        rapidas = candidatas_rapidas()
+        revisar = [a for a in fotos if a["id"] in rapidas and a["id"] not in con_caras]
+        log(f"Immich ya encontró caras derechas en {len(con_caras)} fotos: esas están bien.")
+        log(f"La búsqueda inteligente marcó {len(rapidas)} posibles; quedan {len(revisar)} para revisar a fondo.")
+    pendientes = [a for a in revisar if a["id"] not in hechos]
     t0, n = time.time(), 0
     with open(avance_ruta, "a", encoding="utf-8") as out, cf.ThreadPoolExecutor(HILOS) as ex:
         futuros = {ex.submit(analizar, a, clip_modelo, caras_modelo, textos): a for a in pendientes}
@@ -250,7 +284,7 @@ def plan():
                 d = {"id": futuros[fu]["id"], "k": 0, "error": str(e)[:200]}
             hechos[d["id"]] = d
             out.write(json.dumps(d) + "\n")
-            if n % 250 == 0:
+            if n % 100 == 0:
                 out.flush()
                 vel = n / max(1, time.time() - t0)
                 falta = (len(pendientes) - n) / max(vel, 0.01) / 60
@@ -286,13 +320,13 @@ def plan():
     seguras.sort(key=lambda x: x["fecha"]); dudosas.sort(key=lambda x: x["fecha"])
     with open(os.path.join(SALIDA, "plan.json"), "w", encoding="utf-8") as f:
         json.dump({"seguras": seguras, "dudosas": dudosas}, f)
-    informe(seguras, dudosas, len(fotos), errores)
+    informe(seguras, dudosas, len(fotos), errores, len(revisar))
     auto = sum(1 for x in seguras if not x["subida"])
     log("")
     log(f"RESULTADO: {len(seguras)} seguras ({auto} de J:\\ se pueden corregir solas, {len(seguras) - auto} del iPhone a mano) · {len(dudosas)} dudosas · {errores} con error")
 
 
-def informe(seguras, dudosas, total, errores):
+def informe(seguras, dudosas, total, errores, a_fondo=0):
     giro = {1: "girar 90° a la izquierda", 2: "dar vuelta (180°)", 3: "girar 90° a la derecha"}
 
     def filas(lista):
@@ -317,7 +351,7 @@ def informe(seguras, dudosas, total, errores):
 figure{{margin:0;text-align:center;font-size:11px;color:#aaa}}img{{max-width:200px;max-height:200px;display:block;border-radius:6px;margin-bottom:3px}}
 .ok img{{outline:3px solid #2e9e5b}}.flecha{{font-size:28px;color:#888}}.i{{font-size:13px}}small{{color:#777;word-break:break-all}}a{{color:#6ab0ff}}</style></head><body>
 <h1>Fotos de lado o de cabeza</h1>
-<p>Revisadas: <b>{total}</b>. Seguras: <b>{len(seguras)}</b> ({auto} se corrigen solas con tu SI; las del iPhone se giran a mano en Immich).
+<p>Fotos: <b>{total}</b> (revisadas a fondo: {a_fondo or total}). Seguras: <b>{len(seguras)}</b> ({auto} se corrigen solas con tu SI; las del iPhone se giran a mano en Immich).
 Dudosas (no se tocan): <b>{len(dudosas)}</b>. Con error: {errores}.</p>
 <h2>Seguras</h2>{filas(seguras)}<h2>Dudosas: revísalas y gíralas a mano en Immich si corresponde</h2>{filas(dudosas)}</body></html>"""
     with open(os.path.join(SALIDA, "informe.html"), "w", encoding="utf-8") as f:
