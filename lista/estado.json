@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-25 15:36",
+ "fecha": "2026-12-25 15:48",
  "listas": {
   "chile": [
    {
@@ -1805,13 +1805,12 @@
     "fuentes": [
      {
       "id": "TmtVbezZaqg",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Leavenworth Washington Live Webcam from Kris Kringl!",
-      "via": "transmisiones"
+      "titulo": "Leavenworth Washington Live Webcam from Kris Kringl!"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -2028,150 +2027,38 @@
  },
  "candidatos": [
   {
-   "id": "GTULOdlserM",
+   "id": "PaUWO3CBfhs",
    "estado": "no_en_vivo",
    "embebible": true,
    "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
    "via": "transmisiones"
   },
   {
-   "id": "2ufdbrGXqHI",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "Fc8OHbjpsyw",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
-  },
-  {
-   "id": "Y7m3rAzL5vs",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Ledrium - Costanera Center, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
-  },
-  {
-   "id": "GJEz0Rtcubo",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
-  },
-  {
-   "id": "7mz0yp5nA2k",
+   "id": "taOCx7RDNQo",
    "estado": "no_existe",
    "embebible": null
   },
   {
-   "id": "V1_f8en9fVM",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "zbV46DoxI5M",
-   "estado": "no_en_vivo",
-   "embebible": false,
-   "titulo": "[GRABADO] Viña del Mar 🇨🇱 Cámara urbana | Chile Live Webcam 15-16 de Julio 2026"
-  },
-  {
-   "id": "4rNrlxPv078",
+   "id": "Diemuix843s",
    "estado": "no_existe",
    "embebible": null
   },
   {
-   "id": "Bq7dsuG68KI",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "🔴 EN VIVO 🎄 | Livecam centro de Puerto Montt",
-   "via": "transmisiones"
-  },
-  {
-   "id": "Ti_o3qoiE-Y",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "🔴 EN VIVO | Cobreloa vs Puerto Montt 🦊 La Gran Previa desde Calama | Alta Frecuencia",
-   "via": "transmisiones"
-  },
-  {
-   "id": "34ZWST1C0bk",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "The Tower of Pisa Live Cam  |  Italy |   |  Future Planet  |",
-   "via": "transmisiones"
-  },
-  {
-   "id": "-HC4-nHo4tE",
+   "id": "WoVyNFnecwk",
    "estado": "no_existe",
    "embebible": null
   },
   {
-   "id": "RzUxLKtg48s",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "2JQl30G5m8I",
+   "id": "rSEES5QaBkM",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "The Giza Pyramids In Egypt 🇪🇬 Travel VLOG"
+   "titulo": "Buenos Aires Live Camera, Argentina/Obelisco - Tango"
   },
   {
-   "id": "nzhqu7lmcDY",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Giza Pyramids Egypt live stream"
-  },
-  {
-   "id": "UwdghOblns0",
+   "id": "_JQqNa_8mxY",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Lima - Miraflores Live cam - PERU #livecamera #livestream #livenews #livestreetcameras #walkingtour",
-   "via": "transmisiones"
-  },
-  {
-   "id": "mKhIqz-UMuA",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Lima, Perú (4K)"
-  },
-  {
-   "id": "FzieisDxCKY",
-   "estado": "no_en_vivo",
-   "embebible": false,
-   "titulo": "Cartagena Colombia Live webcam"
-  },
-  {
-   "id": "pGfeCgCs6Q4",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "E6I6bLaiqXs",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Webcam cartagena"
-  },
-  {
-   "id": "HrZO_GrUwZM",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "KfJuipWeN2w",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Camara en vivo por Montevideo, Uruguay",
-   "via": "transmisiones"
-  },
-  {
-   "id": "T2k6A5pa8sw",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Camara en vivo transito por Montevideo, Uruguay"
+   "titulo": "Live Camera Buenos Aires, Argentina- Obelisco en vivo-"
   }
  ]
 }
