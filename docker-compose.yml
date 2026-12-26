@@ -11,6 +11,8 @@ services:
       - ./datos:/data
       # Sr. Plex Music · «Mi música» (se puede cambiar con MUSICA_CARPETA en el .env)
       - ${MUSICA_CARPETA:-I:/Musica}:/musica
+      # Sr. Plex Fotos · Girar fotos: lee el plan del script de enderezar (carpeta «enderezar» del Escritorio)
+      - ${ENDEREZAR_CARPETA:-C:/Users/Plex/Desktop/enderezar}:/enderezar:ro
 
   # Sr. Plex Cámaras (web): reenvía el video del NVR al navegador, sin convertirlo y sin abrir puertos
   camaras:

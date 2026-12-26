@@ -65,3 +65,12 @@ Solo por la red de la casa o Tailscale: `http://100.102.185.14:8090/camaras` (po
 
 En el `.env`: `NVR_IP`, `NVR_USUARIO`, `NVR_CLAVE`, `NVR_CAMARAS` y, si quieres, `NVR_NOMBRES` (separados por coma).
 El video lo reenvía el contenedor `srplex-camaras` (go2rtc), sin convertirlo y sin abrir puertos.
+
+## Sr. Plex Fotos · Girar fotos
+
+Página para revisar las fotos «dudosas» del script de enderezar y girarlas en Immich con un clic:
+`http://192.168.1.150:8090/fotos/girar` (solo desde la casa o Tailscale, y con un usuario administrador).
+
+- Usa la edición propia de Immich: el archivo original no se toca y cada giro se puede deshacer.
+- Necesita en el `.env`: `IMMICH_API_KEY=` (clave de Immich; nunca la compartas).
+- Lee `plan.json` de la carpeta `enderezar` del Escritorio. Si tu Escritorio está en otra ruta: `ENDEREZAR_CARPETA=...`.

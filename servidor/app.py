@@ -17,6 +17,7 @@ from pydantic import BaseModel
 
 import db
 import fuentes
+import girar
 import musica
 import musica_local
 import letras
@@ -25,7 +26,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.12.13"
+VERSION = "1.13.0"
 WEB = Path(__file__).parent / "web"
 
 
@@ -33,6 +34,7 @@ WEB = Path(__file__).parent / "web"
 async def vida(app):
     db.con()
     musica.iniciar()
+    girar.iniciar()
     spotify.iniciar()
     musica_local.iniciar()
     letras.iniciar()
@@ -444,6 +446,80 @@ def _camaras():
     n = max(1, min(16, int(os.environ.get("NVR_CAMARAS", "7") or 7)))
     nombres = [x.strip() for x in (os.environ.get("NVR_NOMBRES") or "").split(",")]
     return [{"n": i, "nombre": (nombres[i - 1] if i - 1 < len(nombres) and nombres[i - 1] else f"Cámara {i}")} for i in range(1, n + 1)]
+
+
+# ───────── Sr. Plex Fotos · Girar fotos (revisión de las «dudosas» del script de enderezar) ─────────
+def _privada(request: Request):
+    if not _solo_red_privada(request.headers.get("host")):
+        raise HTTPException(403, "Solo desde la red de la casa o con Tailscale")
+
+
+class Giro(BaseModel):
+    id: str
+    angulo: int = 0
+
+
+@app.get("/fotos/girar")
+async def girar_pagina(request: Request):
+    if not _solo_red_privada(request.headers.get("host")):
+        return HTMLResponse("<h2 style='font-family:sans-serif;color:#ddd;background:#111;padding:30px'>🔒 Girar fotos solo funciona "
+                            "desde la red de la casa o con Tailscale: http://192.168.1.150:8090/fotos/girar</h2>", status_code=403)
+    return FileResponse(WEB / "girar.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/fotos/girar/api/lista")
+async def girar_lista(request: Request, u=Depends(admin)):
+    _privada(request)
+    fotos = girar.lista()
+    return {"fotos": fotos or [], "plan": fotos is not None, "clave": bool(girar.clave())}
+
+
+@app.get("/fotos/girar/api/mini/{asset_id}")
+async def girar_mini(asset_id: str, request: Request, u=Depends(admin)):
+    _privada(request)
+    if not girar.valido(asset_id):
+        raise HTTPException(400, "Foto no válida")
+    try:
+        datos, tipo = await girar.miniatura(asset_id)
+    except httpx.HTTPError:
+        raise HTTPException(502, "Immich no respondió")
+    return Response(datos, media_type=tipo, headers={"Cache-Control": "no-store"})
+
+
+@app.post("/fotos/girar/api/girar")
+async def girar_foto(g: Giro, request: Request, u=Depends(admin)):
+    _privada(request)
+    if not girar.valido(g.id) or g.angulo not in (90, 180, 270):
+        raise HTTPException(400, "Giro no válido")
+    try:
+        return {"angulo": await girar.girar(g.id, g.angulo, u["id"])}
+    except RuntimeError as e:
+        raise HTTPException(409, str(e))
+    except httpx.HTTPError:
+        raise HTTPException(502, "Immich no respondió")
+
+
+@app.post("/fotos/girar/api/ok")
+async def girar_ok(g: Giro, request: Request, u=Depends(admin)):
+    _privada(request)
+    if not girar.valido(g.id):
+        raise HTTPException(400, "Foto no válida")
+    girar.marcar_ok(g.id, u["id"])
+    return {"ok": True}
+
+
+@app.post("/fotos/girar/api/deshacer")
+async def girar_deshacer(g: Giro, request: Request, u=Depends(admin)):
+    _privada(request)
+    if not girar.valido(g.id):
+        raise HTTPException(400, "Foto no válida")
+    try:
+        await girar.deshacer(g.id)
+    except RuntimeError as e:
+        raise HTTPException(409, str(e))
+    except httpx.HTTPError:
+        raise HTTPException(502, "Immich no respondió")
+    return {"ok": True}
 
 
 @app.get("/camaras")
