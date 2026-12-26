@@ -18,6 +18,7 @@ from pydantic import BaseModel
 import db
 import fuentes
 import girar
+import repetidas
 import revisar
 import musica
 import musica_local
@@ -27,7 +28,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.14.0"
+VERSION = "1.15.0"
 WEB = Path(__file__).parent / "web"
 
 
@@ -37,6 +38,7 @@ async def vida(app):
     musica.iniciar()
     girar.iniciar()
     revisar.iniciar()
+    repetidas.iniciar()
     spotify.iniciar()
     musica_local.iniciar()
     letras.iniciar()
@@ -477,12 +479,12 @@ async def girar_lista(request: Request, u=Depends(admin)):
 
 
 @app.get("/fotos/girar/api/mini/{asset_id}")
-async def girar_mini(asset_id: str, request: Request, u=Depends(admin)):
+async def girar_mini(asset_id: str, request: Request, grande: int = 0, u=Depends(admin)):
     _privada(request)
     if not girar.valido(asset_id):
         raise HTTPException(400, "Foto no válida")
     try:
-        datos, tipo = await girar.miniatura(asset_id)
+        datos, tipo = await girar.miniatura(asset_id, "preview" if grande else "thumbnail")
     except httpx.HTTPError:
         raise HTTPException(502, "Immich no respondió")
     return Response(datos, media_type=tipo, headers={"Cache-Control": "no-store"})
@@ -603,6 +605,70 @@ async def revisar_pendiente(d: Ids, request: Request, u=Depends(admin)):
     for i in d.ids:
         if re.fullmatch(r"[0-9a-f]{20}", i):
             db.q("UPDATE rev_items SET estado='pendiente' WHERE id=? AND estado='dejar'", (i,))
+    return {"ok": True}
+
+
+# ───────── Sr. Plex Fotos · Fotos repetidas (grupos visualmente iguales; recuerda lo revisado) ─────────
+class Grupo(BaseModel):
+    id: str
+    quedan: list[str] = []
+
+
+@app.get("/fotos/repetidas")
+async def repetidas_pagina(request: Request):
+    if not _solo_red_privada(request.headers.get("host")):
+        return HTMLResponse("<h2 style='font-family:sans-serif;color:#ddd;background:#111;padding:30px'>🔒 Solo desde la red de la casa o con Tailscale</h2>", status_code=403)
+    return FileResponse(WEB / "repetidas.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.post("/fotos/repetidas/api/buscar")
+async def repetidas_buscar(request: Request, u=Depends(admin)):
+    _privada(request)
+    if not girar.clave():
+        raise HTTPException(409, "Falta IMMICH_API_KEY en el .env")
+    return {"ok": repetidas.lanzar()}
+
+
+@app.get("/fotos/repetidas/api/estado")
+async def repetidas_estado(request: Request, u=Depends(admin)):
+    _privada(request)
+    return repetidas.estado
+
+
+@app.get("/fotos/repetidas/api/lista")
+async def repetidas_lista(request: Request, u=Depends(admin)):
+    _privada(request)
+    return {"grupos": repetidas.lista()}
+
+
+def _gid(g):
+    if not re.fullmatch(r"[0-9a-f]{20}", g.id) or not all(girar.valido(x) for x in g.quedan):
+        raise HTTPException(400, "No válido")
+
+
+@app.post("/fotos/repetidas/api/resolver")
+async def repetidas_resolver(g: Grupo, request: Request, u=Depends(admin)):
+    _privada(request); _gid(g)
+    try:
+        return await repetidas.resolver(g.id, g.quedan, u["id"])
+    except RuntimeError as e:
+        raise HTTPException(409, str(e))
+
+
+@app.post("/fotos/repetidas/api/distintas")
+async def repetidas_distintas(g: Grupo, request: Request, u=Depends(admin)):
+    _privada(request); _gid(g)
+    repetidas.distintas(g.id)
+    return {"ok": True}
+
+
+@app.post("/fotos/repetidas/api/deshacer")
+async def repetidas_deshacer(g: Grupo, request: Request, u=Depends(admin)):
+    _privada(request); _gid(g)
+    try:
+        await repetidas.deshacer(g.id)
+    except (RuntimeError, OSError) as e:
+        raise HTTPException(409, str(e))
     return {"ok": True}
 
 

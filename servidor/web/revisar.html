@@ -114,7 +114,7 @@ function mb(b) { return b ? (b / 1048576).toFixed(1) + ' MB' : ''; }
 function tarjeta(i) {
   const izq = i.asset ? `<img loading="lazy" src="/fotos/girar/api/mini/${i.asset}">` : i.tiene_mini ? `<img loading="lazy" src="/fotos/revisar/api/mini/${i.id}">` : `<span class="sinfoto">${/\.(mov|mp4|m4v|avi|3gp|mkv|mts)$/i.test(i.nombre) ? '🎬' : '🖼'}</span>`;
   const der = i.pareja ? `<img loading="lazy" src="/fotos/girar/api/mini/${i.pareja}">` : `<span class="sinfoto">—</span>`;
-  const d = i.dist < 0 ? `<span class="dist d">${esc(i.nota || 'no se pudo comparar')}</span>` : i.dist <= 20 ? `<span class="dist p">Parecida: revisa si es la misma</span>` : `<span class="dist d">Distinta: no tiene pareja</span>`;
+  const d = i.dist < 0 ? `<span class="dist d">${esc(i.nota || 'no se pudo comparar')}</span>` : i.dist <= 13 ? `<span class="dist p">Parecida: revisa si es la misma</span>` : `<span class="dist d">Distinta: no tiene pareja</span>`;
   const bot = i.estado === 'pendiente'
     ? `<button class="si dev">↩ ${i.tipo === 'dup' ? 'Devolver' : 'Rescatar'}</button><button class="okb dej">Es duplicada</button>`
     : i.estado === 'dejar' ? `<button class="no pend">↺ Volver a revisar</button>` : `<span class="aviso">✓ En J:\\${esc(i.nota || '')}</span>`;

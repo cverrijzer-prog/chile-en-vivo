@@ -82,3 +82,9 @@ Página para revisar las fotos «dudosas» del script de enderezar y girarlas en
 de `J:\_Duplicados` (sin `_Eliminadas`) y de las carpetas sobrantes de Google (incluidos los .zip) contra todo lo que hay
 hoy en Immich, y muestra solo las que no tienen pareja. «Devolver» mueve la de `_Duplicados` a su carpeta original y
 la saca de la papelera; «Rescatar» copia la de Google a `J:\Biblioteca\Rescatadas Google`. No borra nada.
+
+## Sr. Plex Fotos · Fotos repetidas
+
+`http://192.168.1.150:8090/fotos/repetidas`: agrupa las fotos de Immich que son la misma imagen (huella visual, sin
+importar nombre ni fecha), sugiere la original (no de WhatsApp, con fecha de cámara, más resolución) y manda las otras a
+la papelera con un clic (se puede deshacer). Lo ya revisado no vuelve a aparecer.

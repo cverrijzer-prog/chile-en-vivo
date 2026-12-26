@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101418">
+<link rel="icon" href="/web/camaras.png">
+<title>Sr. Plex Fotos · Fotos repetidas</title>
+<style>
+  :root { --fondo:#0d1014; --panel:#171c22; --panel2:#212831; --texto:#e8edf3; --suave:#93a1b2; --naranjo:#ff9b3d; --verde:#2e9e5b; --rojo:#ff5a5a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fondo); color:var(--texto); font:15px/1.4 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+  header { position:sticky; top:0; z-index:5; background:#101418; padding:12px 16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; box-shadow:0 2px 10px #0008; }
+  header b { font-size:20px; font-weight:900; } header b span { color:var(--naranjo); }
+  header .der { margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  button { font:inherit; border:0; border-radius:10px; cursor:pointer; color:var(--texto); background:var(--panel2); padding:7px 11px; }
+  button:hover { filter:brightness(1.25); } button:disabled { opacity:.45; cursor:default; }
+  .chip.on { background:var(--naranjo); color:#111; font-weight:800; }
+  main { padding:14px; }
+  .ayuda { color:var(--suave); margin:0 2px 12px; }
+  .grilla { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; }
+  .f { background:var(--panel); border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:8px; border:2px solid transparent; }
+  .f.girado { border-color:var(--verde); } .f.ok { opacity:.55; }
+  .marco { position:relative; aspect-ratio:1; background:#000; border-radius:10px; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+  .marco img { max-width:100%; max-height:100%; transition:transform .25s; }
+  .marco .tag { position:absolute; left:6px; top:6px; font-size:11px; font-weight:800; padding:2px 7px; border-radius:6px; background:#000b; }
+  .marco .tag.prev { background:var(--naranjo); color:#111; }
+  .marco .tag.hecho { background:var(--verde); }
+  .nom { font-size:12px; color:var(--suave); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bot { display:flex; gap:6px; flex-wrap:wrap; }
+  .bot button { flex:1; padding:7px 4px; }
+  .bot .si { background:var(--verde); font-weight:800; flex-basis:100%; }
+  .bot .no { flex-basis:100%; }
+  .bot .okb, .bot .elim { flex-basis:45%; } .bot .elim { background:#4a2020; }
+  .err { color:#ffb4b4; font-size:12px; }
+  .aviso { color:var(--suave); margin:8px 2px; } .aviso b { color:var(--texto); }
+  #mas { display:block; margin:16px auto; padding:10px 20px; }
+  .caja { background:var(--panel); border-radius:14px; padding:16px; max-width:440px; margin:30px auto; text-align:center; }
+  #ingUsuarios { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  #ingUsuarios button { font-size:18px; padding:14px 20px; min-width:130px; }
+  .puntos { display:flex; justify-content:center; gap:16px; margin:18px 0; }
+  .puntos i { width:20px; height:20px; border-radius:50%; border:2px solid var(--suave); }
+  .puntos i.lleno { background:var(--naranjo); border-color:var(--naranjo); }
+  .teclado { display:grid; grid-template-columns:repeat(3, 80px); gap:10px; justify-content:center; margin-bottom:12px; }
+  .teclado button { font-size:24px; font-weight:800; height:60px; }
+
+
+  .grupos { display:flex; flex-direction:column; gap:14px; }
+  .g { background:var(--panel); border-radius:14px; padding:12px; border:2px solid transparent; }
+  .g.resuelto { border-color:var(--verde); } .g.distintas { opacity:.6; }
+  .fila { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:10px; }
+  .foto { background:var(--panel2); border-radius:10px; padding:6px; cursor:pointer; border:3px solid transparent; position:relative; }
+  .foto.queda { border-color:var(--verde); } .foto.sale { opacity:.45; }
+  .foto .marco { aspect-ratio:1; }
+  .foto .lupa { position:absolute; right:10px; top:10px; background:#000b; border-radius:8px; padding:3px 7px; font-size:14px; }
+  .foto .tag { position:absolute; left:10px; top:10px; }
+  .info { font-size:11.5px; color:var(--suave); margin-top:4px; line-height:1.35; word-break:break-all; }
+  .acc { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center; }
+  .acc .si { background:var(--verde); font-weight:800; }
+  #lupa { position:fixed; inset:0; background:#000e; z-index:20; display:none; align-items:center; justify-content:center; cursor:zoom-out; }
+  #lupa img { max-width:95vw; max-height:92vh; }
+  .barra { height:10px; background:var(--panel2); border-radius:6px; overflow:hidden; margin:8px 0; }
+  .barra div { height:100%; background:var(--naranjo); width:0; transition:width .5s; }
+  .caja2 { background:var(--panel); border-radius:14px; padding:14px 16px; margin-bottom:14px; }
+</style>
+</head>
+<body>
+<header>
+  <b>Sr. Plex <span>Fotos</span> · Fotos repetidas</b>
+  <div class="der">
+    <button class="chip on" data-f="pendiente">Por revisar <span id="nPend"></span></button>
+    <button class="chip" data-f="resuelto">Resueltos <span id="nRes"></span></button>
+    <button class="chip" data-f="distintas">Son distintas <span id="nDis"></span></button>
+    <button id="bYo" style="display:none"></button>
+  </div>
+</header>
+<main>
+  <section id="ingreso" style="display:none">
+    <div class="caja">
+      <h3 id="ingTitulo">¿Quién eres?</h3>
+      <div id="ingUsuarios"></div>
+      <div id="ingPin" style="display:none"><div class="puntos" id="ingPuntos"></div><div class="teclado" id="ingTeclado"></div><button id="ingVolver">← Cambiar usuario</button></div>
+      <div id="ingError" class="error"></div>
+    </div>
+  </section>
+  <div id="aviso" class="aviso"></div>
+  <div id="panel" style="display:none">
+    <div class="caja2">
+      <div>Busca en todas tus fotos de Immich las que son <b>la misma imagen</b> (aunque cambie el nombre, la fecha, la calidad o el tamaño)
+        y las junta en grupos. Lo que ya revisaste <b>no vuelve a aparecer</b>.</div>
+      <div class="barra"><div id="avance"></div></div>
+      <div id="cifras" class="aviso"></div>
+      <button id="bBuscar">▶ Buscar fotos repetidas</button>
+    </div>
+    <p class="ayuda">En cada grupo, la marcada en <b style="color:#5fd38d">verde</b> es la que queda (la sugerida es la <b>original</b>: no de WhatsApp,
+      con fecha de cámara y más resolución). Toca una foto para marcar o desmarcar cuál queda · 🔍 para verla en grande.
+      <b>✓ Dejar las marcadas</b> manda las demás a la papelera (se puede deshacer).</p>
+    <div id="grupos" class="grupos"></div>
+    <button id="mas" style="display:none">Mostrar más</button>
+  </div>
+</main>
+<div id="lupa"><img alt=""></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+async function api(ruta, op = {}) {
+  const r = await fetch(ruta, { headers:{'Content-Type':'application/json'}, credentials:'same-origin', ...op });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { ingreso(); throw new Error('Ingresa con tu usuario'); }
+  if (!r.ok) throw new Error(d.detail || ('Error ' + r.status));
+  return d;
+}
+let grupos = [], filtro = 'pendiente', mostrar = 20;
+const quedan = {};   // grupo -> Set de las que quedan
+function contar() {
+  $('#nPend').textContent = '(' + grupos.filter(g => g.estado === 'pendiente').length + ')';
+  $('#nRes').textContent = '(' + grupos.filter(g => g.estado === 'resuelto').length + ')';
+  $('#nDis').textContent = '(' + grupos.filter(g => g.estado === 'distintas').length + ')';
+}
+const mb = b => b ? (b / 1048576).toFixed(1) + ' MB' : '';
+function tarjeta(g) {
+  if (!quedan[g.id]) quedan[g.id] = new Set(g.estado === 'resuelto' && g.elegida ? g.elegida.split(',') : g.fotos.filter(f => f.original).map(f => f.id));
+  const q = quedan[g.id];
+  const fotos = g.fotos.map(f => {
+    const cls = g.estado === 'distintas' ? '' : (q.has(f.id) ? 'queda' : 'sale');
+    return `<div class="foto ${cls}" data-f="${f.id}"><div class="marco"><img loading="lazy" src="/fotos/girar/api/mini/${f.id}" alt=""></div>
+      ${f.original ? '<span class="tag prev">Original</span>' : ''}<span class="lupa" data-l="${f.id}">🔍</span>
+      <div class="info"><b>${esc(f.nombre)}</b><br>${esc(f.fecha)} · ${f.ancho}×${f.alto} · ${mb(f.bytes)}${f.subida ? ' · iPhone' : ''}</div></div>`;
+  }).join('');
+  const acc = g.estado === 'pendiente'
+    ? `<button class="si res">✓ Dejar las marcadas (${q.size}) y eliminar las otras (${g.fotos.length - q.size})</button><button class="dis">Son distintas</button>`
+    : g.estado === 'resuelto' ? `<span class="aviso">✓ Quedó ${q.size}, ${g.eliminadas.length} a la papelera</span><button class="des">↩ Deshacer</button>`
+    : `<span class="aviso">Marcadas como distintas</span><button class="des">↩ Volver a revisar</button>`;
+  return `<div class="g ${g.estado}" data-g="${g.id}"><div class="fila">${fotos}</div><div class="acc">${acc}</div><div class="err"></div></div>`;
+}
+function pintar() {
+  contar();
+  const l = grupos.filter(g => g.estado === filtro);
+  $('#grupos').innerHTML = l.slice(0, mostrar).map(tarjeta).join('') || `<p class="aviso">${filtro === 'pendiente' ? '🎉 No hay grupos por revisar.' : 'Nada por aquí.'}</p>`;
+  $('#mas').style.display = l.length > mostrar ? '' : 'none';
+}
+function repintar(g) { const el = document.querySelector(`.g[data-g="${g.id}"]`); if (el) el.outerHTML = tarjeta(g); contar(); }
+async function cargar() { grupos = (await api('/fotos/repetidas/api/lista')).grupos; pintar(); }
+$('#grupos').addEventListener('click', async e => {
+  const l = e.target.closest('.lupa');
+  if (l) { $('#lupa img').src = '/fotos/girar/api/mini/' + l.dataset.l + '?grande=1'; $('#lupa').style.display = 'flex'; return; }
+  const el = e.target.closest('.g'); if (!el) return;
+  const g = grupos.find(x => x.id === el.dataset.g); if (!g) return;
+  const f = e.target.closest('.foto');
+  if (f && g.estado === 'pendiente') { const q = quedan[g.id]; q.has(f.dataset.f) ? q.delete(f.dataset.f) : q.add(f.dataset.f); repintar(g); return; }
+  const b = e.target.closest('button'); if (!b) return;
+  el.querySelectorAll('button').forEach(x => x.disabled = true);
+  try {
+    if (b.classList.contains('res')) {
+      if (!quedan[g.id].size) throw new Error('Marca al menos una foto que quede');
+      const r = await api('/fotos/repetidas/api/resolver', { method:'POST', body: JSON.stringify({ id: g.id, quedan: [...quedan[g.id]] }) });
+      if (r.errores.length) el.querySelector('.err').textContent = r.errores[0];
+      g.estado = 'resuelto'; g.elegida = [...quedan[g.id]].join(','); g.eliminadas = g.fotos.filter(x => !quedan[g.id].has(x.id)).map(x => x.id);
+    } else if (b.classList.contains('dis')) { await api('/fotos/repetidas/api/distintas', { method:'POST', body: JSON.stringify({ id: g.id }) }); g.estado = 'distintas'; }
+    else if (b.classList.contains('des')) {
+      await api('/fotos/repetidas/api/deshacer', { method:'POST', body: JSON.stringify({ id: g.id }) });
+      g.estado = 'pendiente'; g.eliminadas = []; delete quedan[g.id];
+    }
+    repintar(g);
+  } catch (x) { el.querySelector('.err').textContent = x.message; el.querySelectorAll('button').forEach(y => y.disabled = false); }
+});
+$('#lupa').onclick = () => { $('#lupa').style.display = 'none'; $('#lupa img').src = ''; };
+document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+  document.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); filtro = c.dataset.f; mostrar = 20; pintar();
+});
+$('#mas').onclick = () => { mostrar += 20; pintar(); };
+let tEstado = null;
+async function verEstado() {
+  const s = await api('/fotos/repetidas/api/estado');
+  const pct = s.total ? Math.round(100 * s.hechos / s.total) : 0;
+  $('#avance').style.width = (s.corriendo ? pct : (s.fase === 'Listo' ? 100 : 0)) + '%';
+  $('#cifras').innerHTML = s.corriendo ? `<b>${esc(s.fase)}</b>: ${s.hechos.toLocaleString('es-CL')} de ${s.total.toLocaleString('es-CL')} (${pct}%)`
+    : s.error ? `⚠️ ${esc(s.error)}` : s.fase === 'Listo' ? `✓ Búsqueda terminada: <b>${s.grupos.toLocaleString('es-CL')}</b> grupos nuevos por revisar.` : '';
+  $('#bBuscar').disabled = s.corriendo;
+  $('#bBuscar').textContent = s.corriendo ? 'Buscando…' : (grupos.length ? '↻ Buscar de nuevo (lo ya revisado no vuelve)' : '▶ Buscar fotos repetidas');
+  clearTimeout(tEstado);
+  if (s.corriendo) tEstado = setTimeout(verEstado, 3000); else if (s.fin) cargar();
+}
+$('#bBuscar').onclick = async () => { await api('/fotos/repetidas/api/buscar', { method:'POST' }); verEstado(); };
+
+// ───────── Ingreso (mismos usuarios y PIN de Sr. Plex) ─────────
+let ingU = null, ingD = '';
+async function ingreso() {
+  $('#ingreso').style.display = ''; $('#aviso').textContent = '';
+  const d = await (await fetch('/api/usuarios/nombres')).json();
+  $('#ingTitulo').textContent = '¿Quién eres?'; $('#ingPin').style.display = 'none'; $('#ingUsuarios').style.display = '';
+  $('#ingUsuarios').innerHTML = d.usuarios.map(u => `<button data-id="${u.id}" data-n="${esc(u.nombre)}">👤 ${esc(u.nombre)}</button>`).join('');
+  document.querySelectorAll('#ingUsuarios button').forEach(b => b.onclick = () => {
+    ingU = Number(b.dataset.id); ingD = '';
+    $('#ingTitulo').textContent = 'PIN de ' + b.dataset.n; $('#ingUsuarios').style.display = 'none'; $('#ingPin').style.display = '';
+    $('#ingTeclado').innerHTML = ['1','2','3','4','5','6','7','8','9','⌫','0','✓'].map(t => `<button data-t="${t}">${t}</button>`).join('');
+    document.querySelectorAll('#ingTeclado button').forEach(x => x.onclick = () => tecla(x.dataset.t));
+    puntos();
+  });
+}
+function puntos() { $('#ingPuntos').innerHTML = [0,1,2,3].map(i => `<i class="${i < ingD.length ? 'lleno' : ''}"></i>`).join(''); }
+async function tecla(t) {
+  if (t === '⌫') ingD = ingD.slice(0, -1); else if (t !== '✓' && ingD.length < 4) ingD += t;
+  puntos();
+  if (ingD.length === 4) {
+    const pin = ingD; ingD = ''; puntos();
+    try { await api('/api/ingresar', { method: 'POST', body: JSON.stringify({ usuario_id: ingU, pin }) }); location.reload(); }
+    catch (e) { $('#ingError').textContent = e.message; }
+  }
+}
+document.addEventListener('keydown', e => { if ($('#ingPin').style.display !== 'none' && $('#ingreso').style.display !== 'none') { if (/^[0-9]$/.test(e.key)) tecla(e.key); else if (e.key === 'Backspace') tecla('⌫'); } });
+$('#ingVolver').onclick = ingreso;
+
+
+
+(async () => {
+  try {
+    await api('/fotos/repetidas/api/estado');
+    const yo = await api('/api/yo').catch(() => null);
+    if (yo && yo.nombre) { $('#bYo').textContent = '👤 ' + yo.nombre; $('#bYo').style.display = ''; }
+    $('#panel').style.display = '';
+    await cargar(); verEstado();
+  } catch (e) { }
+})();
+$('#bYo').onclick = async () => { if (confirm('¿Cerrar sesión?')) { await fetch('/api/salir', { method: 'POST' }); location.reload(); } };
+</script>
+</body>
+</html>
