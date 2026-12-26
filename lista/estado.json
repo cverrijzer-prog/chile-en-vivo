@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-26 07:27",
+ "fecha": "2026-12-26 09:00",
  "listas": {
   "chile": [
    {
@@ -165,10 +165,9 @@
     "fuentes": [
      {
       "id": "s10bmXh4TtA",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Cámara En Vivo - Viña del Mar",
-      "via": "transmisiones"
+      "titulo": "Cámara En Vivo - Viña del Mar"
      },
      {
       "id": "3Ff62opLv3A",
@@ -177,7 +176,7 @@
       "titulo": ""
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -411,7 +410,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "La Parva - Sector 3100 en vivo",
-      "inicio": "2026-10-06T17:05:01+00:00"
+      "via": "transmisiones"
      }
     ],
     "ok": true,
@@ -1031,13 +1030,12 @@
     "fuentes": [
      {
       "id": "ObSkuOhIqLU",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "🔴 San Pedro de la Paz en Vivo – Vista panorámica, Concepción, Chile",
-      "via": "transmisiones"
+      "titulo": "🔴 San Pedro de la Paz en Vivo – Vista panorámica, Concepción, Chile"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -2054,5 +2052,18 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "79PtdSvv1Xc",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "San Antonio en Vivo"
+  },
+  {
+   "id": "ulBAncoXWws",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Puerto de San Antonio  En Vivo"
+  }
+ ]
 }
