@@ -26,7 +26,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.13.0"
+VERSION = "1.13.1"
 WEB = Path(__file__).parent / "web"
 
 
@@ -508,6 +508,20 @@ async def girar_ok(g: Giro, request: Request, u=Depends(admin)):
     return {"ok": True}
 
 
+@app.post("/fotos/girar/api/eliminar")
+async def girar_eliminar(g: Giro, request: Request, u=Depends(admin)):
+    _privada(request)
+    if not girar.valido(g.id):
+        raise HTTPException(400, "Foto no válida")
+    try:
+        await girar.eliminar(g.id, u["id"])
+    except (RuntimeError, OSError) as e:
+        raise HTTPException(409, str(e))
+    except httpx.HTTPError:
+        raise HTTPException(502, "Immich no respondió")
+    return {"ok": True}
+
+
 @app.post("/fotos/girar/api/deshacer")
 async def girar_deshacer(g: Giro, request: Request, u=Depends(admin)):
     _privada(request)
@@ -515,7 +529,7 @@ async def girar_deshacer(g: Giro, request: Request, u=Depends(admin)):
         raise HTTPException(400, "Foto no válida")
     try:
         await girar.deshacer(g.id)
-    except RuntimeError as e:
+    except (RuntimeError, OSError) as e:
         raise HTTPException(409, str(e))
     except httpx.HTTPError:
         raise HTTPException(502, "Immich no respondió")

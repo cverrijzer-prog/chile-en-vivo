@@ -72,5 +72,6 @@ Página para revisar las fotos «dudosas» del script de enderezar y girarlas en
 `http://192.168.1.150:8090/fotos/girar` (solo desde la casa o Tailscale, y con un usuario administrador).
 
 - Usa la edición propia de Immich: el archivo original no se toca y cada giro se puede deshacer.
+- 🗑 Eliminar: la foto va a la papelera de Immich (30 días). Si es de J:\, el archivo se mueve a `J:\_Duplicados\_Eliminadas` (Immich y el respaldo ya excluyen `_Duplicados`). Deshacer la devuelve.
 - Necesita en el `.env`: `IMMICH_API_KEY=` (clave de Immich; nunca la compartas).
 - Lee `plan.json` de la carpeta `enderezar` del Escritorio. Si tu Escritorio está en otra ruta: `ENDEREZAR_CARPETA=...`.

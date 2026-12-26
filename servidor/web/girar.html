@@ -31,6 +31,7 @@
   .bot button { flex:1; padding:7px 4px; }
   .bot .si { background:var(--verde); font-weight:800; flex-basis:100%; }
   .bot .no { flex-basis:100%; }
+  .bot .okb, .bot .elim { flex-basis:45%; } .bot .elim { background:#4a2020; }
   .err { color:#ffb4b4; font-size:12px; }
   .aviso { color:var(--suave); margin:8px 2px; } .aviso b { color:var(--texto); }
   #mas { display:block; margin:16px auto; padding:10px 20px; }
@@ -51,6 +52,7 @@
   <div class="der">
     <button class="chip on" data-f="pend">Pendientes <span id="nPend"></span></button>
     <button class="chip" data-f="hechas">Revisadas <span id="nHechas"></span></button>
+    <button class="chip" data-f="elim">🗑 Eliminadas <span id="nElim"></span></button>
     <button class="chip" data-f="todas">Todas</button>
     <button id="bYo" style="display:none"></button>
   </div>
@@ -66,7 +68,7 @@
   </section>
   <div id="aviso" class="aviso"></div>
   <p class="ayuda" id="ayuda" style="display:none">Cada foto se muestra <b>como quedaría</b> con el giro que sugiere el script.
-    <b>✓ Girar así</b> la gira en Immich al tiro · ↺ ↻ ⟲ para elegir otro giro · <b>Está bien</b> si no hay que tocarla.
+    <b>✓ Girar así</b> la gira en Immich al tiro · ↺ ↻ ⟲ para elegir otro giro · <b>Está bien</b> si no hay que tocarla · <b>🗑 Eliminar</b> la manda a la papelera.
     El archivo original no se toca y cualquier giro se puede deshacer.</p>
   <div id="grilla" class="grilla"></div>
   <button id="mas" style="display:none">Mostrar más</button>
@@ -83,24 +85,26 @@ async function api(ruta, op = {}) {
 }
 
 let fotos = [], filtro = 'pend', mostrar = 60;
-const visible = f => filtro === 'todas' ? true : filtro === 'pend' ? !f.accion : !!f.accion;
+const visible = f => filtro === 'todas' ? true : filtro === 'pend' ? !f.accion : filtro === 'elim' ? f.accion === 'eliminado' : (f.accion && f.accion !== 'eliminado');
 const NOMBRE = { 90:'↻ derecha', 180:'⟲ 180°', 270:'↺ izquierda' };
 
 function contar() {
   $('#nPend').textContent = '(' + fotos.filter(f => !f.accion).length + ')';
-  $('#nHechas').textContent = '(' + fotos.filter(f => f.accion).length + ')';
+  $('#nHechas').textContent = '(' + fotos.filter(f => f.accion && f.accion !== 'eliminado').length + ')';
+  $('#nElim').textContent = '(' + fotos.filter(f => f.accion === 'eliminado').length + ')';
 }
 
 function tarjeta(f) {
   // giro que se ve: si está pendiente, la vista previa del sugerido; si ya se giró, el giro hecho (hasta que Immich regenere la miniatura)
-  const vista = f.accion === 'girado' ? (f.vistaLocal || 0) : f.accion === 'ok' ? 0 : (f.prev ?? f.sugerido);
+  const vista = f.accion === 'girado' ? (f.vistaLocal || 0) : (f.accion === 'ok' || f.accion === 'eliminado') ? 0 : (f.prev ?? f.sugerido);
   const tag = f.accion === 'girado' ? `<span class="tag hecho">✓ Girada en Immich</span>` : f.accion === 'ok' ? `<span class="tag">Está bien</span>`
+    : f.accion === 'eliminado' ? `<span class="tag" style="background:var(--rojo)">🗑 Eliminada</span>`
     : (vista ? `<span class="tag prev">Vista previa: ${NOMBRE[vista]}</span>` : `<span class="tag">Sin giro</span>`);
   const bot = f.accion
     ? `<button class="deshacer no">↩ Deshacer</button>`
     : `<button class="si" ${vista ? '' : 'disabled'}>✓ Girar así${vista ? ' (' + NOMBRE[vista] + ')' : ''}</button>
        <button data-p="270" title="Probar girando a la izquierda">↺</button><button data-p="90" title="Probar girando a la derecha">↻</button><button data-p="180" title="Probar 180°">⟲</button>
-       <button class="okb no">Está bien así</button>`;
+       <button class="okb">Está bien así</button><button class="elim" title="Eliminar la foto (se puede deshacer)">🗑 Eliminar</button>`;
   return `<div class="f ${f.accion || ''}" data-id="${f.id}">
     <div class="marco"><img loading="lazy" src="/fotos/girar/api/mini/${f.id}?v=${f.v || 0}" style="transform:rotate(${vista}deg)" alt="">${tag}</div>
     <div class="nom" title="${esc(f.nombre)}">${esc(f.nombre)} · ${esc(f.fecha)}${f.subida ? ' · iPhone' : ''}</div>
@@ -138,6 +142,12 @@ $('#grilla').addEventListener('click', async e => {
     } else if (b.classList.contains('okb')) {
       await api('/fotos/girar/api/ok', { method:'POST', body: JSON.stringify({ id: f.id }) });
       f.accion = 'ok';
+    } else if (b.classList.contains('elim')) {
+      if (!confirm('¿Eliminar esta foto?\n\n' + f.nombre + '\n\nVa a la papelera de Immich' + (f.subida ? '' : ' y el archivo pasa a J:\\_Duplicados\\_Eliminadas') + '. Se puede deshacer.')) {
+        el.querySelectorAll('button').forEach(y => y.disabled = false); return;
+      }
+      await api('/fotos/girar/api/eliminar', { method:'POST', body: JSON.stringify({ id: f.id }) });
+      f.accion = 'eliminado';
     } else if (b.classList.contains('deshacer')) {
       await api('/fotos/girar/api/deshacer', { method:'POST', body: JSON.stringify({ id: f.id }) });
       f.accion = null; f.vistaLocal = 0; f.prev = undefined; f.v = Date.now();

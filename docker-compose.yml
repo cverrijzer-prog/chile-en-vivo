@@ -13,6 +13,8 @@ services:
       - ${MUSICA_CARPETA:-I:/Musica}:/musica
       # Sr. Plex Fotos · Girar fotos: lee el plan del script de enderezar (carpeta «enderezar» del Escritorio)
       - ${ENDEREZAR_CARPETA:-C:/Users/Plex/Desktop/enderezar}:/enderezar:ro
+      # Sr. Plex Fotos · Girar fotos → «Eliminar»: mueve la foto de J:\ a J:\_Duplicados\_Eliminadas (se puede deshacer)
+      - ${FOTOS_CARPETA:-J:/}:/fotos
 
   # Sr. Plex Cámaras (web): reenvía el video del NVR al navegador, sin convertirlo y sin abrir puertos
   camaras:
