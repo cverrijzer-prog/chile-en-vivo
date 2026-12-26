@@ -1,0 +1,611 @@
+{
+ "fecha": "2026-12-26 10:15",
+ "camaras": {
+  "BVKRAzTSnB0": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "1fff1fff1fff3fff3fff3fff1fff1fff1fff1fff1fff1fff1bbb1aef3db32fb1",
+   "dias_mal": 0
+  },
+  "145NS0R_Pxk": {
+   "veredicto": "pantalla",
+   "nota": "Muestra el escudo de Vallenar, no la plaza",
+   "hash": "00c000c000e000f000f000f000f000f0017002300330017004d0000000000000",
+   "dias_mal": 1
+  },
+  "NrBYYNV-_Nc": {
+   "veredicto": "grabacion",
+   "nota": "La hora de la cámara marca 14-12-2026",
+   "hash": "05ff0277126f067f1a7ffa7ff97fe666e26f3a775a47fb47cf1fc79862c15d73",
+   "dias_mal": 1
+  },
+  "-WygctSGJDQ": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "000f180f080107c00e443842001f0d8211f6913e8d8c98a0c2c2db086c42110b",
+   "dias_mal": 0
+  },
+  "s10bmXh4TtA": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "004f005f007f00ff007f017f000f1b041c77102f0da710a7ab3a957b26730732",
+   "dias_mal": 0
+  },
+  "H3QULytmc7A": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "61ff61fe607e6276627656ea66ce64f268d265cc33f439d498eae272621be30e",
+   "dias_mal": 0
+  },
+  "5jPpMkg5daM": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "001f001f003f001f001f003f003f003f003f003f001f103f0d774937024f2665",
+   "dias_mal": 0
+  },
+  "-00O2v1c24A": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "01ff01ff02ff00ff00ff01ff2fffff134383900f802703ed36974e37d9299cee",
+   "dias_mal": 0
+  },
+  "TlMOG0cqVVc": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "01ff01ff01ff01ff01ff01ff01ff01ff13ff30ff1fff47f9123f126e4cfdc4d9",
+   "dias_mal": 0
+  },
+  "T0I6CDXOOxc": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "52ff027f04ff00ff007f7e14c7d40b7a167b8d3d85b685b68c6f837c92589679",
+   "dias_mal": 0
+  },
+  "obYSVVM7RB0": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "00040002000200070bb08fb86432703535e6e06e0f8b04d303d310fe04da4db8",
+   "dias_mal": 0
+  },
+  "C6x5KQnE3Nc": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "403f40bf007f00fe007e04ff209024df0c4f60cbe0dd235d933c351c7dbcd11c",
+   "dias_mal": 0
+  },
+  "U9YCYQe-VvE": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "03bf089fe0074984692243b6533c231816c11239330b736371ca34ca3016b434",
+   "dias_mal": 0
+  },
+  "3xJf92yBv9E": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "003f003f003f000600140087069d8379db796c49349f7292345b1f5b8d8b1124",
+   "dias_mal": 0
+  },
+  "SFWOHB7eJRM": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "00070015001f003f003f007f007f181f801b94b610d408ec0c321c96109f759d",
+   "dias_mal": 0
+  },
+  "4SjBn7MXbaQ": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "ffcbffcfffffffffffff3dff027f823f61819845d3e50e662057c00740816401",
+   "dias_mal": 0
+  },
+  "j-JjlvLkxAQ": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "0075027d00fe00fe00ff00ff00ff00ff00ef00ef00ef80ff41f740f366dbb1bb",
+   "dias_mal": 0
+  },
+  "fiCZYhj2Ymk": {
+   "veredicto": "congelada",
+   "nota": "Imagen detenida desde el 25-12 a las 18:59",
+   "hash": "01fb07ff0fff0fff1ff71fef1fef3fff3ff33fe71fef1e25706c02e31993589b",
+   "dias_mal": 1
+  },
+  "rV6JR-lvNQk": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "004f004f007f007f003f6067006d580bccb719b28d9be1dbc0870007400f081d",
+   "dias_mal": 0
+  },
+  "85IzX2kG90o": {
+   "veredicto": "grabacion",
+   "nota": "Marca 04-08-2026 y muestra nieve de invierno",
+   "hash": "903f10b7108f309f209f101f201f203e67956fec58e7520e4886069c0178001e",
+   "dias_mal": 1
+  },
+  "ebY0tHOjaXM": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "25cb054b11ff08ff1cff24ffe3fb403ca49e0e4409099b10397820cc20566a7c",
+   "dias_mal": 0
+  },
+  "oCA59qUdDrE": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "3dff3e1f3f670f6305f845ecc3d213d119410f510ef107e027e103cb71cd41b5",
+   "dias_mal": 0
+  },
+  "FWidaf7LWPY": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "18bf118f520f540f9007800780078007802780e7a7c79797bb8fabb7ab3fa877",
+   "dias_mal": 0
+  },
+  "VjSgejxGFEc": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "007f007f007f907f441f01f903e8464c99c69de3416f117f125f1c5f8cdf82ed",
+   "dias_mal": 0
+  },
+  "Blu1cJA1O8c": {
+   "veredicto": "ok",
+   "nota": "Lente empañado",
+   "hash": "13be1a774cfb45fb25dd63afc3e39f7d557e257a2ffa25ee09fc9bdf99df29df",
+   "dias_mal": 0
+  },
+  "TaTjmsSgCs0": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "01fc03e707ea06780e7a1adf38ff61f761e7c1cfd3cea3c607ef87d94fb90fff",
+   "dias_mal": 0
+  },
+  "uyt8JsITTac": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "01ef01ff1b9b0f7e1eef42e482fc873d93ff01a72dc63fe778e341fd407140f3",
+   "dias_mal": 0
+  },
+  "XMSj64qslWc": {
+   "veredicto": "grabacion",
+   "nota": "Escena nocturna con nieve; las cámaras vecinas muestran día sin nieve",
+   "hash": "c09cc038c03880f888dcb6e4464e06760e761ab66663760f6e174e5b5b435118",
+   "dias_mal": 1
+  },
+  "tmS73xQ4zVc": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "01ff28ffb2ff1273007f01ff06ff05ff1bfc19ec397c311a428c007a00031011",
+   "dias_mal": 0
+  },
+  "1omhYOneDOQ": {
+   "veredicto": "grabacion",
+   "nota": "Escena nocturna con nieve; las cámaras vecinas muestran día sin nieve",
+   "hash": "c09cc038c03880f888dcb6e4464e06760e761ab66663760f6e174e5b5b435118",
+   "dias_mal": 1
+  },
+  "nFhaQUonFJE": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "002700c700dd00fc07fd0fdd335dc7f993fc23b627e233cef4de4f3e8c7e9c9c",
+   "dias_mal": 0
+  },
+  "GKZcU2yo1TE": {
+   "veredicto": "grabacion",
+   "nota": "La hora de la cámara marca 20-05-2024 (podría ser una miniatura fija del canal)",
+   "hash": "03ff033f033f013f013f013f093f393b313a317f151f1d3b0c7b2c3b2e5b6cdf",
+   "dias_mal": 1
+  },
+  "NS6uYWtwWvA": {
+   "veredicto": "grabacion",
+   "nota": "La hora de la cámara marca 14-08-2024 (podría ser una miniatura fija del canal)",
+   "hash": "99cf799f6907690f690b6b19ea39ca39ce3b6e39d739e331e11be19b39934f11",
+   "dias_mal": 1
+  },
+  "AhG7Y6W6_O8": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "ac6fd8abedf139b539b4f0be3ac67ba77ee77e51abd728cb2e2f26cf0fcf0ca7",
+   "dias_mal": 0
+  },
+  "ZO2eb-uc9Yc": {
+   "veredicto": "grabacion",
+   "nota": "La hora de la cámara marca 14-06-2024 (podría ser una miniatura fija del canal)",
+   "hash": "0c68007c043c192cf8dda8df239f237e676e670d6317e6b7b79331a163a92479",
+   "dias_mal": 1
+  },
+  "hls6fsRT7AE": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "623b2167236103e704e706f706670267036743e3237b2279265b265927996983",
+   "dias_mal": 0
+  },
+  "swjFr0ohV3g": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "633a716b98f6a3b386af8bec81fb83fbc1fbc9da49da09dae9dbcbfbab7a89dc",
+   "dias_mal": 0
+  },
+  "_Nrt155MExU": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "000000070007000f000f00074c07e207d42f7307c84f8ccc865b2e6eee796000",
+   "dias_mal": 0
+  },
+  "GBdpo-YnMq0": {
+   "veredicto": "grabacion",
+   "nota": "La hora de la cámara marca 14-06-2024 (podría ser una miniatura fija del canal)",
+   "hash": "461f461e0e3f423f43fa01dc03ff1fef3ffff1f79317ee26aca3997343737646",
+   "dias_mal": 1
+  },
+  "S-idVvyEN6g": {
+   "veredicto": "grabacion",
+   "nota": "La hora de la cámara marca 14-06-2024 (podría ser una miniatura fija del canal)",
+   "hash": "03950309099104c30016003b2ffe0dfc7fdb3cff28db609b643f66676c677ccf",
+   "dias_mal": 1
+  },
+  "BEh3zV3pPAM": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "fffff3fffff9f1ff0ffffffccc9204b6b4e246e5e4b27664796c633843181b0d",
+   "dias_mal": 0
+  },
+  "9PXWbKh2Ig0": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "00ff08eb00fb803f0483047c0d2f986f50cd488f42dd865e665e009b009f019f",
+   "dias_mal": 0
+  },
+  "pX8l_Ja3rc8": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "d29672968c53acd37851dc59b61977095e8cf760ac3261f864cae666e70ec33c",
+   "dias_mal": 0
+  },
+  "rE3nxic-_Pw": {
+   "veredicto": "congelada",
+   "nota": "Imagen nocturna de las 02:14",
+   "hash": "3a502a5069e36ff13ff11b791ddd06fb0ffd0ffd1ffd27790fff1ffb3ffb3ffb",
+   "dias_mal": 1
+  },
+  "dz-_JZhw2Uc": {
+   "veredicto": "congelada",
+   "nota": "Imagen nocturna detenida desde el 25-12 a las 17:32",
+   "hash": "07b9075807f007790731273b061e9eac8c9c0c33093307330f333e2147a343a3",
+   "dias_mal": 1
+  },
+  "_XuPs-R6IE4": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "01fe1376ad76e942754234c23a479cd38fd9a5e3874fc88f69e9275935193c37",
+   "dias_mal": 0
+  },
+  "d54kwYg3zqM": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "0fff0fff0fff0fff07ff07ff03ff03ff0cff0e6f0777a96323a3833b0f0f4f84",
+   "dias_mal": 0
+  },
+  "RhdmP5017VM": {
+   "veredicto": "miniatura",
+   "nota": "Imagen de presentación del canal (atardecer con letrero LIVE); no se puede verificar",
+   "hash": "ec60ccc0d932223cd01fe01dc03e763209360a353c7d1c7c0f0632ae52ac51a1",
+   "dias_mal": 0
+  },
+  "ObSkuOhIqLU": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "ff00ff00fe00ff80ffc07fc0bc009e05dabda678e6537a757000f000bc00bc00",
+   "dias_mal": 0
+  },
+  "iwbRrjxWL1Y": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "007f003f00df006f1037f3a3e62b9a3f4a376217631f430fc30f0b8f0b871f87",
+   "dias_mal": 0
+  },
+  "1deoeLNJcac": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "00f9003f00070079007f007f001f0007050000e200b9019e006f003b5abe597f",
+   "dias_mal": 0
+  },
+  "2bammq8s89w": {
+   "veredicto": "grabacion",
+   "nota": "La hora de la cámara marca 03-11-2026",
+   "hash": "606f24e311f5c9e303631ce7019304f5047010f9249808b80087303f00ed0f97",
+   "dias_mal": 1
+  },
+  "ZnY8VXENFDc": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "00ff007f007f003f003f0077003f003f047f0a7f227f027f007f00ff00ce01fe",
+   "dias_mal": 0
+  },
+  "aayN5gdk1O0": {
+   "veredicto": "dudosa",
+   "nota": "Imagen con letrero «En directo» y hora 30-10-2026; puede ser la miniatura fija del canal",
+   "hash": "8226423ce10c62677266098f193934a631edc3644b640b0f4e7768e3c9af031f",
+   "dias_mal": 0
+  },
+  "OVcVOJYXUsc": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "007f007f007f007f00ff00ff00ff00ff00ff00ff03ff03ff18ff587dc361c311",
+   "dias_mal": 0
+  },
+  "ydYDqZQpim8": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "217f43dfcb9f83ef03ebc8e224e90469073308f20499479c31fe02fe20360165",
+   "dias_mal": 0
+  },
+  "LfY3ThzoXlw": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "14339053954f51cba9a5a9a7ac8dbcd9b0d993c593479727f467d865e2658667",
+   "dias_mal": 0
+  },
+  "ZXioePuiFIw": {
+   "veredicto": "miniatura",
+   "nota": "Imagen de presentación del canal; no se puede verificar",
+   "hash": "f336f337f2b9f3bdff9d3f0f3e011956644c4836083d0def2d47384b3036f0ae",
+   "dias_mal": 0
+  },
+  "FKu3uOfk3qY": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "02f903f901fa02fb00f90059005b004f00d70017000f017f002d053718e504d3",
+   "dias_mal": 0
+  },
+  "UwS7_eZsnqo": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "9239d23918c402c120c912cd19c51cc52cc52c3d7737c7c7e5cfd9df18ff39bc",
+   "dias_mal": 0
+  },
+  "Nf2l84pYsCw": {
+   "veredicto": "pantalla",
+   "nota": "Pantalla de mantención: «Em manutenção, voltaremos em breve»",
+   "hash": "03f10de303e203d2237325b326f303db679b43172237363b72e738e717198363",
+   "dias_mal": 1
+  },
+  "V_I168MM-ik": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "5e0c4c1ef0198411c431c620066206224e6641b63752b754a52c64adc439de3b",
+   "dias_mal": 0
+  },
+  "5lfWxoaPGRg": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "000020006401e030c0d2c046626360614278713ce04dc05c326e322e31ca804e",
+   "dias_mal": 0
+  },
+  "P9gFih_9T6k": {
+   "veredicto": "miniatura",
+   "nota": "Imagen de presentación del canal; no se puede verificar",
+   "hash": "c133333300d50e640cae298e2b1667132a8f32f3423780f783dd4499c4b902f9",
+   "dias_mal": 0
+  },
+  "fQJRrJkDKo8": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "163f193f1d1f03ff0cfcd97f13ffd19f8387c30ce14fc34d3737373b3779efbb",
+   "dias_mal": 0
+  },
+  "DxZziUUr6CY": {
+   "veredicto": "miniatura",
+   "nota": "Imagen de presentación del canal; no se puede verificar",
+   "hash": "46d74499238b03891399359d749d700d704470677c434e477307780732273160",
+   "dias_mal": 0
+  },
+  "NxuzhLeRuyQ": {
+   "veredicto": "miniatura",
+   "nota": "Imagen de presentación del canal; no se puede verificar",
+   "hash": "4000d203dca8cda4cc94ce148cb0ce2c863ca638a7a8e18983880218e1180102",
+   "dias_mal": 0
+  },
+  "fO9e9jnhYK8": {
+   "veredicto": "miniatura",
+   "nota": "Imagen de presentación del canal; no se puede verificar",
+   "hash": "33c239c4323b3c1319337d28300381f80fbf3dff9bd39fcb39e379a3f3216105",
+   "dias_mal": 0
+  },
+  "nigtvuOspmM": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "4f8f8e13066444ec418241a3476ee279e1f0e0f0e062e261e061f0e190d330c8",
+   "dias_mal": 0
+  },
+  "dfVK7ld38Ys": {
+   "veredicto": "dudosa",
+   "nota": "Imagen de día cuando en Tokio era de noche",
+   "hash": "ccc6a6c492e6c8e58cd68662c2fac39a82de82eee27ac61eb41cac0eccdccc3a",
+   "dias_mal": 0
+  },
+  "Sv9hcJ3k5h4": {
+   "veredicto": "dudosa",
+   "nota": "Imagen de día cuando en Japón era de noche",
+   "hash": "c868cc2486c002401f007d00f0008000500058002a023e411d280e160c780c7c",
+   "dias_mal": 0
+  },
+  "YkKGantlWH0": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "00bf00bfa0bf21bf20ff207c259c23bc6194d8a4118b06930caf51a333a9cf8c",
+   "dias_mal": 0
+  },
+  "nviU2HYj-Jc": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "80730043000381024101816f9a7cd9b668b1eecdcdeb8c69e9bb60b560b361cd",
+   "dias_mal": 0
+  },
+  "ZxCeWQ3Lcig": {
+   "veredicto": "ok",
+   "nota": "Es la misma transmisión que «Times Square» (cámara repetida)",
+   "hash": "672fc680cd630c0e0076092125302c36251901682524062434157806701ec418",
+   "dias_mal": 0
+  },
+  "v7wWIO7brSM": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "9a54a8b5da8e5a9a1a6256f2bcce3c1c343c453287b38e2ecf2ccc06b60f2e1d",
+   "dias_mal": 0
+  },
+  "_ZXMjk5K0_s": {
+   "veredicto": "miniatura",
+   "nota": "Imagen de presentación del canal; no se puede verificar",
+   "hash": "2b2f0b2f4b2f4aad06bc464c475e05f4b6b4672b4b2b8dcb9d929f4b8a960bd0",
+   "dias_mal": 0
+  },
+  "IAkRcsPDO8w": {
+   "veredicto": "miniatura",
+   "nota": "Imagen de presentación del canal; no se puede verificar",
+   "hash": "3ffe313f33bedaad0ba502dd42dc446c3c76395da91cf0dc68de61ff46f60df7",
+   "dias_mal": 0
+  },
+  "-oiR7FxcwYU": {
+   "veredicto": "miniatura",
+   "nota": "Imagen de presentación del canal; no se puede verificar",
+   "hash": "6a2134d025d9455808fc156e1527bace9a45eb11bb5960d900720e7accf8d278",
+   "dias_mal": 0
+  },
+  "VAS9A0LRGHA": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "8cf501ff03fc73cd198d79a9d3a2d5b46797cb99f1ad31e60cdb6e59735c2e74",
+   "dias_mal": 0
+  },
+  "kCPppYpcY_s": {
+   "veredicto": "dudosa",
+   "nota": "Imagen de día cuando en Honolulu era de madrugada",
+   "hash": "d020cc64188818a6a0a09d208c882e015ba5d92cfc5f7cbd192f3b535b53ca91",
+   "dias_mal": 0
+  },
+  "5uZa3-RMFos": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "04410037002f003f007e01fc03b505b145b30387199021b701b5031dc39cd91f",
+   "dias_mal": 0
+  },
+  "VoKDW0yS8WY": {
+   "veredicto": "dudosa",
+   "nota": "El reloj de la imagen dice «lunes 3 de noviembre»",
+   "hash": "80fe40ee40dd107f80e680d692e6c8ed88ac5e897aad4aac6aa46aa4d8e6ea88",
+   "dias_mal": 0
+  },
+  "wT8Zhh9MBEE": {
+   "veredicto": "miniatura",
+   "nota": "Imagen de presentación del canal; no se puede verificar",
+   "hash": "00008900fd86fd04fee088cd7a46602120f18366128e2e1a7f06ffc13f410000",
+   "dias_mal": 0
+  },
+  "LAo1ww3zkkQ": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "0004000511460ccf45bd55b8dbf8d3fc1f4c6d9e58b7579065d9cd78b135493d",
+   "dias_mal": 0
+  },
+  "DoRxExItSXc": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "2d032c01200000000000009823c00501000100220121040920072187394f100f",
+   "dias_mal": 0
+  },
+  "S46oJjiEFUY": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "ba0a480e600e700f8a47980e081300d8009e01b6046c086c123d26b826b032f3",
+   "dias_mal": 0
+  },
+  "_0wPODlF9wU": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "26024e02040004300438603460366c71387c347930311c3116218e00bc00e008",
+   "dias_mal": 0
+  },
+  "YXji6UQ0bwY": {
+   "veredicto": "dudosa",
+   "nota": "Imagen de día cuando en Maui era de madrugada",
+   "hash": "9b8092e18022a40134c7b49f00f80d6f34f332df73df72cb30ce2b2d23290339",
+   "dias_mal": 0
+  },
+  "TmtVbezZaqg": {
+   "veredicto": "ok",
+   "nota": "El canal avisa que en los fines de semana de diciembre la imagen va con retraso",
+   "hash": "64df22ff02ffc077c076597c187f063b227922af22ef50bf588f681968014c35",
+   "dias_mal": 0
+  },
+  "P-NlDyi02LM": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "0888366a76e2810896089640b6409664f4b3d4bb6ccf6d0b7603640566057440",
+   "dias_mal": 0
+  },
+  "BC5PHegM-HM": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "000100010001000100010006008641be183b19351039101e103818fac1920a46",
+   "dias_mal": 0
+  },
+  "S2EdzALBofQ": {
+   "veredicto": "grabacion",
+   "nota": "La hora de la cámara marca 24-12-2025",
+   "hash": "0cc918c910e100c14ce168c162512449096111f12379407c08de00ef16e16df1",
+   "dias_mal": 1
+  },
+  "q2Dxx5704fQ": {
+   "veredicto": "dudosa",
+   "nota": "Pleno sol cuando en Miami estaba amaneciendo",
+   "hash": "7efa263c9d39f07630d21d9eb569495de098233638b401a6730e473e3733f673",
+   "dias_mal": 0
+  },
+  "FqgTC1hW2TE": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "1cbf0c7f087f007f007ffc00e0c00098185840c821206434c3642188619c0117",
+   "dias_mal": 0
+  },
+  "8KEV5CqZPVc": {
+   "veredicto": "dudosa",
+   "nota": "Parece una foto de otra temporada",
+   "hash": "491d6e4e364c344f747a2d9a359a91f2915674a631fa81e208631aaa5072d459",
+   "dias_mal": 0
+  },
+  "96ONzU9uV0o": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "013601b6c19349921792b7920f9b4f99629860f10cd38ac117c51c26514c074e",
+   "dias_mal": 0
+  },
+  "F3AmosgI4XM": {
+   "veredicto": "grabacion",
+   "nota": "La hora de la cámara marca 26-05-2026",
+   "hash": "59821b88a610ec25e5cdd1c969e9756c1c5114bb3237383194f0ba10d93018a1",
+   "dias_mal": 1
+  },
+  "S5M3TbkUiKM": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "4004404420128068cba68726947a83f217e407e7c3f8817f647f441f2c011e00",
+   "dias_mal": 0
+  },
+  "HggWKlZv9yk": {
+   "veredicto": "grabacion",
+   "nota": "La hora de la cámara marca 02-01-2025",
+   "hash": "3007000700077807ec07f00738071a07160f300f41cf234c4f003c0038003000",
+   "dias_mal": 1
+  },
+  "aHO75Ik9z-Q": {
+   "veredicto": "ok",
+   "nota": "",
+   "hash": "007f007f007f007f007f01770607003f007f007d0069006d08ff0cff08ff01fb",
+   "dias_mal": 0
+  },
+  "3zIAAYG67xU": {
+   "veredicto": "miniatura",
+   "nota": "Imagen de presentación del canal; no se puede verificar",
+   "hash": "0037083f095d22d400540c7f007f0cffc67fa27e3a5515e612762766606f60ff",
+   "dias_mal": 0
+  }
+ }
+}
