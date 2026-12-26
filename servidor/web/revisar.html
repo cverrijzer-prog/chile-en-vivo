@@ -84,6 +84,7 @@
       <div class="barra"><div id="avance"></div></div>
       <div id="cifras" class="aviso"></div>
       <button id="bIniciar">▶ Iniciar revisión</button>
+      <button id="bPapelera">♻ Devolver toda la papelera de Immich</button>
       <button id="bTodas" style="display:none">↩ Devolver / rescatar todas las que faltan revisar</button>
     </div>
     <p class="ayuda">A la izquierda, la foto que salió; a la derecha, la más parecida que hay hoy en Immich.
@@ -160,6 +161,17 @@ $('#bTodas').onclick = async () => {
   } catch (x) { alert(x.message); }
   $('#bTodas').disabled = false; $('#bTodas').textContent = '↩ Devolver / rescatar todas las que faltan revisar';
   await cargar();
+};
+$('#bPapelera').onclick = async () => {
+  if (!confirm('¿Sacar TODAS las fotos de la papelera de Immich y volver sus archivos a su carpeta?')) return;
+  const b = $('#bPapelera'); b.disabled = true; b.textContent = 'Devolviendo la papelera… (puede tardar)';
+  try {
+    const r = await api('/fotos/revisar/api/papelera', { method:'POST' });
+    $('#cifras').innerHTML = `♻ Papelera: <b>${r.en_papelera.toLocaleString('es-CL')}</b> fotos restauradas · ${r.archivos_devueltos.toLocaleString('es-CL')} archivos vueltos a su carpeta`
+      + (r.n_no_hallados ? ` · ⚠️ ${r.n_no_hallados} sin archivo: ${esc(r.no_hallados.slice(0, 10).join(', '))}` : '')
+      + (r.errores.length ? ` · ⚠️ ${esc(r.errores[0])}` : '');
+  } catch (x) { alert(x.message); }
+  b.disabled = false; b.textContent = '♻ Devolver toda la papelera de Immich';
 };
 document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
   document.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); filtro = c.dataset.f; mostrar = 60; pintar();

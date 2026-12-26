@@ -333,3 +333,61 @@ def devolver(ids):
         except Exception:  # noqa: BLE001
             pass
     return {"hechas": hechas, "errores": errores[:20]}
+
+
+# ───────── Devolver toda la papelera de Immich ─────────
+def papelera_devolver():
+    """Saca de la papelera de Immich TODO lo que hay. Si la foto es de J:\\ y su archivo está en _Duplicados,
+    primero lo vuelve a su carpeta original (si no, Immich la volvería a esconder al escanear)."""
+    with _cli() as c:
+        todas = _assets(c, {"withDeleted": True, "trashedAfter": "1970-01-01T00:00:00.000Z"})
+    papelera = [a for a in todas if a.get("isTrashed")]
+    indice = None   # nombre -> rutas en _Duplicados (solo si hace falta)
+    movidas, ya_estaban, no_halladas, errores = 0, 0, [], []
+    for a in papelera:
+        ruta = a.get("originalPath") or ""
+        if not ruta.startswith("/mnt/fotos/"):
+            continue   # subida desde el teléfono: basta con restaurarla
+        rel = ruta[len("/mnt/fotos/"):]
+        orig = os.path.join(FOTOS, rel)
+        if os.path.exists(orig):
+            ya_estaban += 1
+            continue
+        cand = []
+        g = db.q("SELECT destino FROM fot_girar WHERE asset_id=?", (a["id"],), uno=True)
+        if g and g["destino"]:
+            cand.append(g["destino"])
+        cand += [os.path.join(DUPLICADOS, rel), os.path.join(girar.PAPELERA_J, rel)]
+        fuente = next((p for p in cand if os.path.isfile(p)), None)
+        if not fuente:
+            if indice is None:
+                indice = {}
+                for raiz, _, archivos in os.walk(DUPLICADOS):
+                    for n in archivos:
+                        indice.setdefault(n.lower(), []).append(os.path.join(raiz, n))
+            tam = (a.get("exifInfo") or {}).get("fileSizeInByte")
+            for p in indice.get(os.path.basename(rel).lower(), []):
+                if os.path.isfile(p) and (not tam or os.path.getsize(p) == tam):
+                    fuente = p
+                    break
+        if not fuente:
+            no_halladas.append(a.get("originalFileName") or rel)
+            continue
+        try:
+            os.makedirs(os.path.dirname(orig), exist_ok=True)
+            shutil.move(fuente, orig)
+            movidas += 1
+        except Exception as ex:  # noqa: BLE001
+            errores.append(f"{os.path.basename(rel)}: {ex}")
+    with _cli() as c:
+        ids = [a["id"] for a in papelera]
+        for i in range(0, len(ids), 200):
+            c.post(f"{girar.IMMICH}/trash/restore/assets", json={"ids": ids[i:i + 200]})
+        try:
+            for lib in c.get(f"{girar.IMMICH}/libraries").json():
+                c.post(f"{girar.IMMICH}/libraries/{lib['id']}/scan")
+        except Exception:  # noqa: BLE001
+            pass
+    db.q("UPDATE fot_girar SET accion='ok' WHERE accion='eliminado'")
+    return {"en_papelera": len(papelera), "archivos_devueltos": movidas, "ya_estaban": ya_estaban,
+            "no_hallados": no_halladas[:50], "n_no_hallados": len(no_halladas), "errores": errores[:20]}

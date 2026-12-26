@@ -28,7 +28,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.15.0"
+VERSION = "1.15.1"
 WEB = Path(__file__).parent / "web"
 
 
@@ -588,6 +588,12 @@ async def revisar_devolver(d: Ids, request: Request, u=Depends(admin)):
     _privada(request)
     ids = [i for i in d.ids if re.fullmatch(r"[0-9a-f]{20}", i)]
     return await asyncio.to_thread(revisar.devolver, ids)
+
+
+@app.post("/fotos/revisar/api/papelera")
+def revisar_papelera(request: Request, u=Depends(admin)):
+    _privada(request)
+    return revisar.papelera_devolver()
 
 
 @app.post("/fotos/revisar/api/dejar")
