@@ -103,6 +103,13 @@
       "rotulo": "arriba-derecha",
       "sin_enlace": true,
       "nota": "Retirada 23-12-2026 a pedido de Cristian: el único enlace activo (m9etGAmjUIU) repite una grabación del camping (reloj 4 h atrasado); los otros dos no están en vivo. Seguir revisando el canal QUINTA COQUIMBO hasta que la torre vuelva en vivo"
+    },
+    {
+      "nombre": "Huaquén · Curepto",
+      "region": "Región del Maule",
+      "youtube": ["MSk3-fWyi5o", "eunoJ4p_hVY", "nxE8W0zGaWE"],
+      "rotulo": "abajo-izquierda",
+      "nota": "Eliminada 26-12-2026 a pedido de Cristian (era la N° 55 de Chile)"
     }
   ]
 }
