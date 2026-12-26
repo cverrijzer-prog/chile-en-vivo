@@ -35,7 +35,9 @@ def cuadro(v, r):
     """Saca un cuadro real de la transmisión. Devuelve True si quedó en salida/img/<v>.jpg."""
     try:
         p = subprocess.run(
-            ["yt-dlp", "--no-warnings", "--js-runtimes", "node", "-f", "best[height<=720]/best",
+            ["yt-dlp", "--no-warnings", "--js-runtimes", "node",
+             "--extractor-args", "youtube:player_client=android_vr,tv_embedded,web_embedded,mweb,default",
+             "-f", "best[height<=720]/best",
              "-O", "%(live_status)s", "-O", "%(url)s", f"https://www.youtube.com/watch?v={v}"],
             capture_output=True, text=True, timeout=90)
     except Exception as e:
