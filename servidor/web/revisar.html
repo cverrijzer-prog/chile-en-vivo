@@ -85,6 +85,7 @@
       <div id="cifras" class="aviso"></div>
       <button id="bIniciar">▶ Iniciar revisión</button>
       <button id="bPapelera">♻ Devolver toda la papelera de Immich</button>
+      <button id="bTodo">↩ Devolver TODO _Duplicados y _Para_borrar</button>
       <button id="bTodas" style="display:none">↩ Devolver / rescatar todas las que faltan revisar</button>
     </div>
     <p class="ayuda">A la izquierda, la foto que salió; a la derecha, la más parecida que hay hoy en Immich.
@@ -172,6 +173,16 @@ $('#bPapelera').onclick = async () => {
       + (r.errores.length ? ` · ⚠️ ${esc(r.errores[0])}` : '');
   } catch (x) { alert(x.message); }
   b.disabled = false; b.textContent = '♻ Devolver toda la papelera de Immich';
+};
+$('#bTodo').onclick = async () => {
+  if (!confirm('¿Devolver todas las fotos y videos de _Duplicados a su carpeta, y _Para_borrar a «Biblioteca\\Recuperadas Para_borrar»?')) return;
+  const b = $('#bTodo'); b.disabled = true; b.textContent = 'Devolviendo todo… (puede tardar varios minutos)';
+  try {
+    const r = await api('/fotos/revisar/api/todo', { method:'POST' });
+    $('#cifras').innerHTML = `↩ Devueltas <b>${r.devueltas.toLocaleString('es-CL')}</b> a su carpeta · ${r.identicas.toLocaleString('es-CL')} eran copias exactas (quedaron en _Duplicados)`
+      + (r.n_errores ? ` · ⚠️ ${r.n_errores} con error: ${esc(r.errores[0])}` : '');
+  } catch (x) { alert(x.message); }
+  b.disabled = false; b.textContent = '↩ Devolver TODO _Duplicados y _Para_borrar';
 };
 document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
   document.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); filtro = c.dataset.f; mostrar = 60; pintar();

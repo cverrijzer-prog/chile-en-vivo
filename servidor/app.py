@@ -28,7 +28,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.15.1"
+VERSION = "1.15.2"
 WEB = Path(__file__).parent / "web"
 
 
@@ -594,6 +594,12 @@ async def revisar_devolver(d: Ids, request: Request, u=Depends(admin)):
 def revisar_papelera(request: Request, u=Depends(admin)):
     _privada(request)
     return revisar.papelera_devolver()
+
+
+@app.post("/fotos/revisar/api/todo")
+def revisar_todo(request: Request, u=Depends(admin)):
+    _privada(request)
+    return revisar.devolver_todo()
 
 
 @app.post("/fotos/revisar/api/dejar")

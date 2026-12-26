@@ -391,3 +391,53 @@ def papelera_devolver():
     db.q("UPDATE fot_girar SET accion='ok' WHERE accion='eliminado'")
     return {"en_papelera": len(papelera), "archivos_devueltos": movidas, "ya_estaban": ya_estaban,
             "no_hallados": no_halladas[:50], "n_no_hallados": len(no_halladas), "errores": errores[:20]}
+
+
+# ───────── Devolver TODO lo que queda en _Duplicados y _Para_borrar ─────────
+def _igual(a, b):
+    if os.path.getsize(a) != os.path.getsize(b):
+        return False
+    h = []
+    for p in (a, b):
+        s = hashlib.sha1()
+        with open(p, "rb") as f:
+            for blk in iter(lambda: f.read(1 << 20), b""):
+                s.update(blk)
+        h.append(s.digest())
+    return h[0] == h[1]
+
+
+def devolver_todo():
+    """Todo archivo de foto/video en _Duplicados vuelve a su carpeta original, y lo de _Para_borrar va a
+    Biblioteca/Recuperadas Para_borrar. Solo se queda atrás lo que es byte a byte idéntico a lo que ya está
+    en su lugar (copia exacta). Después decide él en «Fotos repetidas»."""
+    para_borrar = os.path.join(FOTOS, "_Para_borrar")
+    destino_pb = os.path.join(FOTOS, "Biblioteca", "Recuperadas Para_borrar")
+    hechas, identicas, errores = 0, 0, []
+    for base, dest_base in ((DUPLICADOS, FOTOS), (para_borrar, destino_pb)):
+        for raiz, _, archivos in os.walk(base):
+            for n in archivos:
+                if not n.lower().endswith(IMAGEN + VIDEO):
+                    continue
+                p = os.path.join(raiz, n)
+                rel = os.path.relpath(p, base)
+                if base == DUPLICADOS and rel.split(os.sep)[0] == "_Eliminadas":
+                    rel = os.path.relpath(rel, "_Eliminadas")
+                dest = os.path.join(dest_base, rel)
+                try:
+                    if os.path.exists(dest) and _igual(p, dest):
+                        identicas += 1
+                        continue
+                    dest = _libre(dest)
+                    os.makedirs(os.path.dirname(dest), exist_ok=True)
+                    shutil.move(p, dest)
+                    hechas += 1
+                except Exception as ex:  # noqa: BLE001
+                    errores.append(f"{n}: {ex}")
+    with _cli() as c:
+        try:
+            for lib in c.get(f"{girar.IMMICH}/libraries").json():
+                c.post(f"{girar.IMMICH}/libraries/{lib['id']}/scan")
+        except Exception:  # noqa: BLE001
+            pass
+    return {"devueltas": hechas, "identicas": identicas, "errores": errores[:20], "n_errores": len(errores)}
