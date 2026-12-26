@@ -68,6 +68,7 @@ foreach ($c in $carpetas) {
 $csv = Join-Path ([Environment]::GetFolderPath('Desktop')) ("restos_que_faltan_{0}.csv" -f (Get-Date -Format 'yyyyMMdd_HHmm'))
 $faltan | Export-Csv -Path $csv -NoTypeInformation -Encoding UTF8 -Delimiter ';'
 Write-Host ''
-$resumen | Format-Table -AutoSize | Out-String | Write-Host
+Write-Host ('{0,-28} {1,17} {2,9} {3,14}' -f 'Carpeta', 'Ya en Biblioteca', 'NO estan', 'GB que faltan')
+foreach ($r in $resumen) { Write-Host ('{0,-28} {1,17} {2,9} {3,14}' -f $r.Carpeta, $r.'Ya en Biblioteca', $r.'NO estan', $r.'GB que faltan') }
 Write-Host "Lista de los que NO estan en Biblioteca: $csv" -ForegroundColor Yellow
 Write-Host 'No se borro ni se movio nada.'
