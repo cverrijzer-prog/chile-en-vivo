@@ -11,8 +11,13 @@ permissions:
 jobs:
   miniaturas:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Instalar yt-dlp y ffmpeg (para sacar un cuadro real de cada transmisión)
+        run: |
+          python3 -m pip install -q -U "yt-dlp[default]"
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Revisar cámaras y bajar la imagen actual de cada transmisión
         run: python3 .github/scripts/miniaturas_mundo.py
       - name: Guardar en la rama revision
