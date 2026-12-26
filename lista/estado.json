@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-26 15:36",
+ "fecha": "2026-12-26 15:49",
  "listas": {
   "chile": [
    {
@@ -1744,13 +1744,12 @@
     "fuentes": [
      {
       "id": "VoKDW0yS8WY",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Sydney Harbour LIVE - 24/7",
-      "via": "transmisiones"
+      "titulo": "Sydney Harbour LIVE - 24/7"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -2092,17 +2091,20 @@
  },
  "candidatos": [
   {
-   "id": "PaUWO3CBfhs",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
-   "via": "transmisiones"
+   "id": "L6hJiLs7c7o",
+   "estado": "no_existe",
+   "embebible": null
   },
   {
-   "id": "InFPT1g0k9A",
+   "id": "0DZ0Zsa663M",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "EN VIVO DESDE PLAYA CAVANCHA"
+   "titulo": "Rio Live Cam - Leblon, Ipanema e Copacabana Ao Vivo 28/12"
+  },
+  {
+   "id": "8xjhs8ZBIZo",
+   "estado": "no_existe",
+   "embebible": null
   },
   {
    "id": "npCAZJt09UQ",
@@ -2111,149 +2113,10 @@
    "titulo": "Punta Arenas, Chile Live Cam en Vivo 24/7 - WWW.EXPLORAAUSTRALIS.COM"
   },
   {
-   "id": "w3OPOJ_7foQ",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "r5Ih7Q33pOk",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "En vivo desde COYHAIQUE CHILE",
-   "via": "transmisiones"
-  },
-  {
-   "id": "xI327v6R5w8",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "UgakTDFKMuM",
-   "estado": "no_en_vivo",
-   "embebible": false,
-   "titulo": "Viña del Mar EN VIVO 🇨🇱 Cámara urbana | Chile Live Webcam"
-  },
-  {
-   "id": "uLUZyIY5d4E",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "🔴 EN VIVO | Ironman 70.3 Pucón 2026: sigue “la carrera más linda del mundo”"
-  },
-  {
-   "id": "CPf9nFlCsK8",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "🔴 EN VIVO | Ironman 70.3 Pucón 2026: sigue todos los detalles de “la carrera más linda del mundo”"
-  },
-  {
-   "id": "Bq7dsuG68KI",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "🔴 EN VIVO 🎄 | Livecam centro de Puerto Montt",
-   "via": "transmisiones"
-  },
-  {
-   "id": "CFiDxXlYpxE",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "TyfO9jmC3BA",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "🔴 Andes Viewpoint EN VIVO [2K] | Panorámica de Santiago: Desde Cerro San Cristóbal a Puente Alto"
-  },
-  {
-   "id": "LG8IWN85dAk",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "EN VIVO | Cámara La Serena"
-  },
-  {
-   "id": "34ZWST1C0bk",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "The Tower of Pisa Live Cam  |  Italy |   |  Future Planet  |",
-   "via": "transmisiones"
-  },
-  {
-   "id": "-HC4-nHo4tE",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
    "id": "nzhqu7lmcDY",
    "estado": "desconocido",
    "embebible": true,
    "titulo": "Giza Pyramids Egypt live stream"
-  },
-  {
-   "id": "RzUxLKtg48s",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "KfJuipWeN2w",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Camara en vivo por Montevideo, Uruguay",
-   "via": "transmisiones"
-  },
-  {
-   "id": "T2k6A5pa8sw",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Camara en vivo transito por Montevideo, Uruguay"
-  },
-  {
-   "id": "yBc6hEB3MNU",
-   "estado": "desconocido",
-   "embebible": null,
-   "titulo": ""
-  },
-  {
-   "id": "FzieisDxCKY",
-   "estado": "no_en_vivo",
-   "embebible": false,
-   "titulo": "Cartagena Colombia Live webcam"
-  },
-  {
-   "id": "pGfeCgCs6Q4",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "UwdghOblns0",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Lima - Miraflores Live cam - PERU #livecamera #livestream #livenews #livestreetcameras #walkingtour",
-   "via": "transmisiones"
-  },
-  {
-   "id": "CGGevFTJ8EE",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "🔴 Recorded live footage from Lima - Peru | SkylineWebcams"
-  },
-  {
-   "id": "HrZO_GrUwZM",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "slMaYXd0i90",
-   "estado": "desconocido",
-   "embebible": null,
-   "titulo": ""
-  },
-  {
-   "id": "Cmzo6T9lz40",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Cozumel, Quintana Roo En Vivo | Vista Panorámica desde Grand Park Royal Cozumel"
   }
  ]
 }
