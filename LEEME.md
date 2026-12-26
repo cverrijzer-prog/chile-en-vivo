@@ -75,3 +75,10 @@ Página para revisar las fotos «dudosas» del script de enderezar y girarlas en
 - 🗑 Eliminar: la foto va a la papelera de Immich (30 días). Si es de J:\, el archivo se mueve a `J:\_Duplicados\_Eliminadas` (Immich y el respaldo ya excluyen `_Duplicados`). Deshacer la devuelve.
 - Necesita en el `.env`: `IMMICH_API_KEY=` (clave de Immich; nunca la compartas).
 - Lee `plan.json` de la carpeta `enderezar` del Escritorio. Si tu Escritorio está en otra ruta: `ENDEREZAR_CARPETA=...`.
+
+## Sr. Plex Fotos · Que no se pierda ninguna
+
+`http://192.168.1.150:8090/fotos/revisar` (casa o Tailscale, usuario administrador). Revisa con huella visual las fotos
+de `J:\_Duplicados` (sin `_Eliminadas`) y de las carpetas sobrantes de Google (incluidos los .zip) contra todo lo que hay
+hoy en Immich, y muestra solo las que no tienen pareja. «Devolver» mueve la de `_Duplicados` a su carpeta original y
+la saca de la papelera; «Rescatar» copia la de Google a `J:\Biblioteca\Rescatadas Google`. No borra nada.

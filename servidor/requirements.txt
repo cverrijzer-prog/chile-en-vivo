@@ -4,3 +4,6 @@ httpx==0.28.1
 tzdata==2025.2
 cryptography==44.0.0
 mutagen==1.47.0
+numpy==2.2.1
+pillow==11.1.0
+pillow-heif==0.21.0

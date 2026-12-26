@@ -18,6 +18,7 @@ from pydantic import BaseModel
 import db
 import fuentes
 import girar
+import revisar
 import musica
 import musica_local
 import letras
@@ -26,7 +27,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.13.3"
+VERSION = "1.14.0"
 WEB = Path(__file__).parent / "web"
 
 
@@ -35,6 +36,7 @@ async def vida(app):
     db.con()
     musica.iniciar()
     girar.iniciar()
+    revisar.iniciar()
     spotify.iniciar()
     musica_local.iniciar()
     letras.iniciar()
@@ -533,6 +535,74 @@ async def girar_deshacer(g: Giro, request: Request, u=Depends(admin)):
         raise HTTPException(409, str(e))
     except httpx.HTTPError:
         raise HTTPException(502, "Immich no respondió")
+    return {"ok": True}
+
+
+# ───────── Sr. Plex Fotos · Revisar que no se pierda ninguna foto (_Duplicados y restos de Google) ─────────
+class Ids(BaseModel):
+    ids: list[str] = []
+
+
+@app.get("/fotos/revisar")
+async def revisar_pagina(request: Request):
+    if not _solo_red_privada(request.headers.get("host")):
+        return HTMLResponse("<h2 style='font-family:sans-serif;color:#ddd;background:#111;padding:30px'>🔒 Solo desde la red de la casa o con Tailscale</h2>", status_code=403)
+    return FileResponse(WEB / "revisar.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.post("/fotos/revisar/api/iniciar")
+async def revisar_iniciar(request: Request, u=Depends(admin)):
+    _privada(request)
+    if not girar.clave():
+        raise HTTPException(409, "Falta IMMICH_API_KEY en el .env")
+    return {"ok": revisar.lanzar()}
+
+
+@app.get("/fotos/revisar/api/estado")
+async def revisar_estado(request: Request, u=Depends(admin)):
+    _privada(request)
+    return revisar.estado
+
+
+@app.get("/fotos/revisar/api/lista")
+async def revisar_lista(request: Request, u=Depends(admin)):
+    _privada(request)
+    return {"items": revisar.lista()}
+
+
+@app.get("/fotos/revisar/api/mini/{item_id}")
+async def revisar_mini(item_id: str, request: Request, u=Depends(admin)):
+    _privada(request)
+    if not re.fullmatch(r"[0-9a-f]{20}", item_id):
+        raise HTTPException(400, "No válido")
+    datos = revisar.mini(item_id)
+    if not datos:
+        raise HTTPException(404, "Sin miniatura")
+    return Response(datos, media_type="image/jpeg", headers={"Cache-Control": "max-age=86400"})
+
+
+@app.post("/fotos/revisar/api/devolver")
+async def revisar_devolver(d: Ids, request: Request, u=Depends(admin)):
+    _privada(request)
+    ids = [i for i in d.ids if re.fullmatch(r"[0-9a-f]{20}", i)]
+    return await asyncio.to_thread(revisar.devolver, ids)
+
+
+@app.post("/fotos/revisar/api/dejar")
+async def revisar_dejar(d: Ids, request: Request, u=Depends(admin)):
+    _privada(request)
+    for i in d.ids:
+        if re.fullmatch(r"[0-9a-f]{20}", i):
+            revisar.marcar(i, "dejar")
+    return {"ok": True}
+
+
+@app.post("/fotos/revisar/api/pendiente")
+async def revisar_pendiente(d: Ids, request: Request, u=Depends(admin)):
+    _privada(request)
+    for i in d.ids:
+        if re.fullmatch(r"[0-9a-f]{20}", i):
+            db.q("UPDATE rev_items SET estado='pendiente' WHERE id=? AND estado='dejar'", (i,))
     return {"ok": True}
 
 
