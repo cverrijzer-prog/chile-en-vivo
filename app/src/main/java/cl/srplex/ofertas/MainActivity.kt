@@ -286,7 +286,7 @@ class MainActivity : Activity() {
         if (e.action == KeyEvent.ACTION_UP) {
             when (e.keyCode) {
                 KeyEvent.KEYCODE_BACK -> {
-                    web.evaluateJavascript("window.atras ? window.atras() : false") { r -> if (r != "true") finish() }
+                    web.evaluateJavascript("window.atras ? window.atras() : false") { r -> if (r != "true") preguntarSalir() }
                     return true
                 }
                 KeyEvent.KEYCODE_SEARCH, KeyEvent.KEYCODE_VOICE_ASSIST -> { escuchar(); return true }
@@ -295,6 +295,14 @@ class MainActivity : Activity() {
         }
         if (e.keyCode == KeyEvent.KEYCODE_BACK || e.keyCode == KeyEvent.KEYCODE_SEARCH || e.keyCode == KeyEvent.KEYCODE_MENU) return true
         return super.dispatchKeyEvent(e)
+    }
+
+    private fun preguntarSalir() {
+        AlertDialog.Builder(this)
+            .setTitle("¿Salir de Sr. Plex Ofertas?")
+            .setPositiveButton("Salir") { _, _ -> finish() }
+            .setNegativeButton("Seguir aquí", null)
+            .show()
     }
 
     // ───────────────────────── Actualización ─────────────────────────
