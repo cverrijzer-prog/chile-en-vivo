@@ -67,8 +67,8 @@
     </div>
   </section>
   <div id="aviso" class="aviso"></div>
-  <p class="ayuda" id="ayuda" style="display:none">Cada foto se muestra <b>como quedaría</b> con el giro que sugiere el script.
-    <b>✓ Girar así</b> la gira en Immich al tiro · ↺ ↻ ⟲ para elegir otro giro · <b>Está bien</b> si no hay que tocarla · <b>🗑 Eliminar</b> la manda a la papelera.
+  <p class="ayuda" id="ayuda" style="display:none">Cada foto se ve <b>tal como está hoy</b>. Con un clic se gira en Immich al tiro:
+    <b>↺ Izq.</b> · <b>↻ Der.</b> · <b>⟲ 180°</b>, o <b>✓ Girar como sugiere</b> el script · <b>Está bien</b> si no hay que tocarla · <b>🗑 Eliminar</b> la manda a la papelera.
     El archivo original no se toca y cualquier giro se puede deshacer.</p>
   <div id="grilla" class="grilla"></div>
   <button id="mas" style="display:none">Mostrar más</button>
@@ -96,14 +96,16 @@ function contar() {
 
 function tarjeta(f) {
   // giro que se ve: si está pendiente, la vista previa del sugerido; si ya se giró, el giro hecho (hasta que Immich regenere la miniatura)
-  const vista = f.accion === 'girado' ? (f.vistaLocal || 0) : (f.accion === 'ok' || f.accion === 'eliminado') ? 0 : (f.prev ?? f.sugerido);
+  // la miniatura se ve TAL COMO ESTÁ HOY; después de girar, se muestra girada mientras Immich rehace la miniatura
+  const vista = f.accion === 'girado' ? (f.vistaLocal || 0) : 0;
+  const sug = f.sugerido;
   const tag = f.accion === 'girado' ? `<span class="tag hecho">✓ Girada en Immich</span>` : f.accion === 'ok' ? `<span class="tag">Está bien</span>`
     : f.accion === 'eliminado' ? `<span class="tag" style="background:var(--rojo)">🗑 Eliminada</span>`
-    : (vista ? `<span class="tag prev">Vista previa: ${NOMBRE[vista]}</span>` : `<span class="tag">Sin giro</span>`);
+    : (sug ? `<span class="tag prev">Sugerido: ${NOMBRE[sug]}</span>` : `<span class="tag">Sin sugerencia</span>`);
   const bot = f.accion
     ? `<button class="deshacer no">↩ Deshacer</button>`
-    : `<button class="si" ${vista ? '' : 'disabled'}>✓ Girar así${vista ? ' (' + NOMBRE[vista] + ')' : ''}</button>
-       <button data-p="270" title="Probar girando a la izquierda">↺</button><button data-p="90" title="Probar girando a la derecha">↻</button><button data-p="180" title="Probar 180°">⟲</button>
+    : `<button class="si" ${sug ? '' : 'disabled'}>✓ Girar como sugiere${sug ? ' (' + NOMBRE[sug] + ')' : ''}</button>
+       <button data-p="270" title="Girar a la izquierda en Immich">↺ Izq.</button><button data-p="90" title="Girar a la derecha en Immich">↻ Der.</button><button data-p="180" title="Dar vuelta en Immich">⟲ 180°</button>
        <button class="okb">Está bien así</button><button class="elim" title="Eliminar la foto (se puede deshacer)">🗑 Eliminar</button>`;
   return `<div class="f ${f.accion || ''}" data-id="${f.id}">
     <div class="marco"><img loading="lazy" src="/fotos/girar/api/mini/${f.id}?v=${f.v || 0}" style="transform:rotate(${vista}deg)" alt="">${tag}</div>
@@ -130,13 +132,10 @@ $('#grilla').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   const el = b.closest('.f'); const f = fotos.find(x => x.id === el.dataset.id); if (!f) return;
   const err = el.querySelector('.err'); err.textContent = '';
-  if (b.dataset.p) {   // probar otro giro (solo vista previa)
-    const p = Number(b.dataset.p); f.prev = (f.prev ?? f.sugerido) === p ? 0 : p; repintar(f); return;
-  }
   el.querySelectorAll('button').forEach(x => x.disabled = true);
   try {
-    if (b.classList.contains('si')) {
-      const ang = f.prev ?? f.sugerido;
+    if (b.classList.contains('si') || b.dataset.p) {   // ✓ = el giro sugerido; ↺ ↻ ⟲ = ese giro. Se aplica en Immich al tiro
+      const ang = b.dataset.p ? Number(b.dataset.p) : f.sugerido;
       await api('/fotos/girar/api/girar', { method:'POST', body: JSON.stringify({ id: f.id, angulo: ang }) });
       f.accion = 'girado'; f.vistaLocal = ang;
     } else if (b.classList.contains('okb')) {
