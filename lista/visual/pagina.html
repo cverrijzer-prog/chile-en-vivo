@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estado de las cámaras</title>
+<meta name="claude:search" content="Panel de estado de una lista de cámaras en vivo de YouTube, en dos colecciones. Muestra en cuadrícula la imagen más reciente de cada transmisión con su estado según YouTube y una revisión visual que indica si la imagen corresponde de verdad o es una grabación, una imagen congelada o una pantalla fija. Se filtra por colección y por problemas, como un muro de monitores de vigilancia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111111,#f4efec);--mute:light-dark(#5d5d5d,#a89f9a);--line:light-dark(#e4e4e4,#2a211e);--card:light-dark(#f6f6f6,#1b1411);--acc:#ff4a1c;--ok:light-dark(#127a3a,#4cc27a);--warn:light-dark(#9a6a00,#f0b93a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--acc);color:#120d0b;padding:28px 16px 22px}
+.w{max-width:1240px;margin:0 auto;padding:0 16px}
+header .w{padding:0}
+h1{font:800 clamp(34px,6vw,52px)/1.05 "Sofia Sans Condensed",sans-serif;margin:0 0 6px}
+.sub{margin:0;font-size:15px}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px}
+.tot div{background:#120d0b;color:#f4efec;border-radius:10px;padding:10px 14px}
+.tot b{display:block;font:800 34px/1 "Sofia Sans Condensed",sans-serif}
+.tot b.r{color:var(--acc)}
+.tot span{font-size:13px;color:#cfc6c1}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .w{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px}
+nav button{font:600 15px "Instrument Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h2{font:800 30px/1.1 "Sofia Sans Condensed",sans-serif;margin:28px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.c{background:var(--card);border-radius:10px;overflow:hidden;border:2px solid transparent;display:flex;flex-direction:column}
+.c.falla{border-color:var(--acc)}
+.c.revisar{border-color:var(--warn)}
+.img{aspect-ratio:16/9;background:#000;color:#999;display:grid;place-items:center;font-size:14px;text-align:center;padding:0}
+.img img{width:100%;height:100%;object-fit:cover;display:block}
+.t{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.n{font-weight:600;line-height:1.25}
+.l{font-size:13px;color:var(--mute)}
+.b{display:flex;flex-wrap:wrap;gap:6px}
+.b span{font-size:13px;font-weight:600;padding:2px 8px;border-radius:12px;background:var(--line)}
+.b .ok{background:var(--ok);color:#fff}
+.b .mal{background:var(--acc);color:#fff}
+.b .du{background:var(--warn);color:#120d0b}
+.nota{font-size:13px;margin:0}
+.tit{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.c a{font-size:14px;font-weight:600;color:var(--ink);margin-top:auto;padding-top:4px}
+.vacio{color:var(--mute)}
+footer{color:var(--mute);font-size:13px;padding:28px 16px 40px}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1 id="titulo">Estado de las cámaras</h1>
+<p class="sub" id="sub">Cargando…</p>
+<div class="tot" id="tot"></div>
+</div></header>
+<nav><div class="w" id="filtros">
+<button data-f="todas" aria-pressed="true">Todas</button>
+<button data-f="problemas" aria-pressed="false">Con problema</button>
+<button data-f="chile" aria-pressed="false">Chile</button>
+<button data-f="mundo" aria-pressed="false">Mundo</button>
+</div></nav>
+<main class="w" id="main"></main>
+<footer class="w">
+<p>La imagen es la que YouTube publica de cada transmisión al momento de la revisión diaria, no la imagen de este instante; para verla ahora, usa «Ver en YouTube». Algunos canales muestran una imagen de presentación fija en vez de la cámara: esas quedan como «sin verificar». Las cámaras que no son de YouTube no tienen imagen aquí.</p>
+</footer>
+<script>
+{
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MAL = ["otro_lugar","congelada","pantalla","grabacion","sin_imagen"];
+const VER = {ok:["Imagen correcta","ok"],otro_lugar:["Otro lugar","mal"],congelada:["Imagen congelada","mal"],pantalla:["Pantalla fija","mal"],grabacion:["Grabación antigua","mal"],sin_imagen:["Sin imagen","mal"],dudosa:["Dudosa","du"],miniatura:["Imagen del canal","du"],oscura:["Oscura","du"]};
+const EST = {en_vivo:["YouTube: en vivo","ok"],no_en_vivo:["YouTube: caída","mal"],no_existe:["YouTube: no existe","mal"],desconocido:["YouTube: sin dato",""],externa:["Cámara externa",""],canal:["Por canal",""],sin_enlace:["Sin enlace","mal"]};
+let datos = null, filtro = "todas";
+
+function clase(c) {
+  if (["no_en_vivo","no_existe","sin_enlace"].includes(c.estado) || MAL.includes(c.veredicto)) return "falla";
+  if (c.veredicto === "dudosa") return "revisar";
+  if (c.veredicto === "ok") return "ok";
+  return "sinver";
+}
+function tarjeta(c) {
+  const k = clase(c), e = EST[c.estado] || [c.estado, ""], v = VER[c.veredicto];
+  const caida = c.estado === "no_en_vivo" && c.dias_caida ? ` · ${c.dias_caida} d` : "";
+  const img = c.img ? `<img loading="lazy" src="${esc(c.img)}" alt="Imagen de ${esc(c.nombre)}">` : `<span>${c.estado === "externa" ? "Cámara fuera de YouTube" : "Sin imagen"}</span>`;
+  let enlace = "";
+  if (c.id) enlace = `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(c.id)}" target="_blank" rel="noopener">Ver en YouTube ↗</a>`;
+  else if (c.web && /^https:\/\//.test(c.web) && !/\.m3u8/.test(c.web)) enlace = `<a href="${esc(c.web)}" target="_blank" rel="noopener">Abrir cámara ↗</a>`;
+  return `<article class="c ${k}">
+    <div class="img">${img}</div>
+    <div class="t">
+      <div class="n">${esc(c.nombre)}</div>
+      <div class="l">${esc(c.lugar)}</div>
+      <div class="b"><span class="${e[1]}">${esc(e[0] + caida)}</span>${v ? `<span class="${v[1]}">${esc(v[0])}</span>` : ""}</div>
+      ${c.nota ? `<p class="nota">${esc(c.nota)}</p>` : ""}
+      ${c.titulo ? `<div class="tit">${esc(c.titulo)}</div>` : ""}
+      ${enlace}
+    </div></article>`;
+}
+function seccion(nombre, lista) {
+  return `<h2>${esc(nombre)}</h2>` + (lista.length ? `<div class="grid">${lista.map(tarjeta).join("")}</div>` : `<p class="vacio">Nada que mostrar.</p>`);
+}
+function pintar() {
+  const cams = datos.camaras;
+  let ch = cams.filter(c => c.col === "chile"), mu = cams.filter(c => c.col === "mundo");
+  if (filtro === "problemas") { const p = c => ["falla","revisar"].includes(clase(c)); ch = ch.filter(p); mu = mu.filter(p); }
+  let html = "";
+  if (filtro !== "mundo") html += seccion("Chile", ch);
+  if (filtro !== "chile") html += seccion("Mundo", mu);
+  $("main").innerHTML = html;
+}
+function totales() {
+  const cuenta = col => { const l = datos.camaras.filter(c => c.col === col); return [l.filter(c => clase(c) === "ok").length, l.filter(c => clase(c) === "falla").length, l.length]; };
+  const [co, cf, ct] = cuenta("chile"), [mo, mf, mt] = cuenta("mundo");
+  $("tot").innerHTML = [
+    [co, `Chile: imagen correcta de ${ct}`, ""], [cf, "Chile: con falla", "r"],
+    [mo, `Mundo: imagen correcta de ${mt}`, ""], [mf, "Mundo: con falla", "r"]
+  ].map(([n, t, r]) => `<div><b class="${r}">${n}</b><span>${esc(t)}</span></div>`).join("");
+  const pr = datos.camaras.filter(c => clase(c) === "falla").length;
+  $("titulo").textContent = pr ? `${pr} cámaras no muestran lo que deberían` : "Todas las cámaras muestran su lugar";
+  $("sub").textContent = `Revisión del ${datos.revision_visual || datos.generada} (hora de Chile). Informe de YouTube: ${datos.informe}.`;
+}
+document.getElementById("filtros").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  filtro = b.dataset.f;
+  for (const x of document.querySelectorAll("#filtros button")) x.setAttribute("aria-pressed", x === b);
+  try { localStorage.setItem("filtro", filtro); } catch (e) {}
+  pintar();
+});
+try { const f = localStorage.getItem("filtro"); if (f) { filtro = f; for (const x of document.querySelectorAll("#filtros button")) x.setAttribute("aria-pressed", x.dataset.f === f); } } catch (e) {}
+fetch("data.json").then(r => r.json()).then(d => { datos = d; totales(); pintar(); })
+  .catch(() => { $("sub").textContent = "No se pudieron cargar los datos."; });
+}
+</script>
+</body>
+</html>
