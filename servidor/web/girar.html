@@ -121,10 +121,11 @@ function pintar() {
   $('#mas').style.display = lista.length > mostrar ? '' : 'none';
 }
 
+// después de un clic la foto se queda en su lugar (girada, con «Deshacer») para ver cómo quedó;
+// se ordena en su filtro recién al cambiar de filtro o recargar
 function repintar(f) {
   const el = document.querySelector(`.f[data-id="${f.id}"]`);
   if (!el) return;
-  if (!visible(f)) { el.remove(); contar(); return; }
   el.outerHTML = tarjeta(f); contar();
 }
 
