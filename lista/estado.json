@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-26 09:00",
+ "fecha": "2026-12-26 15:36",
  "listas": {
   "chile": [
    {
@@ -21,15 +21,22 @@
     "nombre": "Playa · Mejillones",
     "fuentes": [
      {
+      "id": "TxjDY7UFtEY",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Marejadas UV || Mejillones || Chile en vivo",
+      "via": "transmisiones"
+     },
+     {
       "id": "3HaoDxPHLA4",
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "Marejadas UV || Mejillones || Chile en vivo"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Plaza · Vallenar",
@@ -107,19 +114,33 @@
     "nombre": "Reñaca · Viña del Mar",
     "fuentes": [
      {
+      "id": "GANU9QESJjQ",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Marejadas UV || Reñaca || Viña del Mar || Chile en vivo",
+      "via": "transmisiones"
+     },
+     {
       "id": "lO4RljJ4GkU",
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "Marejadas UV || Reñaca || Viña del Mar || Chile en vivo"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Av. Perú · Viña",
     "fuentes": [
+     {
+      "id": "zLJQAeaTN2A",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Marejadas UV || Av. Perú || Viña del Mar || Chile en vivo",
+      "via": "transmisiones"
+     },
      {
       "id": "Bvm7S1sWBtE",
       "estado": "no_en_vivo",
@@ -127,13 +148,20 @@
       "titulo": "Marejadas UV || Av. Perú || Viña del Mar || Chile en vivo"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Acapulco · Viña",
     "fuentes": [
+     {
+      "id": "Oy7SeR6ugOU",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Marejadas UV || Playa Acapulco || Viña del Mar || Chile en vivo",
+      "via": "transmisiones"
+     },
      {
       "id": "ud-ZgLL870Y",
       "estado": "no_en_vivo",
@@ -141,9 +169,9 @@
       "titulo": "Marejadas UV || Playa Acapulco || Viña del Mar || Chile en vivo"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Centro · Viña del Mar",
@@ -165,9 +193,10 @@
     "fuentes": [
      {
       "id": "s10bmXh4TtA",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Cámara En Vivo - Viña del Mar"
+      "titulo": "Cámara En Vivo - Viña del Mar",
+      "via": "transmisiones"
      },
      {
       "id": "3Ff62opLv3A",
@@ -176,7 +205,7 @@
       "titulo": ""
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -198,15 +227,22 @@
     "nombre": "Torpederas · Valpo",
     "fuentes": [
      {
+      "id": "esAkYJHgDpM",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Marejadas UV || Playa Las Torpederas || Valparaíso || chile en vivo",
+      "via": "transmisiones"
+     },
+     {
       "id": "bk2M2KvdKo8",
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "Marejadas UV || Playa Las Torpederas || Valparaíso || chile en vivo"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Panorámica · Valpo",
@@ -298,19 +334,33 @@
     "nombre": "Barros Luco · S. Antonio",
     "fuentes": [
      {
+      "id": "RYI-yqt1baU",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Avenida Barros Luco En Vivo",
+      "via": "transmisiones"
+     },
+     {
       "id": "L_9_RR-3O_s",
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "Avenida Barros Luco En Vivo"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 3
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Puerto · San Antonio",
     "fuentes": [
+     {
+      "id": "fok9csghOsw",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Puerto de San Antonio  En Vivo",
+      "via": "transmisiones"
+     },
      {
       "id": "pobB4JkToSo",
       "estado": "no_en_vivo",
@@ -318,9 +368,9 @@
       "titulo": "Puerto de San Antonio  En Vivo"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 3
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Puerto 2 · San Antonio",
@@ -377,15 +427,22 @@
     "nombre": "Anakena · Rapa Nui",
     "fuentes": [
      {
+      "id": "IpSJseaNMOI",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Marejadas UV || Rapa Nui || Chile en vivo",
+      "via": "transmisiones"
+     },
+     {
       "id": "huV5ksw3kOM",
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "Marejadas UV || Rapa Nui || Chile en vivo"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Escuela de Ski · La Parva",
@@ -833,15 +890,22 @@
     "nombre": "Playa · Pichilemu",
     "fuentes": [
      {
+      "id": "QaIkZJ9vIUg",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Marejadas UV || Pichilemu || Chile en vivo",
+      "via": "transmisiones"
+     },
+     {
       "id": "zPdvR7ZIz90",
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "Marejadas UV || Pichilemu || Chile en vivo"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Bomberos · S. Fernando",
@@ -869,32 +933,6 @@
     "ok": true,
     "caida": false,
     "dias_caida": 0
-   },
-   {
-    "nombre": "Huaquén · Curepto",
-    "fuentes": [
-     {
-      "id": "MSk3-fWyi5o",
-      "estado": "no_en_vivo",
-      "embebible": false,
-      "titulo": "En Vivo / Live: Huequén, Curepto – Panoramic View from Firefighters Camera"
-     },
-     {
-      "id": "eunoJ4p_hVY",
-      "estado": "no_en_vivo",
-      "embebible": false,
-      "titulo": "En Vivo / Live: Huequén, Curepto – Panoramic View from Firefighters Camera"
-     },
-     {
-      "id": "nxE8W0zGaWE",
-      "estado": "no_en_vivo",
-      "embebible": false,
-      "titulo": "En Vivo / Live: Huequén, Curepto – Panoramic View from Firefighters Camera"
-     }
-    ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 2
    },
    {
     "nombre": "Plaza · Curepto",
@@ -1030,12 +1068,13 @@
     "fuentes": [
      {
       "id": "ObSkuOhIqLU",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "🔴 San Pedro de la Paz en Vivo – Vista panorámica, Concepción, Chile"
+      "titulo": "🔴 San Pedro de la Paz en Vivo – Vista panorámica, Concepción, Chile",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -1405,10 +1444,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "0pEmNWpYIBY",
+      "id": "yb2H-5Wk8MM",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ライブ】12/26 夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
+      "titulo": "【ライブ】12/26 深夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1567,10 +1606,10 @@
     "nombre": "Maho Beach",
     "fuentes": [
      {
-      "id": "iSeH45R-8R0",
+      "id": "Lhneftny5Hw",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "✈️  Maho Beach St Maarten | Princess Juliana Airport Beach 24/7 | Tortuga Cam",
+      "titulo": "✈️ LIVE December 26 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -1781,10 +1820,9 @@
     "fuentes": [
      {
       "id": "S46oJjiEFUY",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "Los Muertos Pier Cam – El Dorado, Puerto Vallarta, México 🇲🇽",
-      "via": "transmisiones"
+      "titulo": "Los Muertos Pier Cam – El Dorado, Puerto Vallarta, México 🇲🇽"
      },
      {
       "id": "9P2yrNh0oJ4",
@@ -1793,9 +1831,9 @@
       "titulo": "Los Muertos Pier Cam – El Dorado, Puerto Vallarta, México 🇲🇽"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Main Street",
@@ -2054,16 +2092,168 @@
  },
  "candidatos": [
   {
-   "id": "79PtdSvv1Xc",
+   "id": "PaUWO3CBfhs",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "San Antonio en Vivo"
+   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
+   "via": "transmisiones"
   },
   {
-   "id": "ulBAncoXWws",
+   "id": "InFPT1g0k9A",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "EN VIVO DESDE PLAYA CAVANCHA"
+  },
+  {
+   "id": "npCAZJt09UQ",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Punta Arenas, Chile Live Cam en Vivo 24/7 - WWW.EXPLORAAUSTRALIS.COM"
+  },
+  {
+   "id": "w3OPOJ_7foQ",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "r5Ih7Q33pOk",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Puerto de San Antonio  En Vivo"
+   "titulo": "En vivo desde COYHAIQUE CHILE",
+   "via": "transmisiones"
+  },
+  {
+   "id": "xI327v6R5w8",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "UgakTDFKMuM",
+   "estado": "no_en_vivo",
+   "embebible": false,
+   "titulo": "Viña del Mar EN VIVO 🇨🇱 Cámara urbana | Chile Live Webcam"
+  },
+  {
+   "id": "uLUZyIY5d4E",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "🔴 EN VIVO | Ironman 70.3 Pucón 2026: sigue “la carrera más linda del mundo”"
+  },
+  {
+   "id": "CPf9nFlCsK8",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "🔴 EN VIVO | Ironman 70.3 Pucón 2026: sigue todos los detalles de “la carrera más linda del mundo”"
+  },
+  {
+   "id": "Bq7dsuG68KI",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "🔴 EN VIVO 🎄 | Livecam centro de Puerto Montt",
+   "via": "transmisiones"
+  },
+  {
+   "id": "CFiDxXlYpxE",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "TyfO9jmC3BA",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "🔴 Andes Viewpoint EN VIVO [2K] | Panorámica de Santiago: Desde Cerro San Cristóbal a Puente Alto"
+  },
+  {
+   "id": "LG8IWN85dAk",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "EN VIVO | Cámara La Serena"
+  },
+  {
+   "id": "34ZWST1C0bk",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "The Tower of Pisa Live Cam  |  Italy |   |  Future Planet  |",
+   "via": "transmisiones"
+  },
+  {
+   "id": "-HC4-nHo4tE",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "nzhqu7lmcDY",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Giza Pyramids Egypt live stream"
+  },
+  {
+   "id": "RzUxLKtg48s",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "KfJuipWeN2w",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Camara en vivo por Montevideo, Uruguay",
+   "via": "transmisiones"
+  },
+  {
+   "id": "T2k6A5pa8sw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Camara en vivo transito por Montevideo, Uruguay"
+  },
+  {
+   "id": "yBc6hEB3MNU",
+   "estado": "desconocido",
+   "embebible": null,
+   "titulo": ""
+  },
+  {
+   "id": "FzieisDxCKY",
+   "estado": "no_en_vivo",
+   "embebible": false,
+   "titulo": "Cartagena Colombia Live webcam"
+  },
+  {
+   "id": "pGfeCgCs6Q4",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "UwdghOblns0",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Lima - Miraflores Live cam - PERU #livecamera #livestream #livenews #livestreetcameras #walkingtour",
+   "via": "transmisiones"
+  },
+  {
+   "id": "CGGevFTJ8EE",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "🔴 Recorded live footage from Lima - Peru | SkylineWebcams"
+  },
+  {
+   "id": "HrZO_GrUwZM",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "slMaYXd0i90",
+   "estado": "desconocido",
+   "embebible": null,
+   "titulo": ""
+  },
+  {
+   "id": "Cmzo6T9lz40",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Cozumel, Quintana Roo En Vivo | Vista Panorámica desde Grand Park Royal Cozumel"
   }
  ]
 }
