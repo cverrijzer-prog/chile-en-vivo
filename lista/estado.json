@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-27 15:36",
+ "fecha": "2026-12-27 15:47",
  "listas": {
   "chile": [
    {
@@ -1319,13 +1319,12 @@
     "fuentes": [
      {
       "id": "P9gFih_9T6k",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "🐠 Curaçao Sea Aquarium | Underwater LIVE Cam",
-      "via": "transmisiones"
+      "titulo": "🐠 Curaçao Sea Aquarium | Underwater LIVE Cam"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1432,9 +1431,10 @@
     "fuentes": [
      {
       "id": "dfVK7ld38Ys",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ライブ】いまの渋谷・スクランブル交差点　ライブカメラ　Shibuya Scramble Crossing - Tokyo, Japan　 Live Cam"
+      "titulo": "【ライブ】いまの渋谷・スクランブル交差点　ライブカメラ　Shibuya Scramble Crossing - Tokyo, Japan　 Live Cam",
+      "via": "transmisiones"
      },
      {
       "id": "Hc0s7dr0iUc",
@@ -1591,13 +1591,12 @@
     "fuentes": [
      {
       "id": "_ZXMjk5K0_s",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "🌴 Eagle Beach | Costa Linda Beach Resort | Aruba | LIVE Cam",
-      "via": "transmisiones"
+      "titulo": "🌴 Eagle Beach | Costa Linda Beach Resort | Aruba | LIVE Cam"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1605,15 +1604,11 @@
     "nombre": "Maho Beach",
     "fuentes": [
      {
-      "id": "h7vMmwInw_E",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "✈️ LIVE December 27 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
-      "via": "transmisiones",
-      "canal": "@SHOWMECaribbean"
+      "canal": "@SHOWMECaribbean",
+      "estado": "desconocido"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1622,13 +1617,12 @@
     "fuentes": [
      {
       "id": "IAkRcsPDO8w",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "🌴 Royal Sea Aquarium Resort | Curacao | LIVE Cam",
-      "via": "transmisiones"
+      "titulo": "🌴 Royal Sea Aquarium Resort | Curacao | LIVE Cam"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1653,13 +1647,12 @@
     "fuentes": [
      {
       "id": "-oiR7FxcwYU",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "🏨 Avila Beach Hotel | Curacao 🌴☀️ | LIVE Cam 1",
-      "via": "transmisiones"
+      "titulo": "🏨 Avila Beach Hotel | Curacao 🌴☀️ | LIVE Cam 1"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -2090,143 +2083,47 @@
  },
  "candidatos": [
   {
-   "id": "PaUWO3CBfhs",
+   "id": "UpHOS_enhjI",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
-   "via": "transmisiones"
+   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
   },
   {
-   "id": "GTULOdlserM",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
-   "via": "transmisiones"
-  },
-  {
-   "id": "saH10ARim2Y",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Farellones, Santiago, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "HnsBo8wDjF4",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Farellones, Santiago, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "qSpdUeORhzk",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Mirador las Torres base hike in TORRES DEL PAINE",
-   "via": "transmisiones"
-  },
-  {
-   "id": "ypSdXycm_JY",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "WebCams"
-  },
-  {
-   "id": "HgBE7pmboHo",
+   "id": "vOPozNWDuow",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Coquimbo, Chile"
+   "titulo": "Ledrium - Providencia, Las Condes, Santiago, Chile, Live cam, en vivo, en directo"
   },
   {
-   "id": "8_H5RITi1Es",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "bof2kXekkn0",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "#ElDiaTv en vivo 🔴 Recorriendo las calles de La Serena y Coquimbo calle Los clarines inundada"
-  },
-  {
-   "id": "34ZWST1C0bk",
+   "id": "NAMxg1jlx6k",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "The Tower of Pisa Live Cam  |  Italy |   |  Future Planet  |",
+   "titulo": "Ledrium - Apoquindo/Tobalaba, Las Condes, Santigo, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "aHbnCTYadJM",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Panama Canal Port Cam",
    "via": "transmisiones"
   },
   {
-   "id": "-HC4-nHo4tE",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "RzUxLKtg48s",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "2JQl30G5m8I",
+   "id": "_JQqNa_8mxY",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "The Giza Pyramids In Egypt 🇪🇬 Travel VLOG"
+   "titulo": "Live Camera Buenos Aires, Argentina- Obelisco en vivo-"
   },
   {
-   "id": "FzieisDxCKY",
-   "estado": "no_en_vivo",
-   "embebible": false,
-   "titulo": "Cartagena Colombia Live webcam"
-  },
-  {
-   "id": "pGfeCgCs6Q4",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "ActqnZEWEmU",
+   "id": "RaMdmGy08uc",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "Plaza de Armas Cusco 🇵🇪 | Heart of the Inca Capital"
+   "titulo": "Live Camera Buenos Aires, Argentina/Obelisco - Tango"
   },
   {
-   "id": "7gBzLGlJnwk",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "Niagara Falls Live",
-   "via": "transmisiones"
-  },
-  {
-   "id": "KfJuipWeN2w",
+   "id": "8X3OsgG1kyg",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Camara en vivo por Montevideo, Uruguay",
-   "via": "transmisiones"
-  },
-  {
-   "id": "Diemuix843s",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "HrZO_GrUwZM",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "WoVyNFnecwk",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "UwdghOblns0",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Lima - Miraflores Live cam - PERU #livecamera #livestream #livenews #livestreetcameras #walkingtour",
-   "via": "transmisiones"
-  },
-  {
-   "id": "eZAXCGqPJoI",
-   "estado": "no_existe",
-   "embebible": null
+   "titulo": "Buenos Aires, Argentina en Vivo"
   }
  ]
 }
