@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-26 15:49",
+ "fecha": "2026-12-27 07:27",
  "listas": {
   "chile": [
    {
@@ -214,14 +214,14 @@
     "fuentes": [
      {
       "id": "H3QULytmc7A",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": false,
-      "titulo": ""
+      "titulo": "Viña del Mar EN VIVO 🇨🇱 Cámara urbana | Chile Live Webcam"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Torpederas · Valpo",
@@ -467,7 +467,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "La Parva - Sector 3100 en vivo",
-      "via": "transmisiones"
+      "inicio": "2026-10-06T17:05:01+00:00"
      }
     ],
     "ok": true,
@@ -939,14 +939,14 @@
     "fuentes": [
      {
       "id": "9PXWbKh2Ig0",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": false,
-      "titulo": ""
+      "titulo": "🔴 LIVE | Curepto, Maule Region, Chile 🇨🇱 | 24/7 Panoramic Live Camera | Real-Time Views"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Gualleco · Curepto",
@@ -1444,10 +1444,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "yb2H-5Wk8MM",
+      "id": "eN5rLGOWqbs",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ライブ】12/26 深夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
+      "titulo": "【ジャングルの夜明けLIVE】癒しの熱帯アマゾン インコの群れや夜の川に響くカエルと昆虫の声　#ネグロ川 #ブラジル【ライブ】ANN/テレ朝",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1606,10 +1606,10 @@
     "nombre": "Maho Beach",
     "fuentes": [
      {
-      "id": "Lhneftny5Hw",
+      "id": "iSeH45R-8R0",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "✈️ LIVE December 26 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
+      "titulo": "✈️  Maho Beach St Maarten | Princess Juliana Airport Beach 24/7 | Tortuga Cam",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -1668,15 +1668,11 @@
     "nombre": "Calles de Koh Samui",
     "fuentes": [
      {
-      "id": "foCW5DciEEA",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Zephyr Beach Club 🔴 Lamai Beach, Koh Samui, Thailand | Live Webcam",
-      "via": "transmisiones",
-      "canal": "@SOT"
+      "canal": "@SOT",
+      "estado": "desconocido"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1744,12 +1740,13 @@
     "fuentes": [
      {
       "id": "VoKDW0yS8WY",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Sydney Harbour LIVE - 24/7"
+      "titulo": "Sydney Harbour LIVE - 24/7",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -1832,7 +1829,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Main Street",
@@ -1941,7 +1938,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 5
+    "dias_caida": 6
    },
    {
     "nombre": "Volcán Popocatépetl",
@@ -2089,34 +2086,5 @@
    }
   ]
  },
- "candidatos": [
-  {
-   "id": "L6hJiLs7c7o",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "0DZ0Zsa663M",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Rio Live Cam - Leblon, Ipanema e Copacabana Ao Vivo 28/12"
-  },
-  {
-   "id": "8xjhs8ZBIZo",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "npCAZJt09UQ",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Punta Arenas, Chile Live Cam en Vivo 24/7 - WWW.EXPLORAAUSTRALIS.COM"
-  },
-  {
-   "id": "nzhqu7lmcDY",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Giza Pyramids Egypt live stream"
-  }
- ]
+ "candidatos": []
 }
