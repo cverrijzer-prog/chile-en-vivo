@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-27 07:27",
+ "fecha": "2026-12-27 09:07",
  "listas": {
   "chile": [
    {
@@ -467,7 +467,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "La Parva - Sector 3100 en vivo",
-      "inicio": "2026-10-06T17:05:01+00:00"
+      "via": "transmisiones"
      }
     ],
     "ok": true,
@@ -1068,13 +1068,12 @@
     "fuentes": [
      {
       "id": "ObSkuOhIqLU",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "🔴 San Pedro de la Paz en Vivo – Vista panorámica, Concepción, Chile",
-      "via": "transmisiones"
+      "titulo": "🔴 San Pedro de la Paz en Vivo – Vista panorámica, Concepción, Chile"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1668,11 +1667,15 @@
     "nombre": "Calles de Koh Samui",
     "fuentes": [
      {
-      "canal": "@SOT",
-      "estado": "desconocido"
+      "id": "foCW5DciEEA",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Zephyr Beach Club 🔴 Lamai Beach, Koh Samui, Thailand | Live Webcam",
+      "via": "transmisiones",
+      "canal": "@SOT"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -2086,5 +2089,167 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "3WEPv6Cg_vk",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Camara el Faro La Serena - Live Cam"
+  },
+  {
+   "id": "LPp8giPK3dE",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Camara el Faro La Serena - Live Cam"
+  },
+  {
+   "id": "vWcQzkhnXNM",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro Monumental La Serena, Chile"
+  },
+  {
+   "id": "_RaP1Sin4yc",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro Monumental La Serena, Chile"
+  },
+  {
+   "id": "JsoZaNF816M",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Plaza de Armas, Vallenar"
+  },
+  {
+   "id": "uguByJ7ll_4",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Banda Tropikal de Vallenar - Las dos camisas - VIDEO OFICIAL - EN VIVO - SAN FERNANDO"
+  },
+  {
+   "id": "SNije2YpDfo",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "8ebkIpP54bE",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Los Muertos Pier – The Heart of Puerto Vallarta 🇲🇽🌴"
+  },
+  {
+   "id": "_lC1gllVNI8",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Playa/Beach Olas Altas & Muelle/Pier Playa Los Muertos Zona Romántica/Romantic Zone Puerto Vallarta"
+  },
+  {
+   "id": "-C8W7lRGmp8",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "El Dorado Beach Club | Puerto Vallarta, Mexico (2017)"
+  },
+  {
+   "id": "8c4M11yu5L4",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "🔴 Live Now: 24/7 Erupting Popocatépetl Volcano from San Matias Tlalancaleca Mexico in 4K Ultra HD"
+  },
+  {
+   "id": "Hm_nXEyMlx8",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "xytHO8TgCBE",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "Volcán #Popocatépetl En Vivo | Vista Tlamacas, Estado de México",
+   "via": "transmisiones"
+  },
+  {
+   "id": "i4M04dftSnU",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Volcán Popocatépetl EN VIVO | Vista #Tlamacas, Estado de México"
+  },
+  {
+   "id": "2m7zN52U-tU",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Mar del Plata en vivo!!! MardelplataWebCam de @SanzyOrdoquimdp"
+  },
+  {
+   "id": "kEl739vw4M8",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "WebCam LIVE Mar del Plata Argentina"
+  },
+  {
+   "id": "Y7m3rAzL5vs",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Ledrium - Costanera Center, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
+  },
+  {
+   "id": "L_g1hQ7lGmc",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
+  },
+  {
+   "id": "I6XzRf5_QRY",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "JxJ76MjyqSM",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Tobalaba, Apoquindo, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "vXKn4qUQFMA",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Luis Thayer Ojeda, Los Leones, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "2arQYhWGF4c",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Ledrium - Peñalolen Sur, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "8qqpkWvkudk",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Peñalolen Norte, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "sTXKIz2NGvg",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "[V1cam] Kīlauea volcano, Hawaii (west Halemaʻumaʻu crater)"
+  },
+  {
+   "id": "tpIWZkE57-g",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "DCe9FyAE8xI",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "[V1cam] Kīlauea volcano, Hawaii (west Halemaʻumaʻu crater)"
+  },
+  {
+   "id": "Q5M-5XFplo0",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Kīlauea Volcano Live Stream - Halemaʻumaʻu crater"
+  }
+ ]
 }
