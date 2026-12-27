@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-27 09:07",
+ "fecha": "2026-12-27 15:36",
  "listas": {
   "chile": [
    {
@@ -1068,12 +1068,13 @@
     "fuentes": [
      {
       "id": "ObSkuOhIqLU",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "🔴 San Pedro de la Paz en Vivo – Vista panorámica, Concepción, Chile"
+      "titulo": "🔴 San Pedro de la Paz en Vivo – Vista panorámica, Concepción, Chile",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -1431,10 +1432,9 @@
     "fuentes": [
      {
       "id": "dfVK7ld38Ys",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "【ライブ】いまの渋谷・スクランブル交差点　ライブカメラ　Shibuya Scramble Crossing - Tokyo, Japan　 Live Cam",
-      "via": "transmisiones"
+      "titulo": "【ライブ】いまの渋谷・スクランブル交差点　ライブカメラ　Shibuya Scramble Crossing - Tokyo, Japan　 Live Cam"
      },
      {
       "id": "Hc0s7dr0iUc",
@@ -1443,10 +1443,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "eN5rLGOWqbs",
+      "id": "OguVZWSrOmY",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ジャングルの夜明けLIVE】癒しの熱帯アマゾン インコの群れや夜の川に響くカエルと昆虫の声　#ネグロ川 #ブラジル【ライブ】ANN/テレ朝",
+      "titulo": "【ライブ】12/27 深夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1605,10 +1605,10 @@
     "nombre": "Maho Beach",
     "fuentes": [
      {
-      "id": "iSeH45R-8R0",
+      "id": "h7vMmwInw_E",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "✈️  Maho Beach St Maarten | Princess Juliana Airport Beach 24/7 | Tortuga Cam",
+      "titulo": "✈️ LIVE December 27 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -1913,13 +1913,12 @@
     "fuentes": [
      {
       "id": "BC5PHegM-HM",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Boston Live Weather Cam 4K - Zakim Bunker Hill Memorial Bridge, from the Museum of Science",
-      "via": "transmisiones"
+      "titulo": "Boston Live Weather Cam 4K - Zakim Bunker Hill Memorial Bridge, from the Museum of Science"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -2091,165 +2090,143 @@
  },
  "candidatos": [
   {
-   "id": "3WEPv6Cg_vk",
-   "estado": "desconocido",
+   "id": "PaUWO3CBfhs",
+   "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Camara el Faro La Serena - Live Cam"
-  },
-  {
-   "id": "LPp8giPK3dE",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Camara el Faro La Serena - Live Cam"
-  },
-  {
-   "id": "vWcQzkhnXNM",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Faro Monumental La Serena, Chile"
-  },
-  {
-   "id": "_RaP1Sin4yc",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Faro Monumental La Serena, Chile"
-  },
-  {
-   "id": "JsoZaNF816M",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Plaza de Armas, Vallenar"
-  },
-  {
-   "id": "uguByJ7ll_4",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Banda Tropikal de Vallenar - Las dos camisas - VIDEO OFICIAL - EN VIVO - SAN FERNANDO"
-  },
-  {
-   "id": "SNije2YpDfo",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "8ebkIpP54bE",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Los Muertos Pier – The Heart of Puerto Vallarta 🇲🇽🌴"
-  },
-  {
-   "id": "_lC1gllVNI8",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Playa/Beach Olas Altas & Muelle/Pier Playa Los Muertos Zona Romántica/Romantic Zone Puerto Vallarta"
-  },
-  {
-   "id": "-C8W7lRGmp8",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "El Dorado Beach Club | Puerto Vallarta, Mexico (2017)"
-  },
-  {
-   "id": "8c4M11yu5L4",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "🔴 Live Now: 24/7 Erupting Popocatépetl Volcano from San Matias Tlalancaleca Mexico in 4K Ultra HD"
-  },
-  {
-   "id": "Hm_nXEyMlx8",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "xytHO8TgCBE",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "Volcán #Popocatépetl En Vivo | Vista Tlamacas, Estado de México",
+   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
    "via": "transmisiones"
   },
   {
-   "id": "i4M04dftSnU",
+   "id": "GTULOdlserM",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Volcán Popocatépetl EN VIVO | Vista #Tlamacas, Estado de México"
+   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
+   "via": "transmisiones"
   },
   {
-   "id": "2m7zN52U-tU",
+   "id": "saH10ARim2Y",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Farellones, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "HnsBo8wDjF4",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Farellones, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "qSpdUeORhzk",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Mirador las Torres base hike in TORRES DEL PAINE",
+   "via": "transmisiones"
+  },
+  {
+   "id": "ypSdXycm_JY",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "WebCams"
+  },
+  {
+   "id": "HgBE7pmboHo",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "Mar del Plata en vivo!!! MardelplataWebCam de @SanzyOrdoquimdp"
+   "titulo": "Cámara en Vivo y Directo desde Coquimbo, Chile"
   },
   {
-   "id": "kEl739vw4M8",
+   "id": "8_H5RITi1Es",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "bof2kXekkn0",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "WebCam LIVE Mar del Plata Argentina"
+   "titulo": "#ElDiaTv en vivo 🔴 Recorriendo las calles de La Serena y Coquimbo calle Los clarines inundada"
   },
   {
-   "id": "Y7m3rAzL5vs",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Ledrium - Costanera Center, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
-  },
-  {
-   "id": "L_g1hQ7lGmc",
+   "id": "34ZWST1C0bk",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
+   "titulo": "The Tower of Pisa Live Cam  |  Italy |   |  Future Planet  |",
+   "via": "transmisiones"
   },
   {
-   "id": "I6XzRf5_QRY",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+   "id": "-HC4-nHo4tE",
+   "estado": "no_existe",
+   "embebible": null
   },
   {
-   "id": "JxJ76MjyqSM",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Tobalaba, Apoquindo, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "vXKn4qUQFMA",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Luis Thayer Ojeda, Los Leones, Santiago, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "2arQYhWGF4c",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Ledrium - Peñalolen Sur, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "8qqpkWvkudk",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Peñalolen Norte, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "sTXKIz2NGvg",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "[V1cam] Kīlauea volcano, Hawaii (west Halemaʻumaʻu crater)"
-  },
-  {
-   "id": "tpIWZkE57-g",
+   "id": "RzUxLKtg48s",
    "estado": "desconocido",
    "embebible": false,
    "titulo": ""
   },
   {
-   "id": "DCe9FyAE8xI",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "[V1cam] Kīlauea volcano, Hawaii (west Halemaʻumaʻu crater)"
-  },
-  {
-   "id": "Q5M-5XFplo0",
+   "id": "2JQl30G5m8I",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Kīlauea Volcano Live Stream - Halemaʻumaʻu crater"
+   "titulo": "The Giza Pyramids In Egypt 🇪🇬 Travel VLOG"
+  },
+  {
+   "id": "FzieisDxCKY",
+   "estado": "no_en_vivo",
+   "embebible": false,
+   "titulo": "Cartagena Colombia Live webcam"
+  },
+  {
+   "id": "pGfeCgCs6Q4",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "ActqnZEWEmU",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Plaza de Armas Cusco 🇵🇪 | Heart of the Inca Capital"
+  },
+  {
+   "id": "7gBzLGlJnwk",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "Niagara Falls Live",
+   "via": "transmisiones"
+  },
+  {
+   "id": "KfJuipWeN2w",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Camara en vivo por Montevideo, Uruguay",
+   "via": "transmisiones"
+  },
+  {
+   "id": "Diemuix843s",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "HrZO_GrUwZM",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "WoVyNFnecwk",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "UwdghOblns0",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Lima - Miraflores Live cam - PERU #livecamera #livestream #livenews #livestreetcameras #walkingtour",
+   "via": "transmisiones"
+  },
+  {
+   "id": "eZAXCGqPJoI",
+   "estado": "no_existe",
+   "embebible": null
   }
  ]
 }
