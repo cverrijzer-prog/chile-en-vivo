@@ -110,6 +110,8 @@
     { "nombre": "Playa de Monte Hermoso", "ciudad": "Monte Hermoso", "pais": "AR", "region": "América",
       "youtube": ["aHO75Ik9z-Q"] },
     { "nombre": "Praia dos Ingleses", "ciudad": "Florianópolis", "pais": "BR", "region": "América",
-      "youtube": ["3zIAAYG67xU"] }
+      "youtube": ["3zIAAYG67xU"] },
+    { "nombre": "Cataratas del Niágara", "ciudad": "Niagara Falls", "pais": "CA", "region": "América",
+      "youtube": ["7gBzLGlJnwk"] }
   ]
 }
