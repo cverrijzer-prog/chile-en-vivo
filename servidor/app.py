@@ -28,7 +28,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.15.6"
+VERSION = "1.15.7"
 WEB = Path(__file__).parent / "web"
 
 
@@ -650,6 +650,7 @@ async def revisar_pendiente(d: Ids, request: Request, u=Depends(admin)):
 class Grupo(BaseModel):
     id: str
     quedan: list[str] = []
+    todas: bool = False
 
 
 @app.get("/fotos/repetidas")
@@ -688,7 +689,7 @@ def _gid(g):
 async def repetidas_resolver(g: Grupo, request: Request, u=Depends(admin)):
     _privada(request); _gid(g)
     try:
-        return await repetidas.resolver(g.id, g.quedan, u["id"])
+        return await repetidas.resolver(g.id, g.quedan, u["id"], g.todas)
     except RuntimeError as e:
         raise HTTPException(409, str(e))
 

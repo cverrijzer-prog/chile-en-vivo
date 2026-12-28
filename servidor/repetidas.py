@@ -148,13 +148,15 @@ def lista():
     return out
 
 
-async def resolver(gid, quedan, uid):
-    """Deja las fotos de «quedan» y manda las demás del grupo a la papelera."""
+async def resolver(gid, quedan, uid, todas=False):
+    """Deja las fotos de «quedan» y manda las demás del grupo a la papelera (todas=True: el grupo completo)."""
     r = db.q("SELECT * FROM rep_grupos WHERE id=?", (gid,), uno=True)
     if not r or r["estado"] != "pendiente":
         raise RuntimeError("Ese grupo ya se revisó")
     fotos = [f["id"] for f in json.loads(r["fotos"])]
-    if not quedan or not set(quedan) <= set(fotos):
+    if todas:
+        quedan = []
+    elif not quedan or not set(quedan) <= set(fotos):
         raise RuntimeError("Elige al menos una foto que quede")
     eliminadas, errores = [], []
     for f in fotos:

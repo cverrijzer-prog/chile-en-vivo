@@ -119,7 +119,7 @@ function contar() {
 }
 const mb = b => b ? (b / 1048576).toFixed(1) + ' MB' : '';
 function tarjeta(g) {
-  if (!quedan[g.id]) quedan[g.id] = new Set(g.estado === 'resuelto' && g.elegida ? g.elegida.split(',') : g.fotos.filter(f => f.original).map(f => f.id));
+  if (!quedan[g.id]) quedan[g.id] = new Set(g.estado === 'resuelto' ? (g.elegida || '').split(',').filter(Boolean) : g.fotos.filter(f => f.original).map(f => f.id));
   const q = quedan[g.id];
   const fotos = g.fotos.map(f => {
     const cls = g.estado === 'distintas' ? '' : (q.has(f.id) ? 'queda' : 'sale');
@@ -128,8 +128,8 @@ function tarjeta(g) {
       <div class="info"><b>${esc(f.nombre)}</b><br>${esc(f.fecha)} · ${f.ancho}×${f.alto} · ${mb(f.bytes)}${f.subida ? ' · iPhone' : ''}</div></div>`;
   }).join('');
   const acc = g.estado === 'pendiente'
-    ? `<button class="si res">✓ Dejar las marcadas (${q.size}) y eliminar las otras (${g.fotos.length - q.size})</button><button class="dis">Son distintas</button>`
-    : g.estado === 'resuelto' ? `<span class="aviso">✓ Quedó ${q.size}, ${g.eliminadas.length} a la papelera</span><button class="des">↩ Deshacer</button>`
+    ? `<button class="si res">✓ Dejar las marcadas (${q.size}) y eliminar las otras (${g.fotos.length - q.size})</button><button class="dis">Son distintas</button><button class="todas">🗑 Eliminar todas</button>`
+    : g.estado === 'resuelto' ? `<span class="aviso">${q.size ? '✓ Quedó ' + q.size + ', ' : '🗑 '}${g.eliminadas.length} a la papelera</span><button class="des">↩ Deshacer</button>`
     : `<span class="aviso">Marcadas como distintas</span><button class="des">↩ Volver a revisar</button>`;
   return `<div class="g ${g.estado}" data-g="${g.id}"><div class="fila">${fotos}</div><div class="acc">${acc}</div><div class="err"></div></div>`;
 }
@@ -151,9 +151,13 @@ $('#grupos').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   el.querySelectorAll('button').forEach(x => x.disabled = true);
   try {
-    if (b.classList.contains('res')) {
-      if (!quedan[g.id].size) throw new Error('Marca al menos una foto que quede');
-      const r = await api('/fotos/repetidas/api/resolver', { method:'POST', body: JSON.stringify({ id: g.id, quedan: [...quedan[g.id]] }) });
+    if (b.classList.contains('res') || b.classList.contains('todas')) {
+      const todas = b.classList.contains('todas') || !quedan[g.id].size;
+      if (todas) {
+        if (!confirm(`¿Mandar las ${g.fotos.length} fotos de este grupo a la papelera? (se puede deshacer)`)) throw new Error('');
+        quedan[g.id] = new Set();
+      }
+      const r = await api('/fotos/repetidas/api/resolver', { method:'POST', body: JSON.stringify({ id: g.id, quedan: [...quedan[g.id]], todas }) });
       if (r.errores.length) el.querySelector('.err').textContent = r.errores[0];
       g.estado = 'resuelto'; g.elegida = [...quedan[g.id]].join(','); g.eliminadas = g.fotos.filter(x => !quedan[g.id].has(x.id)).map(x => x.id);
     } else if (b.classList.contains('dis')) { await api('/fotos/repetidas/api/distintas', { method:'POST', body: JSON.stringify({ id: g.id }) }); g.estado = 'distintas'; }
