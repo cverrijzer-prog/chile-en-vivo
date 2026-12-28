@@ -33,6 +33,7 @@ def iniciar():
             t REAL
         );
         CREATE TABLE IF NOT EXISTS rep_huellas (asset TEXT PRIMARY KEY, h INTEGER);
+        CREATE TABLE IF NOT EXISTS rep_finas (asset TEXT PRIMARY KEY, h TEXT, g TEXT);
         """
     )
     db.con().commit()
@@ -243,12 +244,11 @@ def auto_analizar():
 
 def _auto_analizar():
     try:
-        db.con().execute("CREATE TABLE IF NOT EXISTS rep_finas (asset TEXT PRIMARY KEY, h TEXT, g TEXT)")
+        db.ejecutar("CREATE TABLE IF NOT EXISTS rep_finas (asset TEXT PRIMARY KEY, h TEXT, g TEXT)")
         try:
-            db.con().execute("ALTER TABLE rep_finas ADD COLUMN g TEXT")
+            db.ejecutar("ALTER TABLE rep_finas ADD COLUMN g TEXT")
         except Exception:  # noqa: BLE001
             pass
-        db.con().commit()
         gruesas = {r["asset"]: r["h"] & 0xFFFFFFFFFFFFFFFF for r in db.q("SELECT asset, h FROM rep_huellas")}
         grupos = db.q("SELECT id, fotos FROM rep_grupos WHERE estado='pendiente'")
         auto["total"] = len(grupos)

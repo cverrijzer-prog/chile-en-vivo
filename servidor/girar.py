@@ -117,20 +117,18 @@ async def girar(asset_id, angulo, uid):
             r = await c.delete(f"{IMMICH}/assets/{asset_id}/edits")
         if r.status_code >= 400:
             raise RuntimeError(_error(r))
-    db.con().execute(
+    db.ejecutar(
         "INSERT INTO fot_girar(asset_id, accion, angulo, previas, usuario_id, t) VALUES(?,?,?,?,?,?) "
         "ON CONFLICT(asset_id) DO UPDATE SET accion=excluded.accion, angulo=excluded.angulo, usuario_id=excluded.usuario_id, t=excluded.t",
         (asset_id, "girado", total, previas, uid, time.time()))
-    db.con().commit()
     return total
 
 
 def marcar_ok(asset_id, uid):
-    db.con().execute(
+    db.ejecutar(
         "INSERT INTO fot_girar(asset_id, accion, angulo, usuario_id, t) VALUES(?,?,0,?,?) "
         "ON CONFLICT(asset_id) DO UPDATE SET accion='ok', usuario_id=excluded.usuario_id, t=excluded.t",
         (asset_id, "ok", uid, time.time()))
-    db.con().commit()
 
 
 def _ruta_local(ruta_immich):
@@ -167,12 +165,11 @@ async def eliminar(asset_id, uid):
             if destino:   # no quedó a medias: devolver el archivo
                 shutil.move(destino, origen)
             raise RuntimeError(_error(r))
-    db.con().execute(
+    db.ejecutar(
         "INSERT INTO fot_girar(asset_id, accion, angulo, usuario_id, t, origen, destino) VALUES(?,?,0,?,?,?,?) "
         "ON CONFLICT(asset_id) DO UPDATE SET accion='eliminado', usuario_id=excluded.usuario_id, t=excluded.t, "
         "origen=excluded.origen, destino=excluded.destino",
         (asset_id, "eliminado", uid, time.time(), origen, destino))
-    db.con().commit()
 
 
 async def _recuperar(asset_id, fila):
@@ -185,8 +182,7 @@ async def _recuperar(asset_id, fila):
         r = await c.post(f"{IMMICH}/trash/restore/assets", json={"ids": [asset_id]})
         if r.status_code >= 400:
             raise RuntimeError(_error(r))
-    db.con().execute("DELETE FROM fot_girar WHERE asset_id=?", (asset_id,))
-    db.con().commit()
+    db.ejecutar("DELETE FROM fot_girar WHERE asset_id=?", (asset_id,))
 
 
 async def deshacer(asset_id):
@@ -203,5 +199,4 @@ async def deshacer(asset_id):
             r = await c.delete(f"{IMMICH}/assets/{asset_id}/edits")
         if r.status_code >= 400 and r.status_code != 404:
             raise RuntimeError(_error(r))
-    db.con().execute("DELETE FROM fot_girar WHERE asset_id=?", (asset_id,))
-    db.con().commit()
+    db.ejecutar("DELETE FROM fot_girar WHERE asset_id=?", (asset_id,))

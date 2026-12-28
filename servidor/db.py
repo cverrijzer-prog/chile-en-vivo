@@ -102,6 +102,13 @@ def q(sql, args=(), uno=False):
     return (filas[0] if filas else None) if uno else filas
 
 
+def ejecutar(sql, args=()):
+    """Escribe con el candado puesto (la conexión se comparte entre hilos)."""
+    with _lock:
+        con().execute(sql, args)
+        con().commit()
+
+
 def insertar(sql, args=()):
     with _lock:
         cur = con().execute(sql, args)
