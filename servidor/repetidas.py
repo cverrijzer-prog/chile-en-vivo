@@ -82,25 +82,27 @@ def _buscar():
 
     # se compara la huella de la miniatura tal cual (las fotos giradas en Immich ya tienen la miniatura derecha)
     e.update(fase="Buscando fotos iguales", hechos=0, total=len(ids))
-    padre = list(range(len(ids)))
-
-    def raiz(i):
-        while padre[i] != i:
-            padre[i] = padre[padre[i]]
-            i = padre[i]
-        return i
-
-    for i in range(len(ids)):
-        e["hechos"] += 1
-        x = np.bitwise_xor(refs[i + 1:], refs[i]).view(np.uint8).reshape(-1, 8)
-        cerca = np.nonzero(revisar._POP[x].sum(axis=1) <= IGUAL)[0]
-        for j in cerca:
-            a, b = raiz(i), raiz(i + 1 + int(j))
-            if a != b:
-                padre[b] = a
+    # Sin encadenar: cada grupo tiene una foto central y solo entran las que se parecen DIRECTAMENTE a ella
+    # (antes A~B~C~D… juntaba miles de fotos distintas). Las huellas casi lisas (fotos oscuras o de un color) se omiten.
+    pop = np.array([bin(int(h)).count("1") for h in hs]) if hs else np.array([])
+    libre = np.ones(len(ids), dtype=bool)
+    libre[(pop <= 6) | (pop >= 58)] = False
     grupos = {}
     for i in range(len(ids)):
-        grupos.setdefault(raiz(i), []).append(ids[i])
+        e["hechos"] += 1
+        if not libre[i]:
+            continue
+        cand = np.nonzero(libre)[0]
+        cand = cand[cand > i]
+        if len(cand):
+            x = np.bitwise_xor(refs[cand], refs[i]).view(np.uint8).reshape(-1, 8)
+            cerca = cand[revisar._POP[x].sum(axis=1) <= IGUAL]
+        else:
+            cerca = cand
+        libre[i] = False
+        if len(cerca):
+            libre[cerca] = False
+            grupos[i] = [ids[i]] + [ids[int(j)] for j in cerca]
 
     # lo ya revisado no vuelve: se salta un grupo si sus fotos ya estaban todas en uno resuelto o «distintas»
     vistos = []
