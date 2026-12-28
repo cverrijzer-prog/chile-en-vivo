@@ -471,3 +471,72 @@ def _ruta_j(r):
     if not r.startswith("/mnt/fotos/"):
         return False
     return os.path.exists(os.path.join(FOTOS, r[len("/mnt/fotos/"):]))
+
+
+# ───────── Revisión estricta de las carpetas de Google (nombre + tamaño) ─────────
+estado_g = {"corriendo": False, "fase": "", "hechos": 0, "total": 0, "ya_estan": 0, "rescatadas": 0, "errores": [], "fin": None}
+
+
+def google_estricto():
+    if estado_g["corriendo"]:
+        return
+    estado_g.update(corriendo=True, fase="Leyendo Immich", hechos=0, total=0, ya_estan=0, rescatadas=0, errores=[], fin=None)
+    threading.Thread(target=_google_estricto, daemon=True).start()
+
+
+def _google_estricto():
+    e = estado_g
+    try:
+        with _cli() as c:
+            vivas = _assets(c, {})
+        hay = {((a.get("originalFileName") or "").lower(), (a.get("exifInfo") or {}).get("fileSizeInByte")) for a in vivas}
+        e["fase"] = "Buscando en las carpetas de Google"
+        tareas = []   # (origen, entrada_zip|None, destino, nombre, tamaño)
+        for g in GOOGLE:
+            base = os.path.join(FOTOS, g)
+            for raiz, _, archivos in os.walk(base):
+                for n in archivos:
+                    p = os.path.join(raiz, n)
+                    rel = os.path.relpath(p, base)
+                    if n.lower().endswith(".zip"):
+                        try:
+                            with zipfile.ZipFile(p) as z:
+                                for zi in z.infolist():
+                                    if zi.filename.lower().endswith(IMAGEN + VIDEO) and zi.file_size:
+                                        tareas.append((p, zi.filename, os.path.join(RESCATADAS, g, os.path.splitext(rel)[0], zi.filename),
+                                                       os.path.basename(zi.filename), zi.file_size))
+                        except zipfile.BadZipFile:
+                            e["errores"].append(f"zip dañado: {rel}")
+                    elif n.lower().endswith(IMAGEN + VIDEO):
+                        tareas.append((p, None, os.path.join(RESCATADAS, g, rel), n, os.path.getsize(p)))
+        e.update(fase="Comparando y rescatando", total=len(tareas))
+        for origen, entrada, destino, nombre, tam in tareas:
+            e["hechos"] += 1
+            if (nombre.lower(), tam) in hay:
+                e["ya_estan"] += 1
+                continue
+            try:
+                if os.path.exists(destino) and os.path.getsize(destino) == tam:
+                    e["ya_estan"] += 1   # ya rescatada antes
+                    continue
+                destino = _libre(destino)
+                os.makedirs(os.path.dirname(destino), exist_ok=True)
+                if entrada:
+                    with zipfile.ZipFile(origen) as z, z.open(entrada) as src, open(destino, "wb") as dst:
+                        shutil.copyfileobj(src, dst, 1024 * 1024)
+                else:
+                    shutil.copy2(origen, destino)
+                e["rescatadas"] += 1
+            except Exception as ex:  # noqa: BLE001
+                e["errores"].append(f"{nombre}: {ex}")
+        with _cli() as c:
+            try:
+                for lib in c.get(f"{girar.IMMICH}/libraries").json():
+                    c.post(f"{girar.IMMICH}/libraries/{lib['id']}/scan")
+            except Exception:  # noqa: BLE001
+                pass
+        e["fase"] = "Listo"
+    except Exception as ex:  # noqa: BLE001
+        e["errores"].append(str(ex)); e["fase"] = "Error"
+    finally:
+        e["corriendo"] = False; e["fin"] = time.time()

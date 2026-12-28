@@ -84,6 +84,7 @@
       <div class="barra"><div id="avance"></div></div>
       <div id="cifras" class="aviso"></div>
       <button id="bIniciar">▶ Iniciar revisión</button>
+      <button id="bGoogle">🛟 Rescate estricto de Google</button>
       <button id="bComprobar">🔎 Comprobar la papelera</button>
       <button id="bPapelera">♻ Devolver toda la papelera de Immich</button>
       <button id="bTodo">↩ Devolver TODO _Duplicados y _Para_borrar</button>
@@ -197,6 +198,18 @@ $('#bComprobar').onclick = async () => {
     $('#cifras').innerHTML = html;
   } catch (x) { alert(x.message); }
   b.disabled = false; b.textContent = '🔎 Comprobar la papelera';
+};
+async function verGoogle() {
+  const s = await api('/fotos/revisar/api/google'); const n = x => x.toLocaleString('es-CL');
+  const b = $('#bGoogle');
+  if (s.corriendo || s.fin) $('#cifras').innerHTML = `🛟 Google (nombre + tamaño): <b>${esc(s.fase)}</b> · ${n(s.hechos)} de ${n(s.total)} · ${n(s.ya_estan)} ya están en Immich · <b>${n(s.rescatadas)} rescatadas</b> a Biblioteca\\Rescatadas Google`
+    + (s.n_errores ? ` · ⚠️ ${s.n_errores} errores: ${esc(s.errores[0])}` : '');
+  b.disabled = s.corriendo; b.textContent = s.corriendo ? 'Rescatando…' : '🛟 Rescate estricto de Google';
+  if (s.corriendo) setTimeout(verGoogle, 3000);
+}
+$('#bGoogle').onclick = async () => {
+  if (!confirm('¿Copiar a «Biblioteca\\Rescatadas Google» toda foto o video de las carpetas de Google que no tenga en Immich uno con el mismo nombre y tamaño?')) return;
+  await api('/fotos/revisar/api/google', { method:'POST' }); verGoogle();
 };
 document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
   document.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); filtro = c.dataset.f; mostrar = 60; pintar();

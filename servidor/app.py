@@ -28,7 +28,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.15.4"
+VERSION = "1.15.5"
 WEB = Path(__file__).parent / "web"
 
 
@@ -606,6 +606,20 @@ def revisar_todo(request: Request, u=Depends(admin)):
 def revisar_papelera_comprobar(request: Request, u=Depends(admin)):
     _privada(request)
     return revisar.papelera_comprobar()
+
+
+@app.post("/fotos/revisar/api/google")
+def revisar_google(request: Request, u=Depends(admin)):
+    _privada(request)
+    revisar.google_estricto()
+    return {"ok": True}
+
+
+@app.get("/fotos/revisar/api/google")
+def revisar_google_estado(request: Request, u=Depends(admin)):
+    _privada(request)
+    e = dict(revisar.estado_g); e["errores"] = e["errores"][:10]; e["n_errores"] = len(revisar.estado_g["errores"])
+    return e
 
 
 @app.post("/fotos/revisar/api/dejar")
