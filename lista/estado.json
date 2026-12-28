@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-28 15:36",
+ "fecha": "2026-12-28 15:49",
  "listas": {
   "chile": [
    {
@@ -1520,12 +1520,13 @@
     "fuentes": [
      {
       "id": "Sv9hcJ3k5h4",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【4K】富士山ライブカメラ / 4K Live Camera Mt.FUJI　～河口湖～富士山パノラマロープウェイ"
+      "titulo": "【4K】富士山ライブカメラ / 4K Live Camera Mt.FUJI　～河口湖～富士山パノラマロープウェイ",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -2170,142 +2171,44 @@
  },
  "candidatos": [
   {
-   "id": "GTULOdlserM",
+   "id": "zbV46DoxI5M",
    "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
-   "via": "transmisiones"
+   "embebible": false,
+   "titulo": "[GRABADO] Viña del Mar 🇨🇱 Cámara urbana | Chile Live Webcam 15-16 de Julio 2026"
   },
   {
-   "id": "InFPT1g0k9A",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "EN VIVO DESDE PLAYA CAVANCHA"
-  },
-  {
-   "id": "UpHOS_enhjI",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
-  },
-  {
-   "id": "Y7m3rAzL5vs",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Ledrium - Costanera Center, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
-  },
-  {
-   "id": "GJEz0Rtcubo",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
-  },
-  {
-   "id": "h-Cu_KAb6tI",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Ledrium - Apoquindo/Tobalaba, Las Condes, Santigo, Chile, Live cam, en vivo, en directo"
-  },
-  {
-   "id": "r5Ih7Q33pOk",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "En vivo desde COYHAIQUE CHILE",
-   "via": "transmisiones"
-  },
-  {
-   "id": "1mRRK4r7ovs",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "EN VIVO | +NOTICIAS CENTRAL | 6 DE JULIO 2026 | ANTOFAGASTA TV"
-  },
-  {
-   "id": "34ZWST1C0bk",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "The Tower of Pisa Live Cam  |  Italy |   |  Future Planet  |",
-   "via": "transmisiones"
-  },
-  {
-   "id": "-HC4-nHo4tE",
+   "id": "8xjhs8ZBIZo",
    "estado": "no_existe",
    "embebible": null
   },
   {
-   "id": "nzhqu7lmcDY",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Giza Pyramids Egypt live stream"
+   "id": "4rNrlxPv078",
+   "estado": "no_existe",
+   "embebible": null
   },
   {
-   "id": "2JQl30G5m8I",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "The Giza Pyramids In Egypt 🇪🇬 Travel VLOG"
+   "id": "3mi6G3r7uLg",
+   "estado": "no_existe",
+   "embebible": null
   },
   {
-   "id": "KfJuipWeN2w",
+   "id": "FrAzk254WQE",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Camara en vivo por Montevideo, Uruguay",
+   "titulo": "Balneário Camboriú - Barra Sul Parque Unipraias Câmera 24 horas com som ambiente"
+  },
+  {
+   "id": "WkM6SODIRx4",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "Bombinhas ao vivo - Praia do Embrulho",
    "via": "transmisiones"
   },
   {
-   "id": "T2k6A5pa8sw",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Camara en vivo transito por Montevideo, Uruguay"
-  },
-  {
-   "id": "CGGevFTJ8EE",
+   "id": "Op4iGos86e4",
    "estado": "desconocido",
-   "embebible": true,
-   "titulo": "🔴 Recorded live footage from Lima - Peru | SkylineWebcams"
-  },
-  {
-   "id": "mKhIqz-UMuA",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Lima, Perú (4K)"
-  },
-  {
-   "id": "FzieisDxCKY",
-   "estado": "no_en_vivo",
-   "embebible": false,
-   "titulo": "Cartagena Colombia Live webcam"
-  },
-  {
-   "id": "pGfeCgCs6Q4",
-   "estado": "desconocido",
-   "embebible": false,
+   "embebible": null,
    "titulo": ""
-  },
-  {
-   "id": "Diemuix843s",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "WoVyNFnecwk",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "HrZO_GrUwZM",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "SxeF3INAxT8",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "En Vivo desde Punta del Este",
-   "via": "transmisiones"
-  },
-  {
-   "id": "M_Fn3o1-EbY",
-   "estado": "no_existe",
-   "embebible": null
   }
  ]
 }
