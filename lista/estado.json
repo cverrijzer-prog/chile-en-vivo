@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-28 09:03",
+ "fecha": "2026-12-28 15:36",
  "listas": {
   "chile": [
    {
@@ -350,7 +350,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "Caleta de pescadores  El Quisco En Vivo",
-      "via": "transmisiones"
+      "inicio": "2026-12-22T03:01:19+00:00"
      },
      {
       "id": "MK6QY4DAkJk",
@@ -1503,10 +1503,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "yrBe6eYhh4Y",
+      "id": "1W5YuVTVQXk",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【速報】高市総理「邦人の安全確保を最優先に取り組んでいる」｜米軍のキューバ攻撃を受け【ノーカット】(2026年12月28日) ANN/テレ朝 LIVE",
+      "titulo": "【ライブ】12/28 深夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1520,13 +1520,12 @@
     "fuentes": [
      {
       "id": "Sv9hcJ3k5h4",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "【4K】富士山ライブカメラ / 4K Live Camera Mt.FUJI　～河口湖～富士山パノラマロープウェイ",
-      "via": "transmisiones"
+      "titulo": "【4K】富士山ライブカメラ / 4K Live Camera Mt.FUJI　～河口湖～富士山パノラマロープウェイ"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1665,10 +1664,10 @@
     "nombre": "Maho Beach",
     "fuentes": [
      {
-      "id": "iSeH45R-8R0",
+      "id": "BH7o_8X9TBU",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "✈️  Maho Beach St Maarten | Princess Juliana Airport Beach 24/7 | Tortuga Cam",
+      "titulo": "✈️ LIVE December 28 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -1834,15 +1833,14 @@
     "fuentes": [
      {
       "id": "wT8Zhh9MBEE",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "Apukka Resort Live Cam Rovaniemi, Lapland by Aurora Alert Realtime",
-      "inicio": "2026-07-22T09:06:51+00:00"
+      "titulo": "Apukka Resort Live Cam Rovaniemi, Lapland by Aurora Alert Realtime"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Muro de los Lamentos",
@@ -2107,6 +2105,13 @@
     "nombre": "Volcán Kīlauea",
     "fuentes": [
      {
+      "id": "gXKuUyKt8mc",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "[V3cam] Kīlauea volcano, Hawaii (south Halemaʻumaʻu crater)",
+      "via": "transmisiones"
+     },
+     {
       "id": "HggWKlZv9yk",
       "estado": "en_vivo",
       "embebible": true,
@@ -2165,147 +2170,142 @@
  },
  "candidatos": [
   {
-   "id": "E15kgiiM70Y",
+   "id": "GTULOdlserM",
    "estado": "no_en_vivo",
-   "embebible": false,
-   "titulo": "Viña del Mar EN VIVO 🇨🇱 Cámara urbana | Chile Live Webcam"
+   "embebible": true,
+   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
+   "via": "transmisiones"
   },
   {
-   "id": "4rNrlxPv078",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "Dp-TyjSrVaQ",
+   "id": "InFPT1g0k9A",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "Viña del Mar (EN VIVO)"
+   "titulo": "EN VIVO DESDE PLAYA CAVANCHA"
   },
   {
-   "id": "zIHFaiBSe1k",
+   "id": "UpHOS_enhjI",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
+  },
+  {
+   "id": "Y7m3rAzL5vs",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Ledrium - Costanera Center, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
+  },
+  {
+   "id": "GJEz0Rtcubo",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
+  },
+  {
+   "id": "h-Cu_KAb6tI",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Apoquindo/Tobalaba, Las Condes, Santigo, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "r5Ih7Q33pOk",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "En vivo desde COYHAIQUE CHILE",
+   "via": "transmisiones"
+  },
+  {
+   "id": "1mRRK4r7ovs",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "EN VIVO | +NOTICIAS CENTRAL | 6 DE JULIO 2026 | ANTOFAGASTA TV"
+  },
+  {
+   "id": "34ZWST1C0bk",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "The Tower of Pisa Live Cam  |  Italy |   |  Future Planet  |",
+   "via": "transmisiones"
+  },
+  {
+   "id": "-HC4-nHo4tE",
    "estado": "no_existe",
    "embebible": null
   },
   {
-   "id": "-C1hEdKUYAw",
+   "id": "nzhqu7lmcDY",
    "estado": "desconocido",
-   "embebible": null,
+   "embebible": true,
+   "titulo": "Giza Pyramids Egypt live stream"
+  },
+  {
+   "id": "2JQl30G5m8I",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "The Giza Pyramids In Egypt 🇪🇬 Travel VLOG"
+  },
+  {
+   "id": "KfJuipWeN2w",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Camara en vivo por Montevideo, Uruguay",
+   "via": "transmisiones"
+  },
+  {
+   "id": "T2k6A5pa8sw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Camara en vivo transito por Montevideo, Uruguay"
+  },
+  {
+   "id": "CGGevFTJ8EE",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "🔴 Recorded live footage from Lima - Peru | SkylineWebcams"
+  },
+  {
+   "id": "mKhIqz-UMuA",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Lima, Perú (4K)"
+  },
+  {
+   "id": "FzieisDxCKY",
+   "estado": "no_en_vivo",
+   "embebible": false,
+   "titulo": "Cartagena Colombia Live webcam"
+  },
+  {
+   "id": "pGfeCgCs6Q4",
+   "estado": "desconocido",
+   "embebible": false,
    "titulo": ""
   },
   {
-   "id": "w6WsMTQw9ac",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "🔴 Live Now: 24/7 Erupting Popocatépetl Volcano from San Pedro Benito Juárez, Mexico in 4K Ultra HD",
-   "via": "transmisiones"
-  },
-  {
-   "id": "0QNblqNZzxk",
+   "id": "Diemuix843s",
    "estado": "no_existe",
    "embebible": null
   },
   {
-   "id": "DDBfzu6d9Xw",
+   "id": "WoVyNFnecwk",
    "estado": "no_existe",
    "embebible": null
   },
   {
-   "id": "xytHO8TgCBE",
-   "estado": "en_vivo",
+   "id": "HrZO_GrUwZM",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "SxeF3INAxT8",
+   "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Volcán #Popocatépetl En Vivo | Vista Tlamacas, Estado de México",
+   "titulo": "En Vivo desde Punta del Este",
    "via": "transmisiones"
   },
   {
-   "id": "3WEPv6Cg_vk",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Camara el Faro La Serena - Live Cam"
-  },
-  {
-   "id": "b9ngj8RhwTQ",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena"
-  },
-  {
-   "id": "LG8IWN85dAk",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "EN VIVO | Cámara La Serena"
-  },
-  {
-   "id": "SJrM5KozfAI",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Faro Monumental La Serena, Chile #marejadas #camaraenvivo #laserena"
-  },
-  {
-   "id": "0xXunJEeKLo",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Plaza de Armas, Vallenar"
-  },
-  {
-   "id": "gXKuUyKt8mc",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "[V3cam] Kīlauea volcano, Hawaii (south Halemaʻumaʻu crater)",
-   "via": "transmisiones"
-  },
-  {
-   "id": "BqmpkUdMtyA",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "[V3cam] Kīlauea volcano, Hawaii (south Halemaʻumaʻu crater)"
-  },
-  {
-   "id": "hDVkNvjm23s",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Eruption cam, Kīlauea volcano, Hawaii"
-  },
-  {
-   "id": "Q5M-5XFplo0",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Kīlauea Volcano Live Stream - Halemaʻumaʻu crater"
-  },
-  {
-   "id": "zKsgtmgGHt4",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "PRAIA DE PORTO DE GALINHAS  🌴 Pernambuco | Webcam PTZ 24H | BEACH LIVE #climabrasil"
-  },
-  {
-   "id": "z-C-JOVu-5o",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Ao Vivo Praia De Porto De Galinhas Ipojuca Pernambuco Brasil"
-  },
-  {
-   "id": "8Qf6LJQ7qS4",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "🏖️ Porto de Galinhas | Praias Mais Bonitas do Brasil"
-  },
-  {
-   "id": "IO1m7Te2XQg",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "🔴 ao VIVO | em PORTO de GALINHAS - COMO ESTÁ o PARAÍSO? - VAMOS EXPLORAR TUDO."
-  },
-  {
-   "id": "2m7zN52U-tU",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Mar del Plata en vivo!!! MardelplataWebCam de @SanzyOrdoquimdp"
-  },
-  {
-   "id": "kEl739vw4M8",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "WebCam LIVE Mar del Plata Argentina"
+   "id": "M_Fn3o1-EbY",
+   "estado": "no_existe",
+   "embebible": null
   }
  ]
 }
