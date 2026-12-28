@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-28 07:46",
+ "fecha": "2026-12-28 09:03",
  "listas": {
   "chile": [
    {
@@ -91,6 +91,54 @@
     "fuentes": [
      {
       "hls": "https://ucncamcq.ucn.cl:8181/memfs/39eb3ca2-3e0c-49e8-a8b0-6b5e607be974.m3u8",
+      "estado": "desconocido"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Caleta · Coquimbo",
+    "fuentes": [
+     {
+      "hls": "https://ucncamcq.ucn.cl:8181/memfs/f537af01-e143-49b9-901a-6e6b67be9073.m3u8",
+      "estado": "desconocido"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Pontón · Coquimbo",
+    "fuentes": [
+     {
+      "hls": "https://ucncamcq.ucn.cl:8181/memfs/31334bb8-688e-4b31-9024-503a2e88a7b3.m3u8",
+      "estado": "desconocido"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Cerro · Coquimbo",
+    "fuentes": [
+     {
+      "hls": "https://ucncamcq.ucn.cl:8181/memfs/cb57419f-fb54-4a70-ada7-b567d45f75ad.m3u8",
+      "estado": "desconocido"
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Bahía · Coquimbo",
+    "fuentes": [
+     {
+      "hls": "https://ucncamcq.ucn.cl:8181/memfs/3074b3e7-e634-482b-8d9a-014bc4b46433.m3u8",
       "estado": "desconocido"
      }
     ],
@@ -279,10 +327,9 @@
     "fuentes": [
      {
       "id": "-00O2v1c24A",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "El Quisco  Playa En Vivo",
-      "via": "transmisiones"
+      "titulo": "El Quisco  Playa En Vivo"
      },
      {
       "id": "GtLPp39wiuA",
@@ -291,9 +338,9 @@
       "titulo": "El Quisco  Playa En Vivo"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Vista Caleta · El Quisco",
@@ -335,25 +382,23 @@
     "fuentes": [
      {
       "id": "obYSVVM7RB0",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "Playa Chica Cartagena En Vivo",
-      "via": "transmisiones"
+      "titulo": "Playa Chica Cartagena En Vivo"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Barros Luco · S. Antonio",
     "fuentes": [
      {
       "id": "RYI-yqt1baU",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "Avenida Barros Luco En Vivo",
-      "via": "transmisiones"
+      "titulo": "Avenida Barros Luco En Vivo"
      },
      {
       "id": "L_9_RR-3O_s",
@@ -362,19 +407,18 @@
       "titulo": "Avenida Barros Luco En Vivo"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Puerto · San Antonio",
     "fuentes": [
      {
       "id": "fok9csghOsw",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "Puerto de San Antonio  En Vivo",
-      "via": "transmisiones"
+      "titulo": "Puerto de San Antonio  En Vivo"
      },
      {
       "id": "pobB4JkToSo",
@@ -383,9 +427,9 @@
       "titulo": "Puerto de San Antonio  En Vivo"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Puerto 2 · San Antonio",
@@ -1459,10 +1503,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "SfuI-MyEN7Y",
+      "id": "yrBe6eYhh4Y",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【現地ライブ】アメリカ キューバ軍事施設など攻撃 トランプ大統領がSNSに投稿 ハバナの様子 為替情報も同時配信 【LIVE】(2026年12月28日) ANN/テレ朝 LIVE",
+      "titulo": "【速報】高市総理「邦人の安全確保を最優先に取り組んでいる」｜米軍のキューバ攻撃を受け【ノーカット】(2026年12月28日) ANN/テレ朝 LIVE",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -2119,5 +2163,149 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "E15kgiiM70Y",
+   "estado": "no_en_vivo",
+   "embebible": false,
+   "titulo": "Viña del Mar EN VIVO 🇨🇱 Cámara urbana | Chile Live Webcam"
+  },
+  {
+   "id": "4rNrlxPv078",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "Dp-TyjSrVaQ",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Viña del Mar (EN VIVO)"
+  },
+  {
+   "id": "zIHFaiBSe1k",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "-C1hEdKUYAw",
+   "estado": "desconocido",
+   "embebible": null,
+   "titulo": ""
+  },
+  {
+   "id": "w6WsMTQw9ac",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "🔴 Live Now: 24/7 Erupting Popocatépetl Volcano from San Pedro Benito Juárez, Mexico in 4K Ultra HD",
+   "via": "transmisiones"
+  },
+  {
+   "id": "0QNblqNZzxk",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "DDBfzu6d9Xw",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "xytHO8TgCBE",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "Volcán #Popocatépetl En Vivo | Vista Tlamacas, Estado de México",
+   "via": "transmisiones"
+  },
+  {
+   "id": "3WEPv6Cg_vk",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Camara el Faro La Serena - Live Cam"
+  },
+  {
+   "id": "b9ngj8RhwTQ",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena"
+  },
+  {
+   "id": "LG8IWN85dAk",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "EN VIVO | Cámara La Serena"
+  },
+  {
+   "id": "SJrM5KozfAI",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro Monumental La Serena, Chile #marejadas #camaraenvivo #laserena"
+  },
+  {
+   "id": "0xXunJEeKLo",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Plaza de Armas, Vallenar"
+  },
+  {
+   "id": "gXKuUyKt8mc",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "[V3cam] Kīlauea volcano, Hawaii (south Halemaʻumaʻu crater)",
+   "via": "transmisiones"
+  },
+  {
+   "id": "BqmpkUdMtyA",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "[V3cam] Kīlauea volcano, Hawaii (south Halemaʻumaʻu crater)"
+  },
+  {
+   "id": "hDVkNvjm23s",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Eruption cam, Kīlauea volcano, Hawaii"
+  },
+  {
+   "id": "Q5M-5XFplo0",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Kīlauea Volcano Live Stream - Halemaʻumaʻu crater"
+  },
+  {
+   "id": "zKsgtmgGHt4",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "PRAIA DE PORTO DE GALINHAS  🌴 Pernambuco | Webcam PTZ 24H | BEACH LIVE #climabrasil"
+  },
+  {
+   "id": "z-C-JOVu-5o",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Ao Vivo Praia De Porto De Galinhas Ipojuca Pernambuco Brasil"
+  },
+  {
+   "id": "8Qf6LJQ7qS4",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "🏖️ Porto de Galinhas | Praias Mais Bonitas do Brasil"
+  },
+  {
+   "id": "IO1m7Te2XQg",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "🔴 ao VIVO | em PORTO de GALINHAS - COMO ESTÁ o PARAÍSO? - VAMOS EXPLORAR TUDO."
+  },
+  {
+   "id": "2m7zN52U-tU",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Mar del Plata en vivo!!! MardelplataWebCam de @SanzyOrdoquimdp"
+  },
+  {
+   "id": "kEl739vw4M8",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "WebCam LIVE Mar del Plata Argentina"
+  }
+ ]
 }
