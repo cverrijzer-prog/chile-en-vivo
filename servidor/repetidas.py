@@ -34,6 +34,7 @@ def iniciar():
         );
         CREATE TABLE IF NOT EXISTS rep_huellas (asset TEXT PRIMARY KEY, h INTEGER);
         CREATE TABLE IF NOT EXISTS rep_finas (asset TEXT PRIMARY KEY, h TEXT, g TEXT);
+        CREATE TABLE IF NOT EXISTS rep_fechas (asset TEXT PRIMARY KEY, antes TEXT, despues TEXT, t REAL);
         """
     )
     db.con().commit()
@@ -46,7 +47,9 @@ def _puntaje(a):
     wa = bool(re.search(r"-wa\d+|whatsapp", nombre))
     captura = nombre.endswith(".png")
     pix = (ex.get("exifImageWidth") or 0) * (ex.get("exifImageHeight") or 0)
-    return (not wa, not captura, bool(ex.get("dateTimeOriginal")), pix, ex.get("fileSizeInByte") or 0)
+    f = _fecha_de(ex.get("dateTimeOriginal") or a.get("localDateTime") or "")
+    antig = -(f.timestamp()) if f else -9e12
+    return (not wa, not captura, bool(ex.get("dateTimeOriginal")), pix, antig, ex.get("fileSizeInByte") or 0)
 
 
 def _ficha(a, original):
@@ -172,6 +175,11 @@ async def resolver(gid, quedan, uid, todas=False):
             errores.append(str(ex))
     db.q("UPDATE rep_grupos SET estado='resuelto', elegida=?, eliminadas=?, t=? WHERE id=?",
          (",".join(quedan), json.dumps(eliminadas), time.time(), gid))
+    if len(quedan) == 1:
+        try:
+            await heredar_fecha(json.loads(r["fotos"]), quedan[0])
+        except Exception as ex:  # noqa: BLE001
+            errores.append(f"fecha: {ex}")
     return {"eliminadas": len(eliminadas), "errores": errores[:5]}
 
 
@@ -314,3 +322,84 @@ def auto_estado():
     p = auto["plan"]
     return {k: v for k, v in auto.items() if k != "plan"} | {
         "grupos": len(p), "copias": sum(len(x["copias"]) for x in p), "muestra": p[:40], "errores": auto["errores"][:5]}
+
+
+# ───────── Fechas: la que queda hereda la fecha más antigua del grupo ─────────
+_RE_NOMBRE = re.compile(r"(?<!\d)((?:19|20)\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?:[_\-]?([01]\d|2[0-3])([0-5]\d)([0-5]\d))?(?!\d)")
+fechas = {"corriendo": False, "hechos": 0, "total": 0, "corregidas": 0, "errores": [], "fin": 0}
+
+
+def _fecha_de(txt):
+    from datetime import datetime
+    try:
+        f = datetime.fromisoformat(str(txt)[:19].replace(" ", "T")) if txt else None
+    except ValueError:
+        return None
+    return f if f and 1995 <= f.year <= datetime.now().year else None
+
+
+def _fecha_nombre(nombre):
+    from datetime import datetime
+    m = _RE_NOMBRE.search(nombre or "")
+    if not m:
+        return None
+    y, mo, d, hh, mi, ss = m.groups()
+    try:
+        f = datetime(int(y), int(mo), int(d), int(hh or 12), int(mi or 0), int(ss or 0))
+    except ValueError:
+        return None
+    return f if 1995 <= f.year <= datetime.now().year else None
+
+
+def mejor_fecha(fotos):
+    """La fecha más antigua y creíble del grupo: de los nombres (IMG-20200223-WA…, 20191014_…) y de las fechas de cada copia."""
+    cands = [x for f in fotos for x in (_fecha_nombre(f.get("nombre")), _fecha_de(f.get("fecha")))]
+    cands = [c for c in cands if c]
+    return min(cands) if cands else None
+
+
+async def heredar_fecha(fotos, queda):
+    """Si la que queda tiene una fecha más nueva que la mejor del grupo (más de un día), le pone esa fecha en Immich."""
+    f_queda = next((f for f in fotos if f["id"] == queda), None)
+    mejor = mejor_fecha(fotos)
+    actual = _fecha_de(f_queda.get("fecha")) if f_queda else None
+    if not mejor or (actual and (actual - mejor).total_seconds() < 86400):
+        return False
+    if db.q("SELECT 1 FROM rep_fechas WHERE asset=?", (queda,), uno=True):
+        return False
+    async with girar._cli() as c:
+        r = await c.put(f"{girar.IMMICH}/assets/{queda}", json={"dateTimeOriginal": mejor.strftime("%Y-%m-%dT%H:%M:%S.000-03:00")})
+        if r.status_code >= 300:
+            raise RuntimeError(f"Immich {r.status_code}: {r.text[:150]}")
+    db.q("INSERT OR REPLACE INTO rep_fechas(asset, antes, despues, t) VALUES(?,?,?,?)",
+         (queda, f_queda.get("fecha") if f_queda else "", mejor.isoformat(), time.time()))
+    return True
+
+
+def corregir_fechas():
+    if fechas["corriendo"]:
+        return
+    fechas.update(corriendo=True, hechos=0, total=0, corregidas=0, errores=[], fin=0)
+    threading.Thread(target=_corregir_fechas, daemon=True).start()
+
+
+def _corregir_fechas():
+    import asyncio
+
+    async def correr():
+        grupos = db.q("SELECT fotos, elegida FROM rep_grupos WHERE estado='resuelto'")
+        fechas["total"] = len(grupos)
+        for g in grupos:
+            fechas["hechos"] += 1
+            quedan = [x for x in (g["elegida"] or "").split(",") if x]
+            if len(quedan) != 1:
+                continue
+            try:
+                if await heredar_fecha(json.loads(g["fotos"]), quedan[0]):
+                    fechas["corregidas"] += 1
+            except Exception as ex:  # noqa: BLE001
+                fechas["errores"].append(str(ex))
+    try:
+        asyncio.run(correr())
+    finally:
+        fechas["corriendo"] = False; fechas["fin"] = time.time()

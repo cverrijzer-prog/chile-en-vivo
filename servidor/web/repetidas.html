@@ -92,6 +92,8 @@
       <div id="cifras" class="aviso"></div>
       <button id="bBuscar">▶ Buscar fotos repetidas</button>
       <button id="bAuto">✨ Limpiar idénticas automáticamente</button>
+      <button id="bFechas">🗓 Corregir fechas de los resueltos</button>
+      <div id="fechasMsg" class="aviso"></div>
       <div id="auto" style="margin-top:10px"></div>
     </div>
     <p class="ayuda">En cada grupo, la marcada en <b style="color:#5fd38d">verde</b> es la que queda (la sugerida es la <b>original</b>: no de WhatsApp,
@@ -209,6 +211,17 @@ async function verAuto(d) {
   const c = $('#bConf'); if (c) c.onclick = async () => verAuto(await api('/fotos/repetidas/api/auto/confirmar', { method:'POST' }));
   const x = $('#bCanc'); if (x) x.onclick = () => { box.innerHTML = ''; };
 }
+async function verFechas(d) {
+  d = d || await api('/fotos/repetidas/api/fechas');
+  $('#bFechas').disabled = d.corriendo;
+  if (d.corriendo || d.fin) $('#fechasMsg').innerHTML = (d.corriendo ? '🗓 Corrigiendo fechas: ' : '✓ Fechas: ') + `${n(d.hechos)} de ${n(d.total)} grupos · <b>${n(d.corregidas)} fotos con la fecha corregida</b>`
+    + (d.errores.length ? ` · ⚠️ ${esc(d.errores[0])}` : '');
+  if (d.corriendo) setTimeout(verFechas, 2500);
+}
+$('#bFechas').onclick = async () => {
+  if (!confirm('A la foto que quedó en cada grupo resuelto se le pone la fecha más antigua del grupo (o la del nombre, ej. IMG-20200223). Solo cambia la fecha en Immich. ¿Seguir?')) return;
+  verFechas(await api('/fotos/repetidas/api/fechas', { method:'POST' }));
+};
 $('#bAuto').onclick = async () => verAuto(await api('/fotos/repetidas/api/auto', { method:'POST' }));
 $('#bBuscar').onclick = async () => { await api('/fotos/repetidas/api/buscar', { method:'POST' }); verEstado(); };
 

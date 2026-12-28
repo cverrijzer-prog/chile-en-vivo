@@ -28,7 +28,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.15.10"
+VERSION = "1.15.11"
 WEB = Path(__file__).parent / "web"
 
 
@@ -703,6 +703,19 @@ def repetidas_auto_confirmar(request: Request, u=Depends(admin)):
     _privada(request)
     repetidas.auto_aplicar(u["id"])
     return repetidas.auto_estado()
+
+
+@app.post("/fotos/repetidas/api/fechas")
+def repetidas_fechas(request: Request, u=Depends(admin)):
+    _privada(request)
+    repetidas.corregir_fechas()
+    return {k: v for k, v in repetidas.fechas.items() if k != "errores"} | {"errores": repetidas.fechas["errores"][:5]}
+
+
+@app.get("/fotos/repetidas/api/fechas")
+def repetidas_fechas_estado(request: Request, u=Depends(admin)):
+    _privada(request)
+    return {k: v for k, v in repetidas.fechas.items() if k != "errores"} | {"errores": repetidas.fechas["errores"][:5]}
 
 
 @app.post("/fotos/repetidas/api/resolver")
