@@ -540,3 +540,27 @@ def _google_estricto():
         e["errores"].append(str(ex)); e["fase"] = "Error"
     finally:
         e["corriendo"] = False; e["fin"] = time.time()
+
+
+def papelera_vaciar():
+    """Borra de Immich (definitivo) solo las fichas de la papelera que NO tienen archivo en J:\\ y que tienen
+    otra viva con el mismo nombre y tamaño, o son de «Pucon 2025» (borradas a propósito). Nada más."""
+    with _cli() as c:
+        todas = _assets(c, {"withDeleted": True, "trashedAfter": "1970-01-01T00:00:00.000Z"})
+        vivas = _assets(c, {})
+        papelera = [a for a in todas if a.get("isTrashed")]
+        nom_tam = {((a.get("originalFileName") or "").lower(), (a.get("exifInfo") or {}).get("fileSizeInByte")) for a in vivas}
+        borrar, quedan = [], 0
+        for a in papelera:
+            r = a.get("originalPath") or ""
+            con_copia = ((a.get("originalFileName") or "").lower(), (a.get("exifInfo") or {}).get("fileSizeInByte")) in nom_tam
+            if r.startswith("/mnt/fotos/") and not _ruta_j(r) and (con_copia or "/Pucon 2025/" in r):
+                borrar.append(a["id"])
+            else:
+                quedan += 1
+        errores = []
+        for i in range(0, len(borrar), 500):
+            rr = c.request("DELETE", f"{girar.IMMICH}/assets", json={"ids": borrar[i:i + 500], "force": True})
+            if rr.status_code >= 300:
+                errores.append(f"{rr.status_code}: {rr.text[:200]}")
+    return {"borradas": len(borrar) if not errores else None, "intentadas": len(borrar), "quedan": quedan, "errores": errores[:5]}

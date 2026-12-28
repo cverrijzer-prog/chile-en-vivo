@@ -86,6 +86,7 @@
       <button id="bIniciar">▶ Iniciar revisión</button>
       <button id="bGoogle">🛟 Rescate estricto de Google</button>
       <button id="bComprobar">🔎 Comprobar la papelera</button>
+      <button id="bVaciar">🗑 Vaciar papelera (solo las sin archivo y con copia)</button>
       <button id="bPapelera">♻ Devolver toda la papelera de Immich</button>
       <button id="bTodo">↩ Devolver TODO _Duplicados y _Para_borrar</button>
       <button id="bTodas" style="display:none">↩ Devolver / rescatar todas las que faltan revisar</button>
@@ -210,6 +211,16 @@ async function verGoogle() {
 $('#bGoogle').onclick = async () => {
   if (!confirm('¿Copiar a «Biblioteca\\Rescatadas Google» toda foto o video de las carpetas de Google que no tenga en Immich uno con el mismo nombre y tamaño?')) return;
   await api('/fotos/revisar/api/google', { method:'POST' }); verGoogle();
+};
+$('#bVaciar').onclick = async () => {
+  if (!confirm('Se borran DEFINITIVAMENTE de Immich las fichas de la papelera que ya no tienen archivo en J: y que tienen otra igual (mismo nombre y tamaño), más las de Pucón 2025. ¿Seguir?')) return;
+  const b = $('#bVaciar'); b.disabled = true; b.textContent = 'Vaciando…';
+  try {
+    const r = await api('/fotos/revisar/api/papelera-vaciar', { method:'POST' });
+    $('#cifras').innerHTML = r.errores.length ? `⚠️ Immich no dejó borrar (${r.intentadas} intentadas): ${esc(r.errores[0])}`
+      : `🗑 Borradas <b>${r.borradas.toLocaleString('es-CL')}</b> fichas de la papelera · quedan ${r.quedan.toLocaleString('es-CL')} (no se tocaron)`;
+  } catch (x) { alert(x.message); }
+  b.disabled = false; b.textContent = '🗑 Vaciar papelera (solo las sin archivo y con copia)';
 };
 document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
   document.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); filtro = c.dataset.f; mostrar = 60; pintar();
