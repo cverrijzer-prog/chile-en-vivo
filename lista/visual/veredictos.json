@@ -1,263 +1,269 @@
 {
- "fecha": "2026-12-27 09:20",
+ "fecha": "2026-12-28 09:10",
  "camaras": {
   "BVKRAzTSnB0": {
    "veredicto": "ok",
-   "nota": "La cámara marca 27-12-2026 08:51",
-   "hash": "3fff3fff3fff3fff1fff0fff5eff7f7fef3f7fff3fff0ffb03bf10bd19b10991",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "3fff1fff1fff3fff3fff3fff3fff3fff3fff1fff7fff1fff1deb1daa0dab0c61",
    "dias_mal": 0
   },
   "TxjDY7UFtEY": {
    "veredicto": "ok",
-   "nota": "Muestra la playa con hora 27-12-2026 08:55",
-   "hash": "088e04de045e003d907f90d6800e300308016918483c687668dc4b1c4e6c4d7c",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "d80058004000900098009800000038000c01491868186814683c686c6cec2e3c",
    "dias_mal": 0
   },
   "145NS0R_Pxk": {
    "veredicto": "pantalla",
    "nota": "Muestra el escudo de Vallenar, no la plaza",
    "hash": "00c000c000e000f000f000f000f000f0017002300330017004d0000000000000",
-   "dias_mal": 2
+   "dias_mal": 3
   },
   "NrBYYNV-_Nc": {
    "veredicto": "grabacion",
    "nota": "La hora de la cámara marca 14-12-2026",
    "hash": "05ff0277126f067f1a7ffa7ff97fe666e26f3a775a47fb47cf1fc79862c15d73",
-   "dias_mal": 2
+   "dias_mal": 3
+  },
+  "DMCvHPdg3Mk": {
+   "veredicto": "miniatura",
+   "nota": "Imagen de presentación con letrero «EN VIVO»; no se puede verificar",
+   "hash": "75bf779fce4f2d3d1e77c2d60e4b8e6f86ab99a3156fd54bfa93309b0d9b4599",
+   "dias_mal": 0
   },
   "GANU9QESJjQ": {
    "veredicto": "grabacion",
    "nota": "La hora de la cámara marca 05-12-2025",
    "hash": "0000042c01df01e7007f418303f0037e01bf01cf006f88074ac173e083280000",
-   "dias_mal": 1
+   "dias_mal": 2
   },
   "zLJQAeaTN2A": {
    "veredicto": "ok",
-   "nota": "Hora 27-12-2026 07:55, mar nublado",
-   "hash": "0dff11ff43f783fe33ff1fff07ff13ff89ff847f033f118f12e32139649c6647",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "087f31b3c0dc83ff17ff0befa4ff13ff88ff867f031f31c752e32179249e664f",
    "dias_mal": 0
   },
   "Oy7SeR6ugOU": {
    "veredicto": "ok",
-   "nota": "Hora 27-12-2026 07:55",
-   "hash": "1dd590e518ec08e800fc00fe00ee01eb03f30ef333d323c343c3cec39e913d81",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "5d8590e45a6c0a6800fc00fe01fe015b01f306f333d3218343d3ced386930d83",
    "dias_mal": 0
   },
   "-WygctSGJDQ": {
    "veredicto": "ok",
-   "nota": "Viña del Mar nublado, 08:55",
-   "hash": "5d30922a9a662ce610cc018c017907199317831f8b2bb16a43d853c673660c69",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "05699a06987e203f226f0670800f1d01931f831f83abb16ac3d873ce736612b3",
    "dias_mal": 0
   },
   "s10bmXh4TtA": {
    "veredicto": "ok",
-   "nota": "Hora 27-12-2026 08:57",
-   "hash": "000f044f045f020f063f003f005740274d52336e0d8f58a7caaa95e915594d78",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "005f00b7051f020b00ab00cf000f06814dd3336f0d8f58b6caaa95e915594d78",
    "dias_mal": 0
   },
   "H3QULytmc7A": {
    "veredicto": "congelada",
    "nota": "Transmisión caída; última imagen del 26-12-2026 16:14",
    "hash": "017b007f03bf0f171d171c7954d943c368c3a7c7b1e33df30c3cc376631de38d",
-   "dias_mal": 1
+   "dias_mal": 2
   },
   "esAkYJHgDpM": {
    "veredicto": "ok",
-   "nota": "Hora 27-12-2026 08:55",
-   "hash": "83ff03fb01ff00ff007f00ff00ff00ff00bf00ff31674877c7ae03fe03e741e7",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "833702fb00ff00bf007f007f007f00ff003f006f30ffc837c73e07fe47e741f7",
    "dias_mal": 0
   },
   "5jPpMkg5daM": {
    "veredicto": "ok",
-   "nota": "Hora 27-12-2026 08:58",
-   "hash": "007f007f003f003f003f007f087f00ff00ff007f003f084f0d772b07074f2366",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "007f007f00ff01ff00ff00ff81ff01ff00ff00df003e0a410d762b07074f2366",
    "dias_mal": 0
   },
   "-00O2v1c24A": {
    "veredicto": "ok",
-   "nota": "Playa de día",
-   "hash": "00ff00ff01ff00ff00fe00fd60fde1330b13001f002702e406974e35d92d9cef",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "06ed00ff4033103f00ff00ff003f00bf00f3011b102712e4069c4e854e876e39",
    "dias_mal": 0
   },
   "TlMOG0cqVVc": {
    "veredicto": "ok",
-   "nota": "Caleta de día",
-   "hash": "03ff01ff01ff01ff01ff01ff00ff00ff11ff38ff0dfd473d127f126f4ced44d9",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "029f06df00ef00ff074703ff01f700ff10ff20ff0fff41ff123f326e146d0c6d",
    "dias_mal": 0
   },
   "T0I6CDXOOxc": {
    "veredicto": "ok",
-   "nota": "Hora 27/12/2026 08:59",
-   "hash": "504e007e047f00ff00ef065447f60b7a367f053d85b685b68c6f037c92589679",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "53be12ff04ff00ff00ff3ade47be0f4a1876057d45660797032e03649388919c",
    "dias_mal": 0
   },
   "obYSVVM7RB0": {
    "veredicto": "ok",
-   "nota": "Playa de mañana",
-   "hash": "000000010000000000a08ea864b0627505e684eae02b1cd307db05bc04992cb8",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "003f80ff00be007883f42bb964b07235d566afea0c3a25d20392147524d84fb8",
    "dias_mal": 0
   },
   "RYI-yqt1baU": {
    "veredicto": "ok",
-   "nota": "Ciudad de mañana",
-   "hash": "87ffc1faaabddad59a322ce4b59ccdfb91ae6d868d8d9d99b44d38496a88e489",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "07ef81a0889dd2551a362ce7bd33cdfb959c799a9b989f9d13ad1acf76ab6439",
    "dias_mal": 0
   },
   "fok9csghOsw": {
    "veredicto": "ok",
-   "nota": "Hora 27-12-2026 08:56",
-   "hash": "d2ffc4ff84ff80ff80ff80ffe46f1c6610d6014d706f731f537d4a9b39171b26",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "03cf87e721e701df04ff00ff346f046514c3019330fb6173112f02ae414741a7",
    "dias_mal": 0
   },
   "C6x5KQnE3Nc": {
    "veredicto": "ok",
-   "nota": "Puerto de día",
-   "hash": "50ff40ff00ff00ff00ff40ff699f22df3a6b704be0592a19227c269c2dbc3d1c",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "089f39ff319f01bf04ff00ff319f398f38c123c683892729266d2f4d7c2d730c",
    "dias_mal": 0
   },
   "U9YCYQe-VvE": {
    "veredicto": "ok",
-   "nota": "Avenida de mañana",
-   "hash": "00bf049fe00f698469224236533c231856c11339330b730335c834ca24123436",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "00b6009ee80f4884592651a6133c233114ca1692331270aa64986cb224e63445",
    "dias_mal": 0
   },
   "3xJf92yBv9E": {
    "veredicto": "ok",
-   "nota": "Desembocadura de día",
-   "hash": "003f003f001e003e003f0087069d033b1b796c49349f7293745b1f5b8d8b3124",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "03e70377803e803f03fe0086171c833bd0796569348ff213725a1e5b9d0b3124",
    "dias_mal": 0
   },
   "IpSJseaNMOI": {
    "veredicto": "ok",
-   "nota": "Rapa Nui al amanecer, 05:57",
-   "hash": "df98481c04e624442663a7e3a0f8117c20be200380018000c0136023380e9863",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "3b990cca04e6305c376427f2a0f82df8f1ae98c72c463cc6c4c62cce30ce82c6",
    "dias_mal": 0
   },
   "SFWOHB7eJRM": {
    "veredicto": "ok",
-   "nota": "Hora 27-12-2026 08:59",
-   "hash": "00250035003f003f003f007f187f101f801b94b610d4086c0c321c96108f659d",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "20252035003f203f007f007f187f101b801b94b610d408ec0c321cb6108f779d",
    "dias_mal": 0
   },
   "4SjBn7MXbaQ": {
    "veredicto": "ok",
-   "nota": "Hora 27-12-2026 08:29",
-   "hash": "ffebffefffffffffffff3dff067f863f71899845dbe50ee6205ed007c0816500",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "ffefffefffffffffffff7dff067f863f718db8415ff006fe204ff007d0c16108",
    "dias_mal": 0
   },
   "j-JjlvLkxAQ": {
    "veredicto": "ok",
-   "nota": "Hora 27-12-2026 06:49",
-   "hash": "003400340018005c004c007d007f00ff00ff20ff107f841f413778f374d13731",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "014501f401fe01ed01f5007f007f00ff00ef006f007f807f8037c073607ba037",
    "dias_mal": 0
   },
   "fiCZYhj2Ymk": {
    "veredicto": "congelada",
-   "nota": "Imagen detenida desde el 25-12 a las 18:59",
-   "hash": "01fb07ff0fff0fff1ff71fef1fef3fff3ff33fe71f6f1e25606c02e31993589b",
-   "dias_mal": 2
+   "nota": "Imagen detenida desde el 27-12 a las 18:59",
+   "hash": "00ff04ff027f007f007f00ff00ff04ff00f601e700770167016f02671943189b",
+   "dias_mal": 3
   },
   "rV6JR-lvNQk": {
    "veredicto": "ok",
-   "nota": "Hora 27-12-2026 08:58",
-   "hash": "004f004f007f007f007f6067006d580bccb719b28d9be5dbc0870007400f081f",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "004f004f007f007f007f6065006d580bccb719b28d9be7dbc0870007400f0a1d",
    "dias_mal": 0
   },
   "85IzX2kG90o": {
    "veredicto": "grabacion",
    "nota": "Marca 04-08-2026 y muestra nieve de invierno",
    "hash": "903f10b7108f309f209f101f201f203e67956fec58e7520e4886069c0178001e",
-   "dias_mal": 2
+   "dias_mal": 3
   },
   "ebY0tHOjaXM": {
    "veredicto": "ok",
-   "nota": "Hora 27-12-2026 08:59",
-   "hash": "15c904c909f711ff18ff25ffe3fb40bca49e2e4409099a10397820ce20566e74",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "1e8b19cb097f2e7f1c7f25e7e0e3405ca49e2c0409099813297820ce20566a74",
    "dias_mal": 0
   },
   "oCA59qUdDrE": {
-   "veredicto": "congelada",
-   "nota": "Imagen nocturna de las 05:02",
-   "hash": "13e549654d3fc9bbe12dc17980dc30d830db313f103f103f183f087f0c39453d",
-   "dias_mal": 1
+   "veredicto": "ok",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "3dff3c1f3f670f6305f885ec83d233d119410f510ef107f007f003ca41ef41b7",
+   "dias_mal": 0
   },
   "FWidaf7LWPY": {
-   "veredicto": "dudosa",
-   "nota": "Hora 06:07, casi tres horas atrás",
-   "hash": "03a7070f0c0f100f0007800780078007800780e787c7875f89172b9783ff82f7",
+   "veredicto": "ok",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "00bf418f420f400fc0078007c0078007800780e787c7978f8f8fa7b7af3fb077",
    "dias_mal": 0
   },
   "VjSgejxGFEc": {
    "veredicto": "congelada",
-   "nota": "Imagen nocturna de las 02:21",
-   "hash": "01c701c701fe09ff09ff09fb19b05e6a90dd19be19bb11ff11df11ded4ff807d",
-   "dias_mal": 1
+   "nota": "Imagen nocturna de las 01:20",
+   "hash": "000f000f000f080f080f081f190c5c1e10cf119f11bf11fe11df11dfc4ff807f",
+   "dias_mal": 2
   },
   "Blu1cJA1O8c": {
-   "veredicto": "ok",
-   "nota": "Hora 27-12-2026 07:31",
-   "hash": "04b601bf81fb43fb03f703ff43fd83fd05ff07fe07fd0dfe1def0dff2dff0dfb",
-   "dias_mal": 0
+   "veredicto": "congelada",
+   "nota": "Imagen nocturna de las 00:55",
+   "hash": "3705af858f898f4d17811995396569ab49ab88cf18e711e350d9c0d88868c96c",
+   "dias_mal": 1
   },
   "TaTjmsSgCs0": {
-   "veredicto": "congelada",
-   "nota": "Imagen nocturna de las 02:55",
-   "hash": "01c703c7023806240c4418c43035602a4029c1898181818184880501c401c400",
-   "dias_mal": 1
+   "veredicto": "ok",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "01bc037306f3067b0e7b1e6f38ff71f761efd1cfd3fba7d9a78bcf0bcc4ead64",
+   "dias_mal": 0
   },
   "uyt8JsITTac": {
    "veredicto": "ok",
-   "nota": "Hora 27-12-2026 07:56",
-   "hash": "01ef01ff1bbb0f7e1ce742e482fc873d93ff01a72dc63f6778eb41fd407340f3",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "03ef01ff1bbb0f7e1ce742e482fc873c93ff01a725c63fe77ce341fd42b140f3",
    "dias_mal": 0
   },
   "XMSj64qslWc": {
    "veredicto": "grabacion",
    "nota": "Escena nocturna con nieve; las cámaras vecinas muestran día sin nieve",
    "hash": "c09cc038c03880f888dcb6e4464e06760e761ab66663760f6e174e5b5b435118",
-   "dias_mal": 2
+   "dias_mal": 3
   },
   "tmS73xQ4zVc": {
    "veredicto": "ok",
-   "nota": "Hora 27-12-2026 08:00",
-   "hash": "01ff28ffb2ff1273007f01ff06ff05ff1bfc1bec397c3053428c02f200031031",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "01ff28ffb2ff1273007f01ff06ff05ff1bfc19ec397c315a428c045a00031011",
    "dias_mal": 0
   },
   "1omhYOneDOQ": {
    "veredicto": "grabacion",
    "nota": "Escena nocturna con nieve; las cámaras vecinas muestran día sin nieve",
    "hash": "c09cc038c03880f888dcb6e4464e06760e761ab66663760f6e174e5b5b435118",
-   "dias_mal": 2
+   "dias_mal": 3
   },
   "nFhaQUonFJE": {
    "veredicto": "ok",
-   "nota": "Hora 27-12-2026 07:58",
-   "hash": "002700e700dd00fc07fd0fd9335de7f993fc23b627e233cef4de4f3e8c7e9c9c",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "002700c700dd01fc07fd0fdd335dc7f993fd23b627e237cef4de4f3e8c7e8c9c",
    "dias_mal": 0
   },
   "GKZcU2yo1TE": {
    "veredicto": "grabacion",
-   "nota": "Imagen con niebla igual a ayer (podría ser una miniatura fija del canal)",
+   "nota": "La hora de la cámara marca 20-05-2024 (podría ser una miniatura fija del canal)",
    "hash": "03ff033f033f013f013f013f093f393b313a317f151f1d3b0c7b2c3b2e5b6cdf",
-   "dias_mal": 2
+   "dias_mal": 3
   },
   "NS6uYWtwWvA": {
    "veredicto": "grabacion",
    "nota": "La hora de la cámara marca 14-08-2024 (podría ser una miniatura fija del canal)",
    "hash": "99cf799f6907690f690b6b19ea39ca39ce3b6e39d739e331e11be19b39934f11",
-   "dias_mal": 2
+   "dias_mal": 3
   },
   "AhG7Y6W6_O8": {
    "veredicto": "ok",
-   "nota": "Hora 27-12-2026 08:59",
-   "hash": "ac6fd2abedf139b539b4f0ba3ac67ba37ee77e51bbd728cb2e2f26cf0fcf0ca7",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "ac4fd2abe9f139b539b4f1be3ac67ba77ea77e51bbdf28cf2e2d26cd0fcd0ca7",
    "dias_mal": 0
   },
   "ZO2eb-uc9Yc": {
    "veredicto": "grabacion",
    "nota": "La hora de la cámara marca una fecha de 2024 (podría ser una miniatura fija del canal)",
    "hash": "0c68007c043c192cf8dda8df239f237e676e670d6317e6b7b79331a163a92479",
-   "dias_mal": 2
+   "dias_mal": 3
   },
   "hls6fsRT7AE": {
    "veredicto": "miniatura",
@@ -273,68 +279,68 @@
   },
   "_Nrt155MExU": {
    "veredicto": "ok",
-   "nota": "Hora 08:58, día despejado",
-   "hash": "0000000700070007000700466e06e007542f7307c84f8ccc865b0e6efe796000",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "0000000700030007000700074e07e007542f730fc84f8ccc865b2e6ede694000",
    "dias_mal": 0
   },
   "GBdpo-YnMq0": {
    "veredicto": "grabacion",
    "nota": "La hora de la cámara marca 14-06-2024 (podría ser una miniatura fija del canal)",
    "hash": "461f461e0e3f423f43fa01dc03ff1fef3ffff1f79317ee26aca3997343737646",
-   "dias_mal": 2
+   "dias_mal": 3
   },
   "S-idVvyEN6g": {
    "veredicto": "grabacion",
    "nota": "La hora de la cámara marca 14-06-2024 (podría ser una miniatura fija del canal)",
    "hash": "03950309099104c30016003b2ffe0dfc7fdb3cff28db609b643f66676c677ccf",
-   "dias_mal": 2
+   "dias_mal": 3
   },
   "QaIkZJ9vIUg": {
    "veredicto": "ok",
-   "nota": "Hora 27-12-2026 08:55",
-   "hash": "dbc35bc701f701ff03ff03ff01ff00fddeb0b9fd01dfd1dc0a4d226d11e919fc",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "1bff13fe03ff01ff007b003f00ff00ff00ff20ff00df91cc1a6d8b3f09dd417d",
    "dias_mal": 0
   },
   "BEh3zV3pPAM": {
    "veredicto": "ok",
-   "nota": "Hora 27-12-2026, de día",
-   "hash": "fbfefafe38ff1fffff2442595a518b71a25a7a5a9cb219b6519e0b8c0f171e19",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "fffffbffffffffff7bff7ffce49204b6b4e24665e4b27664796c633843181b0d",
    "dias_mal": 0
   },
   "9PXWbKh2Ig0": {
    "veredicto": "congelada",
    "nota": "Transmisión caída; muestra la plaza de noche a las 9 de la mañana",
    "hash": "0c6f4ce701e3c81f4c810e5833bf33ece3a587858eeeaecf26f92ffd39f937e9",
-   "dias_mal": 1
+   "dias_mal": 2
   },
   "pX8l_Ja3rc8": {
-   "veredicto": "ok",
-   "nota": "Hora 27-12-2026 08:11",
-   "hash": "3ea52e58a52e75a759a719e7b9b3f8b2eed2f4968d354614ce3cd87ce0dcc64d",
-   "dias_mal": 0
+   "veredicto": "congelada",
+   "nota": "Imagen nocturna de las 03:45",
+   "hash": "38c13cd9ac5918dd1a571833bad2aad33acbfbc38ff147f406f42ee46c446744",
+   "dias_mal": 1
   },
   "rE3nxic-_Pw": {
    "veredicto": "congelada",
-   "nota": "Imagen nocturna de las 03:17",
-   "hash": "1c933cb338e339d978d85af8dbe1ddf9fdf97ef93b3d3ddf0cef1fee0ff127e8",
-   "dias_mal": 2
+   "nota": "Imagen nocturna de las 00:36",
+   "hash": "1e933d8b39cb398978f85af0dbc1ddf9fdf97ff93bbd3ddf0cff1fff0fff2ffe",
+   "dias_mal": 3
   },
   "dz-_JZhw2Uc": {
-   "veredicto": "ok",
-   "nota": "Calle de día",
-   "hash": "0e5fc19799d7dcfe990e193edc36dca6dc369c0ea81be0a389232261cca198a0",
-   "dias_mal": 0
+   "veredicto": "congelada",
+   "nota": "Imagen nocturna; la cámara marca 27-12 17:30",
+   "hash": "07f907f807f907f90731273a0e1e9eae8c9c0c330d2b07330f333621c3ac03ec",
+   "dias_mal": 1
   },
   "_XuPs-R6IE4": {
    "veredicto": "congelada",
-   "nota": "Imagen nocturna de las 03:18",
-   "hash": "8be38763e771c5d9c093f8e4f0ccb0ce72de607ac0fa87fe87fe073e0e6c03ec",
-   "dias_mal": 1
+   "nota": "Imagen nocturna de las 22:53 del 27-12",
+   "hash": "83e3a763e779ec99cc99d0e4f8ccb1ce625e607ac0fa87fe87fe077e037e03ef",
+   "dias_mal": 2
   },
   "d54kwYg3zqM": {
    "veredicto": "ok",
-   "nota": "Vista de día nublado",
-   "hash": "0d370cbf09fe80ff03ff26f7077f13ff00374ce70574a96322a3833b4f0e4f0a",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "0fff0fff0fff0fff0fff0fff07ff07ff0cff0e7f0777a96121a3a33b0f0e4f04",
    "dias_mal": 0
   },
   "RhdmP5017VM": {
@@ -345,32 +351,32 @@
   },
   "ObSkuOhIqLU": {
    "veredicto": "ok",
-   "nota": "Hora 27/12/2026 09:00",
-   "hash": "001f00bf00ff007f00ff003f3fdc2ed8862e42b620ce293b68bbe4dafc749c68",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "90480858240020066186f3010d9b36f7e6e656c5d54bbd46a605559925362c93",
    "dias_mal": 0
   },
   "iwbRrjxWL1Y": {
    "veredicto": "ok",
-   "nota": "Hora 27-12-2026 07:58",
-   "hash": "07ff01ff721ffd8fcbe386790e6d3e375e375c2fb817b81fb91f190b1b0f0e96",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "007b003b00ff006f5027e2e3825b9b3f4a1f621f220f430fcd1f190f0b871f97",
    "dias_mal": 0
   },
   "1deoeLNJcac": {
    "veredicto": "ok",
-   "nota": "Hora 27-12-2026 07:49",
-   "hash": "1ff97ffe0cbf363fe52fe18383e0417c0f0ea1e2e9310d94e17ef2475d125c12",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "1cf93bbf1bff1bff0fff07ff41ff403f00050082109101fb005d002d5a3f5917",
    "dias_mal": 0
   },
   "2bammq8s89w": {
    "veredicto": "grabacion",
    "nota": "La hora de la cámara marca 03-11-2026",
    "hash": "606f24e311f5c9e303631ce7019304f5047010f9249808b80087303f00ed0f97",
-   "dias_mal": 2
+   "dias_mal": 3
   },
   "ZnY8VXENFDc": {
    "veredicto": "ok",
-   "nota": "Hora 27-12-2026 08:57",
-   "hash": "002f000f000f021f001f001f081f0c1f043f003f207f003f007f007f015f013f",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "007f007f007f003f007f007f003f003f007f027f263f023f0b7e033e050e011e",
    "dias_mal": 0
   },
   "aayN5gdk1O0": {
@@ -381,8 +387,8 @@
   },
   "OVcVOJYXUsc": {
    "veredicto": "ok",
-   "nota": "Noche en Mauna Kea, 01:58",
-   "hash": "007f007f007f007f007f007f007f00ff00ff00ff0c7f0dff5cfbc87fcb61c301",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "021f023f003f013f007f087f007f007f70ff74ff387f195f58fbd87dc361c101",
    "dias_mal": 0
   },
   "ydYDqZQpim8": {
@@ -393,8 +399,8 @@
   },
   "LfY3ThzoXlw": {
    "veredicto": "ok",
-   "nota": "Aldea con nieve de día",
-   "hash": "14339053954f914ba9cdba6f9e598e4a9a0a968b94cbf4cb6a8b6b0369072c07",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "96739053954fb14fafcfaebfae39a935994c996c992cda4dec5ce719e3b9a032",
    "dias_mal": 0
   },
   "ZXioePuiFIw": {
@@ -404,9 +410,9 @@
    "dias_mal": 0
   },
   "FKu3uOfk3qY": {
-   "veredicto": "ok",
-   "nota": "Hora 08:56 del 27-12",
-   "hash": "80d90c9d7d27672f4411e4fcd6f127c3cd297c3fccae139263d1ed48ed4531eb",
+   "veredicto": "dudosa",
+   "nota": "Pantalla negra con la hora y el clima correctos de Ushuaia",
+   "hash": "0001000100010000000000000000000000000000000000000000780378057007",
    "dias_mal": 0
   },
   "UwS7_eZsnqo": {
@@ -418,8 +424,8 @@
   "Nf2l84pYsCw": {
    "veredicto": "pantalla",
    "nota": "Pantalla de mantención: «Em manutenção, voltaremos em breve»",
-   "hash": "03f10de303e203d2237325b326f303db679b43172337363372e73ce7171b8763",
-   "dias_mal": 2
+   "hash": "01f981fe8a3ec0fd097710ff88b5113717b7543b021b5b2b532916d514ae1a6e",
+   "dias_mal": 3
   },
   "V_I168MM-ik": {
    "veredicto": "dudosa",
@@ -429,8 +435,8 @@
   },
   "5lfWxoaPGRg": {
    "veredicto": "ok",
-   "nota": "Plaza de San Pedro de día",
-   "hash": "0cd327e7e7e7e25cc09ac2c2726b70694278f33cd088021c126e332e31a52479",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "400020006401e230c0d3c0c7626360614078713cf049c01d326e310e319d804b",
    "dias_mal": 0
   },
   "P9gFih_9T6k": {
@@ -441,8 +447,8 @@
   },
   "fQJRrJkDKo8": {
    "veredicto": "ok",
-   "nota": "Amanecer en Cancún",
-   "hash": "2fd917de1fff1ffe1df8c9f0c9ffd1dfc397c31ee34fc34d379b31b33d396cb3",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "10e000f8020e02000c00882fc92ed11a8304c30ce007833d373f347a3179e339",
    "dias_mal": 0
   },
   "DxZziUUr6CY": {
@@ -465,7 +471,7 @@
   },
   "nigtvuOspmM": {
    "veredicto": "ok",
-   "nota": "Imagen satelital de Europa",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
    "hash": "4f8f8e13066444ec418241a3476ee279e1f0e0f0e062e261e061f0e190d330c8",
    "dias_mal": 0
   },
@@ -489,8 +495,8 @@
   },
   "YkKGantlWH0": {
    "veredicto": "ok",
-   "nota": "Torre Eiffel de día, 13:00",
-   "hash": "c2cfc2cf27ed2bdd819ca16c25ac27fc639418e4119b029b0cbf51a733a9cf8c",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "80dcc4fc23fb21e720bf243ca53c27fc63b458a4119b229b0c8f51a333a9c78c",
    "dias_mal": 0
   },
   "nviU2HYj-Jc": {
@@ -537,8 +543,8 @@
   },
   "aoVBpEaz_ew": {
    "veredicto": "ok",
-   "nota": "Noche en Koh Samui, 18:58",
-   "hash": "006600450906000208000001000208001c480c470287627f068f026300e728f1",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "000700070003000900070006000c080103c520cc178e83830d1330db22236a07",
    "dias_mal": 0
   },
   "-oiR7FxcwYU": {
@@ -547,10 +553,16 @@
    "hash": "6a2134d025d9455808fc156e1527bace9a45eb11bb5960d900720e7accf8d278",
    "dias_mal": 0
   },
+  "foCW5DciEEA": {
+   "veredicto": "miniatura",
+   "nota": "Foto de presentación de día cuando en Tailandia es de noche",
+   "hash": "64cf6a5dca1c698c155c294c994d985f925a0cdd193ca12cc36c056e0c4e1cce",
+   "dias_mal": 0
+  },
   "VAS9A0LRGHA": {
    "veredicto": "ok",
-   "nota": "Marienplatz de día",
-   "hash": "87f405ff03dc73cd19ad79a9f3a2d584c797459d318d31ab3c8b6cdb6c742b75",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "87c407dd079c43cd198d59a9f330e494919b0799038d8786c3ab6b137b356334",
    "dias_mal": 0
   },
   "kCPppYpcY_s": {
@@ -561,8 +573,8 @@
   },
   "5uZa3-RMFos": {
    "veredicto": "ok",
-   "nota": "Sídney de noche, 22:57",
-   "hash": "0176007e02ff0fff03ff01fc01f905f2417303cf19d029b529b12999c99cdc4b",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "22f774ff1bff93ff07fd30ff01f704f241f903cb19d809b901b903d9c39ccc5b",
    "dias_mal": 0
   },
   "VoKDW0yS8WY": {
@@ -573,7 +585,7 @@
   },
   "vOLCjL4kv-w": {
    "veredicto": "ok",
-   "nota": "Playa de día",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
    "hash": "e4b902650f391bf7177e13be91bc37fc3ef60f2e066c1ec11ef14f914fe33ce3",
    "dias_mal": 0
   },
@@ -585,26 +597,26 @@
   },
   "LAo1ww3zkkQ": {
    "veredicto": "ok",
-   "nota": "Muro de los Lamentos de día",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
    "hash": "0004000511460ccf45bd55b8dbf8d3fc1f4c6d9e58b7579065d9cd78b135493d",
    "dias_mal": 0
   },
   "DoRxExItSXc": {
    "veredicto": "ok",
-   "nota": "Los Cabos de noche, 04:56",
-   "hash": "2c022c03200000000200008842c80201000100220121040920072187394f100f",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "2d112c01000200000100008052c446014001402000a1000920072107314f100f",
    "dias_mal": 0
   },
   "S46oJjiEFUY": {
    "veredicto": "congelada",
    "nota": "Transmisión caída; última imagen del 26-12-2026 08:54",
    "hash": "000d401e03da7f67f17761f706e778ead78a1d323d36f1c6919697060ee72eaf",
-   "dias_mal": 1
+   "dias_mal": 2
   },
   "_0wPODlF9wU": {
    "veredicto": "ok",
-   "nota": "Canmore de noche, 27-12 04:56",
-   "hash": "46000e000c0004300438603460766c613878343830311c3116018e00bc08e008",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "46000c0008000c300438683460662c71387c303830111c3114018e08bc00e088",
    "dias_mal": 0
   },
   "YXji6UQ0bwY": {
@@ -615,8 +627,8 @@
   },
   "TmtVbezZaqg": {
    "veredicto": "ok",
-   "nota": "Luces navideñas de noche",
-   "hash": "64df229f009f40774966597c185f122f027b222f22ed50b9588f608970256831",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "64df029f009f087f0876597c185f032f0229226702ed40b9e08f702d50054c11",
    "dias_mal": 0
   },
   "P-NlDyi02LM": {
@@ -627,21 +639,21 @@
   },
   "BC5PHegM-HM": {
    "veredicto": "ok",
-   "nota": "Hora 27-12-2026 06:56",
-   "hash": "000100010001004100430016003641be187b193d10b8101e103808f201960a46",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "00ff00ff007f00ff007f007f00be407e093919ad19b818f810b118f326120a42",
    "dias_mal": 0
   },
   "XCnfjewp8ok": {
    "veredicto": "congelada",
    "nota": "Transmisión caída; última imagen del 23-12-2026 20:27",
    "hash": "63bf653f1d3f161d061c12141b141b1d1a5d1e5d1e1d1b1d8e1003444303c729",
-   "dias_mal": 1
+   "dias_mal": 2
   },
   "S2EdzALBofQ": {
    "veredicto": "grabacion",
    "nota": "La hora de la cámara marca 24-12-2025",
    "hash": "0cc918c910e100c14ce168c162512449096111f12379407c08de00ef16e16df1",
-   "dias_mal": 2
+   "dias_mal": 3
   },
   "q2Dxx5704fQ": {
    "veredicto": "dudosa",
@@ -651,8 +663,8 @@
   },
   "FqgTC1hW2TE": {
    "veredicto": "ok",
-   "nota": "Hora 27-12-2026 08:59",
-   "hash": "0c7f0c7f087f007f007ff800e080019c385002c81b2c44f4c764219841980197",
+   "nota": "Muestra el lugar con la hora y la luz correctas",
+   "hash": "1c1f0c1f087f007f300ff0000060001e00e806cc09150c929c730b03418c819e",
    "dias_mal": 0
   },
   "8KEV5CqZPVc": {
@@ -671,7 +683,7 @@
    "veredicto": "grabacion",
    "nota": "La hora de la cámara marca 26-05-2026",
    "hash": "59821b88a610ec25e5cdd1c969e9756c1c5114bb3237383194f0ba10d93018a1",
-   "dias_mal": 2
+   "dias_mal": 3
   },
   "S5M3TbkUiKM": {
    "veredicto": "miniatura",
@@ -683,7 +695,7 @@
    "veredicto": "grabacion",
    "nota": "La hora de la cámara marca 02-01-2025",
    "hash": "3007000700077807ec07f00738071a07160f300f41cf234c4f003c0038003000",
-   "dias_mal": 2
+   "dias_mal": 3
   },
   "aHO75Ik9z-Q": {
    "veredicto": "dudosa",
@@ -695,6 +707,12 @@
    "veredicto": "miniatura",
    "nota": "Imagen de presentación del canal; no se puede verificar",
    "hash": "0037083f095d22d400540c7f007f0cffc67fa27e3a5515e612762766606f60ff",
+   "dias_mal": 0
+  },
+  "7gBzLGlJnwk": {
+   "veredicto": "dudosa",
+   "nota": "Follaje verde de verano en diciembre; puede ser la miniatura fija del canal",
+   "hash": "280f1c2d5c158c3d406168790038003b001f00370027000c0039207931dd36cb",
    "dias_mal": 0
   }
  }
