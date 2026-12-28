@@ -3266,16 +3266,36 @@ else nativo();
     }
 
     /** Lee el informe diario (lista/estado.json) y marca sin señal las cámaras que GitHub vio caídas. */
+    /** Baja un archivo de la lista SIN la copia de 5 minutos de raw.githubusercontent.com: primero por la API de
+     *  GitHub (siempre la última versión) y, si falla (sin internet, límite de consultas), por la dirección de siempre. */
+    private fun bajarListaFresca(urlRaw: String): String? {
+        fun bajar(u: String, api: Boolean): String? = runCatching {
+            val con = URL(u).openConnection() as HttpURLConnection
+            con.connectTimeout = 8000
+            con.readTimeout = 8000
+            con.useCaches = false
+            if (api) {
+                con.setRequestProperty("Accept", "application/vnd.github.raw")
+                con.setRequestProperty("User-Agent", "SrPlex-EnVivo")
+            }
+            try {
+                if (con.responseCode != 200) null else con.inputStream.bufferedReader().use { it.readText() }
+            } finally { con.disconnect() }
+        }.getOrNull()
+        val m = Regex("^https://raw\\.githubusercontent\\.com/([^/]+/[^/]+)/([^/]+)/(.+)$").find(urlRaw)
+        if (m != null) {
+            val (repo, rama, ruta) = m.destructured
+            bajar("https://api.github.com/repos/$repo/contents/$ruta?ref=$rama&t=${System.currentTimeMillis()}", true)?.let { return it }
+        }
+        return bajar("$urlRaw?t=${System.currentTimeMillis()}", false)
+    }
+
     private fun descargarInforme() {
         val url = BuildConfig.URL_LISTA.replace("camaras.json", "estado.json")
         if (url.isBlank() || !url.endsWith("estado.json")) return
         thread {
             val caidas = runCatching {
-                val con = URL("$url?t=${System.currentTimeMillis()}").openConnection() as HttpURLConnection
-                con.connectTimeout = 8000
-                con.readTimeout = 8000
-                con.useCaches = false
-                val texto = try { con.inputStream.bufferedReader().use { it.readText() } } finally { con.disconnect() }
+                val texto = bajarListaFresca(url) ?: return@runCatching emptyList<String>()
                 val raiz = org.json.JSONObject(texto)
                 val listas = raiz.optJSONObject("listas") ?: return@runCatching emptyList<String>()
                 val nombres = mutableListOf<String>()
@@ -3300,13 +3320,7 @@ else nativo();
             return
         }
         thread {
-            val texto = runCatching {
-                val con = URL("$url?t=${System.currentTimeMillis()}").openConnection() as HttpURLConnection
-                con.connectTimeout = 8000
-                con.readTimeout = 8000
-                con.useCaches = false
-                try { con.inputStream.bufferedReader().use { it.readText() } } finally { con.disconnect() }
-            }.getOrNull()
+            val texto = bajarListaFresca(url)
             val nueva = texto?.let { runCatching { ListaCamaras.parsear(it) }.getOrNull() }
             handler.post {
                 if (nueva == null || (!esMundo && nueva.camaras.isEmpty())) {
