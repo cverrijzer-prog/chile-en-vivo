@@ -28,7 +28,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.15.8"
+VERSION = "1.15.9"
 WEB = Path(__file__).parent / "web"
 
 
@@ -683,6 +683,26 @@ async def repetidas_lista(request: Request, u=Depends(admin)):
 def _gid(g):
     if not re.fullmatch(r"[0-9a-f]{20}", g.id) or not all(girar.valido(x) for x in g.quedan):
         raise HTTPException(400, "No válido")
+
+
+@app.post("/fotos/repetidas/api/auto")
+def repetidas_auto(request: Request, u=Depends(admin)):
+    _privada(request)
+    repetidas.auto_analizar()
+    return repetidas.auto_estado()
+
+
+@app.get("/fotos/repetidas/api/auto")
+def repetidas_auto_estado(request: Request, u=Depends(admin)):
+    _privada(request)
+    return repetidas.auto_estado()
+
+
+@app.post("/fotos/repetidas/api/auto/confirmar")
+def repetidas_auto_confirmar(request: Request, u=Depends(admin)):
+    _privada(request)
+    repetidas.auto_aplicar(u["id"])
+    return repetidas.auto_estado()
 
 
 @app.post("/fotos/repetidas/api/resolver")

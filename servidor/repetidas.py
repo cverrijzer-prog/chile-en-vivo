@@ -191,3 +191,126 @@ async def deshacer(gid):
     db.q("UPDATE rep_grupos SET estado='pendiente', elegida=NULL, eliminadas=NULL WHERE id=?", (gid,))
     if errores:
         raise RuntimeError(errores[0])
+
+
+# ───────── Limpiar idénticas automáticamente ─────────
+# Tres pruebas: huella normal (64 bits) casi igual, huella 4× más detallada (256 bits) casi igual y ninguna zona
+# de la miniatura (8×8 bloques) cambiada.
+# Una ráfaga (alguien se movió un poco) no pasa la segunda. Solo grupos donde TODAS son copias de la original.
+GRUESA_MAX = 2     # de 64 bits
+FINA_MAX = 10      # de 256 bits
+ZONA_MAX = 6.0     # cambio máximo en cualquier zona de la miniatura (0-255)
+auto = {"corriendo": False, "fase": "", "hechos": 0, "total": 0, "plan": [], "aplicando": False, "aplicados": 0, "errores": [], "fin": 0}
+
+
+def _fina(c, aid):
+    """Huella detallada (16×16 = 256 bits) y miniatura gris de 64×64, guardadas para no volver a bajarlas."""
+    r = db.q("SELECT h, g FROM rep_finas WHERE asset=?", (aid,), uno=True)
+    if r and r["g"]:
+        return np.frombuffer(bytes.fromhex(r["h"]), dtype=np.uint8), np.frombuffer(bytes.fromhex(r["g"]), dtype=np.uint8)
+    im = revisar.ImageOps.exif_transpose(revisar._thumb(c, aid)).convert("L")
+    a = np.asarray(im.resize((17, 16), revisar.Image.LANCZOS), dtype=np.int16)
+    bits = np.packbits((a[:, 1:] > a[:, :-1]).flatten())
+    g = np.asarray(im.resize((64, 64), revisar.Image.BILINEAR), dtype=np.uint8)
+    db.q("INSERT OR REPLACE INTO rep_finas(asset, h, g) VALUES(?,?,?)", (aid, bits.tobytes().hex(), g.tobytes().hex()))
+    return bits, g.flatten()
+
+
+def _zonas(g1, g2):
+    """La zona (de 8×8) que más cambia entre las dos miniaturas, con el brillo general emparejado."""
+    a = g1.astype(np.float32).reshape(64, 64); b = g2.astype(np.float32).reshape(64, 64)
+    d = np.abs((a - a.mean()) - (b - b.mean())).reshape(8, 8, 8, 8).mean(axis=(1, 3))
+    return float(d.max())
+
+
+def _dist(a, b):
+    return int(revisar._POP[np.bitwise_xor(a, b)].sum())
+
+
+def _proporcion(f):
+    if not f.get("ancho") or not f.get("alto"):
+        return None
+    r = f["ancho"] / f["alto"]
+    return r if r >= 1 else 1 / r
+
+
+def auto_analizar():
+    if auto["corriendo"] or auto["aplicando"]:
+        return
+    auto.update(corriendo=True, fase="Revisando grupos", hechos=0, total=0, plan=[], aplicados=0, errores=[], fin=0)
+    threading.Thread(target=_auto_analizar, daemon=True).start()
+
+
+def _auto_analizar():
+    try:
+        db.con().execute("CREATE TABLE IF NOT EXISTS rep_finas (asset TEXT PRIMARY KEY, h TEXT, g TEXT)")
+        try:
+            db.con().execute("ALTER TABLE rep_finas ADD COLUMN g TEXT")
+        except Exception:  # noqa: BLE001
+            pass
+        db.con().commit()
+        gruesas = {r["asset"]: r["h"] & 0xFFFFFFFFFFFFFFFF for r in db.q("SELECT asset, h FROM rep_huellas")}
+        grupos = db.q("SELECT id, fotos FROM rep_grupos WHERE estado='pendiente'")
+        auto["total"] = len(grupos)
+        plan = []
+        with revisar._cli() as c:
+            for g in grupos:
+                auto["hechos"] += 1
+                fotos = json.loads(g["fotos"])
+                orig = fotos[0]
+                if orig["id"] not in gruesas:
+                    continue
+                try:
+                    fo, go = _fina(c, orig["id"])
+                    po = _proporcion(orig)
+                    todas = True
+                    for f in fotos[1:]:
+                        pf = _proporcion(f)
+                        if (f["id"] not in gruesas or bin(gruesas[f["id"]] ^ gruesas[orig["id"]]).count("1") > GRUESA_MAX
+                                or (po and pf and abs(po - pf) > 0.02 * po)):
+                            todas = False
+                            break
+                        ff, gf = _fina(c, f["id"])
+                        if _dist(fo, ff) > FINA_MAX or _zonas(go, gf) > ZONA_MAX:
+                            todas = False
+                            break
+                except Exception:  # noqa: BLE001
+                    continue
+                if todas:
+                    plan.append({"id": g["id"], "queda": orig, "copias": fotos[1:]})
+        auto["plan"] = plan
+        auto["fase"] = "Listo para confirmar"
+    except Exception as ex:  # noqa: BLE001
+        auto["errores"].append(str(ex)); auto["fase"] = "Error"
+    finally:
+        auto["corriendo"] = False; auto["fin"] = time.time()
+
+
+def auto_aplicar(uid):
+    if auto["corriendo"] or auto["aplicando"] or not auto["plan"]:
+        return
+    auto.update(aplicando=True, fase="Mandando las copias a la papelera", aplicados=0)
+    threading.Thread(target=_auto_aplicar, args=(uid,), daemon=True).start()
+
+
+def _auto_aplicar(uid):
+    import asyncio
+
+    async def correr():
+        for p in list(auto["plan"]):
+            try:
+                await resolver(p["id"], [p["queda"]["id"]], uid)
+            except Exception as ex:  # noqa: BLE001
+                auto["errores"].append(str(ex))
+            auto["aplicados"] += 1
+    try:
+        asyncio.run(correr())
+        auto["fase"] = "Listo"; auto["plan"] = []
+    finally:
+        auto["aplicando"] = False; auto["fin"] = time.time()
+
+
+def auto_estado():
+    p = auto["plan"]
+    return {k: v for k, v in auto.items() if k != "plan"} | {
+        "grupos": len(p), "copias": sum(len(x["copias"]) for x in p), "muestra": p[:40], "errores": auto["errores"][:5]}
