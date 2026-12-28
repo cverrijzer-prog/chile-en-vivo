@@ -28,7 +28,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.15.3"
+VERSION = "1.15.4"
 WEB = Path(__file__).parent / "web"
 
 
@@ -600,6 +600,12 @@ def revisar_papelera(request: Request, u=Depends(admin)):
 def revisar_todo(request: Request, u=Depends(admin)):
     _privada(request)
     return revisar.devolver_todo()
+
+
+@app.get("/fotos/revisar/api/papelera-comprobar")
+def revisar_papelera_comprobar(request: Request, u=Depends(admin)):
+    _privada(request)
+    return revisar.papelera_comprobar()
 
 
 @app.post("/fotos/revisar/api/dejar")

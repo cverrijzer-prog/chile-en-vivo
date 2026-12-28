@@ -441,3 +441,33 @@ def devolver_todo():
         except Exception:  # noqa: BLE001
             pass
     return {"devueltas": hechas, "identicas": identicas, "errores": errores[:20], "n_errores": len(errores)}
+
+
+# ───────── Comprobar la papelera de Immich antes de vaciarla ─────────
+def papelera_comprobar():
+    """Para cada foto en la papelera, busca si hay una viva igual: mismo contenido (checksum) o mismo nombre y tamaño.
+    Devuelve las que NO tienen copia, para no vaciar la papelera a ciegas."""
+    with _cli() as c:
+        todas = _assets(c, {"withDeleted": True, "trashedAfter": "1970-01-01T00:00:00.000Z"})
+        vivas = _assets(c, {})
+    papelera = [a for a in todas if a.get("isTrashed")]
+    sumas = {a.get("checksum") for a in vivas if a.get("checksum")}
+    nom_tam = {((a.get("originalFileName") or "").lower(), (a.get("exifInfo") or {}).get("fileSizeInByte")) for a in vivas}
+    igual, nombre, sin = 0, 0, []
+    for a in papelera:
+        if a.get("checksum") in sumas:
+            igual += 1
+        elif ((a.get("originalFileName") or "").lower(), (a.get("exifInfo") or {}).get("fileSizeInByte")) in nom_tam:
+            nombre += 1
+        else:
+            r = a.get("originalPath") or ""
+            sin.append({"id": a["id"], "nombre": a.get("originalFileName"), "ruta": r.replace("/mnt/fotos/", "J:\\").replace("/", "\\"),
+                        "existe": bool(_ruta_j(r)), "tipo": a.get("type")})
+    return {"en_papelera": len(papelera), "copia_identica": igual, "mismo_nombre_tamano": nombre,
+            "sin_copia": len(sin), "lista": sin[:300]}
+
+
+def _ruta_j(r):
+    if not r.startswith("/mnt/fotos/"):
+        return False
+    return os.path.exists(os.path.join(FOTOS, r[len("/mnt/fotos/"):]))

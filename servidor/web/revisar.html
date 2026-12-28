@@ -84,6 +84,7 @@
       <div class="barra"><div id="avance"></div></div>
       <div id="cifras" class="aviso"></div>
       <button id="bIniciar">▶ Iniciar revisión</button>
+      <button id="bComprobar">🔎 Comprobar la papelera</button>
       <button id="bPapelera">♻ Devolver toda la papelera de Immich</button>
       <button id="bTodo">↩ Devolver TODO _Duplicados y _Para_borrar</button>
       <button id="bTodas" style="display:none">↩ Devolver / rescatar todas las que faltan revisar</button>
@@ -183,6 +184,19 @@ $('#bTodo').onclick = async () => {
       + (r.n_errores ? ` · ⚠️ ${r.n_errores} con error: ${esc(r.errores[0])}` : '');
   } catch (x) { alert(x.message); }
   b.disabled = false; b.textContent = '↩ Devolver TODO _Duplicados y _Para_borrar';
+};
+$('#bComprobar').onclick = async () => {
+  const b = $('#bComprobar'); b.disabled = true; b.textContent = 'Comprobando… (1 a 2 minutos)';
+  try {
+    const r = await api('/fotos/revisar/api/papelera-comprobar');
+    const n = x => x.toLocaleString('es-CL');
+    let html = `🔎 Papelera: <b>${n(r.en_papelera)}</b> · ${n(r.copia_identica)} tienen copia idéntica en Immich · ${n(r.mismo_nombre_tamano)} tienen otra con el mismo nombre y tamaño · `
+      + (r.sin_copia ? `<b style="color:#ff8a65">⚠️ ${n(r.sin_copia)} SIN copia</b>` : '<b style="color:#5fd38d">✓ todas tienen copia: se puede vaciar</b>');
+    if (r.sin_copia) html += '<div style="margin-top:8px;max-height:340px;overflow:auto;font-size:13px">' + r.lista.map(x =>
+      `<div style="display:flex;gap:8px;align-items:center;margin:3px 0"><img src="/fotos/girar/api/mini/${x.id}" style="width:56px;height:56px;object-fit:cover;border-radius:6px" loading="lazy"><span>${esc(x.nombre)}<br><span style="color:var(--suave)">${esc(x.ruta)}${x.existe ? ' · el archivo SÍ está' : ''}</span></span></div>`).join('') + '</div>';
+    $('#cifras').innerHTML = html;
+  } catch (x) { alert(x.message); }
+  b.disabled = false; b.textContent = '🔎 Comprobar la papelera';
 };
 document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
   document.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); filtro = c.dataset.f; mostrar = 60; pintar();
