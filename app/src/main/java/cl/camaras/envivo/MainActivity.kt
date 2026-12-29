@@ -387,6 +387,10 @@ window.__cvMute = $silencio;
         RadioApp.alFallar = { mostrarAviso(it) }
         RadioApp.entrar(this, nombreRadio("la radio"))
         if (urlRadio.isNotEmpty()) silenciarCamaras(true)
+        // si la marca quedó puesta, la app no pasó por onStop: se cayó o se colgó la vez anterior
+        if (prefs.getBoolean("abierta", false)) activarLivianoAuto("se cerró mal")
+        prefs.edit().putBoolean("abierta", true).apply()
+        handler.removeCallbacks(vigiaEquipo); handler.postDelayed(vigiaEquipo, 30_000L)
     }
 
     override fun onStop() {
@@ -406,14 +410,6 @@ window.__cvMute = $silencio;
     override fun onRestart() {
         super.onRestart()
         if (camaras.isNotEmpty()) mostrarCamara(prefs.getInt(claveUltima, 0).coerceIn(0, camaras.size - 1))
-    }
-
-    override fun onStart() {
-        super.onStart()
-        // si la marca quedó puesta, la app no pasó por onStop: se cayó o se colgó la vez anterior
-        if (prefs.getBoolean("abierta", false)) activarLivianoAuto("se cerró mal")
-        prefs.edit().putBoolean("abierta", true).apply()
-        handler.removeCallbacks(vigiaEquipo); handler.postDelayed(vigiaEquipo, 30_000L)
     }
 
     override fun onResume() {
