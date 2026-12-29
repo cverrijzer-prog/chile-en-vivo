@@ -1684,6 +1684,14 @@ window.__cvMute = $silencio;
         sb.append(if (mbps >= 0) textoMbps(mbps) else "— Mbps")
         if (mbps >= 0) sb.setSpan(ForegroundColorSpan(colorRed(mbps, etiquetaCalidad(activo.resolucion), fps)), iniRed, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         sb.append("\nsaltos ${activo.saltos}% · ${mb(uso)}")
+        // modo liviano: si está actuando (amarillo) o no (gris), cómo está configurado y la memoria del equipo
+        val liv = modoLiviano()
+        val como = when (preferenciaLiviano) { "si" -> "siempre"; "no" -> "nunca"; else -> "auto" }
+        val gb = if (memoriaTotalMb > 0) " · " + String.format(java.util.Locale("es", "CL"), "%.1f GB", memoriaTotalMb / 1024.0) else ""
+        sb.append("\n")
+        val iniLiv = sb.length
+        sb.append("⚡ liviano: ${if (liv) "activo" else "apagado"} ($como$gb)")
+        sb.setSpan(ForegroundColorSpan(if (liv) Color.rgb(255, 202, 40) else Color.rgb(150, 150, 150)), iniLiv, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         return sb
     }
 
