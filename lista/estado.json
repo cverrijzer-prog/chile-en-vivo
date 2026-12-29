@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-28 15:49",
+ "fecha": "2026-12-29 07:44",
  "listas": {
   "chile": [
    {
@@ -276,6 +276,12 @@
     "nombre": "Av. Álvarez · Viña",
     "fuentes": [
      {
+      "id": "-bXFoXPSfWw",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
+     },
+     {
       "id": "H3QULytmc7A",
       "estado": "no_en_vivo",
       "embebible": false,
@@ -283,8 +289,8 @@
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Torpederas · Valpo",
@@ -326,6 +332,13 @@
     "nombre": "Vista Playa · El Quisco",
     "fuentes": [
      {
+      "id": "xyeWEYxPIFg",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "El Quisco  Playa En Vivo",
+      "via": "transmisiones"
+     },
+     {
       "id": "-00O2v1c24A",
       "estado": "no_en_vivo",
       "embebible": true,
@@ -338,19 +351,25 @@
       "titulo": "El Quisco  Playa En Vivo"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Vista Caleta · El Quisco",
     "fuentes": [
      {
-      "id": "TlMOG0cqVVc",
+      "id": "cAHmU_HIiag",
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "Caleta de pescadores  El Quisco En Vivo",
-      "inicio": "2026-12-22T03:01:19+00:00"
+      "via": "transmisiones"
+     },
+     {
+      "id": "TlMOG0cqVVc",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Caleta de pescadores  El Quisco En Vivo"
      },
      {
       "id": "MK6QY4DAkJk",
@@ -381,19 +400,33 @@
     "nombre": "Playa Chica · Cartagena",
     "fuentes": [
      {
+      "id": "LGqZ9-HcgHY",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Playa Chica Cartagena En Vivo",
+      "via": "transmisiones"
+     },
+     {
       "id": "obYSVVM7RB0",
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "Playa Chica Cartagena En Vivo"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Barros Luco · S. Antonio",
     "fuentes": [
+     {
+      "id": "QU7XrJ_wmgg",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Avenida Barros Luco En Vivo",
+      "via": "transmisiones"
+     },
      {
       "id": "RYI-yqt1baU",
       "estado": "no_en_vivo",
@@ -407,13 +440,20 @@
       "titulo": "Avenida Barros Luco En Vivo"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Puerto · San Antonio",
     "fuentes": [
+     {
+      "id": "re45CRGSHRQ",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Puerto de San Antonio  En Vivo",
+      "via": "transmisiones"
+     },
      {
       "id": "fok9csghOsw",
       "estado": "no_en_vivo",
@@ -427,9 +467,9 @@
       "titulo": "Puerto de San Antonio  En Vivo"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Puerto 2 · San Antonio",
@@ -450,11 +490,17 @@
     "nombre": "Avenida Chile · Llolleo",
     "fuentes": [
      {
-      "id": "U9YCYQe-VvE",
+      "id": "mj7ftb8YGHU",
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "Avenida Chile Llolleo, En Vivo",
       "via": "transmisiones"
+     },
+     {
+      "id": "U9YCYQe-VvE",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Avenida Chile Llolleo, En Vivo"
      }
     ],
     "ok": true,
@@ -465,11 +511,17 @@
     "nombre": "Río Maipo · S. Antonio",
     "fuentes": [
      {
-      "id": "3xJf92yBv9E",
+      "id": "VxbObBFjg_k",
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "Desembocadura Rio Maipo En Vivo",
       "via": "transmisiones"
+     },
+     {
+      "id": "3xJf92yBv9E",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Desembocadura Rio Maipo En Vivo"
      },
      {
       "id": "TFtUniwZs80",
@@ -1005,7 +1057,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 2
+    "dias_caida": 3
    },
    {
     "nombre": "Gualleco · Curepto",
@@ -1335,7 +1387,7 @@
       "id": "Nf2l84pYsCw",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "🔴 PRAIA  PORTO DE GALINHAS, BRAZIL  | 🎅 CHRISTMAS LIVE AO VIVO | Praia ao Vivo 24/7  | PTZ CAM | PE",
+      "titulo": "🔴 PRAIA  PORTO DE GALINHAS, BRAZIL  | AO VIVO | Praia ao Vivo 24/7  | PTZ CAM | PE",
       "via": "transmisiones"
      }
     ],
@@ -1415,7 +1467,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Árbol de Monument Square",
@@ -1463,7 +1515,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "EUMETSAT Earth view - Europe",
-      "via": "transmisiones"
+      "inicio": "2026-05-06T14:46:36+00:00"
      }
     ],
     "ok": true,
@@ -1503,10 +1555,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "1W5YuVTVQXk",
+      "id": "2RXU7Ep4kWE",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ライブ】12/28 深夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
+      "titulo": "【ジャングルの夜明けLIVE】癒しの熱帯アマゾン インコの群れや夜の川に響くカエルと昆虫の声　#ネグロ川 #ブラジル【ライブ】ANN/テレ朝",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1665,10 +1717,10 @@
     "nombre": "Maho Beach",
     "fuentes": [
      {
-      "id": "BH7o_8X9TBU",
+      "id": "iSeH45R-8R0",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "✈️ LIVE December 28 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
+      "titulo": "✈️  Maho Beach St Maarten | Princess Juliana Airport Beach 24/7 | Tortuga Cam",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -1841,7 +1893,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Muro de los Lamentos",
@@ -1891,7 +1943,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 3
+    "dias_caida": 4
    },
    {
     "nombre": "Main Street",
@@ -1999,7 +2051,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 7
+    "dias_caida": 8
    },
    {
     "nombre": "Volcán Popocatépetl",
@@ -2166,49 +2218,23 @@
     "ok": true,
     "caida": false,
     "dias_caida": 0
+   },
+   {
+    "nombre": "Praia do Embrulho",
+    "fuentes": [
+     {
+      "id": "WkM6SODIRx4",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Bombinhas ao vivo - Praia do Embrulho",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    }
   ]
  },
- "candidatos": [
-  {
-   "id": "zbV46DoxI5M",
-   "estado": "no_en_vivo",
-   "embebible": false,
-   "titulo": "[GRABADO] Viña del Mar 🇨🇱 Cámara urbana | Chile Live Webcam 15-16 de Julio 2026"
-  },
-  {
-   "id": "8xjhs8ZBIZo",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "4rNrlxPv078",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "3mi6G3r7uLg",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "FrAzk254WQE",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Balneário Camboriú - Barra Sul Parque Unipraias Câmera 24 horas com som ambiente"
-  },
-  {
-   "id": "WkM6SODIRx4",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "Bombinhas ao vivo - Praia do Embrulho",
-   "via": "transmisiones"
-  },
-  {
-   "id": "Op4iGos86e4",
-   "estado": "desconocido",
-   "embebible": null,
-   "titulo": ""
-  }
- ]
+ "candidatos": []
 }
