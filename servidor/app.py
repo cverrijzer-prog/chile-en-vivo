@@ -28,7 +28,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.15.11"
+VERSION = "1.16.0"
 WEB = Path(__file__).parent / "web"
 
 

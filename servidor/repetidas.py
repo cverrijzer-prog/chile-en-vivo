@@ -5,12 +5,14 @@ Eliminar usa girar.eliminar (papelera de Immich; si es de J:\\ el archivo va a J
 y se puede deshacer con girar.deshacer.
 """
 import hashlib
+import math
 import json
 import re
 import threading
 import time
 
 import numpy as np
+from PIL import Image, ImageChops
 
 import db
 import girar
@@ -35,8 +37,13 @@ def iniciar():
         CREATE TABLE IF NOT EXISTS rep_huellas (asset TEXT PRIMARY KEY, h INTEGER);
         CREATE TABLE IF NOT EXISTS rep_finas (asset TEXT PRIMARY KEY, h TEXT, g TEXT);
         CREATE TABLE IF NOT EXISTS rep_fechas (asset TEXT PRIMARY KEY, antes TEXT, despues TEXT, t REAL);
+        CREATE TABLE IF NOT EXISTS rep_centro (asset TEXT PRIMARY KEY, h INTEGER);
         """
     )
+    try:
+        db.con().execute("ALTER TABLE rep_grupos ADD COLUMN tipo TEXT DEFAULT 'foto'")
+    except Exception:  # noqa: BLE001
+        pass
     db.con().commit()
 
 
@@ -56,74 +63,196 @@ def _ficha(a, original):
     ex = a.get("exifInfo") or {}
     return {"id": a["id"], "nombre": a.get("originalFileName") or "", "fecha": str(ex.get("dateTimeOriginal") or a.get("localDateTime") or "")[:16].replace("T", " "),
             "ancho": ex.get("exifImageWidth") or 0, "alto": ex.get("exifImageHeight") or 0, "bytes": ex.get("fileSizeInByte") or 0,
-            "subida": not str(a.get("originalPath", "")).startswith("/mnt/fotos/"), "original": original}
+            "subida": not str(a.get("originalPath", "")).startswith("/mnt/fotos/"), "original": original,
+            "dur": _dur_txt(a) if a.get("type") == "VIDEO" else ""}
+
+
+def _dur(a):
+    """Duración del video en segundos (Immich la da como «0:01:23.456000»)."""
+    try:
+        h, m, sg = str(a.get("duration") or "0:0:0").split(":")
+        return int(h) * 3600 + int(m) * 60 + float(sg)
+    except ValueError:
+        return 0.0
+
+
+def _dur_txt(a):
+    d = int(round(_dur(a)))
+    return f"{d // 60}:{d % 60:02d}"
+
+
+def _huella_centro(im):
+    """Huella del centro de la foto, sin bordes negros/blancos: encuentra la misma foto recortada o con franjas."""
+    g = im.convert("L")
+    w, h = g.size
+    esquina = g.getpixel((0, 0))
+    caja = ImageChops.difference(g, Image.new("L", g.size, esquina)).point(lambda v: 255 if v > 24 else 0).getbbox()
+    if caja and (caja[2] - caja[0]) > w * 0.3 and (caja[3] - caja[1]) > h * 0.3:
+        g = g.crop(caja)
+    w, h = g.size
+    lado = min(w, h)
+    g = g.crop(((w - lado) // 2, (h - lado) // 2, (w - lado) // 2 + lado, (h - lado) // 2 + lado))
+    return revisar._dhash(g)
+
+
+def _area_util(aid, a):
+    """(píxeles de foto real redondeados, fracción sin franjas): a igual foto real, gana la que no tiene franjas."""
+    ex = a.get("exifInfo") or {}
+    pix = (ex.get("exifImageWidth") or 0) * (ex.get("exifImageHeight") or 0)
+    frac = 1.0
+    try:
+        with revisar._cli() as c:
+            g = revisar.ImageOps.exif_transpose(revisar._thumb(c, aid)).convert("L")
+        caja = ImageChops.difference(g, Image.new("L", g.size, g.getpixel((0, 0)))).point(lambda v: 255 if v > 24 else 0).getbbox()
+        if caja:
+            frac = ((caja[2] - caja[0]) * (caja[3] - caja[1])) / (g.size[0] * g.size[1])
+    except Exception:  # noqa: BLE001
+        pass
+    util = pix * frac
+    return (round(math.log(util) / math.log(1.05)) if util > 1 else 0, frac)   # mismo tramo si difieren < 5 %
+
+
+def _con_signo(h):
+    return h - (1 << 64) if h >= (1 << 63) else h
+
+
+def _lider(n, cerca_de):
+    """Grupos sin encadenar: cada uno tiene un centro y solo entran las que se parecen DIRECTAMENTE a él.
+    cerca_de(i, candidatos) devuelve los candidatos que van con i."""
+    libre = np.ones(n, dtype=bool)
+    grupos = []
+    for i in range(n):
+        if not libre[i]:
+            continue
+        cand = np.nonzero(libre)[0]
+        cand = cand[cand > i]
+        cerca = cerca_de(i, cand) if len(cand) else cand
+        libre[i] = False
+        if len(cerca):
+            libre[cerca] = False
+            grupos.append([i] + [int(j) for j in cerca])
+    return grupos
+
+
+def _dist_vec(refs, cand, i):
+    return revisar._POP[np.bitwise_xor(refs[cand], refs[i]).view(np.uint8).reshape(-1, 8)].sum(axis=1)
 
 
 def _buscar():
     e = estado
     with revisar._cli() as c:
-        e.update(fase="Leyendo las fotos de Immich", hechos=0, total=0)
-        fotos = [a for a in revisar._assets(c, {"type": "IMAGE"}) if not a.get("isTrashed")]
+        e.update(fase="Leyendo las fotos y videos de Immich", hechos=0, total=0)
+        todos = [a for a in revisar._assets(c, {}) if not a.get("isTrashed") and a.get("type") in ("IMAGE", "VIDEO")]
         guardadas = {r["asset"]: r["h"] for r in db.q("SELECT asset, h FROM rep_huellas")}
-        e.update(fase="Calculando la huella de cada foto", hechos=0, total=len(fotos))
-        ids, hs, por_id = [], [], {}
-        for a in fotos:
+        centros = {r["asset"]: r["h"] for r in db.q("SELECT asset, h FROM rep_centro")}
+        e.update(fase="Calculando la huella de cada foto y video", hechos=0, total=len(todos))
+        por_id, fotos, videos = {}, [], []   # fotos/videos: (id, huella, huella_centro)
+        for a in todos:
             e["hechos"] += 1
-            h = guardadas.get(a["id"])
-            if h is None:
+            h, hc = guardadas.get(a["id"]), centros.get(a["id"])
+            es_foto = a["type"] == "IMAGE"
+            if h is None or (es_foto and hc is None):
                 try:
                     im = revisar.ImageOps.exif_transpose(revisar._thumb(c, a["id"]))
                     im.thumbnail((256, 256))
-                    h = revisar._dhash(im)
-                    # SQLite guarda enteros con signo: se guarda «corrido» y se recupera con & 0xFFFF…
-                    db.q("INSERT OR REPLACE INTO rep_huellas(asset, h) VALUES(?,?)", (a["id"], h - (1 << 64) if h >= (1 << 63) else h))
+                    if h is None:
+                        h = revisar._dhash(im)
+                        db.q("INSERT OR REPLACE INTO rep_huellas(asset, h) VALUES(?,?)", (a["id"], _con_signo(h)))
+                    if es_foto and hc is None:
+                        hc = _huella_centro(im)
+                        db.q("INSERT OR REPLACE INTO rep_centro(asset, h) VALUES(?,?)", (a["id"], _con_signo(hc)))
                 except Exception:  # noqa: BLE001
                     continue
-            ids.append(a["id"])
-            hs.append(h & 0xFFFFFFFFFFFFFFFF)
             por_id[a["id"]] = a
-    refs = np.array(hs, dtype=np.uint64)
+            (fotos if es_foto else videos).append((a["id"], h & 0xFFFFFFFFFFFFFFFF, (hc or 0) & 0xFFFFFFFFFFFFFFFF))
 
-    # se compara la huella de la miniatura tal cual (las fotos giradas en Immich ya tienen la miniatura derecha)
-    e.update(fase="Buscando fotos iguales", hechos=0, total=len(ids))
-    # Sin encadenar: cada grupo tiene una foto central y solo entran las que se parecen DIRECTAMENTE a ella
-    # (antes A~B~C~D… juntaba miles de fotos distintas). Las huellas casi lisas (fotos oscuras o de un color) se omiten.
-    pop = np.array([bin(int(h)).count("1") for h in hs]) if hs else np.array([])
-    libre = np.ones(len(ids), dtype=bool)
-    libre[(pop <= 6) | (pop >= 58)] = False
-    grupos = {}
-    for i in range(len(ids)):
+    def lisa(h):
+        b = bin(int(h)).count("1")
+        return b <= 6 or b >= 58
+
+    nuevos = []   # (tipo, [ids])
+    # 1) fotos iguales (misma imagen completa)
+    e.update(fase="Buscando fotos iguales", hechos=0, total=len(fotos))
+    ids = [f[0] for f in fotos]
+    refs = np.array([f[1] for f in fotos], dtype=np.uint64)
+    ok = np.array([not lisa(f[1]) for f in fotos], dtype=bool)
+
+    def iguales(i, cand):
         e["hechos"] += 1
-        if not libre[i]:
-            continue
-        cand = np.nonzero(libre)[0]
-        cand = cand[cand > i]
-        if len(cand):
-            x = np.bitwise_xor(refs[cand], refs[i]).view(np.uint8).reshape(-1, 8)
-            cerca = cand[revisar._POP[x].sum(axis=1) <= IGUAL]
+        if not ok[i]:
+            return cand[:0]
+        cand = cand[ok[cand]]
+        return cand[_dist_vec(refs, cand, i) <= IGUAL]
+    juntas = set()
+    for g in _lider(len(ids), iguales):
+        nuevos.append(("foto", [ids[k] for k in g]))
+        juntas.update(ids[k] for k in g)
+
+    # 2) misma foto con distinto formato (recortada, cuadrada, con franjas): huella del centro + proporción distinta
+    e.update(fase="Buscando la misma foto con distinto formato", hechos=0, total=len(fotos))
+    crefs = np.array([f[2] for f in fotos], dtype=np.uint64)
+    cok = np.array([not lisa(f[2]) for f in fotos], dtype=bool)
+
+    def prop(aid):
+        ex = por_id[aid].get("exifInfo") or {}
+        w, h = ex.get("exifImageWidth") or 0, ex.get("exifImageHeight") or 0
+        if ex.get("orientation") in ("5", "6", "7", "8", 5, 6, 7, 8):
+            w, h = h, w
+        return (w / h) if w and h else 0.0
+    props = np.array([prop(i) for i in ids])
+
+    def formato(i, cand):
+        e["hechos"] += 1
+        if not cok[i] or not props[i]:
+            return cand[:0]
+        cand = cand[cok[cand] & (props[cand] > 0)]
+        dif = np.abs(props[cand] - props[i]) / np.maximum(props[cand], props[i])
+        return cand[(_dist_vec(crefs, cand, i) <= 6) & (dif > 0.08)]
+    for g in _lider(len(ids), formato):
+        nuevos.append(("formato", [ids[k] for k in g]))
+
+    # 3) videos iguales: misma duración (±1 s) y misma portada
+    e.update(fase="Buscando videos iguales", hechos=0, total=len(videos))
+    vids = [v[0] for v in videos]
+    vrefs = np.array([v[1] for v in videos], dtype=np.uint64)
+    durs = np.array([_dur(por_id[v]) for v in vids])
+    pesos = np.array([((por_id[v].get("exifInfo") or {}).get("fileSizeInByte") or 0) for v in vids], dtype=float)
+    vlisa = np.array([lisa(v[1]) for v in videos], dtype=bool)
+
+    def vid_iguales(i, cand):
+        e["hechos"] += 1
+        if durs[i] <= 0:
+            return cand[:0]
+        cand = cand[np.abs(durs[cand] - durs[i]) <= 1.0]
+        if not len(cand):
+            return cand
+        cerca = _dist_vec(vrefs, cand, i) <= IGUAL
+        if vlisa[i]:   # portada negra o lisa: solo si es la misma duración y casi el mismo peso
+            cerca &= (np.abs(durs[cand] - durs[i]) <= 0.1) & (np.abs(pesos[cand] - pesos[i]) <= 0.01 * max(pesos[i], 1))
         else:
-            cerca = cand
-        libre[i] = False
-        if len(cerca):
-            libre[cerca] = False
-            grupos[i] = [ids[i]] + [ids[int(j)] for j in cerca]
+            cerca &= ~vlisa[cand]
+        return cand[cerca]
+    for g in _lider(len(vids), vid_iguales):
+        nuevos.append(("video", [vids[k] for k in g]))
 
     # lo ya revisado no vuelve: se salta un grupo si sus fotos ya estaban todas en uno resuelto o «distintas»
-    vistos = []
-    for r in db.q("SELECT fotos FROM rep_grupos WHERE estado != 'pendiente'"):
-        vistos.append({f["id"] for f in json.loads(r["fotos"])})
+    vistos = [{f["id"] for f in json.loads(r["fotos"])} for r in db.q("SELECT fotos FROM rep_grupos WHERE estado != 'pendiente'")]
     db.q("DELETE FROM rep_grupos WHERE estado='pendiente'")
     n = 0
-    for miembros in grupos.values():
+    for tipo, miembros in nuevos:
         if len(miembros) < 2:
             continue
-        s = set(miembros)
-        if any(s <= v for v in vistos):
+        s_ = set(miembros)
+        if any(s_ <= v for v in vistos):
             continue
-        orden = sorted(miembros, key=lambda m: _puntaje(por_id[m]), reverse=True)
+        if tipo == "formato":   # la sugerida es la más completa: más área de foto real (sin contar franjas)
+            orden = sorted(miembros, key=lambda m: (_area_util(m, por_id[m]), _puntaje(por_id[m])), reverse=True)
+        else:
+            orden = sorted(miembros, key=lambda m: _puntaje(por_id[m]), reverse=True)
         fichas = [_ficha(por_id[m], k == 0) for k, m in enumerate(orden)]
-        gid = hashlib.sha1(",".join(sorted(miembros)).encode()).hexdigest()[:20]
-        db.q("INSERT OR IGNORE INTO rep_grupos(id, fotos, estado, t) VALUES(?,?, 'pendiente', ?)", (gid, json.dumps(fichas), time.time()))
+        gid = hashlib.sha1((tipo + ":" + ",".join(sorted(miembros))).encode()).hexdigest()[:20]
+        db.q("INSERT OR IGNORE INTO rep_grupos(id, fotos, estado, tipo, t) VALUES(?,?, 'pendiente', ?, ?)",
+             (gid, json.dumps(fichas), tipo, time.time()))
         n += 1
     e["grupos"] = n
 
@@ -150,7 +279,7 @@ def lista():
     out = []
     for r in db.q("SELECT * FROM rep_grupos ORDER BY t, id"):
         out.append({"id": r["id"], "fotos": json.loads(r["fotos"]), "estado": r["estado"], "elegida": r["elegida"],
-                    "eliminadas": json.loads(r["eliminadas"] or "[]")})
+                    "eliminadas": json.loads(r["eliminadas"] or "[]"), "tipo": r["tipo"] or "foto"})
     return out
 
 
@@ -258,7 +387,7 @@ def _auto_analizar():
         except Exception:  # noqa: BLE001
             pass
         gruesas = {r["asset"]: r["h"] & 0xFFFFFFFFFFFFFFFF for r in db.q("SELECT asset, h FROM rep_huellas")}
-        grupos = db.q("SELECT id, fotos FROM rep_grupos WHERE estado='pendiente'")
+        grupos = db.q("SELECT id, fotos FROM rep_grupos WHERE estado='pendiente' AND COALESCE(tipo,'foto') != 'formato'")
         auto["total"] = len(grupos)
         plan = []
         with revisar._cli() as c:
@@ -274,6 +403,9 @@ def _auto_analizar():
                     todas = True
                     for f in fotos[1:]:
                         pf = _proporcion(f)
+                        if orig.get("dur") and f.get("dur") != orig.get("dur"):
+                            todas = False
+                            break
                         if (f["id"] not in gruesas or bin(gruesas[f["id"]] ^ gruesas[orig["id"]]).count("1") > GRUESA_MAX
                                 or (po and pf and abs(po - pf) > 0.02 * po)):
                             todas = False

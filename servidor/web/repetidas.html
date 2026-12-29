@@ -86,7 +86,7 @@
   <div id="aviso" class="aviso"></div>
   <div id="panel" style="display:none">
     <div class="caja2">
-      <div>Busca en todas tus fotos de Immich las que son <b>la misma imagen</b> (aunque cambie el nombre, la fecha, la calidad o el tamaño)
+      <div>Busca en todas tus fotos y videos de Immich los que son <b>la misma imagen</b> (también recortada o con franjas) o <b>el mismo video</b> (aunque cambie el nombre, la fecha, la calidad o el tamaño)
         y las junta en grupos. Lo que ya revisaste <b>no vuelve a aparecer</b>.</div>
       <div class="barra"><div id="avance"></div></div>
       <div id="cifras" class="aviso"></div>
@@ -99,6 +99,12 @@
     <p class="ayuda">En cada grupo, la marcada en <b style="color:#5fd38d">verde</b> es la que queda (la sugerida es la <b>original</b>: no de WhatsApp,
       con fecha de cámara y más resolución). Toca una foto para marcar o desmarcar cuál queda · 🔍 para verla en grande.
       <b>✓ Dejar las marcadas</b> manda las demás a la papelera (se puede deshacer).</p>
+    <div class="acc" id="tipos" style="margin:6px 0 12px">
+      <button class="chip on" data-t="">Todo</button>
+      <button class="chip" data-t="foto">📷 Fotos iguales <span data-n="foto"></span></button>
+      <button class="chip" data-t="formato">🔲 Distinto formato <span data-n="formato"></span></button>
+      <button class="chip" data-t="video">🎬 Videos <span data-n="video"></span></button>
+    </div>
     <div id="grupos" class="grupos"></div>
     <button id="mas" style="display:none">Mostrar más</button>
   </div>
@@ -114,12 +120,14 @@ async function api(ruta, op = {}) {
   if (!r.ok) throw new Error(d.detail || ('Error ' + r.status));
   return d;
 }
-let grupos = [], filtro = 'pendiente', mostrar = 20;
+let grupos = [], filtro = 'pendiente', tipo = '', mostrar = 20;
 const quedan = {};   // grupo -> Set de las que quedan
+const deTipo = g => !tipo || (g.tipo || 'foto') === tipo;
 function contar() {
-  $('#nPend').textContent = '(' + grupos.filter(g => g.estado === 'pendiente').length + ')';
-  $('#nRes').textContent = '(' + grupos.filter(g => g.estado === 'resuelto').length + ')';
-  $('#nDis').textContent = '(' + grupos.filter(g => g.estado === 'distintas').length + ')';
+  document.querySelectorAll('[data-n]').forEach(x => x.textContent = '(' + grupos.filter(g => g.estado === filtro && (g.tipo || 'foto') === x.dataset.n).length + ')');
+  $('#nPend').textContent = '(' + grupos.filter(g => g.estado === 'pendiente' && deTipo(g)).length + ')';
+  $('#nRes').textContent = '(' + grupos.filter(g => g.estado === 'resuelto' && deTipo(g)).length + ')';
+  $('#nDis').textContent = '(' + grupos.filter(g => g.estado === 'distintas' && deTipo(g)).length + ')';
 }
 const mb = b => b ? (b / 1048576).toFixed(1) + ' MB' : '';
 function tarjeta(g) {
@@ -129,17 +137,19 @@ function tarjeta(g) {
     const cls = g.estado === 'distintas' ? '' : (q.has(f.id) ? 'queda' : 'sale');
     return `<div class="foto ${cls}" data-f="${f.id}"><div class="marco"><img loading="lazy" src="/fotos/girar/api/mini/${f.id}" alt=""></div>
       ${f.original ? '<span class="tag prev">Original</span>' : ''}<span class="lupa" data-l="${f.id}">🔍</span>
-      <div class="info"><b>${esc(f.nombre)}</b><br>${esc(f.fecha)} · ${f.ancho}×${f.alto} · ${mb(f.bytes)}${f.subida ? ' · iPhone' : ''}</div></div>`;
+      <div class="info"><b>${esc(f.nombre)}</b><br>${f.dur ? '🎬 ' + esc(f.dur) + ' · ' : ''}${esc(f.fecha)} · ${f.ancho}×${f.alto} · ${mb(f.bytes)}${f.subida ? ' · iPhone' : ''}</div></div>`;
   }).join('');
   const acc = g.estado === 'pendiente'
     ? `<button class="si res">✓ Dejar las marcadas (${q.size}) y eliminar las otras (${g.fotos.length - q.size})</button><button class="dis">Son distintas</button><button class="todas">🗑 Eliminar todas</button>`
     : g.estado === 'resuelto' ? `<span class="aviso">${q.size ? '✓ Quedó ' + q.size + ', ' : '🗑 '}${g.eliminadas.length} a la papelera</span><button class="des">↩ Deshacer</button>`
     : `<span class="aviso">Marcadas como distintas</span><button class="des">↩ Volver a revisar</button>`;
-  return `<div class="g ${g.estado}" data-g="${g.id}"><div class="fila">${fotos}</div><div class="acc">${acc}</div><div class="err"></div></div>`;
+  const etiqueta = g.tipo === 'formato' ? '<span class="aviso">🔲 Distinto formato: revisa que ninguna tenga algo que la otra cortó · </span>'
+    : g.tipo === 'video' ? '<span class="aviso">🎬 Videos · </span>' : '';
+  return `<div class="g ${g.estado}" data-g="${g.id}"><div class="fila">${fotos}</div><div class="acc">${etiqueta}${acc}</div><div class="err"></div></div>`;
 }
 function pintar() {
   contar();
-  const l = grupos.filter(g => g.estado === filtro);
+  const l = grupos.filter(g => g.estado === filtro && deTipo(g));
   $('#grupos').innerHTML = l.slice(0, mostrar).map(tarjeta).join('') || `<p class="aviso">${filtro === 'pendiente' ? '🎉 No hay grupos por revisar.' : 'Nada por aquí.'}</p>`;
   $('#mas').style.display = l.length > mostrar ? '' : 'none';
 }
@@ -173,8 +183,11 @@ $('#grupos').addEventListener('click', async e => {
   } catch (x) { el.querySelector('.err').textContent = x.message; el.querySelectorAll('button').forEach(y => y.disabled = false); }
 });
 $('#lupa').onclick = () => { $('#lupa').style.display = 'none'; $('#lupa img').src = ''; };
-document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
-  document.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); filtro = c.dataset.f; mostrar = 20; pintar();
+document.querySelectorAll('.chip[data-f]').forEach(c => c.onclick = () => {
+  document.querySelectorAll('.chip[data-f]').forEach(x => x.classList.toggle('on', x === c)); filtro = c.dataset.f; mostrar = 20; pintar();
+});
+document.querySelectorAll('.chip[data-t]').forEach(c => c.onclick = () => {
+  document.querySelectorAll('.chip[data-t]').forEach(x => x.classList.toggle('on', x === c)); tipo = c.dataset.t; mostrar = 20; pintar();
 });
 $('#mas').onclick = () => { mostrar += 20; pintar(); };
 let tEstado = null;
