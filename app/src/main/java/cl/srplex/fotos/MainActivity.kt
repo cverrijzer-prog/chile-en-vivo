@@ -814,6 +814,16 @@ class MainActivity : Activity() {
                 ficha.setOnClickListener { fotoFoco = n; abrir(PantallaVisor(this@PantallaGrilla, n)) }
                 ficha.setOnLongClickListener { fotoFoco = n; abrir(PantallaPresentacion(fotos, n)); true }
                 ficha.setOnFocusChangeListener { v, foco -> enfocar(v, foco); if (foco) { fotoFoco = n; mostrarMes(n) } }
+                // ↓ / ↑: siempre a la foto más cercana de la fila siguiente (aunque sea más corta o haya un mes
+                // entremedio). Nunca salta al menú de años (a ese se entra con →).
+                ficha.setOnKeyListener { _, codigo, ev ->
+                    if (ev.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
+                    when (codigo) {
+                        KeyEvent.KEYCODE_DPAD_DOWN -> { moverVertical(filaDeFoto[n], true); true }
+                        KeyEvent.KEYCODE_DPAD_UP -> moverVertical(filaDeFoto[n], false)
+                        else -> false
+                    }
+                }
                 if (n >= fotos.size - 60) cargarMas()
             }
         }
@@ -866,6 +876,54 @@ class MainActivity : Activity() {
                 filaDeFoto.add(filas.size)
                 filas.add(n)
             }
+        }
+
+        /** Primera y última+1 posición (en «filas») del mes donde está p (sin el título). */
+        private fun tramo(p: Int): Pair<Int, Int> {
+            var ini = p
+            while (ini > 0 && filas[ini - 1] >= 0) ini--
+            var fin = p
+            while (fin < filas.size && filas[fin] >= 0) fin++
+            return ini to fin
+        }
+
+        /** Mueve el foco una fila abajo o arriba, a la misma columna o la más cercana. Devuelve si lo hizo. */
+        private fun moverVertical(p: Int, abajo: Boolean): Boolean {
+            if (p !in filas.indices) return false
+            val (ini, fin) = tramo(p)
+            val col = (p - ini) % columnas
+            val inicioFila = p - col
+            val destino: Int? = if (abajo) {
+                if (inicioFila + columnas < fin) minOf(inicioFila + columnas + col, fin - 1)
+                else {
+                    // mes siguiente: después del título
+                    var sig = fin
+                    while (sig < filas.size && filas[sig] < 0) sig++
+                    if (sig < filas.size) { val (i2, f2) = tramo(sig); minOf(i2 + col, f2 - 1) } else null
+                }
+            } else {
+                if (inicioFila > ini) inicioFila - columnas + col
+                else {
+                    // mes anterior: su última fila
+                    var ant = ini - 1
+                    while (ant >= 0 && filas[ant] < 0) ant--
+                    if (ant >= 0) {
+                        val (i2, f2) = tramo(ant)
+                        val ultimaFila = i2 + ((f2 - i2 - 1) / columnas) * columnas
+                        minOf(ultimaFila + col, f2 - 1)
+                    } else null
+                }
+            }
+            if (destino == null) {
+                if (abajo) cargarMas()   // abajo todavía no hay nada: se queda donde está mientras carga
+                return abajo
+            }
+            val h = lista.findViewHolderForAdapterPosition(destino)
+            if (h != null && h.itemView.isShown) {
+                h.itemView.requestFocus()
+                lista.smoothScrollBy(0, 0)
+            } else enfocarPosicion(lista, destino)
+            return true
         }
 
         private fun mostrarMes(n: Int) {
