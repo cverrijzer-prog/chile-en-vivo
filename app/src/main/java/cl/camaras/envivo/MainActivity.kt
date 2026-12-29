@@ -1282,7 +1282,7 @@ window.__cvMute = $silencio;
     private fun leerJson(url: String): org.json.JSONObject {
         val con = URL(url).openConnection() as HttpURLConnection
         con.connectTimeout = 8000; con.readTimeout = 8000
-        con.setRequestProperty("User-Agent", "SrPlexEnVivo")
+        con.setRequestProperty("User-Agent", "SrPlexEnVivo/${BuildConfig.VERSION_SRPLEX} github.com/cverrijzer-prog/chile-en-vivo")   // MET Norway pide identificarse
         try { return org.json.JSONObject(con.inputStream.bufferedReader().readText()) } finally { con.disconnect() }
     }
 
