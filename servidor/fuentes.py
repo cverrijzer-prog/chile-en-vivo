@@ -214,7 +214,9 @@ def ml_bloqueado():
 
 
 def _es_bloqueo(e):
-    return "PolicyAgent" in str(e) or "PA_UNAUTHORIZED" in str(e)
+    # 403 de cualquier tipo: «PolicyAgent» en el buscador y «forbidden» en el catálogo
+    t = str(e)
+    return "PolicyAgent" in t or "PA_UNAUTHORIZED" in t or "respondió 403" in t
 
 
 async def _ml_catalogo(consulta, limite):
