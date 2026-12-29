@@ -304,8 +304,13 @@ window.__cvMute = $silencio;
     /** En automático, prende el modo liviano por 24 horas y avisa por qué. */
     private fun activarLivianoAuto(motivo: String) {
         if (preferenciaLiviano != "auto" || modoLiviano()) return
-        prefs.edit().putLong("liv_hasta", System.currentTimeMillis() + 24 * 3600_000L).putString("liv_motivo", motivo).apply()
-        mostrarAviso("⚡ Modo light ON por 24 horas: ${motivoLivianoLargo()}")
+        // aprende: 1 h la primera vez del día, 3 h la segunda y 24 h la tercera (ya es el equipo el que no da)
+        val hoy = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US).format(java.util.Date())
+        val veces = (if (prefs.getString("liv_dia", "") == hoy) prefs.getInt("liv_veces", 0) else 0) + 1
+        val horas = when (veces) { 1 -> 1; 2 -> 3; else -> 24 }
+        prefs.edit().putLong("liv_hasta", System.currentTimeMillis() + horas * 3600_000L).putString("liv_motivo", motivo)
+            .putString("liv_dia", hoy).putInt("liv_veces", veces).apply()
+        mostrarAviso("⚡ Modo light ON por $horas ${if (horas == 1) "hora" else "horas"}: ${motivoLivianoLargo()}")
     }
 
     /** Para que una sola cámara mala no prenda el modo light: el problema tiene que verse en 2 cámaras distintas. */
@@ -327,10 +332,11 @@ window.__cvMute = $silencio;
     }
 
     /**
-     * Cada 10 s: poca memoria (aviso de Android o menos del 15 % libre). Y cada minuto, con el promedio del minuto
+     * Cada 10 s: poca memoria (aviso oficial de Android, 3 veces seguidas). Y cada minuto, con el promedio del minuto
      * (sin los primeros 15 s de cada cámara): saltos de imagen sobre 15 % o internet que no alcanza; cada uno
      * tiene que repetirse en 2 cámaras distintas en 30 minutos.
      */
+    private var memoriaBaja = 0
     private val muestrasSaltos = mutableListOf<Int>()
     private val muestrasRedOk = mutableListOf<Boolean>()
     private var camMuestras = -1
@@ -340,7 +346,9 @@ window.__cvMute = $silencio;
             runCatching {
                 val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
                 val mi = android.app.ActivityManager.MemoryInfo(); am.getMemoryInfo(mi)
-                if (mi.lowMemory || (mi.totalMem > 0 && mi.availMem < mi.totalMem * 0.15)) activarLivianoAuto("memoria")
+                // solo el aviso oficial de Android, y 3 revisiones seguidas (Android usa casi toda la memoria a propósito)
+                memoriaBaja = if (mi.lowMemory) memoriaBaja + 1 else 0
+                if (memoriaBaja >= 3) activarLivianoAuto("memoria")
             }
             val ahora = System.currentTimeMillis()
             if (activo.cam != camMuestras) { camMuestras = activo.cam; muestrasSaltos.clear(); muestrasRedOk.clear(); minutoDesde = ahora }
@@ -452,6 +460,9 @@ window.__cvMute = $silencio;
 
     override fun onResume() {
         super.onResume()
+        if (prefs.getString("liv_reglas", "") != "3.6") {   // reglas nuevas: el modo light parte apagado
+            prefs.edit().putLong("liv_hasta", 0L).putInt("liv_veces", 0).putString("liv_reglas", "3.6").apply()
+        }
         pantallaCompleta()
         activo.web.onResume(); reserva.web.onResume()
     }
