@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-29 09:03",
+ "fecha": "2026-12-29 15:36",
  "listas": {
   "chile": [
    {
@@ -1459,15 +1459,22 @@
     "nombre": "Puerto de Miami",
     "fuentes": [
      {
+      "id": "m1R-LmvVt30",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "🔴 LIVE Port Miami Cruise Ship Departures and Arrivals | ICON of the Seas",
+      "via": "transmisiones"
+     },
+     {
       "id": "DxZziUUr6CY",
       "estado": "no_en_vivo",
       "embebible": false,
       "titulo": "LIVE - Port Miami Webcam with VHF Marine Radio Feed from PTZtv"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Árbol de Monument Square",
@@ -1512,15 +1519,14 @@
     "fuentes": [
      {
       "id": "nigtvuOspmM",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "EUMETSAT Earth view - Europe",
-      "inicio": "2026-05-06T14:46:36+00:00"
+      "titulo": "EUMETSAT Earth view - Europe"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Starbase SpaceX",
@@ -1555,10 +1561,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "2RXU7Ep4kWE",
+      "id": "c_fFkLfM1f0",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ジャングルの夜明けLIVE】癒しの熱帯アマゾン インコの群れや夜の川に響くカエルと昆虫の声　#ネグロ川 #ブラジル【ライブ】ANN/テレ朝",
+      "titulo": "【ライブ】12/29 深夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1717,10 +1723,10 @@
     "nombre": "Maho Beach",
     "fuentes": [
      {
-      "id": "iSeH45R-8R0",
+      "id": "1l9Synp8rNU",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "✈️  Maho Beach St Maarten | Princess Juliana Airport Beach 24/7 | Tortuga Cam",
+      "titulo": "✈️ LIVE December 29 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -1966,8 +1972,9 @@
       "id": "YXji6UQ0bwY",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Live From Sheraton Maui Resort & Spa | Maui Beach Webcam | Kaanapali Beach Hawaii",
-      "via": "transmisiones"
+      "titulo": "Live From Sheraton Maui Resort &amp; Spa | Maui Beach Webcam | Kaanapali Beach Hawaii",
+      "alto": 1080,
+      "inicio": "2026-02-15T20:40:52+00:00"
      }
     ],
     "ok": true,
@@ -2024,13 +2031,12 @@
     "fuentes": [
      {
       "id": "BC5PHegM-HM",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "Boston Live Weather Cam 4K - Zakim Bunker Hill Memorial Bridge, from the Museum of Science",
-      "via": "transmisiones"
+      "titulo": "Boston Live Weather Cam 4K - Zakim Bunker Hill Memorial Bridge, from the Museum of Science"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -2239,99 +2245,163 @@
  },
  "candidatos": [
   {
-   "id": "SNije2YpDfo",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "ya9ND_ts2iM",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "_lC1gllVNI8",
-   "estado": "desconocido",
+   "id": "PaUWO3CBfhs",
+   "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Playa/Beach Olas Altas & Muelle/Pier Playa Los Muertos Zona Romántica/Romantic Zone Puerto Vallarta"
-  },
-  {
-   "id": "8ebkIpP54bE",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Los Muertos Pier – The Heart of Puerto Vallarta 🇲🇽🌴"
-  },
-  {
-   "id": "m1R-LmvVt30",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "🔴 LIVE Port Miami Cruise Ship Departures and Arrivals | ICON of the Seas",
+   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
    "via": "transmisiones"
   },
   {
-   "id": "cmwnXWjvseI",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "INSANE E-Craps Wins! 🎲 Big Rolls & Hot Streaks | Electronic Craps Gameplay"
-  },
-  {
-   "id": "_eyvo6khCV8",
+   "id": "QWUCjsgA_Ug",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "🔴 LIVE Port Miami Cruise Ship Terminals"
+   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
+   "via": "transmisiones"
   },
   {
-   "id": "i8ScwT2PT-0",
+   "id": "va_6mY23eUM",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Playa Cavancha - Iquique - Chile",
+   "via": "transmisiones"
+  },
+  {
+   "id": "XuEy8FDzWEI",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "🔴 LIVE Port Miami Cam 2"
+   "titulo": "Iquique, Chile (4K)"
   },
   {
-   "id": "kaMZK9s1Gbw",
+   "id": "r5Ih7Q33pOk",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "En vivo desde COYHAIQUE CHILE",
+   "via": "transmisiones"
+  },
+  {
+   "id": "w3OPOJ_7foQ",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "pAVbngEACZI",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Marejadas UV || Playa Las Torpederas || Valparaíso || Chile en vivo"
+  },
+  {
+   "id": "2op3_aYG6ho",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "8xjhs8ZBIZo",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "8_H5RITi1Es",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "34ZWST1C0bk",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "The Tower of Pisa Live Cam  |  Italy |   |  Future Planet  |",
+   "via": "transmisiones"
+  },
+  {
+   "id": "-HC4-nHo4tE",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "Diemuix843s",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "taOCx7RDNQo",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "HrZO_GrUwZM",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "WoVyNFnecwk",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "M_Fn3o1-EbY",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "z2KSpbbu8uU",
+   "estado": "no_en_vivo",
+   "embebible": false,
+   "titulo": "Live Webcam from Santo Domingo - Dominican Republic"
+  },
+  {
+   "id": "2nq8_KG003M",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Live Camera Buenos Aires, Argentina/Obelisco - Tango"
+  },
+  {
+   "id": "_JQqNa_8mxY",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Live Camera Buenos Aires, Argentina- Obelisco en vivo-"
+  },
+  {
+   "id": "KfJuipWeN2w",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Camara en vivo por Montevideo, Uruguay",
+   "via": "transmisiones"
+  },
+  {
+   "id": "nzhqu7lmcDY",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Giza Pyramids Egypt live stream"
+  },
+  {
+   "id": "2JQl30G5m8I",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "The Giza Pyramids In Egypt 🇪🇬 Travel VLOG"
+  },
+  {
+   "id": "TJ1IfRERuQc",
    "estado": "desconocido",
    "embebible": false,
    "titulo": ""
   },
   {
-   "id": "5aC8EQEYmtc",
+   "id": "pGfeCgCs6Q4",
    "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Arctic Circle Live Cam, Lapland, Finland"
+   "embebible": false,
+   "titulo": ""
   },
   {
-   "id": "3WEPv6Cg_vk",
+   "id": "RhNfpYOERB0",
    "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Camara el Faro La Serena - Live Cam"
+   "embebible": false,
+   "titulo": ""
   },
   {
-   "id": "SJrM5KozfAI",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Faro Monumental La Serena, Chile #marejadas #camaraenvivo #laserena"
-  },
-  {
-   "id": "b9ngj8RhwTQ",
+   "id": "LQjhQD6fHQY",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena"
-  },
-  {
-   "id": "RdfZX_ChX3E",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Faro Monumental La Serena, Chile"
-  },
-  {
-   "id": "0xXunJEeKLo",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Plaza de Armas, Vallenar"
-  },
-  {
-   "id": "FzXdmBSsjLY",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Plaza de armas de Vallenar, Región de Atacama (4k)"
+   "titulo": "Camara en vivo del estado del mar, surf en Mar del Plata. Playa Grande. Buenos Aires. Argentina",
+   "via": "transmisiones"
   }
  ]
 }
