@@ -296,30 +296,45 @@ window.__cvMute = $silencio;
     }
 
     private fun textoLiviano(): String = when (preferenciaLiviano) {
-        "si" -> "siempre"
-        "no" -> "nunca"
-        else -> "automático (" + (if (modoLiviano()) "activo: ${motivoLivianoLargo()}" else "apagado") + ")"
+        "si" -> "ON · siempre"
+        "no" -> "OFF · nunca"
+        else -> "automático · " + (if (modoLiviano()) "ON (${motivoLivianoLargo()})" else "OFF")
     }
 
     /** En automático, prende el modo liviano por 24 horas y avisa por qué. */
     private fun activarLivianoAuto(motivo: String) {
         if (preferenciaLiviano != "auto" || modoLiviano()) return
         prefs.edit().putLong("liv_hasta", System.currentTimeMillis() + 24 * 3600_000L).putString("liv_motivo", motivo).apply()
-        mostrarAviso("⚡ Modo liviano activado por 24 horas: ${motivoLivianoLargo()}")
+        mostrarAviso("⚡ Modo light ON por 24 horas: ${motivoLivianoLargo()}")
     }
 
-    /** El video se detuvo a cargar: 3 veces en 10 minutos prenden el modo liviano. */
-    private val trabones = ArrayDeque<Long>()
-    private fun registrarTrabon() {
+    /** Para que una sola cámara mala no prenda el modo light: el problema tiene que verse en 2 cámaras distintas. */
+    private val problemas = mutableMapOf<String, ArrayDeque<Pair<Long, String>>>()   // motivo -> (cuándo, cámara)
+    private fun anotarProblema(motivo: String, ventanaMs: Long, minimo: Int) {
+        val cam = camaras.getOrNull(activo.cam)?.nombre ?: return
         val t = System.currentTimeMillis()
-        trabones.addLast(t)
-        while (trabones.isNotEmpty() && t - trabones.first() > 600_000L) trabones.removeFirst()
-        if (trabones.size >= 3) activarLivianoAuto("trabas")
+        val l = problemas.getOrPut(motivo) { ArrayDeque() }
+        l.addLast(t to cam)
+        while (l.isNotEmpty() && t - l.first().first > ventanaMs) l.removeFirst()
+        if (l.size >= minimo && l.map { it.second }.toSet().size >= 2) activarLivianoAuto(motivo)
+    }
+    private fun recienEmpezo() = activo.desde == 0L || System.currentTimeMillis() - activo.desde < 15_000L
+
+    /** El video se detuvo a cargar: 3 veces en 10 minutos, en al menos 2 cámaras distintas. */
+    private fun registrarTrabon() {
+        if (recienEmpezo()) return
+        anotarProblema("trabas", 600_000L, 3)
     }
 
-    /** Cada 30 s: poca memoria (aviso de Android o menos del 15 % libre) o saltos de imagen sobre 15 % por un minuto. */
-    private var saltosAltos = 0
-    private var redLenta = 0
+    /**
+     * Cada 10 s: poca memoria (aviso de Android o menos del 15 % libre). Y cada minuto, con el promedio del minuto
+     * (sin los primeros 15 s de cada cámara): saltos de imagen sobre 15 % o internet que no alcanza; cada uno
+     * tiene que repetirse en 2 cámaras distintas en 30 minutos.
+     */
+    private val muestrasSaltos = mutableListOf<Int>()
+    private val muestrasRedOk = mutableListOf<Boolean>()
+    private var camMuestras = -1
+    private var minutoDesde = 0L
     private val vigiaEquipo = object : Runnable {
         override fun run() {
             runCatching {
@@ -327,14 +342,22 @@ window.__cvMute = $silencio;
                 val mi = android.app.ActivityManager.MemoryInfo(); am.getMemoryInfo(mi)
                 if (mi.lowMemory || (mi.totalMem > 0 && mi.availMem < mi.totalMem * 0.15)) activarLivianoAuto("memoria")
             }
-            saltosAltos = if (activo.listo && activo.saltos > 15) saltosAltos + 1 else 0
-            if (saltosAltos >= 2) activarLivianoAuto("saltos")
-            // internet lento: llega menos de la mitad de lo que pide la calidad que se ve, por un minuto
-            val necesita = when (etiquetaCalidad(activo.resolucion)) { "4K" -> 8.0; "2K" -> 5.0; "FHD" -> 2.5; "HD" -> 1.5; else -> 0.7 }
-                .let { if (fpsDe(activo) > 40) it * 1.5 else it }
-            redLenta = if (activo.listo && mbps >= 0 && mbps < necesita / 2) redLenta + 1 else 0
-            if (redLenta >= 2) activarLivianoAuto("internet")
-            handler.postDelayed(this, 30_000L)
+            val ahora = System.currentTimeMillis()
+            if (activo.cam != camMuestras) { camMuestras = activo.cam; muestrasSaltos.clear(); muestrasRedOk.clear(); minutoDesde = ahora }
+            if (activo.listo && !recienEmpezo()) {
+                muestrasSaltos += activo.saltos
+                if (mbps >= 0) {
+                    val necesita = when (etiquetaCalidad(activo.resolucion)) { "4K" -> 8.0; "2K" -> 5.0; "FHD" -> 2.5; "HD" -> 1.5; else -> 0.7 }
+                        .let { if (fpsDe(activo) > 40) it * 1.5 else it }
+                    muestrasRedOk += mbps >= necesita / 2
+                }
+            }
+            if (ahora - minutoDesde >= 60_000L) {
+                if (muestrasSaltos.size >= 4 && muestrasSaltos.average() > 15) anotarProblema("saltos", 30 * 60_000L, 2)
+                if (muestrasRedOk.size >= 4 && muestrasRedOk.count { !it } * 2 > muestrasRedOk.size) anotarProblema("internet", 30 * 60_000L, 2)
+                muestrasSaltos.clear(); muestrasRedOk.clear(); minutoDesde = ahora
+            }
+            handler.postDelayed(this, 10_000L)
         }
     }
 
@@ -405,7 +428,7 @@ window.__cvMute = $silencio;
         // si la marca quedó puesta, la app no pasó por onStop: se cayó o se colgó la vez anterior
         if (prefs.getBoolean("abierta", false)) activarLivianoAuto("cierre")
         prefs.edit().putBoolean("abierta", true).apply()
-        handler.removeCallbacks(vigiaEquipo); handler.postDelayed(vigiaEquipo, 30_000L)
+        handler.removeCallbacks(vigiaEquipo); handler.postDelayed(vigiaEquipo, 10_000L)
     }
 
     override fun onStop() {
@@ -697,7 +720,7 @@ window.__cvMute = $silencio;
                 { fijarRotacion(!rotacionActiva, avisar = true); volverAlMenu() },
             "⏱️ Cambiar de cámara cada: ${textoIntervalo(segundosRotacion)}" to { elegirIntervalo() },
             ("📺 Calidad del video: ${NOMBRES_CALIDAD[OPCIONES_CALIDAD.indexOf(calidad).coerceAtLeast(0)]}" + (if (modoLiviano()) " · máx. 720p" else "")) to { elegirCalidad() },
-            "⚡ Modo liviano: ${textoLiviano()}" to { elegirLiviano() },
+            "⚡ Modo light: ${textoLiviano()}" to { elegirLiviano() },
             ("🖼️ Imagen: " + (if (ajuste == "contain") "formato imagen original" else "formato 16:9")) to { elegirAjuste() },
             ("🌈 HDR: " + (if (hdrPermitido()) "sí" else "no")) to { elegirHdr() },
             ("▶️ YouTube como: " + (if (youTubeComoAndroid()) "Android" else "Windows")) to { elegirModoYouTube() },
@@ -1068,11 +1091,11 @@ window.__cvMute = $silencio;
         val nombres = arrayOf("🤖 Automático (según cómo ande el equipo)", "⚡ Siempre", "🚀 Nunca")
         val valores = arrayOf("auto", "si", "no")
         dialogo()
-            .setTitle("Modo liviano (máx. 720p, precarga corta)")
+            .setTitle("Modo light (máx. 720p, precarga corta)")
             .setSingleChoiceItems(nombres, valores.indexOf(preferenciaLiviano).coerceAtLeast(0)) { d, cual ->
                 preferenciaLiviano = valores[cual]
                 d.dismiss()
-                mostrarAviso("Modo liviano: " + textoLiviano())
+                mostrarAviso("Modo light: " + textoLiviano())
                 if (camaras.isNotEmpty() && activo.cam >= 0) mostrarCamara(activo.cam)
             }
             .setOnDismissListener { pantallaCompleta(); volverAlMenu() }
@@ -1097,8 +1120,107 @@ window.__cvMute = $silencio;
     private fun ciudadManual() = prefs.getString("clima_ciudad", "")?.trim().orEmpty()
     private fun textoClima() = when {
         !climaActivo() -> "no"
-        ciudadManual().isNotEmpty() -> ciudadManual()
-        else -> "sí (ubicación automática)"
+        ciudadManual().isNotEmpty() -> ciudadManual() + " · " + nombreFuente(fuenteClima()).second
+        else -> "sí (ubicación automática) · " + nombreFuente(fuenteClima()).second
+    }
+
+    // ---- proveedores del pronóstico (todos gratis y sin clave)
+    private val FUENTES_CLIMA = arrayOf("auto", "ecmwf", "gfs", "icon", "met")
+    private fun fuenteClima() = prefs.getString("clima_fuente", "auto")?.takeIf { it in FUENTES_CLIMA } ?: "auto"
+    /** (nombre largo, nombre corto) */
+    private fun nombreFuente(f: String) = when (f) {
+        "ecmwf" -> "🇪🇺 ECMWF (modelo europeo)" to "ECMWF"
+        "gfs" -> "🇺🇸 GFS (NOAA, EE.UU.)" to "GFS"
+        "icon" -> "🇩🇪 ICON (modelo alemán)" to "ICON"
+        "met" -> "🇳🇴 MET Norway (yr.no)" to "MET Norway"
+        else -> "🤖 Automático (Open-Meteo elige)" to "Automático"
+    }
+
+    /** Lo que muestra el recuadro, venga de quien venga. */
+    private class Pronostico(val tempAhora: Int, val iconoAhora: String, val maxHoy: Int, val faltaMax: Boolean,
+                             val iconoManana: String, val minManana: Int, val maxManana: Int, val lluvia: String, val lluviaVisible: Boolean)
+
+    private fun pronostico(fuente: String, lat: Double, lon: Double): Pronostico =
+        if (fuente == "met") pronosticoMet(lat, lon) else pronosticoOpenMeteo(fuente, lat, lon)
+
+    private fun pronosticoOpenMeteo(fuente: String, lat: Double, lon: Double): Pronostico {
+        val modelo = when (fuente) { "ecmwf" -> "&models=ecmwf_ifs025"; "gfs" -> "&models=gfs_seamless"; "icon" -> "&models=icon_seamless"; else -> "" }
+        val j = leerJson("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
+            "&current=temperature_2m,weather_code,is_day&hourly=temperature_2m" +
+            "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum" +
+            "&timezone=auto&forecast_days=2$modelo")
+        val actual = j.getJSONObject("current")
+        val diario = j.getJSONObject("daily")
+        val horas = j.getJSONObject("hourly")
+        val ahora = actual.getString("time")
+        val tempAhora = actual.getDouble("temperature_2m").roundToInt()
+        val maxHoy = diario.getJSONArray("temperature_2m_max").getDouble(0).roundToInt()
+        val tiempos = horas.getJSONArray("time"); val temps = horas.getJSONArray("temperature_2m")
+        var falta = false
+        for (i in 0 until tiempos.length()) {
+            val t = tiempos.getString(i)
+            if (t.take(10) == ahora.take(10) && t > ahora && temps.optDouble(i).roundToInt() >= maxHoy) { falta = true; break }
+        }
+        // probabilidad de lluvia si el modelo la da; si no, los milímetros
+        val prob = diario.optJSONArray("precipitation_probability_max")?.let { if (it.isNull(1)) -1 else it.optInt(1, -1) } ?: -1
+        val mm = diario.optJSONArray("precipitation_sum")?.optDouble(1, 0.0) ?: 0.0
+        return Pronostico(tempAhora, iconoClima(actual.getInt("weather_code"), actual.optInt("is_day", 1) == 1), maxHoy, falta && maxHoy > tempAhora,
+            iconoClima(diario.getJSONArray("weather_code").getInt(1)),
+            diario.getJSONArray("temperature_2m_min").getDouble(1).roundToInt(), diario.getJSONArray("temperature_2m_max").getDouble(1).roundToInt(),
+            if (prob >= 0) "💧$prob%" else "💧${mm.roundToInt()} mm", if (prob >= 0) prob > 30 else mm >= 1.0)
+    }
+
+    /** MET Norway (yr.no): horas en UTC, se pasan a la hora de este equipo. */
+    private fun pronosticoMet(lat: Double, lon: Double): Pronostico {
+        val la = String.format(java.util.Locale.US, "%.4f", lat); val lo = String.format(java.util.Locale.US, "%.4f", lon)
+        val serie = leerJson("https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=$la&lon=$lo")
+            .getJSONObject("properties").getJSONArray("timeseries")
+        val utc = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+        val dia = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US)
+        val horaF = java.text.SimpleDateFormat("H", java.util.Locale.US)
+        val ahora = System.currentTimeMillis()
+        val hoy = dia.format(java.util.Date(ahora)); val manana = dia.format(java.util.Date(ahora + 24 * 3600_000L))
+        fun icono(sym: String): String {
+            val noche = sym.endsWith("_night")
+            return when {
+                sym.startsWith("clearsky") -> if (noche) "🌙" else "☀️"
+                sym.startsWith("fair") -> if (noche) "🌙" else "🌤️"
+                sym.startsWith("partlycloudy") -> if (noche) "☁️" else "⛅"
+                sym.startsWith("cloudy") -> "☁️"
+                sym.startsWith("fog") -> "🌫️"
+                "thunder" in sym -> "⛈️"
+                "snow" in sym || "sleet" in sym -> "❄️"
+                sym.startsWith("light") && "rain" in sym -> "🌦️"
+                "rain" in sym -> "🌧️"
+                else -> "🌡️"
+            }
+        }
+        var tempAhora: Int? = null; var iconoAhora = "🌡️"
+        var maxHoy = Int.MIN_VALUE; var faltaMax = false
+        var minM = Int.MAX_VALUE; var maxM = Int.MIN_VALUE; var iconoM = "🌡️"; var mmM = 0.0
+        for (i in 0 until serie.length()) {
+            val o = serie.getJSONObject(i)
+            val t = runCatching { utc.parse(o.getString("time"))!!.time }.getOrNull() ?: continue
+            val datos = o.getJSONObject("data")
+            val temp = datos.getJSONObject("instant").getJSONObject("details").optDouble("air_temperature").roundToInt()
+            val d = dia.format(java.util.Date(t))
+            if (tempAhora == null && t >= ahora - 3600_000L) {
+                tempAhora = temp
+                iconoAhora = datos.optJSONObject("next_1_hours")?.optJSONObject("summary")?.optString("symbol_code")?.let { icono(it) } ?: iconoAhora
+            }
+            if (d == hoy) { if (temp > maxHoy) maxHoy = temp; if (t > ahora && tempAhora != null && temp >= maxHoy && temp > tempAhora) faltaMax = true }
+            if (d == manana) {
+                if (temp < minM) minM = temp; if (temp > maxM) maxM = temp
+                val h = horaF.format(java.util.Date(t)).toInt()
+                if (h in 11..13) datos.optJSONObject("next_6_hours")?.optJSONObject("summary")?.optString("symbol_code")?.let { iconoM = icono(it) }
+                mmM += datos.optJSONObject("next_1_hours")?.optJSONObject("details")?.optDouble("precipitation_amount", 0.0)
+                    ?: (datos.optJSONObject("next_6_hours")?.optJSONObject("details")?.optDouble("precipitation_amount", 0.0)?.let { if (h % 6 == 0) it else 0.0 } ?: 0.0)
+            }
+        }
+        val ta = tempAhora ?: throw IllegalStateException("MET sin datos")
+        return Pronostico(ta, iconoAhora, if (maxHoy == Int.MIN_VALUE) ta else maxHoy, faltaMax,
+            iconoM, if (minM == Int.MAX_VALUE) ta else minM, if (maxM == Int.MIN_VALUE) ta else maxM,
+            "💧${mmM.roundToInt()} mm", mmM >= 1.0)
     }
 
     private fun crearClima(): View {
@@ -1205,66 +1327,95 @@ window.__cvMute = $silencio;
 
     private fun buscarClima() {
         val (lat, lon, ciudad) = ubicacion() ?: run { anotarClima("no se encontró la ubicación"); return }
-        val j = leerJson("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
-            "&current=temperature_2m,weather_code,is_day&hourly=temperature_2m" +
-            "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
-            "&timezone=auto&forecast_days=2")
-        val actual = j.getJSONObject("current")
-        val diario = j.getJSONObject("daily")
-        val horas = j.getJSONObject("hourly")
-        val ahora = actual.getString("time") // hora local del lugar, "2026-12-20T14:30"
-        val tempAhora = actual.getDouble("temperature_2m").roundToInt()
-        val hoyIcono = iconoClima(actual.getInt("weather_code"), actual.optInt("is_day", 1) == 1)
-        // la máxima de hoy se muestra solo si todavía no llega (hay una hora más tarde con esa temperatura)
-        val maxHoy = diario.getJSONArray("temperature_2m_max").getDouble(0).roundToInt()
-        val tiempos = horas.getJSONArray("time"); val temps = horas.getJSONArray("temperature_2m")
-        var falta = false
-        for (i in 0 until tiempos.length()) {
-            val t = tiempos.getString(i)
-            if (t.take(10) == ahora.take(10) && t > ahora && temps.optDouble(i).roundToInt() >= maxHoy) { falta = true; break }
+        val fuente = fuenteClima()
+        val p = runCatching { pronostico(fuente, lat, lon) }.getOrElse {
+            if (fuente != "auto") pronostico("auto", lat, lon) else throw it   // si el elegido falla, el automático
         }
-        val mostrarMax = falta && maxHoy > tempAhora
-        val manIcono = iconoClima(diario.getJSONArray("weather_code").getInt(1))
-        val manMin = diario.getJSONArray("temperature_2m_min").getDouble(1).roundToInt()
-        val manMax = diario.getJSONArray("temperature_2m_max").getDouble(1).roundToInt()
-        val lluvia = diario.optJSONArray("precipitation_probability_max")?.optInt(1, 0) ?: 0
-        anotarClima("$ciudad · ahora $tempAhora° · mañana $manMin°/$manMax° · lluvia $lluvia% · ${ahora.takeLast(5)}")
+        anotarClima("$ciudad · ${nombreFuente(fuente).second} · ahora ${p.tempAhora}° · mañana ${p.minManana}°/${p.maxManana}° · ${p.lluvia}")
         runOnUiThread {
             if (!::columnaClima.isInitialized || !climaActivo()) return@runOnUiThread
             txtCiudadClima.text = "📍 " + ciudad.ifBlank { "Mi ciudad" }
-            txtHoyIcono.text = hoyIcono
-            txtHoyTemp.text = "$tempAhora°"
-            txtHoyExtra.text = if (mostrarMax) "máx $maxHoy°" else ""
-            txtHoyExtra.visibility = if (mostrarMax) View.VISIBLE else View.GONE
-            txtMananaIcono.text = manIcono
-            txtMananaTemp.text = "$manMin° / $manMax°"
-            txtMananaExtra.text = "💧$lluvia%"
-            txtMananaExtra.visibility = if (lluvia > 30) View.VISIBLE else View.GONE
+            txtHoyIcono.text = p.iconoAhora
+            txtHoyTemp.text = "${p.tempAhora}°"
+            txtHoyExtra.text = if (p.faltaMax) "máx ${p.maxHoy}°" else ""
+            txtHoyExtra.visibility = if (p.faltaMax) View.VISIBLE else View.GONE
+            txtMananaIcono.text = p.iconoManana
+            txtMananaTemp.text = "${p.minManana}° / ${p.maxManana}°"
+            txtMananaExtra.text = p.lluvia
+            txtMananaExtra.visibility = if (p.lluviaVisible) View.VISIBLE else View.GONE
             columnaClima.visibility = View.VISIBLE
         }
     }
 
     private fun elegirClima() {
-        val nombres = arrayOf("🌤️ Sí, ubicación automática", "✍️ Escribir la ciudad a mano", "🚫 No mostrar el clima")
         val actual = when { !climaActivo() -> 2; ciudadManual().isNotEmpty() -> 1; else -> 0 }
-        var escribiendo = false
+        val base = arrayOf("🌤️ Sí, ubicación automática", "✍️ Escribir la ciudad a mano", "🚫 No mostrar el clima")
+        val nombres = base.mapIndexed { i, n -> if (i == actual) "$n  ✓" else n }.toTypedArray() +
+            arrayOf("📡 Fuente del pronóstico: ${nombreFuente(fuenteClima()).second}", "🔍 Comparar fuentes")
+        var sigue = false
         dialogo()
             .setTitle("Clima en el recuadro")
-            .setSingleChoiceItems(nombres, actual) { d, cual ->
+            .setItems(nombres) { d, cual ->
                 when (cual) {
                     0 -> prefs.edit().putBoolean("clima", true).putString("clima_ciudad", "").apply()
-                    1 -> escribiendo = true
-                    else -> prefs.edit().putBoolean("clima", false).apply()
+                    1 -> sigue = true
+                    2 -> prefs.edit().putBoolean("clima", false).apply()
+                    else -> sigue = true
                 }
                 d.dismiss()
-                if (cual == 1) escribirCiudad()
-                else {
-                    if (cual == 2) columnaClima.visibility = View.GONE
-                    handler.post(actualizarClima)
+                when (cual) {
+                    1 -> escribirCiudad()
+                    3 -> elegirFuenteClima()
+                    4 -> compararFuentes()
+                    else -> {
+                        if (cual == 2) columnaClima.visibility = View.GONE
+                        handler.post(actualizarClima)
+                    }
                 }
             }
-            .setOnDismissListener { if (!escribiendo) { pantallaCompleta(); volverAlMenu() } }
+            .setOnDismissListener { if (!sigue) { pantallaCompleta(); volverAlMenu() } }
             .show().also { fondoTransparente(it) }
+    }
+
+    private fun elegirFuenteClima() {
+        val nombres = FUENTES_CLIMA.map { nombreFuente(it).first }.toTypedArray()
+        dialogo()
+            .setTitle("¿Quién da el pronóstico?")
+            .setSingleChoiceItems(nombres, FUENTES_CLIMA.indexOf(fuenteClima())) { d, cual ->
+                prefs.edit().putString("clima_fuente", FUENTES_CLIMA[cual]).apply()
+                d.dismiss()
+                mostrarAviso("Pronóstico: " + nombreFuente(FUENTES_CLIMA[cual]).second)
+                handler.post(actualizarClima)
+            }
+            .setOnDismissListener { pantallaCompleta(); volverAlMenu() }
+            .show().also { fondoTransparente(it) }
+    }
+
+    /** Lo que dice cada proveedor para la misma ciudad, lado a lado: para ver cuál le achunta más. */
+    private fun compararFuentes() {
+        val dlg = dialogo()
+            .setTitle("Comparar fuentes del pronóstico")
+            .setMessage("Consultando las 5 fuentes…")
+            .setPositiveButton("Cerrar", null)
+            .setOnDismissListener { pantallaCompleta(); volverAlMenu() }
+            .show().also { fondoTransparente(it) }
+        Thread {
+            val texto = runCatching {
+                val (lat, lon, ciudad) = ubicacion() ?: return@runCatching "No se encontró la ubicación."
+                val sb = StringBuilder("📍 ${ciudad.ifBlank { "Mi ciudad" }}\n\n")
+                for (f in FUENTES_CLIMA) {
+                    val linea = runCatching {
+                        val p = pronostico(f, lat, lon)
+                        "${p.iconoAhora} ahora ${p.tempAhora}°" + (if (p.faltaMax) " (máx ${p.maxHoy}°)" else "") +
+                            "  ·  mañana ${p.iconoManana} ${p.minManana}°/${p.maxManana}° ${p.lluvia}"
+                    }.getOrElse { "sin datos" }
+                    sb.append(nombreFuente(f).first).append(if (f == fuenteClima()) "  ✓" else "").append("\n   ").append(linea).append("\n\n")
+                }
+                sb.append("Anota unos días cuál se acerca más a lo que pasa de verdad, y elígela en «Fuente del pronóstico».")
+                sb.toString()
+            }.getOrElse { "No se pudo consultar: ${it.javaClass.simpleName}" }
+            runOnUiThread { runCatching { dlg.setMessage(texto) } }
+        }.start()
     }
 
     private fun escribirCiudad() {
@@ -1694,8 +1845,17 @@ window.__cvMute = $silencio;
 
     // ---- vista nerd
 
+    /** La vista nerd tiene siempre el ancho del nombre de cámara más largo (Chile y Mundo): no se agranda ni achica. */
+    private fun anchoNerd() {
+        val todas = camarasChile + camarasMundo
+        val mas = todas.withIndex().maxOfOrNull { (i, c) -> txtNerd.paint.measureText("Nº ${i + 1} · ${c.nombre}") } ?: return
+        val ancho = (mas + txtNerd.paddingLeft + txtNerd.paddingRight + dp(4f)).toInt()
+        txtNerd.minWidth = ancho; txtNerd.maxWidth = ancho
+    }
+
     private fun alternarNerd() {
         if (txtNerd.visibility == View.VISIBLE) { txtNerd.visibility = View.GONE; handler.removeCallbacks(refrescoNerd); verRotulo(); return }
+        anchoNerd()
         txtNerd.visibility = View.VISIBLE
         traerPanelesAlFrente()
         verRotulo()
@@ -1740,15 +1900,15 @@ window.__cvMute = $silencio;
         sb.append("\nsaltos ${activo.saltos}% · ${mb(uso)}")
         // modo liviano: si está actuando (amarillo) o no (gris), cómo está configurado y la memoria del equipo
         val liv = modoLiviano()
-        // cortita, nunca más ancha que el nombre de la cámara: «⚡ liviano · saltos» / «⚡ liviano: no»
+        // «⚡ Modo light: ON · saltos» en rojo / «⚡ Modo light: OFF» en verde
         val estadoLiv = when (preferenciaLiviano) {
-            "si" -> ": siempre"; "no" -> ": nunca"
-            else -> if (liv) " · " + motivoLiviano() else ": no"
+            "si" -> "ON · siempre"; "no" -> "OFF · nunca"
+            else -> if (liv) "ON · " + motivoLiviano() else "OFF"
         }
         sb.append("\n")
         val iniLiv = sb.length
-        sb.append("⚡ liviano$estadoLiv")
-        sb.setSpan(ForegroundColorSpan(if (liv) Color.rgb(255, 202, 40) else Color.rgb(150, 150, 150)), iniLiv, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        sb.append("⚡ Modo light: $estadoLiv")
+        sb.setSpan(ForegroundColorSpan(if (liv) Color.rgb(255, 95, 95) else VERDE), iniLiv, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         return sb
     }
 
@@ -1835,7 +1995,7 @@ window.__cvMute = $silencio;
             append("Abierta hace: ${duracion(ahora - inicioApp)}\n")
             append("Última limpieza: hace ${duracion(ahora - ultimaLimpieza)} (cada 1 hora)\n")
             append("Versión: v${BuildConfig.VERSION_NAME} · YouTube como ${if (youTubeComoAndroid()) "Android" else "Windows"}\n")
-            append("Modo liviano: ${textoLiviano()} · memoria del equipo ${memoriaTotalMb} MB\n")
+            append("Modo light: ${textoLiviano()} · memoria del equipo ${memoriaTotalMb} MB\n")
             append("Clima: ${textoClima()} · ${prefs.getString("clima_estado", "todavía sin datos")}\n")
             append("\nHISTORIAL (cada 15 min: libre de la Shield · usada por la app)\n")
             append(hist.ifEmpty { listOf("Todavía sin datos (se anota cada 15 minutos).") }.joinToString("\n"))
@@ -2654,6 +2814,7 @@ window.__cvMute = $silencio;
         }
         var cam = -1
         var listo = false
+        var desde = 0L   // cuándo empezó a verse (los primeros 15 s no cuentan para el modo light)
         var silenciado = true
         /** Resolución a la que está transmitiendo ahora ("1080p", "720p"…); vacía si no se sabe. */
         var resolucion = ""
@@ -3166,6 +3327,7 @@ else nativo();
         fun empezo() {
             if (listo || cam < 0) return
             listo = true
+            desde = System.currentTimeMillis()
             camaraLista(this)
         }
     }
