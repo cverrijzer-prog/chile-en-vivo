@@ -389,6 +389,7 @@ window.__cvMute = $silencio;
 
     /** Salir de verdad: la quita de recientes y cierra el proceso para liberar memoria. */
     private fun salirDelTodo() {
+        prefs.edit().putBoolean("abierta", false).commit()   // salida normal: no es un «cierre» malo
         finishAndRemoveTask()
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
             android.os.Process.killProcess(android.os.Process.myPid())
@@ -399,6 +400,7 @@ window.__cvMute = $silencio;
         val anterior = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
             runCatching { registrarFalla("La app se cerró por un error: ${e.javaClass.simpleName} ${e.message.orEmpty().take(80)}") }
+            runCatching { prefs.edit().putBoolean("liv_caida", true).commit() }   // para el modo light: se cayó de verdad
             anterior?.uncaughtException(t, e)
         }
         super.onCreate(savedInstanceState)
@@ -433,9 +435,12 @@ window.__cvMute = $silencio;
         RadioApp.alFallar = { mostrarAviso(it) }
         RadioApp.entrar(this, nombreRadio("la radio"))
         if (urlRadio.isNotEmpty()) silenciarCamaras(true)
-        // si la marca quedó puesta, la app no pasó por onStop: se cayó o se colgó la vez anterior
-        if (prefs.getBoolean("abierta", false)) activarLivianoAuto("cierre")
-        prefs.edit().putBoolean("abierta", true).apply()
+        // «cierre» solo si la app se cayó de verdad la vez anterior (falla registrada) y no fue una actualización:
+        // al actualizarse, Android la cierra de golpe sin que sea una falla
+        val version = BuildConfig.VERSION_CODE
+        val actualizada = prefs.getInt("liv_ver", version) != version
+        if (prefs.getBoolean("abierta", false) && prefs.getBoolean("liv_caida", false) && !actualizada) activarLivianoAuto("cierre")
+        prefs.edit().putBoolean("abierta", true).putBoolean("liv_caida", false).putInt("liv_ver", version).apply()
         handler.removeCallbacks(vigiaEquipo); handler.postDelayed(vigiaEquipo, 10_000L)
     }
 
@@ -460,8 +465,8 @@ window.__cvMute = $silencio;
 
     override fun onResume() {
         super.onResume()
-        if (prefs.getString("liv_reglas", "") != "3.6") {   // reglas nuevas: el modo light parte apagado
-            prefs.edit().putLong("liv_hasta", 0L).putInt("liv_veces", 0).putString("liv_reglas", "3.6").apply()
+        if (prefs.getString("liv_reglas", "") != "3.8") {   // reglas nuevas: el modo light parte apagado
+            prefs.edit().putLong("liv_hasta", 0L).putInt("liv_veces", 0).putString("liv_reglas", "3.8").apply()
         }
         pantallaCompleta()
         activo.web.onResume(); reserva.web.onResume()
