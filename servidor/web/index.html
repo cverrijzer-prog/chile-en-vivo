@@ -231,6 +231,7 @@ async function cargarEstado() {
   $('#estadoFuentes').innerHTML = Object.entries(f).map(([k, v]) => {
     let txt = v.lista ? '<span class="ok">✓ lista</span>' : `<span class="no">✗ falta ${k === 'google' ? 'SERPAPI_KEY' : k === 'aliexpress' ? 'ALI_APP_KEY' : 'la clave'} en .env</span>`;
     if (k === 'ml' && v.lista) txt += estado.ml_sesion ? ' · <span class="ok">sesión iniciada</span>' : ' · <span class="meta">sin sesión (puede que no sea necesaria)</span>';
+    if (k === 'ml' && estado.ml_bloqueado) txt += '<br><span class="meta">⚠ búsqueda bloqueada por Mercado Libre (app no certificada). Sus productos llegan igual por Google y SoloTodo, y está el botón «Mercado Libre ↗». Se vuelve a probar cada día.</span>';
     return `<div style="padding:4px 0"><span class="etq ${k}">${NOMBRES[k]}</span> ${txt}</div>`;
   }).join('') + `<div class="meta" style="margin-top:6px">Google: ${estado.google_uso} de ${estado.google_limite} búsquedas usadas este mes<br>Dólar: ${pesos(estado.dolar)} · versión ${estado.version}</div>`;
   const y = estado.yo;
@@ -250,6 +251,7 @@ async function cargarEstado() {
 function pintarChips() {
   const f = estado ? estado.fuentes : {};
   $('#chipsFuentes').innerHTML = TODAS.map(k => {
+    if (k === 'ml' && estado?.ml_bloqueado) return '';   // bloqueado por Mercado Libre: no se muestra el filtro
     const lista = !estado || f[k]?.lista;
     return `<button type="button" class="chip ${fuentesOn.has(k) && lista ? 'on' : ''}" data-f="${k}" ${lista ? '' : 'disabled title="Faltan claves"'}>${NOMBRES[k]}${lista ? '' : ' 🔒'}</button>`;
   }).join('');
@@ -279,6 +281,7 @@ async function buscar(conGoogle = true) {
     const sinG = !conGoogle && fuentesOn.has('google') && estado?.fuentes.google?.lista ? ' · <span class="meta">toca 🔍 para sumar Google</span>' : '';
     const qq = encodeURIComponent(q);
     const otras = [
+      ['Mercado Libre', 'https://listado.mercadolibre.cl/' + encodeURIComponent(q.trim().toLowerCase().replace(/\s+/g, '-'))],
       ['Google Shopping', gs], ['Marketplace', fb], ['AliExpress', ae],
       ['Amazon', 'https://www.amazon.com/s?k=' + qq],
       ['Temu', 'https://www.temu.com/search_result.html?search_key=' + qq],

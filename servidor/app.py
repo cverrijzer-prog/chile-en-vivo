@@ -28,7 +28,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.16.0"
+VERSION = "1.16.1"
 WEB = Path(__file__).parent / "web"
 
 
@@ -193,6 +193,7 @@ async def estado(u=Depends(yo)):
         "version": VERSION,
         "fuentes": {k: {"nombre": v["nombre"], "lista": v["listo"]()} for k, v in fuentes.FUENTES.items()},
         "ml_sesion": bool(db.ajuste("ml_usuario")),
+        "ml_bloqueado": fuentes.ml_bloqueado(),
         "avisos": bool(tareas.tema_de(u)),
         "revisar_horas": tareas.env_int("REVISAR_HORAS", 6),
         "resumen_hora": tareas.env_int("RESUMEN_HORA", 9),

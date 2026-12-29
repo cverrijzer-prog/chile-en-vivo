@@ -206,9 +206,60 @@ def _ml_resultado(item):
     }
 
 
+def ml_bloqueado():
+    """Mercado Libre bloquea su buscador a apps no certificadas (403 de «PolicyAgent»). Se recuerda un día
+    para no mostrar el error en cada búsqueda; al día siguiente se vuelve a probar (por si la certifican)."""
+    b = db.ajuste("ml_bloqueado") or {}
+    return bool(b) and time.time() < b.get("hasta", 0)
+
+
+def _es_bloqueo(e):
+    return "PolicyAgent" in str(e) or "PA_UNAUTHORIZED" in str(e)
+
+
+async def _ml_catalogo(consulta, limite):
+    """Segunda puerta: el buscador del catálogo de productos y, por cada producto, la publicación ganadora."""
+    d = await _ml_get("/products/search", {"site_id": "MLC", "status": "active", "q": consulta, "limit": min(limite, 10)})
+    productos = d.get("results", [])[:10]
+
+    async def uno(p):
+        try:
+            it = await _ml_get(f"/products/{p['id']}/items", {"limit": 1})
+            item = (it.get("results") or [None])[0]
+        except ErrorFuente:
+            return None
+        if not item:
+            return None
+        foto = ((p.get("pictures") or [{}])[0]).get("url")
+        return {
+            "fuente": "ml", "ref": item.get("item_id") or p["id"], "nombre": p.get("name", ""),
+            "precio": entero(item.get("price")), "precio_normal": None, "precio_original": item.get("price"),
+            "moneda": item.get("currency_id", "CLP"), "tienda": "Mercado Libre",
+            "url": p.get("permalink") or f"https://www.mercadolibre.cl/p/{p['id']}",
+            "foto": foto, "condicion": {"new": "nuevo", "used": "usado"}.get(item.get("condition")),
+            "envio": "Envío gratis" if (item.get("shipping") or {}).get("free_shipping") else None, "disponible": True,
+        }
+    return [r for r in await asyncio.gather(*[uno(p) for p in productos]) if r and r.get("precio")]
+
+
 async def ml_buscar(consulta, limite=20):
-    d = await _ml_get("/sites/MLC/search", {"q": consulta, "limit": limite})
-    return [_ml_resultado(i) for i in d.get("results", []) if i.get("currency_id", "CLP") == "CLP"]
+    if ml_bloqueado():
+        return []
+    try:
+        d = await _ml_get("/sites/MLC/search", {"q": consulta, "limit": limite})
+        return [_ml_resultado(i) for i in d.get("results", []) if i.get("currency_id", "CLP") == "CLP"]
+    except ErrorFuente as e:
+        if not _es_bloqueo(e):
+            raise
+    try:
+        r = await _ml_catalogo(consulta, limite)
+        db.guardar_ajuste("ml_bloqueado", None)
+        return r
+    except ErrorFuente as e:
+        if not _es_bloqueo(e):
+            raise
+        db.guardar_ajuste("ml_bloqueado", {"hasta": time.time() + 24 * 3600, "desde": time.time()})
+        return []   # sin mensaje rojo: se avisa en Ajustes → Fuentes
 
 
 async def ml_producto(ref):
