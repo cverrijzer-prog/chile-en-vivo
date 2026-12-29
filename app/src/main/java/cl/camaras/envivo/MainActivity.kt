@@ -274,20 +274,53 @@ window.__cvMute = $silencio;
         set(v) { prefs.edit().putString("liviano", v).apply() }
 
     /**
-     * Modo liviano, para equipos con poca memoria (Mi Box y similares): calidad máxima 720p y la cámara
-     * siguiente se precarga solo unos segundos antes del cambio, así no hay dos videos andando todo el rato.
+     * Modo liviano: calidad máxima 720p y la cámara siguiente se precarga solo unos segundos antes del cambio,
+     * así no hay dos videos andando todo el rato. En automático parte APAGADO y se prende solo (24 h) si el
+     * equipo da problemas: poca memoria, el video se traba seguido o la app se cerró mal la vez anterior.
      */
     private fun modoLiviano(): Boolean = when (preferenciaLiviano) {
         "si" -> true
         "no" -> false
-        else -> memoriaTotalMb in 1..2500 ||
-            runCatching { (getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager).isLowRamDevice }.getOrDefault(false)
+        else -> System.currentTimeMillis() < prefs.getLong("liv_hasta", 0L)
     }
+
+    private fun motivoLiviano(): String = prefs.getString("liv_motivo", "") ?: ""
 
     private fun textoLiviano(): String = when (preferenciaLiviano) {
         "si" -> "siempre"
         "no" -> "nunca"
-        else -> "automático (" + (if (modoLiviano()) "activo" else "apagado") + ")"
+        else -> "automático (" + (if (modoLiviano()) "activo: ${motivoLiviano()}" else "apagado") + ")"
+    }
+
+    /** En automático, prende el modo liviano por 24 horas y avisa por qué. */
+    private fun activarLivianoAuto(motivo: String) {
+        if (preferenciaLiviano != "auto" || modoLiviano()) return
+        prefs.edit().putLong("liv_hasta", System.currentTimeMillis() + 24 * 3600_000L).putString("liv_motivo", motivo).apply()
+        mostrarAviso("⚡ Modo liviano activado por 24 horas: $motivo")
+    }
+
+    /** El video se detuvo a cargar: 3 veces en 10 minutos prenden el modo liviano. */
+    private val trabones = ArrayDeque<Long>()
+    private fun registrarTrabon() {
+        val t = System.currentTimeMillis()
+        trabones.addLast(t)
+        while (trabones.isNotEmpty() && t - trabones.first() > 600_000L) trabones.removeFirst()
+        if (trabones.size >= 3) activarLivianoAuto("se trabó")
+    }
+
+    /** Cada 30 s: poca memoria (aviso de Android o menos del 15 % libre) o saltos de imagen sobre 15 % por un minuto. */
+    private var saltosAltos = 0
+    private val vigiaEquipo = object : Runnable {
+        override fun run() {
+            runCatching {
+                val am = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+                val mi = android.app.ActivityManager.MemoryInfo(); am.getMemoryInfo(mi)
+                if (mi.lowMemory || (mi.totalMem > 0 && mi.availMem < mi.totalMem * 0.15)) activarLivianoAuto("poca memoria")
+            }
+            saltosAltos = if (activo.listo && activo.saltos > 15) saltosAltos + 1 else 0
+            if (saltosAltos >= 2) activarLivianoAuto("saltos de imagen")
+            handler.postDelayed(this, 30_000L)
+        }
     }
 
     /** Alto (en píxeles) de la salida de la Shield hacia la tele; 0 si no se sabe. */
@@ -357,6 +390,8 @@ window.__cvMute = $silencio;
     }
 
     override fun onStop() {
+        prefs.edit().putBoolean("abierta", false).apply()
+        handler.removeCallbacks(vigiaEquipo)
         RadioApp.salir()
         // Se detienen las cámaras (por ejemplo, al salir de la app) para no gastar internet ni sonar de fondo.
         handler.removeCallbacks(rotar)
@@ -371,6 +406,14 @@ window.__cvMute = $silencio;
     override fun onRestart() {
         super.onRestart()
         if (camaras.isNotEmpty()) mostrarCamara(prefs.getInt(claveUltima, 0).coerceIn(0, camaras.size - 1))
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // si la marca quedó puesta, la app no pasó por onStop: se cayó o se colgó la vez anterior
+        if (prefs.getBoolean("abierta", false)) activarLivianoAuto("se cerró mal")
+        prefs.edit().putBoolean("abierta", true).apply()
+        handler.removeCallbacks(vigiaEquipo); handler.postDelayed(vigiaEquipo, 30_000L)
     }
 
     override fun onResume() {
@@ -1011,7 +1054,7 @@ window.__cvMute = $silencio;
     private fun hdrPermitido() = prefs.getBoolean("hdr", true)
 
     private fun elegirLiviano() {
-        val nombres = arrayOf("🤖 Automático (según la memoria del equipo)", "⚡ Siempre", "🚀 Nunca")
+        val nombres = arrayOf("🤖 Automático (según cómo ande el equipo)", "⚡ Siempre", "🚀 Nunca")
         val valores = arrayOf("auto", "si", "no")
         dialogo()
             .setTitle("Modo liviano (máx. 720p, precarga corta)")
@@ -1686,7 +1729,7 @@ window.__cvMute = $silencio;
         sb.append("\nsaltos ${activo.saltos}% · ${mb(uso)}")
         // modo liviano: si está actuando (amarillo) o no (gris), cómo está configurado y la memoria del equipo
         val liv = modoLiviano()
-        val como = when (preferenciaLiviano) { "si" -> "siempre"; "no" -> "nunca"; else -> "auto" }
+        val como = when (preferenciaLiviano) { "si" -> "siempre"; "no" -> "nunca"; else -> if (liv) "auto · ${motivoLiviano()}" else "auto" }
         val gb = if (memoriaTotalMb > 0) " · " + String.format(java.util.Locale("es", "CL"), "%.1f GB", memoriaTotalMb / 1024.0) else ""
         sb.append("\n")
         val iniLiv = sb.length
@@ -2566,6 +2609,7 @@ window.__cvMute = $silencio;
                     if (g != gen) return
                     if (estado == Player.STATE_ENDED && listo) { fallo("la transmisión se cortó"); return }
                     // se quedó cargando: si a los 45 s sigue igual, se da por cortada
+                    if (estado == Player.STATE_BUFFERING && listo && this@Slot === activo) registrarTrabon()
                     if (estado == Player.STATE_BUFFERING && listo) handler.postDelayed({
                         if (g == gen && exo === p && p.playbackState == Player.STATE_BUFFERING) fallo("la transmisión se congeló")
                     }, 45_000L)
@@ -3122,6 +3166,7 @@ else nativo();
                 when (estado) {
                     "1" -> slot.empezo()
                     "0" -> if (slot.cam >= 0) slot.fallo("la transmisión terminó")
+                    "3" -> if (slot.listo && slot === activo) registrarTrabon()
                 }
             }
         }
