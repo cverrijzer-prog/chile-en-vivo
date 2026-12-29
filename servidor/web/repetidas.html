@@ -92,6 +92,7 @@
       <div id="cifras" class="aviso"></div>
       <button id="bBuscar">▶ Buscar fotos repetidas</button>
       <button id="bAuto">✨ Limpiar idénticas automáticamente</button>
+      <button id="bRecortes">✂️ Limpiar recortes automáticamente</button>
       <button id="bFechas">🗓 Corregir fechas de los resueltos</button>
       <div id="fechasMsg" class="aviso"></div>
       <div id="auto" style="margin-top:10px"></div>
@@ -206,18 +207,18 @@ const n = x => (x || 0).toLocaleString('es-CL');
 async function verAuto(d) {
   d = d || await api('/fotos/repetidas/api/auto');
   const b = $('#bAuto'), box = $('#auto');
-  b.disabled = d.corriendo || d.aplicando;
+  b.disabled = d.corriendo || d.aplicando; $('#bRecortes').disabled = d.corriendo || d.aplicando;
   if (d.corriendo) box.innerHTML = `✨ Comparando con la huella detallada: ${n(d.hechos)} de ${n(d.total)} grupos…`;
   else if (d.aplicando) box.innerHTML = `✨ Mandando copias a la papelera: ${n(d.aplicados)} de ${n(d.grupos)} grupos…`;
   else if (d.fase === 'Listo para confirmar') box.innerHTML = d.grupos
-    ? `<b>Encontré ${n(d.grupos)} grupos donde todas son la misma imagen: ${n(d.copias)} copias</b>. En cada uno queda la <b>original</b> (borde verde) y las copias van a la papelera (se puede deshacer).
+    ? (d.modo === 'recortes' ? `<b>Encontré ${n(d.grupos)} grupos de distinto formato donde las otras son recortes exactos de la más completa: ${n(d.copias)} recortes</b>.` : `<b>Encontré ${n(d.grupos)} grupos donde todas son la misma imagen: ${n(d.copias)} copias</b>.`) + ` En cada uno queda la <b>${d.modo === 'recortes' ? 'más completa' : 'original'}</b> (borde verde) y las otras van a la papelera (se puede deshacer).
        <div style="display:flex;gap:8px;margin:8px 0"><button id="bConf" class="si" style="background:var(--verde);font-weight:800">✓ Confirmar y limpiar ${n(d.copias)} copias</button><button id="bCanc">Cancelar</button></div>
        <div style="max-height:420px;overflow:auto">` + d.muestra.map(p => `<div style="display:flex;gap:6px;margin:4px 0;align-items:center">
          <img src="/fotos/girar/api/mini/${p.queda.id}" style="width:70px;height:70px;object-fit:cover;border:3px solid var(--verde);border-radius:8px" loading="lazy">`
          + p.copias.map(c => `<img src="/fotos/girar/api/mini/${c.id}" style="width:70px;height:70px;object-fit:cover;opacity:.6;border-radius:8px" loading="lazy">`).join('')
          + `<span class="info">${esc(p.queda.nombre)} · ${p.queda.ancho}×${p.queda.alto} → ${p.copias.map(c => esc(c.nombre) + ' ' + c.ancho + '×' + c.alto).join(', ')}</span></div>`).join('')
        + (d.grupos > d.muestra.length ? `<p class="aviso">…y ${n(d.grupos - d.muestra.length)} grupos más.</p>` : '') + '</div>'
-    : '✨ No encontré grupos de copias idénticas: lo que queda son parecidas o ráfagas, revísalas tú.';
+    : (d.modo === 'recortes' ? '✂️ No encontré recortes exactos: en los grupos de distinto formato que quedan, alguna versión muestra algo que la otra cortó. Revísalos tú.' : '✨ No encontré grupos de copias idénticas: lo que queda son parecidas o ráfagas, revísalas tú.');
   else if (d.fase === 'Listo') { box.innerHTML = `✓ Listo: limpiados ${n(d.aplicados)} grupos.` + (d.errores.length ? ` ⚠️ ${esc(d.errores[0])}` : ''); cargar(); }
   else if (d.fase === 'Error') box.innerHTML = '⚠️ ' + esc(d.errores[0] || 'Error');
   if (d.corriendo || d.aplicando) setTimeout(verAuto, 2500);
@@ -236,6 +237,7 @@ $('#bFechas').onclick = async () => {
   verFechas(await api('/fotos/repetidas/api/fechas', { method:'POST' }));
 };
 $('#bAuto').onclick = async () => verAuto(await api('/fotos/repetidas/api/auto', { method:'POST' }));
+$('#bRecortes').onclick = async () => verAuto(await api('/fotos/repetidas/api/auto?modo=recortes', { method:'POST' }));
 $('#bBuscar').onclick = async () => { await api('/fotos/repetidas/api/buscar', { method:'POST' }); verEstado(); };
 
 // ───────── Ingreso (mismos usuarios y PIN de Sr. Plex) ─────────

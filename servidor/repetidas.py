@@ -372,11 +372,79 @@ def _proporcion(f):
     return r if r >= 1 else 1 / r
 
 
-def auto_analizar():
+def auto_analizar(modo="iguales"):
     if auto["corriendo"] or auto["aplicando"]:
         return
-    auto.update(corriendo=True, fase="Revisando grupos", hechos=0, total=0, plan=[], aplicados=0, errores=[], fin=0)
-    threading.Thread(target=_auto_analizar, daemon=True).start()
+    auto.update(corriendo=True, fase="Revisando grupos", hechos=0, total=0, plan=[], aplicados=0, errores=[], fin=0, modo=modo)
+    threading.Thread(target=_auto_recortes if modo == "recortes" else _auto_analizar, daemon=True).start()
+
+
+# ───────── Recortes: la versión angosta/ancha que es un recorte exacto de la más completa ─────────
+def _sin_bordes(im):
+    """Quita solo franjas de verdad: negras o blancas y parejas (no el cielo ni una pared clara)."""
+    g = im.convert("L")
+    esquina = g.getpixel((0, 0))
+    if 30 < esquina < 225:
+        return g
+    caja = ImageChops.difference(g, Image.new("L", g.size, esquina)).point(lambda v: 255 if v > 24 else 0).getbbox()
+    if not caja or (caja[2] - caja[0]) < g.size[0] * 0.3 or (caja[3] - caja[1]) < g.size[1] * 0.3:
+        return g
+    a = np.asarray(g, dtype=np.int16)
+    w, h = g.size
+    franjas = [a[:caja[1], :], a[caja[3]:, :], a[:, :caja[0]], a[:, caja[2]:]]
+    if any(f.size and (f.max() - f.min()) > 40 for f in franjas):
+        return g
+    return g.crop(caja)
+
+
+def _parecidas(a, b):
+    """Misma imagen: huella detallada casi igual y ninguna zona distinta (a y b ya del mismo formato)."""
+    def fina(g):
+        x = np.asarray(g.resize((17, 16), Image.LANCZOS), dtype=np.int16)
+        return np.packbits((x[:, 1:] > x[:, :-1]).flatten())
+    def gris(g):
+        return np.asarray(g.resize((64, 64), Image.BILINEAR), dtype=np.uint8).flatten()
+    return _dist(fina(a), fina(b)) <= 14 and _zonas(gris(a), gris(b)) <= 9.0
+
+
+def _es_recorte(grande, chica):
+    """¿«chica» es un recorte de «grande»? Se recorta «grande» al formato de «chica» (en 5 posiciones) y se comparan."""
+    G, C = _sin_bordes(grande), _sin_bordes(chica)
+    wg, hg = G.size; wc, hc = C.size
+    if min(wg, hg, wc, hc) < 16:
+        return False
+    ar = wc / hc
+    cajas = []
+    if ar > wg / hg:   # la chica es más ancha: a la grande le sobra alto (se prueba cada posición, de a 1 píxel)
+        alto = int(round(wg / ar))
+        cajas = [(0, y, wg, y + alto) for y in range(0, max(hg - alto, 0) + 1)]
+    else:              # la chica es más angosta: a la grande le sobra ancho
+        ancho = int(round(hg * ar))
+        cajas = [(x, 0, x + ancho, hg) for x in range(0, max(wg - ancho, 0) + 1)]
+    return any(_parecidas(G.crop(cj), C) for cj in cajas)
+
+
+def _auto_recortes():
+    try:
+        grupos = db.q("SELECT id, fotos FROM rep_grupos WHERE estado='pendiente' AND tipo='formato'")
+        auto["total"] = len(grupos)
+        plan = []
+        with revisar._cli() as c:
+            for g in grupos:
+                auto["hechos"] += 1
+                fotos = json.loads(g["fotos"])
+                try:
+                    grande = revisar.ImageOps.exif_transpose(revisar._thumb(c, fotos[0]["id"]))
+                    if all(_es_recorte(grande, revisar.ImageOps.exif_transpose(revisar._thumb(c, f["id"]))) for f in fotos[1:]):
+                        plan.append({"id": g["id"], "queda": fotos[0], "copias": fotos[1:]})
+                except Exception:  # noqa: BLE001
+                    continue
+        auto["plan"] = plan
+        auto["fase"] = "Listo para confirmar"
+    except Exception as ex:  # noqa: BLE001
+        auto["errores"].append(str(ex)); auto["fase"] = "Error"
+    finally:
+        auto["corriendo"] = False; auto["fin"] = time.time()
 
 
 def _auto_analizar():

@@ -28,7 +28,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.16.2"
+VERSION = "1.17.0"
 WEB = Path(__file__).parent / "web"
 
 
@@ -687,9 +687,9 @@ def _gid(g):
 
 
 @app.post("/fotos/repetidas/api/auto")
-def repetidas_auto(request: Request, u=Depends(admin)):
+def repetidas_auto(request: Request, modo: str = "iguales", u=Depends(admin)):
     _privada(request)
-    repetidas.auto_analizar()
+    repetidas.auto_analizar("recortes" if modo == "recortes" else "iguales")
     return repetidas.auto_estado()
 
 
