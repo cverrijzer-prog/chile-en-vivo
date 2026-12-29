@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-29 07:44",
+ "fecha": "2026-12-29 09:03",
  "listas": {
   "chile": [
    {
@@ -2024,12 +2024,13 @@
     "fuentes": [
      {
       "id": "BC5PHegM-HM",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Boston Live Weather Cam 4K - Zakim Bunker Hill Memorial Bridge, from the Museum of Science"
+      "titulo": "Boston Live Weather Cam 4K - Zakim Bunker Hill Memorial Bridge, from the Museum of Science",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -2236,5 +2237,101 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "SNije2YpDfo",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "ya9ND_ts2iM",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "_lC1gllVNI8",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Playa/Beach Olas Altas & Muelle/Pier Playa Los Muertos Zona Romántica/Romantic Zone Puerto Vallarta"
+  },
+  {
+   "id": "8ebkIpP54bE",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Los Muertos Pier – The Heart of Puerto Vallarta 🇲🇽🌴"
+  },
+  {
+   "id": "m1R-LmvVt30",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "🔴 LIVE Port Miami Cruise Ship Departures and Arrivals | ICON of the Seas",
+   "via": "transmisiones"
+  },
+  {
+   "id": "cmwnXWjvseI",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "INSANE E-Craps Wins! 🎲 Big Rolls & Hot Streaks | Electronic Craps Gameplay"
+  },
+  {
+   "id": "_eyvo6khCV8",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "🔴 LIVE Port Miami Cruise Ship Terminals"
+  },
+  {
+   "id": "i8ScwT2PT-0",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "🔴 LIVE Port Miami Cam 2"
+  },
+  {
+   "id": "kaMZK9s1Gbw",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "5aC8EQEYmtc",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Arctic Circle Live Cam, Lapland, Finland"
+  },
+  {
+   "id": "3WEPv6Cg_vk",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Camara el Faro La Serena - Live Cam"
+  },
+  {
+   "id": "SJrM5KozfAI",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro Monumental La Serena, Chile #marejadas #camaraenvivo #laserena"
+  },
+  {
+   "id": "b9ngj8RhwTQ",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena"
+  },
+  {
+   "id": "RdfZX_ChX3E",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro Monumental La Serena, Chile"
+  },
+  {
+   "id": "0xXunJEeKLo",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Plaza de Armas, Vallenar"
+  },
+  {
+   "id": "FzXdmBSsjLY",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Plaza de armas de Vallenar, Región de Atacama (4k)"
+  }
+ ]
 }
