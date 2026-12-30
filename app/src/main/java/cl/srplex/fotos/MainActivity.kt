@@ -380,7 +380,7 @@ class MainActivity : Activity() {
             }
             raiz.clipChildren = false
             val opciones = listOf(
-                "▶" to "Presentación" to { abrir(PantallaPresentacion(null, 0)) },
+                "📽️" to "Presentación" to { abrir(PantallaPresentacion(null, 0)) },
                 "🎞" to "Línea de tiempo" to { abrir(PantallaGrilla(if (esVideo) "Videos" else "Fotos", JSONObject(), mutableListOf(), conMeses = true)) },
                 "📅" to "Un día como hoy" to { abrirUnDiaComoHoy() },
                 "🗓" to "Años" to { abrir(PantallaGrupos("Años")) },
@@ -2855,7 +2855,9 @@ class MainActivity : Activity() {
 
     private fun botonGrande(icono: String, texto: String, accion: () -> Unit) = TextView(this).apply {
         text = "$icono\n$texto"
-        gravity = Gravity.CENTER
+        // ícono siempre a la misma altura y el texto debajo (una o dos líneas): la fila queda pareja
+        gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        setPadding(dp(4), dp(11), dp(4), dp(4))
         setTextColor(Color.WHITE)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
         typeface = Typeface.DEFAULT_BOLD
@@ -2868,7 +2870,10 @@ class MainActivity : Activity() {
             addState(intArrayOf(), GradientDrawable().apply { setColor(0x99202020.toInt()); cornerRadius = dp(12).toFloat() })
         }
         setOnClickListener { accion() }
-        setOnFocusChangeListener { v, f -> enfocar(v, f) }
+        setOnFocusChangeListener { v, f ->   // zoom más suave que en las grillas, para que no se vea desalineado
+            v.animate().scaleX(if (f) 1.03f else 1f).scaleY(if (f) 1.03f else 1f).setDuration(120).start()
+            v.translationZ = if (f) 10f else 0f
+        }
         // si la palabra más larga no cabe en el ancho del botón ("Presentación"), la letra se achica lo justo
         // para que no se corte en dos líneas; los demás botones quedan igual
         addOnLayoutChangeListener { v, l, _, r, _, ol, _, or_, _ ->
