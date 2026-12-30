@@ -262,6 +262,17 @@ class MainActivity : Activity() {
 
     private fun formaGrabacion() = prefs.getInt(k("forma_grabacion"), 0).coerceIn(0, FORMAS_GRABACION - 1)
 
+    /** Calidad de las cámaras chicas del mosaico (la grande y la pantalla completa van siempre en HD). */
+    private fun hdMosaico() = prefs.getBoolean(k("hd_mosaico"), false)
+    private fun textoCalidad() = "📺 Calidad del mosaico: " + if (hdMosaico()) "HD" else "SD"
+    private fun alternarCalidad() {
+        prefs.edit().putBoolean(k("hd_mosaico"), !hdMosaico()).apply()
+        if (hdMosaico()) mostrarAviso("📺 Mosaico en HD: más nítido, pero más pesado para el equipo y la conexión", 4000)
+        else mostrarAviso("📺 Mosaico en SD", 2500)
+        if (completo == null) construirMosaico()
+        pintarBarra()
+    }
+
     private fun cantidad() = prefs.getInt(k("cantidad"), 7).coerceIn(1, 32)
 
     private fun nombre(camara: Int): String {
@@ -339,11 +350,12 @@ class MainActivity : Activity() {
         val n = cantidad()
         if (destacada !in 1..n) destacada = 1
         fun cam(i: Int) = ((i % n) + n) % n + 1 // vuelve a empezar: la pantalla siempre llena
+        val hd = hdMosaico()
         return when (vistaEfectiva()) {
             "1" -> 1 to listOf(Celda(0, 0, 1, cam(pagina), alta = true))
             "manual16" -> 4 to (0 until 16).map { i ->
                 val g = pagina * 16 + i
-                if (g < n) Celda(i % 4, i / 4, 1, g + 1, alta = false)
+                if (g < n) Celda(i % 4, i / 4, 1, g + 1, alta = hd)
                 else Celda(i % 4, i / 4, 1, 0, false, boton = g - n) // 0: "Rotar solas"; después "Sin cámara"
             }
             "9", "16" -> {
@@ -354,22 +366,22 @@ class MainActivity : Activity() {
                 var vacio = 0
                 lado to (0 until porPagina).map { i ->
                     val numero = desde + i + 1
-                    if (numero <= n) Celda(i % lado, i / lado, 1, numero, alta = false)
+                    if (numero <= n) Celda(i % lado, i / lado, 1, numero, alta = hd)
                     else Celda(i % lado, i / lado, 1, 0, false, boton = vacio++)
                 }
             }
-            "4" -> 2 to (0 until minOf(4, n)).map { i -> Celda(i % 2, i / 2, 1, cam(pagina * 4 + i), alta = false) }
+            "4" -> 2 to (0 until minOf(4, n)).map { i -> Celda(i % 2, i / 2, 1, cam(pagina * 4 + i), alta = hd) }
             "1+5" -> {
                 val otras = (1 until n).map { cam(destacada - 1 + it) }.take(5)
                 val pos = listOf(2 to 0, 2 to 1, 0 to 2, 1 to 2, 2 to 2)
                 3 to (listOf(Celda(0, 0, 2, destacada, alta = true, grande = true)) +
-                    otras.mapIndexed { i, c -> Celda(pos[i].first, pos[i].second, 1, c, alta = false) })
+                    otras.mapIndexed { i, c -> Celda(pos[i].first, pos[i].second, 1, c, alta = hd) })
             }
             "1+7" -> {
                 val chicas = (1..minOf(n, 7)).toList()
                 val pos = listOf(3 to 0, 3 to 1, 3 to 2, 0 to 3, 1 to 3, 2 to 3, 3 to 3)
                 val lista = mutableListOf(Celda(0, 0, 3, destacada, alta = true, grande = true))
-                chicas.forEachIndexed { i, c -> lista += Celda(pos[i].first, pos[i].second, 1, c, alta = false) }
+                chicas.forEachIndexed { i, c -> lista += Celda(pos[i].first, pos[i].second, 1, c, alta = hd) }
                 for (i in chicas.size until 7) lista += Celda(pos[i].first, pos[i].second, 1, 0, false, boton = i - chicas.size)
                 4 to lista
             }
@@ -378,7 +390,7 @@ class MainActivity : Activity() {
                 val lado = maxOf(1, ceil(sqrt(celdas.toDouble())).toInt())
                 lado to (0 until lado * lado).map { i ->
                     val c = i % lado; val f = i / lado
-                    if (i < n) Celda(c, f, 1, i + 1, alta = false) else Celda(c, f, 1, 0, false, boton = i - n)
+                    if (i < n) Celda(c, f, 1, i + 1, alta = hd) else Celda(c, f, 1, 0, false, boton = i - n)
                 }
             }
         }
@@ -474,7 +486,7 @@ class MainActivity : Activity() {
                 reusado.marco.layoutParams = params(c)
                 reusado
             } else {
-                Visor(c.camara, alta = c.alta, tamanoTexto = if (c.alta) 18f else 14f, textura = c.grande).also {
+                Visor(c.camara, alta = c.alta, tamanoTexto = if (c.grande || lado == 1) 18f else 14f, textura = c.grande).also {
                     if (c.alta) it.silencio = true
                     grilla.addView(it.marco, params(c))
                     nuevos += it
@@ -626,6 +638,7 @@ class MainActivity : Activity() {
     private lateinit var barraRotar: TextView
     private lateinit var barraVista: TextView
     private lateinit var barraSitio: TextView
+    private lateinit var barraCalidad: TextView
 
     private fun chip(texto: String = "") = TextView(this).apply {
         text = texto
@@ -661,8 +674,8 @@ class MainActivity : Activity() {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }, LinearLayout.LayoutParams(WRAP, WRAP).apply { leftMargin = dp(10) })
         barra.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-        barraPaginas = chip(); barraRotar = chip("⏱"); barraVista = chip(); barraSitio = chip()
-        for (c in listOf(barraPaginas, barraRotar, barraVista, barraSitio))
+        barraPaginas = chip(); barraRotar = chip("⏱"); barraVista = chip(); barraCalidad = chip(); barraSitio = chip()
+        for (c in listOf(barraPaginas, barraRotar, barraVista, barraCalidad, barraSitio))
             barra.addView(c, LinearLayout.LayoutParams(WRAP, WRAP).apply { leftMargin = dp(8) })
         pintarBarra()
         return barra
@@ -678,6 +691,8 @@ class MainActivity : Activity() {
         barraRotar.setTextColor(if (rotandoMosaico) Color.BLACK else TEXTO)
         barraRotar.text = if (rotandoMosaico) "⏱ ${segundosRotacion()} s" else "⏱"
         barraVista.text = "▦  " + nombreVista()
+        barraCalidad.text = if (hdMosaico()) "HD" else "SD"
+        barraCalidad.setTextColor(if (hdMosaico()) NARANJO else TEXTO)
         barraSitio.text = if (sitio() == "trabajo") "🏢 Trabajo" else "🏠 Casa"
     }
 
@@ -1279,6 +1294,7 @@ class MainActivity : Activity() {
         val (o1, o2) = fila()
         val (o3, o4) = fila()
         val (o5, o6) = fila()
+        val (o7, _) = fila()
         // al abrir un submenú, el menú se esconde y vuelve igual al cerrarlo (no quedan dos menús encima)
         val volver = { dialogoAjustes?.show(); Unit }
         opcion(o1, "📍 Viendo: ${nombreSitio()}") {
@@ -1306,6 +1322,7 @@ class MainActivity : Activity() {
         opcion(o4, "📝 Registro de fallas y estado") { dialogoAjustes?.dismiss(); verFallas() }
         opcion(o5, "🔁 Rotar solas (de a una)") { dialogoAjustes?.dismiss(); iniciarRotacion() }
         opcion(o6, if (rotandoMosaico) "⏸ Detener el mosaico" else "🔁 Rotar el mosaico") { dialogoAjustes?.dismiss(); alternarRotarMosaico() }
+        opcion(o7, textoCalidad()) { v -> alternarCalidad(); v.text = textoCalidad() }
 
         val texto = InputType.TYPE_CLASS_TEXT
         var par = fila()
