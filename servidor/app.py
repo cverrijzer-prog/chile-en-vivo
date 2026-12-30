@@ -19,6 +19,7 @@ import db
 import fuentes
 import girar
 import repetidas
+import live
 import revisar
 import musica
 import musica_local
@@ -28,7 +29,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.17.2"
+VERSION = "1.17.3"
 WEB = Path(__file__).parent / "web"
 
 
@@ -39,6 +40,7 @@ async def vida(app):
     girar.iniciar()
     revisar.iniciar()
     repetidas.iniciar()
+    live.iniciar()
     spotify.iniciar()
     musica_local.iniciar()
     letras.iniciar()
@@ -744,6 +746,24 @@ def repetidas_fechas(request: Request, u=Depends(admin)):
 def repetidas_fechas_estado(request: Request, u=Depends(admin)):
     _privada(request)
     return {k: v for k, v in repetidas.fechas.items() if k != "errores"} | {"errores": repetidas.fechas["errores"][:5]}
+
+
+@app.get("/fotos/repetidas/api/live")
+def repetidas_live(request: Request, u=Depends(admin)):
+    _privada(request)
+    return live.ver()
+
+
+@app.post("/fotos/repetidas/api/live")
+def repetidas_live_accion(request: Request, accion: str = "buscar", u=Depends(admin)):
+    _privada(request)
+    if accion == "quitar":
+        live.aplicar()
+    elif accion == "devolver":
+        return live.ver() | live.devolver()
+    else:
+        live.analizar()
+    return live.ver()
 
 
 @app.post("/fotos/repetidas/api/resolver")

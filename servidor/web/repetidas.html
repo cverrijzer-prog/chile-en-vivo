@@ -93,9 +93,11 @@
       <button id="bBuscar">▶ Buscar fotos repetidas</button>
       <button id="bAuto">✨ Limpiar idénticas automáticamente</button>
       <button id="bRecortes">✂️ Limpiar recortes automáticamente</button>
+      <button id="bLive">🎞 Quitar el Live de las fotos</button>
       <button id="bFechas">🗓 Corregir fechas de los resueltos</button>
       <div id="fechasMsg" class="aviso"></div>
       <div id="auto" style="margin-top:10px"></div>
+      <div id="liveMsg" style="margin-top:10px"></div>
     </div>
     <p class="ayuda">En cada grupo, la marcada en <b style="color:#5fd38d">verde</b> es la que queda (la sugerida es la <b>original</b>: no de WhatsApp,
       con fecha de cámara y más resolución). Toca una foto para marcar o desmarcar cuál queda · 🔍 para verla en grande.
@@ -246,6 +248,33 @@ $('#bFechas').onclick = async () => {
   if (!confirm('A la foto que quedó en cada grupo resuelto se le pone la fecha más antigua del grupo (o la del nombre, ej. IMG-20200223). Solo cambia la fecha en Immich. ¿Seguir?')) return;
   verFechas(await api('/fotos/repetidas/api/fechas', { method:'POST' }));
 };
+const gb = b => (b / 1073741824).toLocaleString('es-CL', { maximumFractionDigits: 1 }) + ' GB';
+async function verLive(d) {
+  d = d || await api('/fotos/repetidas/api/live');
+  const box = $('#liveMsg');
+  $('#bLive').disabled = d.corriendo || d.aplicando;
+  const devolver = d.quitados ? `<button id="bLiveDev">↩ Devolver los ${n(d.quitados)} videos Live (${gb(d.quitados_bytes)})</button>` : '';
+  if (d.corriendo) box.innerHTML = `🎞 Buscando fotos Live: ${n(d.hechos)} de ${n(d.total)}…`;
+  else if (d.aplicando) box.innerHTML = `🎞 ${esc(d.fase)}: ${n(d.movidos)} de ${n(d.fotos)}…`;
+  else if (d.fase === 'Listo para confirmar') box.innerHTML = d.fotos
+    ? `<b>Hay ${n(d.fotos)} fotos Live; sus videos ocupan ${gb(d.bytes)}</b>. Las fotos quedan igual (sin movimiento); los videos van a <b>J:\_Duplicados\_Live</b> y se pueden devolver.`
+      + (d.fuera_de_j ? ` <span class="aviso">(${n(d.fuera_de_j)} subidas desde el celular a Immich no se tocan)</span>` : '')
+      + `<div style="display:flex;gap:8px;margin:8px 0"><button id="bLiveSi" class="si" style="background:var(--verde);font-weight:800">✓ Quitar el Live de ${n(d.fotos)} fotos</button><button id="bLiveNo">Cancelar</button></div>`
+      + `<div style="display:flex;gap:4px;flex-wrap:wrap">` + d.muestra.map(m => `<img src="/fotos/girar/api/mini/${m.foto}" title="${esc(m.nombre)}" style="width:56px;height:56px;object-fit:cover;border-radius:6px" loading="lazy">`).join('') + '</div>'
+    : '🎞 No hay fotos Live en J:\\.' + (d.fuera_de_j ? ` (${n(d.fuera_de_j)} subidas desde el celular a Immich no se tocan)` : '') + ' ' + devolver;
+  else if (d.fase === 'Listo') box.innerHTML = `✓ Listo: quitado el Live de <b>${n(d.movidos)}</b> fotos.` + (d.errores.length ? ` ⚠️ ${esc(d.errores[0])}` : '') + ' ' + devolver;
+  else if (d.fase === 'Error') box.innerHTML = '⚠️ ' + esc(d.errores[0] || 'Error');
+  else box.innerHTML = devolver;
+  if (d.corriendo || d.aplicando) setTimeout(verLive, 2500);
+  const si = $('#bLiveSi'); if (si) si.onclick = async () => verLive(await api('/fotos/repetidas/api/live?accion=quitar', { method:'POST' }));
+  const no = $('#bLiveNo'); if (no) no.onclick = () => { box.innerHTML = devolver; verLive(); };
+  const dv = $('#bLiveDev'); if (dv) dv.onclick = async () => {
+    if (!confirm('Los videos vuelven a su carpeta en J:\\ y Immich los vuelve a unir con su foto. ¿Seguir?')) return;
+    const r = await api('/fotos/repetidas/api/live?accion=devolver', { method:'POST' });
+    box.innerHTML = `↩ Devueltos ${n(r.devueltos)} videos; Immich está escaneando.` + (r.errores && r.errores.length ? ` ⚠️ ${esc(r.errores[0])}` : '');
+  };
+}
+$('#bLive').onclick = async () => verLive(await api('/fotos/repetidas/api/live', { method:'POST' }));
 $('#bAuto').onclick = async () => verAuto(await api('/fotos/repetidas/api/auto', { method:'POST' }));
 $('#bRecortes').onclick = async () => verAuto(await api('/fotos/repetidas/api/auto?modo=recortes', { method:'POST' }));
 $('#bBuscar').onclick = async () => { await api('/fotos/repetidas/api/buscar', { method:'POST' }); verEstado(); };
@@ -286,7 +315,7 @@ $('#ingVolver').onclick = ingreso;
     const yo = await api('/api/yo').catch(() => null);
     if (yo && yo.nombre) { $('#bYo').textContent = '👤 ' + yo.nombre; $('#bYo').style.display = ''; }
     $('#panel').style.display = '';
-    await cargar(); verEstado(); verAuto().catch(() => {});
+    await cargar(); verEstado(); verAuto().catch(() => {}); verLive().catch(() => {});
   } catch (e) { }
 })();
 $('#bYo').onclick = async () => { if (confirm('¿Cerrar sesión?')) { await fetch('/api/salir', { method: 'POST' }); location.reload(); } };
