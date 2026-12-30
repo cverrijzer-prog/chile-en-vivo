@@ -38,6 +38,7 @@ def iniciar():
         CREATE TABLE IF NOT EXISTS rep_finas (asset TEXT PRIMARY KEY, h TEXT, g TEXT);
         CREATE TABLE IF NOT EXISTS rep_fechas (asset TEXT PRIMARY KEY, antes TEXT, despues TEXT, t REAL);
         CREATE TABLE IF NOT EXISTS rep_centro (asset TEXT PRIMARY KEY, h INTEGER);
+        CREATE TABLE IF NOT EXISTS rep_duracion (asset TEXT PRIMARY KEY, s REAL);
         """
     )
     try:
@@ -212,17 +213,40 @@ def _buscar():
         nuevos.append(("formato", [ids[k] for k in g]))
 
     # 3) videos iguales: misma duración (±1 s) y misma portada
-    e.update(fase="Buscando videos iguales", hechos=0, total=len(videos))
     vids = [v[0] for v in videos]
     vrefs = np.array([v[1] for v in videos], dtype=np.uint64)
-    durs = np.array([_dur(por_id[v]) for v in vids])
+    guardadas_dur = {r["asset"]: r["s"] for r in db.q("SELECT asset, s FROM rep_duracion")}
+    faltan = [v for v in vids if _dur(por_id[v]) <= 0 and v not in guardadas_dur]
+    if faltan:   # la lista de Immich no trajo la duración: se pide la ficha de cada video (solo la primera vez)
+        e.update(fase="Leyendo la duración de los videos", hechos=0, total=len(faltan))
+        with revisar._cli() as c:
+            for v in faltan:
+                e["hechos"] += 1
+                try:
+                    d = _dur(c.get(f"{girar.IMMICH}/assets/{v}").json())
+                except Exception:  # noqa: BLE001
+                    d = 0.0
+                db.q("INSERT OR REPLACE INTO rep_duracion(asset, s) VALUES(?,?)", (v, d))
+                guardadas_dur[v] = d
+    durs = np.array([_dur(por_id[v]) or guardadas_dur.get(v, 0.0) for v in vids])
+    for v, d in zip(vids, durs):   # para mostrar «0:42» en la tarjeta
+        if d > 0 and _dur(por_id[v]) <= 0:
+            por_id[v]["duration"] = f"0:{int(d) // 60:02d}:{d % 60:06.3f}"
+    e.update(fase="Buscando videos iguales", hechos=0, total=len(videos))
     pesos = np.array([((por_id[v].get("exifInfo") or {}).get("fileSizeInByte") or 0) for v in vids], dtype=float)
     vlisa = np.array([lisa(v[1]) for v in videos], dtype=bool)
 
+    nombres = np.array([(por_id[v].get("originalFileName") or "").lower() for v in vids])
+
     def vid_iguales(i, cand):
         e["hechos"] += 1
-        if durs[i] <= 0:
-            return cand[:0]
+        if durs[i] <= 0:   # sin duración: misma portada y (mismo peso ±2 % o mismo nombre)
+            cand = cand[(durs[cand] <= 0) & ~vlisa[cand]]
+            if vlisa[i] or not len(cand):
+                return cand[:0]
+            mismo = (np.abs(pesos[cand] - pesos[i]) <= 0.02 * max(pesos[i], 1)) | (nombres[cand] == nombres[i])
+            cand = cand[mismo]
+            return cand[_dist_vec(vrefs, cand, i) <= IGUAL] if len(cand) else cand
         cand = cand[np.abs(durs[cand] - durs[i]) <= 1.0]
         if not len(cand):
             return cand
@@ -234,6 +258,7 @@ def _buscar():
         return cand[cerca]
     for g in _lider(len(vids), vid_iguales):
         nuevos.append(("video", [vids[k] for k in g]))
+    e["videos"] = len(vids); e["videos_con_duracion"] = int((durs > 0).sum())
 
     # lo ya revisado no vuelve: se salta un grupo si sus fotos ya estaban todas en uno resuelto o «distintas»
     vistos = [{f["id"] for f in json.loads(r["fotos"])} for r in db.q("SELECT fotos FROM rep_grupos WHERE estado != 'pendiente'")]

@@ -197,7 +197,7 @@ async function verEstado() {
   const pct = s.total ? Math.round(100 * s.hechos / s.total) : 0;
   $('#avance').style.width = (s.corriendo ? pct : (s.fase === 'Listo' ? 100 : 0)) + '%';
   $('#cifras').innerHTML = s.corriendo ? `<b>${esc(s.fase)}</b>: ${s.hechos.toLocaleString('es-CL')} de ${s.total.toLocaleString('es-CL')} (${pct}%)`
-    : s.error ? `⚠️ ${esc(s.error)}` : s.fase === 'Listo' ? `✓ Búsqueda terminada: <b>${s.grupos.toLocaleString('es-CL')}</b> grupos nuevos por revisar.` : '';
+    : s.error ? `⚠️ ${esc(s.error)}` : s.fase === 'Listo' ? `✓ Búsqueda terminada: <b>${s.grupos.toLocaleString('es-CL')}</b> grupos nuevos por revisar.` + (s.videos != null ? ` · 🎬 ${s.videos.toLocaleString('es-CL')} videos revisados (${s.videos_con_duracion.toLocaleString('es-CL')} con duración)` : '') : '';
   $('#bBuscar').disabled = s.corriendo;
   $('#bBuscar').textContent = s.corriendo ? 'Buscando…' : (grupos.length ? '↻ Buscar de nuevo (lo ya revisado no vuelve)' : '▶ Buscar fotos repetidas');
   clearTimeout(tEstado);
