@@ -108,9 +108,12 @@ class MainActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         prefs = getSharedPreferences("ajustes", MODE_PRIVATE)
 
-        raiz = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
+        raiz = FrameLayout(this).apply { setBackgroundColor(FONDO) }
+        raiz.addView(crearBarra(), FrameLayout.LayoutParams(MATCH, dp(ALTO_BARRA)))
         grilla = FrameLayout(this)
-        raiz.addView(grilla, FrameLayout.LayoutParams(MATCH, MATCH))
+        raiz.addView(grilla, FrameLayout.LayoutParams(MATCH, MATCH).apply {
+            topMargin = dp(ALTO_BARRA); leftMargin = dp(6); rightMargin = dp(6); bottomMargin = dp(6)
+        })
         aviso = TextView(this).apply {
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
@@ -119,7 +122,7 @@ class MainActivity : Activity() {
             visibility = View.GONE
         }
         raiz.addView(aviso, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {
-            setMargins(dp(16), dp(16), dp(16), dp(16))
+            setMargins(dp(16), dp(ALTO_BARRA + 10), dp(16), dp(16))
         })
         // 🔁 chico en la esquina mientras el mosaico rota solo
         indicadorRotacion = TextView(this).apply {
@@ -129,9 +132,6 @@ class MainActivity : Activity() {
             background = GradientDrawable().apply { setColor(0x99000000.toInt()); cornerRadius = dp(6).toFloat() }
             visibility = View.GONE
         }
-        raiz.addView(indicadorRotacion, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.END).apply {
-            setMargins(dp(10), dp(10), dp(10), dp(10))
-        })
         setContentView(raiz)
 
         libVLC = LibVLC(this, arrayListOf("--rtsp-tcp", "--no-stats", "--no-sub-autodetect-file"))
@@ -184,6 +184,7 @@ class MainActivity : Activity() {
         visores.forEach { it.detener() }
         pagina = 0
         destacada = 1
+        pintarBarra()
         if (activo && configurado()) conectar()
         else { generacion++; visores.forEach { grilla.removeView(it.marco) }; visores.clear() }
     }
@@ -289,10 +290,11 @@ class MainActivity : Activity() {
     private var rotandoMosaico = false
     private fun puedeRotarMosaico() = conGrande() || (rotaPaginas() && paginas() > 1)
     private fun alternarRotarMosaico() {
-        if (!puedeRotarMosaico()) { rotandoMosaico = false; mostrarAviso("Todas las cámaras caben en esta pantalla", 2500); indicadorRotacion.visibility = View.GONE; return }
+        if (!puedeRotarMosaico()) { rotandoMosaico = false; mostrarAviso("Todas las cámaras caben en esta pantalla", 2500); indicadorRotacion.visibility = View.GONE; pintarBarra(); return }
         rotandoMosaico = !rotandoMosaico
         mostrarAviso(if (rotandoMosaico) "🔁 Rotando cada ${segundosRotacion()} s" else "⏸ Quieto", 2500)
         indicadorRotacion.visibility = if (rotandoMosaico) View.VISIBLE else View.GONE
+        pintarBarra()
         programarPagina()
     }
     private lateinit var indicadorRotacion: TextView
@@ -453,12 +455,7 @@ class MainActivity : Activity() {
         botonesMosaico.forEach { grilla.removeView(it) }
         botonesMosaico.clear()
 
-        val w = grilla.width
-        val h = grilla.height
-        fun params(c: Celda) = FrameLayout.LayoutParams(
-            (c.col + c.tam) * w / lado - c.col * w / lado,
-            (c.fila + c.tam) * h / lado - c.fila * h / lado
-        ).apply { leftMargin = c.col * w / lado; topMargin = c.fila * h / lado }
+        fun params(c: Celda) = caja(c, lado)
 
         var grande: View? = null
         for (c in celdas) {
@@ -489,13 +486,6 @@ class MainActivity : Activity() {
                 else abrirCompleto(camara)
             }
             visor.marco.setOnLongClickListener { menuCamara(camara); true }
-            // de a una cámara: imagen completa, sin marco ni etiqueta azul
-            if (lado == 1) {
-                visor.marco.setPadding(0, 0, 0, 0); visor.marco.background = null
-                visor.etiqueta.setBackgroundColor(0x99000000.toInt())
-            } else if (visor.marco.background == null) {
-                visor.marco.setPadding(dp(1), dp(1), dp(1), dp(1)); visor.marco.background = borde(visor.marco.hasFocus())
-            }
             if (c.grande) grande = visor.marco
             nuevos.remove(visor); nuevos += visor
         }
@@ -507,6 +497,7 @@ class MainActivity : Activity() {
 
         val sigueEnfocada = enfocada != null && (visores.any { it.marco === enfocada })
         if (!sigueEnfocada) (grande ?: visores.firstOrNull()?.marco ?: botonesMosaico.firstOrNull())?.requestFocus()
+        pintarBarra()
         programarPagina()
     }
 
@@ -523,14 +514,9 @@ class MainActivity : Activity() {
         val celda = distribucion().second.firstOrNull { it.grande }
         if (celda == null) { destacada = nueva; construirMosaico(); return }
         handler.removeCallbacks(pasarPagina)
-        val lado = columnasActual
-        val w = grilla.width; val h = grilla.height
         val v = Visor(nueva, alta = true, tamanoTexto = 18f, textura = true)
         v.silencio = true
-        grilla.addView(v.marco, 0, FrameLayout.LayoutParams(
-            (celda.col + celda.tam) * w / lado - celda.col * w / lado,
-            (celda.fila + celda.tam) * h / lado - celda.fila * h / lado
-        ).apply { leftMargin = celda.col * w / lado; topMargin = celda.fila * h / lado })
+        grilla.addView(v.marco, 0, caja(celda, columnasActual))
         fun usar() {
             if (precargaGrande !== v) return
             precargaGrande = null
@@ -578,6 +564,7 @@ class MainActivity : Activity() {
                 pagina = 0
                 rotandoMosaico = false; indicadorRotacion.visibility = View.GONE
                 if (completo == null) construirMosaico()
+                pintarBarra()
                 listo()
             }
             .setNegativeButton("Cancelar", null)
@@ -595,37 +582,123 @@ class MainActivity : Activity() {
 
     /** Cuadro vacío del mosaico (no se puede elegir). */
     private fun sinCamara(): View = FrameLayout(this).apply {
-        setPadding(dp(1), dp(1), dp(1), dp(1))
-        background = borde(false)
+        background = tarjeta(PANEL)
         addView(TextView(context).apply {
             text = "Sin cámara"
             gravity = Gravity.CENTER
-            setTextColor(0xFF3E4248.toInt())
+            setTextColor(0xFF4A5560.toInt())
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            setBackgroundColor(0xFF15181C.toInt())
         }, FrameLayout.LayoutParams(MATCH, MATCH))
     }
 
     private fun boton(texto: String, accion: () -> Unit): View = FrameLayout(this).apply {
         isFocusable = true
         isClickable = true
-        setPadding(dp(1), dp(1), dp(1), dp(1))
-        background = borde(false)
-        setOnFocusChangeListener { v, tiene -> v.background = borde(tiene) }
+        background = tarjeta(PANEL)
+        setOnFocusChangeListener { v, tiene -> v.background = tarjeta(PANEL, tiene) }
         setOnClickListener { accion() }
         addView(TextView(context).apply {
             text = texto
             gravity = Gravity.CENTER
-            setTextColor(0xFF7C8188.toInt())
+            setTextColor(SUAVE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
-            setBackgroundColor(0xFF101418.toInt())
         }, FrameLayout.LayoutParams(MATCH, MATCH))
     }
 
-    private fun borde(enfocado: Boolean) = GradientDrawable().apply {
-        // la elegida: línea gris fina (no blanca); las demás, separación negra fina
-        setColor(Color.BLACK)
-        setStroke(dp(1), if (enfocado) 0xFFA0A4AA.toInt() else Color.BLACK)
+    /** Tarjeta redondeada (como la web); la elegida, con borde naranjo. */
+    private fun tarjeta(color: Int, enfocada: Boolean = false) = GradientDrawable().apply {
+        setColor(color)
+        cornerRadius = dp(RADIO).toFloat()
+        if (enfocada) setStroke(dp(3), NARANJO)
+    }
+
+    /** Lugar de un cuadro en la grilla, dejando la separación entre tarjetas. */
+    private fun caja(c: Celda, lado: Int): FrameLayout.LayoutParams {
+        val w = grilla.width; val h = grilla.height; val sep = dp(SEPARACION)
+        val x0 = c.col * w / lado; val x1 = (c.col + c.tam) * w / lado
+        val y0 = c.fila * h / lado; val y1 = (c.fila + c.tam) * h / lado
+        return FrameLayout.LayoutParams(x1 - x0 - sep, y1 - y0 - sep).apply { leftMargin = x0 + sep / 2; topMargin = y0 + sep / 2 }
+    }
+
+    // ---------------------------------------------------------------- barra de arriba (igual que la web)
+
+    private lateinit var barraPaginas: TextView
+    private lateinit var barraRotar: TextView
+    private lateinit var barraVista: TextView
+    private lateinit var barraSitio: TextView
+
+    private fun chip(texto: String = "") = TextView(this).apply {
+        text = texto
+        setTextColor(TEXTO)
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        setPadding(dp(12), dp(6), dp(12), dp(6))
+        background = tarjeta(PANEL2)
+        includeFontPadding = false
+    }
+
+    private fun crearBarra(): View {
+        val barra = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundColor(0xFF101418.toInt())
+            setPadding(dp(14), 0, dp(14), 0)
+        }
+        barra.addView(android.widget.ImageView(this).apply {
+            setImageResource(R.mipmap.ic_srplex_lente)
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            clipToOutline = true
+            outlineProvider = object : android.view.ViewOutlineProvider() {
+                override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, dp(8).toFloat()) }
+            }
+        }, LinearLayout.LayoutParams(dp(34), dp(34)))
+        val titulo = android.text.SpannableString("Sr. Plex Cámaras").apply {
+            setSpan(android.text.style.ForegroundColorSpan(NARANJO), 9, length, android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        barra.addView(TextView(this).apply {
+            text = titulo
+            setTextColor(TEXTO)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        }, LinearLayout.LayoutParams(WRAP, WRAP).apply { leftMargin = dp(10) })
+        barra.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        barraPaginas = chip(); barraRotar = chip("⏱"); barraVista = chip(); barraSitio = chip()
+        for (c in listOf(barraPaginas, barraRotar, barraVista, barraSitio))
+            barra.addView(c, LinearLayout.LayoutParams(WRAP, WRAP).apply { leftMargin = dp(8) })
+        pintarBarra()
+        return barra
+    }
+
+    /** Lo que muestra la barra: página, si rota solo, la vista y el lugar (casa / trabajo). */
+    private fun pintarBarra() {
+        if (!::barraPaginas.isInitialized) return
+        val total = paginas()
+        barraPaginas.text = "◀  ${pagina + 1} / $total  ▶"
+        barraPaginas.visibility = if (rotaPaginas() && total > 1) View.VISIBLE else View.GONE
+        barraRotar.background = tarjeta(if (rotandoMosaico) NARANJO else PANEL2)
+        barraRotar.setTextColor(if (rotandoMosaico) Color.BLACK else TEXTO)
+        barraRotar.text = if (rotandoMosaico) "⏱ ${segundosRotacion()} s" else "⏱"
+        barraVista.text = "▦  " + nombreVista()
+        barraSitio.text = if (sitio() == "trabajo") "🏢 Trabajo" else "🏠 Casa"
+    }
+
+    /** Sobre el video: esquinas redondeadas (el video va en una superficie que no se recorta) y el borde naranjo de la elegida. */
+    private inner class Esquinas : View(this@MainActivity) {
+        var enfocada = false
+            set(v) { field = v; invalidate() }
+        private val fondo = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = FONDO }
+        private val linea = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = NARANJO; style = android.graphics.Paint.Style.STROKE; strokeWidth = dp(3).toFloat()
+        }
+        private val camino = android.graphics.Path()
+        override fun onDraw(c: android.graphics.Canvas) {
+            val r = dp(RADIO).toFloat(); val w = width.toFloat(); val h = height.toFloat()
+            camino.reset()
+            camino.fillType = android.graphics.Path.FillType.EVEN_ODD
+            camino.addRect(0f, 0f, w, h, android.graphics.Path.Direction.CW)
+            camino.addRoundRect(0f, 0f, w, h, r, r, android.graphics.Path.Direction.CW)
+            c.drawPath(camino, fondo)
+            if (enfocada) { val m = linea.strokeWidth / 2; c.drawRoundRect(m, m, w - m, h - m, r - m, r - m, linea) }
+        }
     }
 
     // ---------------------------------------------------------------- pantalla completa
@@ -645,8 +718,7 @@ class MainActivity : Activity() {
 
     private fun nuevoVisorCompleto(camara: Int, silencio: Boolean): Visor {
         val v = Visor(camara, alta = true, tamanoTexto = 20f, textura = true)
-        v.marco.setPadding(0, 0, 0, 0)
-        v.marco.background = null
+        v.esquinas.visibility = View.GONE
         v.marco.isFocusable = false
         v.marco.isClickable = false
         v.etiqueta.visibility = View.GONE
@@ -671,16 +743,15 @@ class MainActivity : Activity() {
             isFocusable = true
             setOnClickListener { cerrarCompleto() }
         }
+        // como la web: el nombre en una franja con degradado arriba
         val etiqueta = TextView(this).apply {
             setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
             setTypeface(typeface, Typeface.BOLD)
-            setPadding(dp(16), dp(10), dp(16), dp(10))
-            background = GradientDrawable().apply { setColor(0xAA000000.toInt()); cornerRadius = dp(8).toFloat() }
+            setPadding(dp(18), dp(14), dp(18), dp(28))
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0xCC000000.toInt(), 0x00000000))
         }
-        capa.addView(etiqueta, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {
-            setMargins(dp(24), dp(24), dp(24), dp(24))
-        })
+        capa.addView(etiqueta, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.TOP))
         raiz.addView(capa, FrameLayout.LayoutParams(MATCH, MATCH))
         aviso.bringToFront()
         capaCompleta = capa
@@ -1123,8 +1194,8 @@ class MainActivity : Activity() {
                 val foco = currentFocus
                 val lp = foco?.layoutParams as? FrameLayout.LayoutParams
                 val enGrilla = foco != null && lp != null && (idx >= 0 || botonesMosaico.contains(foco))
-                val arriba = enGrilla && lp!!.topMargin == 0
-                val abajo = enGrilla && lp!!.topMargin + foco!!.height >= grilla.height - 2
+                val arriba = enGrilla && lp!!.topMargin <= dp(10)
+                val abajo = enGrilla && lp!!.topMargin + foco!!.height >= grilla.height - dp(10)
                 when {
                     k == KeyEvent.KEYCODE_DPAD_DOWN && abajo -> { irPagina(pagina + 1); return true }
                     k == KeyEvent.KEYCODE_DPAD_UP && arriba -> { irPagina(pagina - 1, enfocarUltima = true); return true }
@@ -1586,6 +1657,9 @@ class MainActivity : Activity() {
         val video = VLCVideoLayout(this@MainActivity)
         val etiqueta = TextView(this@MainActivity)
         val estado = TextView(this@MainActivity)
+        val enVivo = TextView(this@MainActivity)
+        val codec = TextView(this@MainActivity)
+        val esquinas = Esquinas()
         private var player: MediaPlayer? = null
         /** 0 = en vivo; si no, la hora desde la que se reproduce lo grabado. */
         var grabacionDesde = 0L
@@ -1626,29 +1700,45 @@ class MainActivity : Activity() {
         init {
             marco.isFocusable = true
             marco.isClickable = true
-            marco.setPadding(dp(1), dp(1), dp(1), dp(1))
-            marco.background = borde(false)
-            marco.setOnFocusChangeListener { v, tiene ->
-                if (v.background != null) v.background = borde(tiene)
-                // la etiqueta de la elegida se resalta en azul suave
-                etiqueta.setBackgroundColor(if (tiene && columnasActual > 1) 0xE02F6DB5.toInt() else 0x99000000.toInt())
-            }
+            marco.setBackgroundColor(Color.BLACK)
+            marco.setOnFocusChangeListener { _, tiene -> esquinas.enfocada = tiene }
             marco.addView(video, FrameLayout.LayoutParams(MATCH, MATCH))
 
-            estado.setTextColor(Color.LTGRAY)
+            estado.setTextColor(SUAVE)
             estado.setTextSize(TypedValue.COMPLEX_UNIT_SP, tamanoTexto)
             estado.gravity = Gravity.CENTER
             estado.text = "Conectando…"
             marco.addView(estado, FrameLayout.LayoutParams(MATCH, MATCH))
 
+            // como la web: nombre arriba a la izquierda, EN VIVO arriba a la derecha y el códec abajo a la derecha
             etiqueta.text = nombre(camara)
             etiqueta.setTextColor(Color.WHITE)
-            etiqueta.setTextSize(TypedValue.COMPLEX_UNIT_SP, tamanoTexto)
-            etiqueta.setPadding(dp(8), dp(3), dp(8), dp(3))
-            etiqueta.setBackgroundColor(0x99000000.toInt())
-            marco.addView(etiqueta, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.START).apply {
-                setMargins(dp(6), dp(6), dp(6), dp(6))
+            etiqueta.setTextSize(TypedValue.COMPLEX_UNIT_SP, tamanoTexto * 0.85f)
+            etiqueta.typeface = Typeface.DEFAULT_BOLD
+            etiqueta.setPadding(dp(9), dp(3), dp(9), dp(3))
+            etiqueta.background = GradientDrawable().apply { setColor(0xAA000000.toInt()); cornerRadius = dp(8).toFloat() }
+            marco.addView(etiqueta, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.START).apply {
+                setMargins(dp(8), dp(8), dp(8), dp(8))
             })
+            enVivo.text = "EN VIVO"
+            enVivo.setTextColor(Color.WHITE)
+            enVivo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            enVivo.typeface = Typeface.DEFAULT_BOLD
+            enVivo.setPadding(dp(7), dp(2), dp(7), dp(2))
+            enVivo.background = GradientDrawable().apply { setColor(ROJO); cornerRadius = dp(6).toFloat() }
+            enVivo.visibility = View.GONE
+            marco.addView(enVivo, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {
+                setMargins(dp(8), dp(8), dp(8), dp(8))
+            })
+            codec.setTextColor(0xFFCCCCCC.toInt())
+            codec.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
+            codec.setPadding(dp(6), dp(1), dp(6), dp(1))
+            codec.background = GradientDrawable().apply { setColor(0x88000000.toInt()); cornerRadius = dp(5).toFloat() }
+            codec.visibility = View.GONE
+            marco.addView(codec, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.END).apply {
+                setMargins(dp(8), dp(8), dp(8), dp(8))
+            })
+            marco.addView(esquinas, FrameLayout.LayoutParams(MATCH, MATCH))
         }
 
         fun iniciar() {
@@ -1686,6 +1776,8 @@ class MainActivity : Activity() {
                         }
                         MediaPlayer.Event.Vout -> if (ev.voutCount > 0) {
                             estado.visibility = View.GONE
+                            enVivo.visibility = if (grabacionDesde > 0) View.GONE else View.VISIBLE
+                            handler.postDelayed({ if (player === p) ponerCodec() }, 1500)
                             huboImagen = true
                             // esta forma de pedir lo grabado funciona en este NVR: se recuerda
                             if (grabacionDesde > 0) prefs.edit().putInt(k("forma_grabacion"), forma).apply()
@@ -1760,10 +1852,18 @@ class MainActivity : Activity() {
         private fun ponerEstado(texto: String) {
             estado.text = texto
             estado.visibility = View.VISIBLE
+            enVivo.visibility = View.GONE
+        }
+
+        private fun ponerCodec() {
+            val c = pista()?.codec ?: ""
+            codec.text = when { c.contains("265") || c.contains("HEVC") || c.contains("hevc") -> "H.265"; c.contains("264") -> "H.264"; else -> "" }
+            codec.visibility = if (codec.text.isNotEmpty() && esquinas.visibility == View.VISIBLE) View.VISIBLE else View.GONE
         }
 
         fun detener() {
             vivo = false
+            enVivo.visibility = View.GONE
             handler.removeCallbacks(reintento)
             handler.removeCallbacks(sinImagen)
             player?.let {
@@ -1777,6 +1877,17 @@ class MainActivity : Activity() {
     }
 
     companion object {
+        // los mismos colores de la web de Sr. Plex Cámaras
+        private const val FONDO = 0xFF0D1014.toInt()
+        private const val PANEL = 0xFF171C22.toInt()
+        private const val PANEL2 = 0xFF212831.toInt()
+        private const val TEXTO = 0xFFE8EDF3.toInt()
+        private const val SUAVE = 0xFF93A1B2.toInt()
+        private const val NARANJO = 0xFFFF9B3D.toInt()
+        private const val ROJO = 0xFFFF5A5A.toInt()
+        private const val ALTO_BARRA = 54
+        private const val SEPARACION = 8
+        private const val RADIO = 12
         private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
     }
