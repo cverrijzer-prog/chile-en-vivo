@@ -1718,7 +1718,7 @@ class MainActivity : Activity() {
     // y pronóstico de Open-Meteo. Ninguno pide clave. Todos los recuadros muestran el mismo clima.
 
     private class Clima(val ciudad: String, val hoyIcono: String, val hoyTemp: Int, val maxFalta: Int?,
-                        val manIcono: String, val manMin: Int, val manMax: Int, val lluvia: Int)
+                        val manIcono: String, val manMin: Int, val manMax: Int, val lluvia: String, val lluviaVisible: Boolean)
     private var climaActual: Clima? = null
     private val pintoresClima = mutableListOf<(Clima?) -> Unit>()
 
@@ -1726,9 +1726,109 @@ class MainActivity : Activity() {
     private fun ciudadManual() = prefs.getString("clima_ciudad", "")?.trim().orEmpty()
     private fun textoClima() = when {
         !climaActivo() -> "no"
-        ciudadManual().isNotEmpty() -> ciudadManual()
-        else -> "automático"
+        ciudadManual().isNotEmpty() -> ciudadManual() + " · " + nombreFuente(fuenteClima()).second
+        else -> "automático · " + nombreFuente(fuenteClima()).second
     }
+
+    // ---- proveedores del pronóstico (todos gratis y sin clave)
+    private val FUENTES_CLIMA = arrayOf("auto", "ecmwf", "gfs", "icon", "met")
+    private fun fuenteClima() = prefs.getString("clima_fuente", "auto")?.takeIf { it in FUENTES_CLIMA } ?: "auto"
+    /** (nombre largo, nombre corto) */
+    private fun nombreFuente(f: String) = when (f) {
+        "ecmwf" -> "🇪🇺 ECMWF (modelo europeo)" to "ECMWF"
+        "gfs" -> "🇺🇸 GFS (NOAA, EE.UU.)" to "GFS"
+        "icon" -> "🇩🇪 ICON (modelo alemán)" to "ICON"
+        "met" -> "🇳🇴 MET Norway (yr.no)" to "MET Norway"
+        else -> "🤖 Automático (Open-Meteo elige)" to "Automático"
+    }
+
+    /** Lo que muestra el recuadro, venga de quien venga. */
+    private class Pronostico(val tempAhora: Int, val iconoAhora: String, val maxHoy: Int, val faltaMax: Boolean,
+                             val iconoManana: String, val minManana: Int, val maxManana: Int, val lluvia: String, val lluviaVisible: Boolean)
+
+    private fun pronostico(fuente: String, lat: Double, lon: Double): Pronostico =
+        if (fuente == "met") pronosticoMet(lat, lon) else pronosticoOpenMeteo(fuente, lat, lon)
+
+    private fun pronosticoOpenMeteo(fuente: String, lat: Double, lon: Double): Pronostico {
+        val modelo = when (fuente) { "ecmwf" -> "&models=ecmwf_ifs025"; "gfs" -> "&models=gfs_seamless"; "icon" -> "&models=icon_seamless"; else -> "" }
+        val j = leerJson("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
+            "&current=temperature_2m,weather_code,is_day&hourly=temperature_2m" +
+            "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum" +
+            "&timezone=auto&forecast_days=2$modelo")
+        val actual = j.getJSONObject("current")
+        val diario = j.getJSONObject("daily")
+        val horas = j.getJSONObject("hourly")
+        val ahora = actual.getString("time")
+        val tempAhora = actual.getDouble("temperature_2m").let { Math.round(it).toInt() }
+        val maxHoy = diario.getJSONArray("temperature_2m_max").getDouble(0).let { Math.round(it).toInt() }
+        val tiempos = horas.getJSONArray("time"); val temps = horas.getJSONArray("temperature_2m")
+        var falta = false
+        for (i in 0 until tiempos.length()) {
+            val t = tiempos.getString(i)
+            if (t.take(10) == ahora.take(10) && t > ahora && temps.optDouble(i).let { Math.round(it).toInt() } >= maxHoy) { falta = true; break }
+        }
+        // probabilidad de lluvia si el modelo la da; si no, los milímetros
+        val prob = diario.optJSONArray("precipitation_probability_max")?.let { if (it.isNull(1)) -1 else it.optInt(1, -1) } ?: -1
+        val mm = diario.optJSONArray("precipitation_sum")?.optDouble(1, 0.0) ?: 0.0
+        return Pronostico(tempAhora, iconoClima(actual.getInt("weather_code"), actual.optInt("is_day", 1) == 1), maxHoy, falta && maxHoy > tempAhora,
+            iconoClima(diario.getJSONArray("weather_code").getInt(1)),
+            diario.getJSONArray("temperature_2m_min").getDouble(1).let { Math.round(it).toInt() }, diario.getJSONArray("temperature_2m_max").getDouble(1).let { Math.round(it).toInt() },
+            if (prob >= 0) "💧$prob%" else "💧${mm.let { Math.round(it).toInt() }} mm", if (prob >= 0) prob > 30 else mm >= 1.0)
+    }
+
+    /** MET Norway (yr.no): horas en UTC, se pasan a la hora de este equipo. */
+    private fun pronosticoMet(lat: Double, lon: Double): Pronostico {
+        val la = String.format(java.util.Locale.US, "%.4f", lat); val lo = String.format(java.util.Locale.US, "%.4f", lon)
+        val serie = leerJson("https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=$la&lon=$lo")
+            .getJSONObject("properties").getJSONArray("timeseries")
+        val utc = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+        val dia = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US)
+        val horaF = java.text.SimpleDateFormat("H", java.util.Locale.US)
+        val ahora = System.currentTimeMillis()
+        val hoy = dia.format(java.util.Date(ahora)); val manana = dia.format(java.util.Date(ahora + 24 * 3600_000L))
+        fun icono(sym: String): String {
+            val noche = sym.endsWith("_night")
+            return when {
+                sym.startsWith("clearsky") -> if (noche) "🌙" else "☀️"
+                sym.startsWith("fair") -> if (noche) "🌙" else "🌤️"
+                sym.startsWith("partlycloudy") -> if (noche) "☁️" else "⛅"
+                sym.startsWith("cloudy") -> "☁️"
+                sym.startsWith("fog") -> "🌫️"
+                "thunder" in sym -> "⛈️"
+                "snow" in sym || "sleet" in sym -> "❄️"
+                sym.startsWith("light") && "rain" in sym -> "🌦️"
+                "rain" in sym -> "🌧️"
+                else -> "🌡️"
+            }
+        }
+        var tempAhora: Int? = null; var iconoAhora = "🌡️"
+        var maxHoy = Int.MIN_VALUE; var faltaMax = false
+        var minM = Int.MAX_VALUE; var maxM = Int.MIN_VALUE; var iconoM = "🌡️"; var mmM = 0.0
+        for (i in 0 until serie.length()) {
+            val o = serie.getJSONObject(i)
+            val t = runCatching { utc.parse(o.getString("time"))!!.time }.getOrNull() ?: continue
+            val datos = o.getJSONObject("data")
+            val temp = datos.getJSONObject("instant").getJSONObject("details").optDouble("air_temperature").let { Math.round(it).toInt() }
+            val d = dia.format(java.util.Date(t))
+            if (tempAhora == null && t >= ahora - 3600_000L) {
+                tempAhora = temp
+                iconoAhora = datos.optJSONObject("next_1_hours")?.optJSONObject("summary")?.optString("symbol_code")?.let { icono(it) } ?: iconoAhora
+            }
+            if (d == hoy) { if (temp > maxHoy) maxHoy = temp; if (t > ahora && tempAhora != null && temp >= maxHoy && temp > tempAhora) faltaMax = true }
+            if (d == manana) {
+                if (temp < minM) minM = temp; if (temp > maxM) maxM = temp
+                val h = horaF.format(java.util.Date(t)).toInt()
+                if (h in 11..13) datos.optJSONObject("next_6_hours")?.optJSONObject("summary")?.optString("symbol_code")?.let { iconoM = icono(it) }
+                mmM += datos.optJSONObject("next_1_hours")?.optJSONObject("details")?.optDouble("precipitation_amount", 0.0)
+                    ?: (datos.optJSONObject("next_6_hours")?.optJSONObject("details")?.optDouble("precipitation_amount", 0.0)?.let { if (h % 6 == 0) it else 0.0 } ?: 0.0)
+            }
+        }
+        val ta = tempAhora ?: throw IllegalStateException("MET sin datos")
+        return Pronostico(ta, iconoAhora, if (maxHoy == Int.MIN_VALUE) ta else maxHoy, faltaMax,
+            iconoM, if (minM == Int.MAX_VALUE) ta else minM, if (maxM == Int.MIN_VALUE) ta else maxM,
+            "💧${mmM.let { Math.round(it).toInt() }} mm", mmM >= 1.0)
+    }
+
 
     private fun crearClima(): View {
         fun texto(sp: Float, color: Int = Color.WHITE, negrita: Boolean = false) = TextView(this).apply {
@@ -1783,8 +1883,8 @@ class MainActivity : Activity() {
                 hoyExtra.visibility = if (c.maxFalta != null) View.VISIBLE else View.GONE
                 manIcono.text = c.manIcono
                 manTemp.text = "${c.manMin}° / ${c.manMax}°"
-                manExtra.text = "💧${c.lluvia}%"
-                manExtra.visibility = if (c.lluvia > 30) View.VISIBLE else View.GONE
+                manExtra.text = c.lluvia
+                manExtra.visibility = if (c.lluviaVisible) View.VISIBLE else View.GONE
                 columna.visibility = View.VISIBLE
             }
         }
@@ -1806,7 +1906,7 @@ class MainActivity : Activity() {
     private fun leerJson(url: String): JSONObject {
         val con = java.net.URL(url).openConnection() as java.net.HttpURLConnection
         con.connectTimeout = 8000; con.readTimeout = 8000
-        con.setRequestProperty("User-Agent", "SrPlexFotos")
+        con.setRequestProperty("User-Agent", "SrPlexFotos/${BuildConfig.VERSION_SRPLEX} github.com/cverrijzer-prog/chile-en-vivo")   // MET Norway pide identificarse
         try { return JSONObject(con.inputStream.bufferedReader().readText()) } finally { con.disconnect() }
     }
 
@@ -1850,49 +1950,70 @@ class MainActivity : Activity() {
 
     private fun buscarClima() {
         val (lat, lon, ciudad) = ubicacionClima() ?: run { anotarClima("no se encontró la ubicación"); return }
-        val j = leerJson("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
-            "&current=temperature_2m,weather_code,is_day&hourly=temperature_2m" +
-            "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
-            "&timezone=auto&forecast_days=2")
-        val actual = j.getJSONObject("current")
-        val diario = j.getJSONObject("daily")
-        val horas = j.getJSONObject("hourly")
-        val ahora = actual.getString("time")
-        val tempAhora = Math.round(actual.getDouble("temperature_2m")).toInt()
-        val maxHoy = Math.round(diario.getJSONArray("temperature_2m_max").getDouble(0)).toInt()
-        val tiempos = horas.getJSONArray("time"); val temps = horas.getJSONArray("temperature_2m")
-        var falta = false
-        for (i in 0 until tiempos.length()) {
-            val t = tiempos.getString(i)
-            if (t.take(10) == ahora.take(10) && t > ahora && Math.round(temps.optDouble(i)).toInt() >= maxHoy) { falta = true; break }
+        val fuente = fuenteClima()
+        val p = runCatching { pronostico(fuente, lat, lon) }.getOrElse {
+            if (fuente != "auto") pronostico("auto", lat, lon) else throw it   // si el elegido falla, el automático
         }
-        val c = Clima(
-            ciudad = ciudad,
-            hoyIcono = iconoClima(actual.getInt("weather_code"), actual.optInt("is_day", 1) == 1),
-            hoyTemp = tempAhora,
-            maxFalta = if (falta && maxHoy > tempAhora) maxHoy else null,
-            manIcono = iconoClima(diario.getJSONArray("weather_code").getInt(1)),
-            manMin = Math.round(diario.getJSONArray("temperature_2m_min").getDouble(1)).toInt(),
-            manMax = Math.round(diario.getJSONArray("temperature_2m_max").getDouble(1)).toInt(),
-            lluvia = diario.optJSONArray("precipitation_probability_max")?.optInt(1, 0) ?: 0
-        )
-        anotarClima("$ciudad · ahora $tempAhora° · mañana ${c.manMin}°/${c.manMax}° · lluvia ${c.lluvia}% · ${ahora.takeLast(5)}")
+        val c = Clima(ciudad, p.iconoAhora, p.tempAhora, if (p.faltaMax) p.maxHoy else null,
+            p.iconoManana, p.minManana, p.maxManana, p.lluvia, p.lluviaVisible)
+        anotarClima("$ciudad · ${nombreFuente(fuente).second} · ahora ${p.tempAhora}° · mañana ${p.minManana}°/${p.maxManana}° · ${p.lluvia}")
         runOnUiThread { climaActual = c; pintoresClima.forEach { it(c) } }
     }
 
     private fun elegirClima(listo: () -> Unit) {
-        val nombres = arrayOf("🌤️ Sí, ubicación automática", "✍️ Escribir la ciudad a mano", "🚫 No mostrar el clima")
         val actual = when { !climaActivo() -> 2; ciudadManual().isNotEmpty() -> 1; else -> 0 }
+        val base = arrayOf("🌤️ Sí, ubicación automática", "✍️ Escribir la ciudad a mano", "🚫 No mostrar el clima")
+        val nombres = base.mapIndexed { i, n -> if (i == actual) "$n  ✓" else n }.toTypedArray() +
+            arrayOf("📡 Fuente del pronóstico: ${nombreFuente(fuenteClima()).second}", "🔍 Comparar fuentes")
         dialogo().setTitle("Clima en el recuadro")
-            .setSingleChoiceItems(nombres, actual) { d, cual ->
+            .setItems(nombres) { d, cual ->
                 d.dismiss()
                 when (cual) {
                     0 -> { prefs.edit().putBoolean("clima", true).putString("clima_ciudad", "").apply(); handler.post(actualizarClima); listo() }
                     1 -> escribirCiudad(listo)
-                    else -> { prefs.edit().putBoolean("clima", false).apply(); handler.post(actualizarClima); listo() }
+                    2 -> { prefs.edit().putBoolean("clima", false).apply(); handler.post(actualizarClima); listo() }
+                    3 -> elegirFuenteClima(listo)
+                    else -> compararFuentes()
                 }
             }
             .setNegativeButton("Cancelar", null).show().also { estiloMenu(it); ajustarAncho(it) }
+    }
+
+    private fun elegirFuenteClima(listo: () -> Unit) {
+        val nombres = FUENTES_CLIMA.map { nombreFuente(it).first }.toTypedArray()
+        dialogo().setTitle("¿Quién da el pronóstico?")
+            .setSingleChoiceItems(nombres, FUENTES_CLIMA.indexOf(fuenteClima())) { d, cual ->
+                prefs.edit().putString("clima_fuente", FUENTES_CLIMA[cual]).apply()
+                d.dismiss()
+                mostrarAviso("Pronóstico: " + nombreFuente(FUENTES_CLIMA[cual]).second, 2500)
+                handler.post(actualizarClima); listo()
+            }
+            .setNegativeButton("Cancelar", null).show().also { estiloMenu(it); ajustarAncho(it) }
+    }
+
+    /** Lo que dice cada proveedor para la misma ciudad, lado a lado: para ver cuál le achunta más. */
+    private fun compararFuentes() {
+        val dlg = dialogo().setTitle("Comparar fuentes del pronóstico")
+            .setMessage("Consultando las 5 fuentes…")
+            .setPositiveButton("Cerrar", null)
+            .show().also { estiloMenu(it); ajustarAncho(it) }
+        Thread {
+            val texto = runCatching {
+                val (lat, lon, ciudad) = ubicacionClima() ?: return@runCatching "No se encontró la ubicación."
+                val sb = StringBuilder("📍 ${ciudad.ifBlank { "Mi ciudad" }}\n\n")
+                for (f in FUENTES_CLIMA) {
+                    val linea = runCatching {
+                        val p = pronostico(f, lat, lon)
+                        "${p.iconoAhora} ahora ${p.tempAhora}°" + (if (p.faltaMax) " (máx ${p.maxHoy}°)" else "") +
+                            "  ·  mañana ${p.iconoManana} ${p.minManana}°/${p.maxManana}° ${p.lluvia}"
+                    }.getOrElse { "sin datos" }
+                    sb.append(nombreFuente(f).first).append(if (f == fuenteClima()) "  ✓" else "").append("\n   ").append(linea).append("\n\n")
+                }
+                sb.append("Anota unos días cuál se acerca más a lo que pasa de verdad, y elígela en «Fuente del pronóstico».")
+                sb.toString()
+            }.getOrElse { "No se pudo consultar: ${it.javaClass.simpleName}" }
+            runOnUiThread { runCatching { dlg.setMessage(texto) } }
+        }.start()
     }
 
     private fun escribirCiudad(listo: () -> Unit) {
