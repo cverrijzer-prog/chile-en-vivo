@@ -28,7 +28,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.17.1"
+VERSION = "1.17.2"
 WEB = Path(__file__).parent / "web"
 
 
@@ -477,6 +477,33 @@ async def girar_lista(request: Request, u=Depends(admin)):
     _privada(request)
     fotos = girar.lista()
     return {"fotos": fotos or [], "plan": fotos is not None, "clave": bool(girar.clave())}
+
+
+@app.get("/fotos/girar/api/video/{asset_id}")
+async def girar_video(asset_id: str, request: Request, u=Depends(admin)):
+    """El video para verlo en la página: se pasa desde Immich por partes (se puede adelantar sin bajarlo entero)."""
+    _privada(request)
+    if not girar.valido(asset_id):
+        raise HTTPException(400, "Video no válido")
+    cli = httpx.AsyncClient(timeout=httpx.Timeout(30, read=None), headers={"x-api-key": girar.clave()})
+    pedido = {"range": request.headers["range"]} if request.headers.get("range") else {}
+    try:
+        r = await cli.send(cli.build_request("GET", f"{girar.IMMICH}/assets/{asset_id}/video/playback", headers=pedido), stream=True)
+    except httpx.HTTPError:
+        await cli.aclose()
+        raise HTTPException(502, "Immich no respondió")
+    if r.status_code >= 400:
+        await r.aclose(); await cli.aclose()
+        raise HTTPException(r.status_code, "Immich no entregó el video")
+    cabeceras = {h: r.headers[h] for h in ("content-type", "content-length", "content-range", "accept-ranges") if h in r.headers}
+
+    async def cuerpo():
+        try:
+            async for trozo in r.aiter_bytes(256 * 1024):
+                yield trozo
+        finally:
+            await r.aclose(); await cli.aclose()
+    return StreamingResponse(cuerpo(), status_code=r.status_code, headers=cabeceras)
 
 
 @app.get("/fotos/girar/api/mini/{asset_id}")

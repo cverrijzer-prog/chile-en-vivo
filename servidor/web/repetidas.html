@@ -58,7 +58,7 @@
   .acc { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center; }
   .acc .si { background:var(--verde); font-weight:800; }
   #lupa { position:fixed; inset:0; background:#000e; z-index:20; display:none; align-items:center; justify-content:center; cursor:zoom-out; }
-  #lupa img { max-width:95vw; max-height:92vh; }
+  #lupa img, #lupa video { max-width:95vw; max-height:92vh; }
   .barra { height:10px; background:var(--panel2); border-radius:6px; overflow:hidden; margin:8px 0; }
   .barra div { height:100%; background:var(--naranjo); width:0; transition:width .5s; }
   .caja2 { background:var(--panel); border-radius:14px; padding:14px 16px; margin-bottom:14px; }
@@ -110,7 +110,7 @@
     <button id="mas" style="display:none">Mostrar más</button>
   </div>
 </main>
-<div id="lupa"><img alt=""></div>
+<div id="lupa"><img alt=""><video controls playsinline style="display:none"></video></div>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -137,7 +137,7 @@ function tarjeta(g) {
   const fotos = g.fotos.map(f => {
     const cls = g.estado === 'distintas' ? '' : (q.has(f.id) ? 'queda' : 'sale');
     return `<div class="foto ${cls}" data-f="${f.id}"><div class="marco"><img loading="lazy" src="/fotos/girar/api/mini/${f.id}" alt=""></div>
-      ${f.original ? '<span class="tag prev">Original</span>' : ''}<span class="lupa" data-l="${f.id}">🔍</span>
+      ${f.original ? '<span class="tag prev">Original</span>' : ''}<span class="lupa" data-l="${f.id}" data-v="${f.dur ? 1 : ''}">${f.dur ? '▶' : '🔍'}</span>
       <div class="info"><b>${esc(f.nombre)}</b><br>${f.dur ? '🎬 ' + esc(f.dur) + ' · ' : ''}${esc(f.fecha)} · ${f.ancho}×${f.alto} · ${mb(f.bytes)}${f.subida ? ' · iPhone' : ''}</div></div>`;
   }).join('');
   const acc = g.estado === 'pendiente'
@@ -158,7 +158,12 @@ function repintar(g) { const el = document.querySelector(`.g[data-g="${g.id}"]`)
 async function cargar() { grupos = (await api('/fotos/repetidas/api/lista')).grupos; pintar(); }
 $('#grupos').addEventListener('click', async e => {
   const l = e.target.closest('.lupa');
-  if (l) { $('#lupa img').src = '/fotos/girar/api/mini/' + l.dataset.l + '?grande=1'; $('#lupa').style.display = 'flex'; return; }
+  if (l) {
+    const img = $('#lupa img'), vid = $('#lupa video');
+    if (l.dataset.v) { img.style.display = 'none'; vid.style.display = ''; vid.poster = '/fotos/girar/api/mini/' + l.dataset.l + '?grande=1'; vid.src = '/fotos/girar/api/video/' + l.dataset.l; vid.play().catch(() => {}); }
+    else { vid.style.display = 'none'; img.style.display = ''; img.src = '/fotos/girar/api/mini/' + l.dataset.l + '?grande=1'; }
+    $('#lupa').style.display = 'flex'; return;
+  }
   const el = e.target.closest('.g'); if (!el) return;
   const g = grupos.find(x => x.id === el.dataset.g); if (!g) return;
   const f = e.target.closest('.foto');
@@ -183,7 +188,12 @@ $('#grupos').addEventListener('click', async e => {
     repintar(g);
   } catch (x) { el.querySelector('.err').textContent = x.message; el.querySelectorAll('button').forEach(y => y.disabled = false); }
 });
-$('#lupa').onclick = () => { $('#lupa').style.display = 'none'; $('#lupa img').src = ''; };
+$('#lupa').onclick = e => {
+  if (e.target.tagName === 'VIDEO') return;   // tocar el video es para pausar, no para cerrar
+  const v = $('#lupa video'); v.pause(); v.removeAttribute('src'); v.load();
+  $('#lupa').style.display = 'none'; $('#lupa img').src = '';
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#lupa').style.display === 'flex') $('#lupa').onclick({ target: document.body }); });
 document.querySelectorAll('.chip[data-f]').forEach(c => c.onclick = () => {
   document.querySelectorAll('.chip[data-f]').forEach(x => x.classList.toggle('on', x === c)); filtro = c.dataset.f; mostrar = 20; pintar();
 });
