@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-30 15:37",
+ "fecha": "2026-12-31 07:43",
  "listas": {
   "chile": [
    {
@@ -58,10 +58,9 @@
     "fuentes": [
      {
       "id": "NrBYYNV-_Nc",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena",
-      "via": "transmisiones"
+      "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena"
      },
      {
       "id": "43S_KOp2glo",
@@ -70,9 +69,9 @@
       "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Muelle 1 · Coquimbo",
@@ -248,7 +247,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Centro 2 · Viña del Mar",
@@ -257,7 +256,7 @@
       "id": "s10bmXh4TtA",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Cámara En Vivo - Viña del Mar",
+      "titulo": "Cámara en Vivo Viña del Mar y Valparaíso 🔴 Fuegos Artificiales Año Nuevo 2027",
       "via": "transmisiones"
      },
      {
@@ -289,7 +288,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Torpederas · Valpo",
@@ -331,6 +330,13 @@
     "nombre": "Vista Playa · El Quisco",
     "fuentes": [
      {
+      "id": "iROD4-rLed0",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "El Quisco  Playa En Vivo",
+      "via": "transmisiones"
+     },
+     {
       "id": "xyeWEYxPIFg",
       "estado": "no_en_vivo",
       "embebible": true,
@@ -341,21 +347,22 @@
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "El Quisco  Playa En Vivo"
-     },
-     {
-      "id": "GtLPp39wiuA",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "El Quisco  Playa En Vivo"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Vista Caleta · El Quisco",
     "fuentes": [
+     {
+      "id": "Xn0mNq61eTY",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Caleta de pescadores  El Quisco En Vivo",
+      "via": "transmisiones"
+     },
      {
       "id": "cAHmU_HIiag",
       "estado": "no_en_vivo",
@@ -367,17 +374,11 @@
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "Caleta de pescadores  El Quisco En Vivo"
-     },
-     {
-      "id": "MK6QY4DAkJk",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Caleta de pescadores  El Quisco En Vivo"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Playa Grande · Cartagena",
@@ -411,7 +412,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Barros Luco · S. Antonio",
@@ -464,7 +465,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Puerto 2 · San Antonio",
@@ -474,6 +475,21 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "San Antonio  En Vivo",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Avenida Centenario · San Antonio",
+    "fuentes": [
+     {
+      "id": "Ig0nXzX1uJQ",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Avenida Centenario,  En Vivo",
       "via": "transmisiones"
      }
     ],
@@ -506,6 +522,13 @@
     "nombre": "Río Maipo · S. Antonio",
     "fuentes": [
      {
+      "id": "eusreNjFQ_Q",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Desembocadura Rio Maipo En Vivo",
+      "via": "transmisiones"
+     },
+     {
       "id": "VxbObBFjg_k",
       "estado": "no_en_vivo",
       "embebible": true,
@@ -516,17 +539,11 @@
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "Desembocadura Rio Maipo En Vivo"
-     },
-     {
-      "id": "TFtUniwZs80",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Desembocadura Rio Maipo En Vivo"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Anakena · Rapa Nui",
@@ -909,6 +926,13 @@
     "nombre": "Baquedano · Santiago",
     "fuentes": [
      {
+      "id": "i6WN9TRwvYs",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Transmisión en vivo de Vicuña con Alameda",
+      "via": "transmisiones"
+     },
+     {
       "id": "nDQ8xckm97o",
       "estado": "no_en_vivo",
       "embebible": true,
@@ -919,17 +943,11 @@
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "Transmisión en vivo de Vicuña con Alameda"
-     },
-     {
-      "id": "PM51WTnlimY",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Transmisión en vivo de Vicuña con Alameda"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Sismógrafo · Santiago",
@@ -1043,10 +1061,9 @@
     "fuentes": [
      {
       "id": "BEh3zV3pPAM",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "San Fernando de Chile EN VIVO Señal 24/7",
-      "via": "transmisiones"
+      "titulo": "San Fernando de Chile EN VIVO Señal 24/7"
      },
      {
       "id": "foNCd1HMwNU",
@@ -1061,9 +1078,9 @@
       "titulo": "San Fernando de Chile EN VIVO Señal 24/7"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Plaza · Curepto",
@@ -1098,7 +1115,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Aeródromo · Talca",
@@ -1191,12 +1208,13 @@
     "fuentes": [
      {
       "id": "RhdmP5017VM",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "CONCECAM - Concepción Centro, Chile - Cámara Ultra HD en vivo y en directo, live cam"
+      "titulo": "CONCECAM - Concepción Centro, Chile - Cámara Ultra HD en vivo y en directo, live cam",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -1551,7 +1569,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Starbase SpaceX",
@@ -1586,10 +1604,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "pw6MUaf8brQ",
+      "id": "YkQgyiBCH9k",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ライブ】12/30 深夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
+      "titulo": "【ジャングルの夜明けLIVE】癒しの熱帯アマゾン インコの群れや夜の川に響くカエルと昆虫の声　#ネグロ川 #ブラジル【ライブ】ANN/テレ朝",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1702,10 +1720,10 @@
       "titulo": "EarthCam Live:  Times Square in 4K"
      },
      {
-      "id": "ZxCeWQ3Lcig",
+      "id": "h8DWphcqP6E",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "EarthCam Live:  Times Square North 4K",
+      "titulo": "EarthCam Live: Times Square South",
       "via": "transmisiones",
       "canal": "@EarthCam"
      }
@@ -1748,10 +1766,10 @@
     "nombre": "Maho Beach",
     "fuentes": [
      {
-      "id": "KfLIb4XZ2uY",
+      "id": "iSeH45R-8R0",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "✈️ LIVE December 30 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
+      "titulo": "✈️  Maho Beach St Maarten | Princess Juliana Airport Beach 24/7 | Tortuga Cam",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -1886,13 +1904,12 @@
     "fuentes": [
      {
       "id": "VoKDW0yS8WY",
-      "estado": "en_vivo",
-      "embebible": true,
-      "titulo": "Sydney Harbour LIVE - 24/7",
-      "via": "transmisiones"
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -1924,7 +1941,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Muro de los Lamentos",
@@ -2089,7 +2106,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Volcán Popocatépetl",
@@ -2207,8 +2224,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "[V1cam] Kīlauea volcano, Hawaii (west Halemaʻumaʻu crater)",
-      "alto": 720,
-      "inicio": "2026-04-24T21:51:57+00:00"
+      "via": "transmisiones"
      }
     ],
     "ok": true,
@@ -2275,178 +2291,5 @@
    }
   ]
  },
- "candidatos": [
-  {
-   "id": "GTULOdlserM",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
-   "via": "transmisiones"
-  },
-  {
-   "id": "pIvrz_Oxjwc",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Puerto Montt (En Vivo)"
-  },
-  {
-   "id": "Q7RUoG1kVfA",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "🔴 EN VIVO | Puerto Varas Basket vs ABA Ancud - Copa Chile JugaBet by Cecinas Llanquihue"
-  },
-  {
-   "id": "vegTPSGQ2Fw",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "EN VIVO | Previa Atl Pto Varas vs Las Ánimas | Juego 3 Play In | Liga JugaBet by Cecinas Llanquihu"
-  },
-  {
-   "id": "MnFldNKWW6Q",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "EN VIVO | Atlético Puerto Varas v/s CD Valdivia / Super Copa CDO+ by Cecinas Llanquihue 2021"
-  },
-  {
-   "id": "8MhY4vTPzzk",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "🔴 PATAGONIA LIVE 24/7 | Cámaras en vivo ARGENTINA: Bariloche, Ruta 40, Las Grutas, Comodoro, Neuquén",
-   "via": "transmisiones"
-  },
-  {
-   "id": "w3OPOJ_7foQ",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "4ctBfRzkTl8",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "En vivo de Punta Arenas!"
-  },
-  {
-   "id": "qSpdUeORhzk",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Mirador las Torres base hike in TORRES DEL PAINE",
-   "via": "transmisiones"
-  },
-  {
-   "id": "8OcZDo3YZuk",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Castro , Chiloe ,  chilotes amables y simpaticos"
-  },
-  {
-   "id": "r5Ih7Q33pOk",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "En vivo desde COYHAIQUE CHILE",
-   "via": "transmisiones"
-  },
-  {
-   "id": "34ZWST1C0bk",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "The Tower of Pisa Live Cam  |  Italy |   |  Future Planet  |",
-   "via": "transmisiones"
-  },
-  {
-   "id": "tVKndbN_PDM",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Miraflores Lock",
-   "via": "transmisiones"
-  },
-  {
-   "id": "nzhqu7lmcDY",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Giza Pyramids Egypt live stream"
-  },
-  {
-   "id": "2JQl30G5m8I",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "The Giza Pyramids In Egypt 🇪🇬 Travel VLOG"
-  },
-  {
-   "id": "UwdghOblns0",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Lima - Miraflores Live cam - PERU #livecamera #livestream #livenews #livestreetcameras #walkingtour",
-   "via": "transmisiones"
-  },
-  {
-   "id": "mKhIqz-UMuA",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Lima, Perú (4K)"
-  },
-  {
-   "id": "_JQqNa_8mxY",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Live Camera Buenos Aires, Argentina- Obelisco en vivo-"
-  },
-  {
-   "id": "RaMdmGy08uc",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Live Camera Buenos Aires, Argentina/Obelisco - Tango"
-  },
-  {
-   "id": "6upX3DOqbtw",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Obelisco de la ciudad de Buenos Aires en directo de AlertasTransito",
-   "via": "transmisiones"
-  },
-  {
-   "id": "pGfeCgCs6Q4",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "FzieisDxCKY",
-   "estado": "no_en_vivo",
-   "embebible": false,
-   "titulo": "Cartagena Colombia Live webcam"
-  },
-  {
-   "id": "Diemuix843s",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "HrZO_GrUwZM",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "WoVyNFnecwk",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "taOCx7RDNQo",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "KfJuipWeN2w",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Camara en vivo por Montevideo, Uruguay",
-   "via": "transmisiones"
-  },
-  {
-   "id": "VwbEWxHdDt8",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Cámara en vivo 24/7 desde Puerto Caldera, Costa Rica"
-  }
- ]
+ "candidatos": []
 }
