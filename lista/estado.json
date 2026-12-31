@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-31 07:43",
+ "fecha": "2026-12-31 09:06",
  "listas": {
   "chile": [
    {
@@ -1621,13 +1621,12 @@
     "fuentes": [
      {
       "id": "Sv9hcJ3k5h4",
-      "estado": "en_vivo",
+      "estado": "desconocido",
       "embebible": true,
-      "titulo": "【4K】富士山ライブカメラ / 4K Live Camera Mt.FUJI　～河口湖～富士山パノラマロープウェイ",
-      "via": "transmisiones"
+      "titulo": "【4K】富士山ライブカメラ / 4K Live Camera Mt.FUJI　～河口湖～富士山パノラマロープウェイ"
      }
     ],
-    "ok": true,
+    "ok": false,
     "caida": false,
     "dias_caida": 0
    },
@@ -2291,5 +2290,96 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "mXJRFGHATaw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena #marejadas"
+  },
+  {
+   "id": "b9ngj8RhwTQ",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena"
+  },
+  {
+   "id": "TSJWyZq0kkY",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro Monumental La Serena, Chile"
+  },
+  {
+   "id": "RdfZX_ChX3E",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro Monumental La Serena, Chile"
+  },
+  {
+   "id": "hnDLmPivo2k",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Marejadas UV || Reñaca || Viña del Mar || Chile en vivo"
+  },
+  {
+   "id": "29_qXzrYsqE",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Marejadas UV || Reñaca || Viña del Mar || Chile en vivo"
+  },
+  {
+   "id": "vb-8lkQ9dpw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "🔴#EpicentroCam | CÁMARA EN VIVO DESDE VIÑA DEL MAR"
+  },
+  {
+   "id": "4rNrlxPv078",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "UgakTDFKMuM",
+   "estado": "no_en_vivo",
+   "embebible": false,
+   "titulo": "Viña del Mar EN VIVO 🇨🇱 Cámara urbana | Chile Live Webcam"
+  },
+  {
+   "id": "KkLs5xkL_6Y",
+   "estado": "en_vivo",
+   "embebible": true,
+   "titulo": "EUMETSAT Earth view – Atlantic Ocean",
+   "via": "transmisiones"
+  },
+  {
+   "id": "6CXRlXlB_Dw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "EUMETSAT Earth view - MTG FCI Atlantic Ocean GeoColour"
+  },
+  {
+   "id": "p42agWuyhB8",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Amazing northern lights live from Rovaniemi Lapland Finland!"
+  },
+  {
+   "id": "y9h860QgjIc",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "4K Aurora - meet the Northern Lights and Starry Sky"
+  },
+  {
+   "id": "5eGs2TeGnqM",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "4K Aurora - meet the Northern Lights and Starry Sky"
+  },
+  {
+   "id": "-vUvbpswEtY",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Live Feed of ALMA Radio Telescopes"
+  }
+ ]
 }
