@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-31 09:06",
+ "fecha": "2026-12-31 15:36",
  "listas": {
   "chile": [
    {
@@ -56,6 +56,13 @@
    {
     "nombre": "El Faro · La Serena",
     "fuentes": [
+     {
+      "id": "r0goomwo9qw",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena",
+      "via": "transmisiones"
+     },
      {
       "id": "NrBYYNV-_Nc",
       "estado": "no_en_vivo",
@@ -239,15 +246,22 @@
     "nombre": "Centro · Viña del Mar",
     "fuentes": [
      {
+      "id": "aKG13Jm0WPk",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "🔴#EpicentroCam | CÁMARA EN VIVO DESDE VIÑA DEL MAR",
+      "via": "transmisiones"
+     },
+     {
       "id": "-WygctSGJDQ",
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "🔴#EpicentroCam | CÁMARA EN VIVO DESDE VIÑA DEL MAR"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Centro 2 · Viña del Mar",
@@ -274,6 +288,12 @@
     "nombre": "Av. Álvarez · Viña",
     "fuentes": [
      {
+      "id": "IXS9Ce65eIo",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
+     },
+     {
       "id": "-bXFoXPSfWw",
       "estado": "no_en_vivo",
       "embebible": false,
@@ -287,8 +307,8 @@
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Torpederas · Valpo",
@@ -337,13 +357,14 @@
       "via": "transmisiones"
      },
      {
-      "id": "xyeWEYxPIFg",
-      "estado": "no_en_vivo",
+      "id": "Xn0mNq61eTY",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "El Quisco  Playa En Vivo"
+      "titulo": "Caleta de pescadores  El Quisco En Vivo",
+      "via": "transmisiones"
      },
      {
-      "id": "-00O2v1c24A",
+      "id": "xyeWEYxPIFg",
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "El Quisco  Playa En Vivo"
@@ -398,6 +419,13 @@
     "nombre": "Playa Chica · Cartagena",
     "fuentes": [
      {
+      "id": "5R_dDxrR5vA",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Playa Chica Cartagena En Vivo",
+      "inicio": "2026-12-30T11:17:35+00:00"
+     },
+     {
       "id": "LGqZ9-HcgHY",
       "estado": "no_en_vivo",
       "embebible": true,
@@ -410,9 +438,9 @@
       "titulo": "Playa Chica Cartagena En Vivo"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Barros Luco · S. Antonio",
@@ -445,6 +473,13 @@
     "nombre": "Puerto · San Antonio",
     "fuentes": [
      {
+      "id": "ZG1TEn2xCjQ",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Puerto de San Antonio  En Vivo",
+      "via": "transmisiones"
+     },
+     {
       "id": "re45CRGSHRQ",
       "estado": "no_en_vivo",
       "embebible": true,
@@ -455,17 +490,11 @@
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "Puerto de San Antonio  En Vivo"
-     },
-     {
-      "id": "pobB4JkToSo",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Puerto de San Antonio  En Vivo"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Puerto 2 · San Antonio",
@@ -930,7 +959,8 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "Transmisión en vivo de Vicuña con Alameda",
-      "via": "transmisiones"
+      "alto": 1080,
+      "inicio": "2026-12-30T03:54:13+00:00"
      },
      {
       "id": "nDQ8xckm97o",
@@ -1016,7 +1046,8 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "Ledrium - Peñalolen Sur, Chile, Live cam, en vivo, en directo",
-      "via": "transmisiones"
+      "alto": 1080,
+      "inicio": "2026-12-14T20:27:07+00:00"
      }
     ],
     "ok": true,
@@ -1060,6 +1091,13 @@
     "nombre": "Bomberos · S. Fernando",
     "fuentes": [
      {
+      "id": "lU7Vc3woLoI",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "San Fernando de Chile EN VIVO Señal 24/7",
+      "via": "transmisiones"
+     },
+     {
       "id": "BEh3zV3pPAM",
       "estado": "no_en_vivo",
       "embebible": true,
@@ -1070,17 +1108,11 @@
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "San Fernando de Chile EN VIVO Señal 24/7"
-     },
-     {
-      "id": "I0xMmp1pRrc",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "San Fernando de Chile EN VIVO Señal 24/7"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Plaza · Curepto",
@@ -1321,13 +1353,20 @@
     "nombre": "Beagle · Pto. Williams",
     "fuentes": [
      {
+      "id": "Z2N32MqGLls",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Puerto Williams, Chile — Ventana al final del mundo — En Directo",
+      "via": "transmisiones"
+     },
+     {
       "id": "aayN5gdk1O0",
       "estado": "desconocido",
       "embebible": null,
       "titulo": ""
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    }
@@ -1561,15 +1600,22 @@
     "nombre": "Tierra · Meteosat-12",
     "fuentes": [
      {
+      "id": "KkLs5xkL_6Y",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "EUMETSAT Earth view – Atlantic Ocean",
+      "via": "transmisiones"
+     },
+     {
       "id": "nigtvuOspmM",
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "EUMETSAT Earth view - Europe"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 2
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Starbase SpaceX",
@@ -1604,10 +1650,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "YkQgyiBCH9k",
+      "id": "F3aVWRr9VCc",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ジャングルの夜明けLIVE】癒しの熱帯アマゾン インコの群れや夜の川に響くカエルと昆虫の声　#ネグロ川 #ブラジル【ライブ】ANN/テレ朝",
+      "titulo": "【ライブ】12/31 深夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1621,12 +1667,13 @@
     "fuentes": [
      {
       "id": "Sv9hcJ3k5h4",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【4K】富士山ライブカメラ / 4K Live Camera Mt.FUJI　～河口湖～富士山パノラマロープウェイ"
+      "titulo": "【4K】富士山ライブカメラ / 4K Live Camera Mt.FUJI　～河口湖～富士山パノラマロープウェイ",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -1765,10 +1812,10 @@
     "nombre": "Maho Beach",
     "fuentes": [
      {
-      "id": "iSeH45R-8R0",
+      "id": "e7pL0sAHY54",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "✈️  Maho Beach St Maarten | Princess Juliana Airport Beach 24/7 | Tortuga Cam",
+      "titulo": "✈️ LIVE December 31 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -2050,7 +2097,7 @@
       "id": "ZxCeWQ3Lcig",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "EarthCam Live:  Times Square North 4K",
+      "titulo": "EarthCam Live:  Times Square North",
       "via": "transmisiones"
      }
     ],
@@ -2292,94 +2339,135 @@
  },
  "candidatos": [
   {
-   "id": "mXJRFGHATaw",
+   "id": "PaUWO3CBfhs",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena #marejadas"
+   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
+   "via": "transmisiones"
   },
   {
-   "id": "b9ngj8RhwTQ",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena"
-  },
-  {
-   "id": "TSJWyZq0kkY",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Faro Monumental La Serena, Chile"
-  },
-  {
-   "id": "RdfZX_ChX3E",
+   "id": "npCAZJt09UQ",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "Cámara en Vivo y Directo desde Faro Monumental La Serena, Chile"
+   "titulo": "Punta Arenas, Chile Live Cam en Vivo 24/7 - WWW.EXPLORAAUSTRALIS.COM"
   },
   {
-   "id": "hnDLmPivo2k",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Marejadas UV || Reñaca || Viña del Mar || Chile en vivo"
+   "id": "2ufdbrGXqHI",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
   },
   {
-   "id": "29_qXzrYsqE",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Marejadas UV || Reñaca || Viña del Mar || Chile en vivo"
-  },
-  {
-   "id": "vb-8lkQ9dpw",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "🔴#EpicentroCam | CÁMARA EN VIVO DESDE VIÑA DEL MAR"
-  },
-  {
-   "id": "4rNrlxPv078",
+   "id": "w3OPOJ_7foQ",
    "estado": "no_existe",
    "embebible": null
   },
   {
-   "id": "UgakTDFKMuM",
+   "id": "HnsBo8wDjF4",
    "estado": "no_en_vivo",
-   "embebible": false,
-   "titulo": "Viña del Mar EN VIVO 🇨🇱 Cámara urbana | Chile Live Webcam"
+   "embebible": true,
+   "titulo": "Ledrium - Farellones, Santiago, Chile, Live cam, en vivo, en directo"
   },
   {
-   "id": "KkLs5xkL_6Y",
-   "estado": "en_vivo",
+   "id": "K3-_tQXIzyk",
+   "estado": "desconocido",
+   "embebible": false,
+   "titulo": ""
+  },
+  {
+   "id": "r5NI-XqLobs",
+   "estado": "desconocido",
    "embebible": true,
-   "titulo": "EUMETSAT Earth view – Atlantic Ocean",
+   "titulo": "Ledrium - Providencia, Las Condes, Santiago, Chile, Live cam, en vivo, en directo"
+  },
+  {
+   "id": "rBHhsZHAoCQ",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en vivo y en directo desde Santiago de Chile // Live and direct camera from Santiago, Chile"
+  },
+  {
+   "id": "ZRBlY_0QkAI",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Lago Llanquihue | Ensenada | Puerto Varas | X Región | Chile"
+  },
+  {
+   "id": "ZXqTUdnpDbw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Lago Llanquihue",
    "via": "transmisiones"
   },
   {
-   "id": "6CXRlXlB_Dw",
+   "id": "zbV46DoxI5M",
    "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "EUMETSAT Earth view - MTG FCI Atlantic Ocean GeoColour"
+   "embebible": false,
+   "titulo": "[GRABADO] Viña del Mar 🇨🇱 Cámara urbana | Chile Live Webcam 15-16 de Julio 2026"
   },
   {
-   "id": "p42agWuyhB8",
+   "id": "34ZWST1C0bk",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "The Tower of Pisa Live Cam  |  Italy |   |  Future Planet  |",
+   "via": "transmisiones"
+  },
+  {
+   "id": "-HC4-nHo4tE",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "Diemuix843s",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "7loXQp6RjH4",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "HrZO_GrUwZM",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "-8cRLxppNK4",
+   "estado": "no_existe",
+   "embebible": null
+  },
+  {
+   "id": "2JQl30G5m8I",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "The Giza Pyramids In Egypt 🇪🇬 Travel VLOG"
+  },
+  {
+   "id": "nzhqu7lmcDY",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "Amazing northern lights live from Rovaniemi Lapland Finland!"
+   "titulo": "Giza Pyramids Egypt live stream"
   },
   {
-   "id": "y9h860QgjIc",
+   "id": "KfJuipWeN2w",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "4K Aurora - meet the Northern Lights and Starry Sky"
+   "titulo": "Camara en vivo por Montevideo, Uruguay",
+   "via": "transmisiones"
   },
   {
-   "id": "5eGs2TeGnqM",
+   "id": "LQjhQD6fHQY",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "4K Aurora - meet the Northern Lights and Starry Sky"
+   "titulo": "Camara en vivo del estado del mar, surf en Mar del Plata. Playa Grande. Buenos Aires. Argentina",
+   "via": "transmisiones"
   },
   {
-   "id": "-vUvbpswEtY",
-   "estado": "desconocido",
+   "id": "T2k6A5pa8sw",
+   "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Live Feed of ALMA Radio Telescopes"
+   "titulo": "Camara en vivo transito por Montevideo, Uruguay"
   }
  ]
 }
