@@ -167,7 +167,7 @@
     { "nombre": "Sgto. Aldea · Pto. Aysén", "region": "Región de Aysén",
       "web": "https://tv.tustreaming.cl/player.php?id=rlntv" },
     { "nombre": "Beagle · Pto. Williams", "region": "Región de Magallanes",
-      "youtube": ["aayN5gdk1O0"], "rotulo": "abajo-izquierda" }
+      "youtube": ["Z2N32MqGLls", "aayN5gdk1O0"], "rotulo": "abajo-izquierda" }
   ],
   "radios": [
     {"nombre": "🎸 Radio Paradise · Mezcla", "url": "https://stream.radioparadise.com/aac-320"},
