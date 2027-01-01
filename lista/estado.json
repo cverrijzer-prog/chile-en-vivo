@@ -1,5 +1,5 @@
 {
- "fecha": "2027-01-01 07:41",
+ "fecha": "2027-01-01 09:04",
  "listas": {
   "chile": [
    {
@@ -1870,10 +1870,10 @@
     "nombre": "Calles de Koh Samui",
     "fuentes": [
      {
-      "id": "foCW5DciEEA",
+      "id": "X1B0QcDsCGM",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Zephyr Beach Club 🔴 Lamai Beach, Koh Samui, Thailand | Live Webcam",
+      "titulo": "The Sunset bar and restaurant 🔴 Bang Rak beach | Koh Samui | Thailand",
       "via": "transmisiones",
       "canal": "@SOT"
      }
@@ -2333,5 +2333,30 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "hnDLmPivo2k",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Marejadas UV || Reñaca || Viña del Mar || Chile en vivo"
+  },
+  {
+   "id": "29_qXzrYsqE",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Marejadas UV || Reñaca || Viña del Mar || Chile en vivo"
+  },
+  {
+   "id": "UpHOS_enhjI",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
+  },
+  {
+   "id": "cAjWS3GsNSk",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
+  }
+ ]
 }
