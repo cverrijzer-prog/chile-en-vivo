@@ -460,6 +460,8 @@ window.__cvMute = $silencio;
 
     override fun onRestart() {
         super.onRestart()
+        // al volver a entrar (Android suele dejar la app abierta por detrás) se parte de cero: todas en verde
+        reiniciarMarcas()
         if (camaras.isNotEmpty()) mostrarCamara(prefs.getInt(claveUltima, 0).coerceIn(0, camaras.size - 1))
     }
 
@@ -1625,6 +1627,12 @@ window.__cvMute = $silencio;
 
     /** Cámaras que fallaron y todavía no vuelven a cargar bien (para la lista), con el motivo. */
     private val fallidas = HashMap<String, String>()
+
+    /** Borra las marcas de «sin señal» y los avisos «offline»: cada cámara se vuelve a probar cuando le toque.
+     *  Las que no tienen ningún enlace siguen en rojo (no hay nada que probar). */
+    private fun reiniciarMarcas() {
+        sinSenal.clear(); fallidas.clear(); avisadaOffline.clear()
+    }
 
     /** En rojo en la lista: falló y todavía no vuelve a cargar bien (aunque ya toque reintentarla). */
     private fun marcadaRoja(c: Camara?) = c != null && (c.sinEnlace || estaSinSenal(c) || fallidas.containsKey(c.nombre))
@@ -3504,6 +3512,7 @@ else nativo();
 
     /** Descarga las listas publicadas en GitHub, para poder editarlas sin reinstalar la app. */
     private fun actualizarListaRemota(avisar: Boolean = false) {
+        reiniciarMarcas()   // lista nueva: todas vuelven a partir en verde y se prueban de verdad
         if (avisar && BuildConfig.URL_LISTA.isNotBlank()) mostrarAviso("🔄 Actualizando lista de cámaras…")
         descargarLista(BuildConfig.URL_LISTA, "lista_remota", esMundo = false, avisar = avisar && !mundo)
         descargarLista(BuildConfig.URL_MUNDO, "lista_mundo_remota", esMundo = true, avisar = avisar && mundo)
