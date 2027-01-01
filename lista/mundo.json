@@ -118,6 +118,8 @@
     { "nombre": "Balneário Camboriú", "pais": "BR", "region": "América",
       "youtube": ["XQ9MBlM0kCU"], "nota": "Agregada 01-01-2027" },
     { "nombre": "Puente de la Amistad", "ciudad": "Ciudad del Este", "pais": "PY", "region": "América",
-      "youtube": ["Tldo8RNCT-0"], "nota": "Agregada 01-01 · Paraguai ao vivo, frontera Ciudad del Este" }
+      "youtube": ["Tldo8RNCT-0"], "nota": "Agregada 01-01 · Paraguai ao vivo, frontera Ciudad del Este" },
+    { "nombre": "Praia do Tenório", "ciudad": "Ubatuba", "pais": "BR", "region": "América",
+      "youtube": ["E3W_tfPwLPc"], "nota": "Agregada 01-01-2027 · UBACAM, Canto Direito" }
   ]
 }
