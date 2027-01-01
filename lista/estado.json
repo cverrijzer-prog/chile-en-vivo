@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-31 15:49",
+ "fecha": "2027-01-01 07:41",
  "listas": {
   "chile": [
    {
@@ -29,9 +29,9 @@
      },
      {
       "id": "3HaoDxPHLA4",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Marejadas UV || Mejillones || Chile en vivo"
      }
     ],
     "ok": true,
@@ -65,20 +65,20 @@
      },
      {
       "id": "NrBYYNV-_Nc",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena"
      },
      {
       "id": "43S_KOp2glo",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Muelle 1 · Coquimbo",
@@ -191,9 +191,9 @@
      },
      {
       "id": "lO4RljJ4GkU",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Marejadas UV || Reñaca || Viña del Mar || Chile en vivo"
      }
     ],
     "ok": true,
@@ -212,9 +212,9 @@
      },
      {
       "id": "Bvm7S1sWBtE",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Marejadas UV || Av. Perú || Viña del Mar || Chile en vivo"
      }
     ],
     "ok": true,
@@ -233,9 +233,9 @@
      },
      {
       "id": "ud-ZgLL870Y",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Marejadas UV || Playa Acapulco || Viña del Mar || Chile en vivo"
      }
     ],
     "ok": true,
@@ -247,21 +247,21 @@
     "fuentes": [
      {
       "id": "aKG13Jm0WPk",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "🔴#EpicentroCam | CÁMARA EN VIVO DESDE VIÑA DEL MAR",
       "via": "transmisiones"
      },
      {
       "id": "-WygctSGJDQ",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "🔴#EpicentroCam | CÁMARA EN VIVO DESDE VIÑA DEL MAR"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Centro 2 · Viña del Mar",
@@ -289,26 +289,26 @@
     "fuentes": [
      {
       "id": "IXS9Ce65eIo",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": false,
-      "titulo": ""
+      "titulo": "Viña del Mar EN VIVO 🇨🇱 Cámara urbana | Chile Live Webcam"
      },
      {
       "id": "-bXFoXPSfWw",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": false,
-      "titulo": ""
+      "titulo": "Viña del Mar EN VIVO 🇨🇱 Cámara urbana | Chile Live Webcam"
      },
      {
       "id": "H3QULytmc7A",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": false,
-      "titulo": ""
+      "titulo": "Viña del Mar EN VIVO 🇨🇱 Cámara urbana | Chile Live Webcam"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Torpederas · Valpo",
@@ -322,9 +322,9 @@
      },
      {
       "id": "bk2M2KvdKo8",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Marejadas UV || Playa Las Torpederas || Valparaíso || chile en vivo"
      }
     ],
     "ok": true,
@@ -365,9 +365,9 @@
      },
      {
       "id": "xyeWEYxPIFg",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "El Quisco  Playa En Vivo"
      }
     ],
     "ok": true,
@@ -386,15 +386,15 @@
      },
      {
       "id": "cAHmU_HIiag",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Caleta de pescadores  El Quisco En Vivo"
      },
      {
       "id": "TlMOG0cqVVc",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Caleta de pescadores  El Quisco En Vivo"
      }
     ],
     "ok": true,
@@ -420,26 +420,26 @@
     "fuentes": [
      {
       "id": "5R_dDxrR5vA",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Playa Chica Cartagena En Vivo"
      },
      {
       "id": "LGqZ9-HcgHY",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Playa Chica Cartagena En Vivo"
      },
      {
       "id": "obYSVVM7RB0",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Playa Chica Cartagena En Vivo"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Barros Luco · S. Antonio",
@@ -453,15 +453,15 @@
      },
      {
       "id": "RYI-yqt1baU",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Avenida Barros Luco En Vivo"
      },
      {
       "id": "L_9_RR-3O_s",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Avenida Barros Luco En Vivo"
      }
     ],
     "ok": true,
@@ -480,15 +480,15 @@
      },
      {
       "id": "re45CRGSHRQ",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Puerto de San Antonio  En Vivo"
      },
      {
       "id": "fok9csghOsw",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Puerto de San Antonio  En Vivo"
      }
     ],
     "ok": true,
@@ -537,9 +537,9 @@
      },
      {
       "id": "U9YCYQe-VvE",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Avenida Chile Llolleo, En Vivo"
      }
     ],
     "ok": true,
@@ -558,15 +558,15 @@
      },
      {
       "id": "VxbObBFjg_k",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Desembocadura Rio Maipo En Vivo"
      },
      {
       "id": "3xJf92yBv9E",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Desembocadura Rio Maipo En Vivo"
      }
     ],
     "ok": true,
@@ -585,9 +585,9 @@
      },
      {
       "id": "huV5ksw3kOM",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Marejadas UV || Rapa Nui || Chile en vivo"
      }
     ],
     "ok": true,
@@ -651,9 +651,9 @@
      },
      {
       "id": "6VuSjlG3qnE",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "La Parva - Mirador de Fabres en vivo"
      }
     ],
     "ok": true,
@@ -717,9 +717,9 @@
      },
      {
       "id": "jh6OzldccrM",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "La Parva - Base Alpha en vivo"
      }
     ],
     "ok": true,
@@ -873,9 +873,9 @@
      },
      {
       "id": "tJirT0UxhY4",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Ledrium - Costanera Center, Titanium, Sanhattan, Santiago, Chile, live cam, en vivo, en directo"
      }
     ],
     "ok": true,
@@ -902,9 +902,9 @@
      },
      {
       "id": "AHdSInYAi9E",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Ledrium - Tobalaba, MUT, Av. Providencia, Santiago, Chile, Live cam, en vivo, en directo"
      },
      {
       "id": "NS6uYWtwWvA",
@@ -955,27 +955,26 @@
     "fuentes": [
      {
       "id": "i6WN9TRwvYs",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "Transmisión en vivo de Vicuña con Alameda",
-      "via": "transmisiones"
+      "titulo": "Transmisión en vivo de Vicuña con Alameda"
      },
      {
       "id": "nDQ8xckm97o",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Transmisión en vivo de Vicuña con Alameda"
      },
      {
       "id": "wcx2OdBV2c8",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Transmisión en vivo de Vicuña con Alameda"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Sismógrafo · Santiago",
@@ -1075,9 +1074,9 @@
      },
      {
       "id": "zPdvR7ZIz90",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Marejadas UV || Pichilemu || Chile en vivo"
      }
     ],
     "ok": true,
@@ -1096,15 +1095,15 @@
      },
      {
       "id": "BEh3zV3pPAM",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "San Fernando de Chile EN VIVO Señal 24/7"
      },
      {
       "id": "foNCd1HMwNU",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "San Fernando de Chile EN VIVO Señal 24/7"
      }
     ],
     "ok": true,
@@ -1123,9 +1122,9 @@
      },
      {
       "id": "9PXWbKh2Ig0",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": false,
-      "titulo": ""
+      "titulo": "🔴 LIVE | Curepto, Maule Region, Chile 🇨🇱 | 24/7 Panoramic Live Camera | Real-Time Views"
      }
     ],
     "ok": true,
@@ -1137,14 +1136,14 @@
     "fuentes": [
      {
       "id": "pX8l_Ja3rc8",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": false,
-      "titulo": ""
+      "titulo": "🌎 LIVE 24/7 | Gualleco, Curepto – Panoramic Camera from Chile 🇨🇱"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Aeródromo · Talca",
@@ -1157,9 +1156,9 @@
      },
      {
       "id": "HNnkVKix4q4",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": false,
-      "titulo": ""
+      "titulo": "Camaras En Vivo Talca, Aerodromo Panguilemo"
      }
     ],
     "ok": false,
@@ -1466,7 +1465,7 @@
       "id": "Nf2l84pYsCw",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "🔴 PRAIA  PORTO DE GALINHAS, BRAZIL 🇧🇷  | AO VIVO | LIVE BEACH 24/7 | PTZ BEACH CAM PTZ | PERNAMBUCO",
+      "titulo": "🔴 PRAIA PORTO DE GALINHAS |  RÉVEILLON AO VIVO 2027 | NEW YEAR'S EVE LIVE | BEACH CAM 24/7 | PE",
       "via": "transmisiones"
      }
     ],
@@ -1546,9 +1545,9 @@
      },
      {
       "id": "DxZziUUr6CY",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": false,
-      "titulo": ""
+      "titulo": "LIVE - Port Miami Webcam with VHF Marine Radio Feed from PTZtv"
      }
     ],
     "ok": true,
@@ -1605,9 +1604,9 @@
      },
      {
       "id": "nigtvuOspmM",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "EUMETSAT Earth view - Europe"
      }
     ],
     "ok": true,
@@ -1642,15 +1641,15 @@
      },
      {
       "id": "Hc0s7dr0iUc",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "F3aVWRr9VCc",
+      "id": "6e5JZJBO9xQ",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ライブ】12/31 深夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
+      "titulo": "【ライブ】1/1 夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1746,27 +1745,27 @@
     "fuentes": [
      {
       "id": "JQ_jwk_7OVE",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "EarthCam Live:  Times Square North 4K"
      },
      {
       "id": "z-jYdOIKcTQ",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "EarthCam Live:  Times Square Crossroads (New York City, NY)"
      },
      {
       "id": "rnXIjl_Rzy4",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "EarthCam Live:  Times Square in 4K"
      },
      {
-      "id": "h8DWphcqP6E",
+      "id": "-tnmvCBkvCQ",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "EarthCam Live: Times Square South",
+      "titulo": "EarthCam Live:  New Year's 2027 Times Square Ball Drop",
       "via": "transmisiones",
       "canal": "@EarthCam"
      }
@@ -1809,10 +1808,10 @@
     "nombre": "Maho Beach",
     "fuentes": [
      {
-      "id": "e7pL0sAHY54",
+      "id": "iSeH45R-8R0",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "✈️ LIVE December 31 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
+      "titulo": "✈️  Maho Beach St Maarten | Princess Juliana Airport Beach 24/7 | Tortuga Cam",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -1977,14 +1976,14 @@
     "fuentes": [
      {
       "id": "wT8Zhh9MBEE",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Apukka Resort Live Cam Rovaniemi, Lapland by Aurora Alert Realtime"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Muro de los Lamentos",
@@ -2028,15 +2027,15 @@
      },
      {
       "id": "S46oJjiEFUY",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Los Muertos Pier Cam – El Dorado, Puerto Vallarta, México 🇲🇽"
      },
      {
       "id": "9P2yrNh0oJ4",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Los Muertos Pier Cam – El Dorado, Puerto Vallarta, México 🇲🇽"
      }
     ],
     "ok": true,
@@ -2136,20 +2135,20 @@
     "fuentes": [
      {
       "id": "XCnfjewp8ok",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": false,
-      "titulo": ""
+      "titulo": "Surf Cam Maceió Ao Vivo | Posto 7 Jatiúca | Condições do Mar Agora"
      },
      {
       "id": "Ts6FC6D2u80",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": false,
-      "titulo": ""
+      "titulo": "Surf Cam Maceió Ao Vivo | Posto 7 Jatiúca | Condições do Mar Agora"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Volcán Popocatépetl",
@@ -2334,55 +2333,5 @@
    }
   ]
  },
- "candidatos": [
-  {
-   "id": "3mi6G3r7uLg",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "t5avBhT4XjI",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "9PQN-PNlLBY",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "🔴 LIVE RIU PALACE PUNTA CANA BEACH",
-   "via": "transmisiones"
-  },
-  {
-   "id": "Jr3FUP9olmE",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "🔴 Punta Cana Live - RIU Palace Bavaro beach Dominican Republic"
-  },
-  {
-   "id": "2nq8_KG003M",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "_JQqNa_8mxY",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": ""
-  },
-  {
-   "id": "RaMdmGy08uc",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Live Camera Buenos Aires, Argentina/Obelisco - Tango"
-  },
-  {
-   "id": "qc3I1LrjvPc",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "🔴 LIVE MAJESTIC MIRAGE BEACH Punta Cana",
-   "via": "transmisiones"
-  }
- ]
+ "candidatos": []
 }
