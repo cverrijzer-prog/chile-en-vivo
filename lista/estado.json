@@ -1,5 +1,5 @@
 {
- "fecha": "2027-01-01 15:37",
+ "fecha": "2027-01-01 15:51",
  "listas": {
   "chile": [
    {
@@ -1557,9 +1557,9 @@
      },
      {
       "id": "DxZziUUr6CY",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": false,
-      "titulo": ""
+      "titulo": "LIVE - Port Miami Webcam with VHF Marine Radio Feed from PTZtv"
      }
     ],
     "ok": true,
@@ -1609,18 +1609,19 @@
     "fuentes": [
      {
       "id": "KkLs5xkL_6Y",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "EUMETSAT Earth view – Atlantic Ocean",
+      "inicio": "2026-02-13T11:15:01+00:00"
      },
      {
       "id": "nigtvuOspmM",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "EUMETSAT Earth view - Europe"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -1652,9 +1653,9 @@
      },
      {
       "id": "Hc0s7dr0iUc",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
       "id": "bTGL9FiBMuw",
@@ -1756,21 +1757,21 @@
     "fuentes": [
      {
       "id": "JQ_jwk_7OVE",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "EarthCam Live:  Times Square North 4K"
      },
      {
       "id": "z-jYdOIKcTQ",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "EarthCam Live:  Times Square Crossroads (New York City, NY)"
      },
      {
       "id": "rnXIjl_Rzy4",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "EarthCam Live:  Times Square in 4K"
      },
      {
       "id": "-tnmvCBkvCQ",
@@ -1987,14 +1988,14 @@
     "fuentes": [
      {
       "id": "wT8Zhh9MBEE",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Apukka Resort Live Cam Rovaniemi, Lapland by Aurora Alert Realtime"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Muro de los Lamentos",
@@ -2038,15 +2039,15 @@
      },
      {
       "id": "S46oJjiEFUY",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Los Muertos Pier Cam – El Dorado, Puerto Vallarta, México 🇲🇽"
      },
      {
       "id": "9P2yrNh0oJ4",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": ""
+      "titulo": "Los Muertos Pier Cam – El Dorado, Puerto Vallarta, México 🇲🇽"
      }
     ],
     "ok": true,
@@ -2146,20 +2147,20 @@
     "fuentes": [
      {
       "id": "XCnfjewp8ok",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": false,
-      "titulo": ""
+      "titulo": "Surf Cam Maceió Ao Vivo | Posto 7 Jatiúca | Condições do Mar Agora"
      },
      {
       "id": "Ts6FC6D2u80",
-      "estado": "desconocido",
+      "estado": "no_en_vivo",
       "embebible": false,
-      "titulo": ""
+      "titulo": "Surf Cam Maceió Ao Vivo | Posto 7 Jatiúca | Condições do Mar Agora"
      }
     ],
     "ok": false,
-    "caida": false,
-    "dias_caida": 0
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Volcán Popocatépetl",
@@ -2346,156 +2347,30 @@
  },
  "candidatos": [
   {
-   "id": "GTULOdlserM",
+   "id": "SxeF3INAxT8",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "Huayquique - Cámara en vivo desde Iquique, Chile",
+   "titulo": "En Vivo desde Punta del Este",
    "via": "transmisiones"
   },
   {
-   "id": "qxQBavbzHgc",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "-NEA8j-3mP0",
+   "id": "cCeX9BoCYSM",
    "estado": "desconocido",
    "embebible": true,
-   "titulo": "🔴 EN VIVO | La Voz de la Liberación | Radio la Inolvidable"
+   "titulo": "Stradun Dubrovnik - LiveCamCroatia"
   },
   {
-   "id": "Bq7dsuG68KI",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "🔴 EN VIVO 🎄 | Livecam centro de Puerto Montt",
-   "via": "transmisiones"
-  },
-  {
-   "id": "Ti_o3qoiE-Y",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "🔴 EN VIVO | Cobreloa vs Puerto Montt 🦊 La Gran Previa desde Calama | Alta Frecuencia",
-   "via": "transmisiones"
-  },
-  {
-   "id": "w3OPOJ_7foQ",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "VYfPdw29IZg",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "PUNTA ARENAS | LIVE CAM"
-  },
-  {
-   "id": "8xjhs8ZBIZo",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "5eZGpwZyJB8",
+   "id": "Tldo8RNCT-0",
    "estado": "en_vivo",
    "embebible": true,
-   "titulo": "🔴 EN VIVO | CHV Noticias 24/7 - Señal Internacional",
+   "titulo": "🔴  PARAGUAI AO VIVO | CIUDAD DEL ESTE | TRÂNSITO E MOVIMENTO NA FRONTEIRA",
    "via": "transmisiones"
   },
   {
-   "id": "z-yTMtY1SNA",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "34ZWST1C0bk",
+   "id": "szur4H43bKk",
    "estado": "no_en_vivo",
    "embebible": true,
-   "titulo": "The Tower of Pisa Live Cam  |  Italy |   |  Future Planet  |",
-   "via": "transmisiones"
-  },
-  {
-   "id": "-HC4-nHo4tE",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "itq0f5RO9RY",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Operative Live Cam at Panama Canal"
-  },
-  {
-   "id": "n1oajYvkV28",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "En Vivo Desde La Plaza De Armas Cusco Perú",
-   "via": "transmisiones"
-  },
-  {
-   "id": "RzUxLKtg48s",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "nzhqu7lmcDY",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Giza Pyramids Egypt live stream"
-  },
-  {
-   "id": "HrZO_GrUwZM",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "M_Fn3o1-EbY",
-   "estado": "no_existe",
-   "embebible": null
-  },
-  {
-   "id": "ljegfpF7hko",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "LIVE desde CARTAGENA DE INDIAS | COLOMBIA #live #livestream"
-  },
-  {
-   "id": "pGfeCgCs6Q4",
-   "estado": "desconocido",
-   "embebible": false,
-   "titulo": ""
-  },
-  {
-   "id": "KfJuipWeN2w",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "Camara en vivo por Montevideo, Uruguay",
-   "via": "transmisiones"
-  },
-  {
-   "id": "CGGevFTJ8EE",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "🔴 Recorded live footage from Lima - Peru | SkylineWebcams"
-  },
-  {
-   "id": "mKhIqz-UMuA",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Lima, Perú (4K)"
-  },
-  {
-   "id": "95qfqkGEX-M",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "El Calafate EN VIVO :  Cerro Calafate y Vista de la ciudad 24/7 Patagonia Clima y Paisajes"
-  },
-  {
-   "id": "FjFp-AKAhZg",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "ARGENTINA LIVE CAM 🇦🇷",
-   "via": "transmisiones"
+   "titulo": "🔴 AO VIVO AGORA 🇵🇾 | Ciudad del Este | Ponte da Amizade Movimentada | Câmeras 24h"
   }
  ]
 }
