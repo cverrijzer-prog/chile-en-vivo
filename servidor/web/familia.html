@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101418">
+<link rel="icon" href="/web/camaras.png">
+<title>Sr. Plex Fotos · Subidas de la familia</title>
+<style>
+  :root { --fondo:#0d1014; --panel:#171c22; --panel2:#212831; --texto:#e8edf3; --suave:#93a1b2; --naranjo:#ff9b3d; --verde:#2e9e5b; --rojo:#ff5a5a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fondo); color:var(--texto); font:15px/1.4 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+  header { position:sticky; top:0; z-index:5; background:#101418; padding:12px 16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; box-shadow:0 2px 10px #0008; }
+  header b { font-size:20px; font-weight:900; } header b span { color:var(--naranjo); }
+  header .der { margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  button, select { font:inherit; border:0; border-radius:10px; cursor:pointer; color:var(--texto); background:var(--panel2); padding:7px 11px; }
+  button:hover { filter:brightness(1.25); } button:disabled { opacity:.45; cursor:default; }
+  .chip.on { background:var(--naranjo); color:#111; font-weight:800; }
+  main { padding:14px; }
+  .aviso { color:var(--suave); margin:8px 2px; } .aviso b { color:var(--texto); }
+  .dia { margin:18px 0 8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .dia h3 { margin:0; font-size:17px; } .dia .n { color:var(--suave); }
+  .grilla { display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:6px; }
+  .f { position:relative; aspect-ratio:1; background:#000; border-radius:8px; overflow:hidden; cursor:pointer; border:3px solid transparent; }
+  .f img { width:100%; height:100%; object-fit:cover; display:block; }
+  .f.sel { border-color:var(--rojo); } .f.sel::after { content:"🗑"; position:absolute; right:4px; top:4px; background:var(--rojo); border-radius:6px; padding:0 4px; font-size:13px; }
+  .f .v { position:absolute; left:4px; bottom:4px; font-size:12px; background:#000b; border-radius:5px; padding:0 5px; }
+  .f .lupa { position:absolute; left:4px; top:4px; font-size:13px; background:#000b; border-radius:5px; padding:0 5px; }
+  #barraSel { position:sticky; bottom:0; background:#101418; padding:10px 14px; display:none; gap:10px; align-items:center; box-shadow:0 -2px 10px #0008; }
+  #barraSel .rojo { background:#7a2626; font-weight:800; }
+  #lupa { position:fixed; inset:0; background:#000e; display:none; align-items:center; justify-content:center; z-index:20; }
+  #lupa img, #lupa video { max-width:95vw; max-height:92vh; }
+  .caja { background:var(--panel); border-radius:14px; padding:16px; max-width:440px; margin:30px auto; text-align:center; }
+  #ingUsuarios { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  #ingUsuarios button { font-size:18px; padding:14px 20px; min-width:130px; }
+  .puntos { display:flex; justify-content:center; gap:16px; margin:18px 0; }
+  .puntos i { width:20px; height:20px; border-radius:50%; border:2px solid var(--suave); }
+  .puntos i.lleno { background:var(--naranjo); border-color:var(--naranjo); }
+  .teclado { display:grid; grid-template-columns:repeat(3, 80px); gap:10px; justify-content:center; margin-bottom:12px; }
+  .teclado button { font-size:24px; font-weight:800; height:60px; }
+
+
+  .grupos { display:flex; flex-direction:column; gap:14px; }
+  .g { background:var(--panel); border-radius:14px; padding:12px; border:2px solid transparent; }
+  .g.resuelto { border-color:var(--verde); } .g.distintas { opacity:.6; }
+  .fila { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:10px; }
+  .foto { background:var(--panel2); border-radius:10px; padding:6px; cursor:pointer; border:3px solid transparent; position:relative; }
+  .foto.queda { border-color:var(--verde); } .foto.sale { opacity:.45; }
+  .foto .marco { aspect-ratio:1; }
+  .foto .lupa { position:absolute; right:10px; top:10px; background:#000b; border-radius:8px; padding:3px 7px; font-size:14px; }
+  .foto .tag { position:absolute; left:10px; top:10px; }
+  .info { font-size:11.5px; color:var(--suave); margin-top:4px; line-height:1.35; word-break:break-all; }
+  .acc { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center; }
+  .acc .si { background:var(--verde); font-weight:800; }
+  #lupa { position:fixed; inset:0; background:#000e; z-index:20; display:none; align-items:center; justify-content:center; cursor:zoom-out; }
+  #lupa img, #lupa video { max-width:95vw; max-height:92vh; }
+  .barra { height:10px; background:var(--panel2); border-radius:6px; overflow:hidden; margin:8px 0; }
+  .barra div { height:100%; background:var(--naranjo); width:0; transition:width .5s; }
+  .caja2 { background:var(--panel); border-radius:14px; padding:14px 16px; margin-bottom:14px; }
+</style>
+</head>
+<body>
+<header>
+  <b>Sr. Plex <span>Fotos</span> · Subidas de la familia</b>
+  <div class="der" id="gente"></div>
+  <div class="der"><select id="dias"><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="365">Último año</option></select>
+  <button id="bYo" style="display:none"></button></div>
+</header>
+<main>
+  <section id="ingreso" style="display:none">
+    <div class="caja">
+      <h3 id="ingTitulo">¿Quién eres?</h3>
+      <div id="ingUsuarios"></div>
+      <div id="ingPin" style="display:none"><div class="puntos" id="ingPuntos"></div><div class="teclado" id="ingTeclado"></div><button id="ingVolver">← Cambiar usuario</button></div>
+      <div id="ingError" class="error"></div>
+    </div>
+  </section>
+  <div id="aviso" class="aviso"></div>
+  <div id="lista"></div>
+</main>
+<div id="barraSel"><span id="nSel"></span><button class="rojo" id="bBorrar">🗑 Mandar a la papelera</button><button id="bNada">Quitar selección</button></div>
+<div id="lupa"><img alt=""><video controls playsinline style="display:none"></video></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+async function api(ruta, op = {}) {
+  const r = await fetch(ruta, { headers:{'Content-Type':'application/json'}, credentials:'same-origin', ...op });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { ingreso(); throw new Error('Ingresa con tu usuario'); }
+  if (!r.ok) throw new Error(d.detail || ('Error ' + r.status));
+  return d;
+}
+let gente = [], quien = null, datos = null;
+const sel = new Set();
+const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+function nombreDia(d) {
+  const [a, m, dd] = d.split('-').map(Number); if (!a) return d;
+  const t = new Date(a, m - 1, dd);
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const dif = Math.round((hoy - t) / 86400000);
+  const base = `${DIAS[t.getDay()]} ${dd} ${MESES[m - 1]} ${a}`;
+  return dif === 0 ? 'Hoy · ' + base : dif === 1 ? 'Ayer · ' + base : base;
+}
+function pintarGente() {
+  $('#gente').innerHTML = gente.map(p => `<button class="chip ${quien && p.id === quien.id ? 'on' : ''}" data-p="${p.id}">👤 ${esc(p.nombre)}</button>`).join('');
+  document.querySelectorAll('#gente button').forEach(b => b.onclick = () => { quien = gente.find(p => p.id === b.dataset.p); pintarGente(); cargar(); });
+}
+function barra() {
+  $('#barraSel').style.display = sel.size ? 'flex' : 'none';
+  $('#nSel').textContent = sel.size + (sel.size === 1 ? ' elegida' : ' elegidas');
+}
+function pintar() {
+  sel.clear(); barra();
+  if (!datos) return;
+  const total = datos.dias.reduce((s, d) => s + d.fotos.length, 0);
+  $('#aviso').innerHTML = datos.modo === 'subida'
+    ? `<b>${total}</b> fotos y videos subidos por <b>${esc(quien.nombre)}</b>, agrupados por día de subida.` + (datos.borrar ? ' Toca fotos para elegirlas y mandarlas a la papelera · 🔍 para verlas en grande.' : '')
+    : `Fotos de <b>${esc(quien.nombre)}</b> por <b>fecha de la foto</b> (últimos meses). Para verlas por día de subida y poder borrar, falta su clave API en el PC de Plex (IMMICH_CLAVES_FAMILIA).`;
+  $('#lista').innerHTML = datos.dias.map(d => `<div class="dia"><h3>${esc(nombreDia(d.dia))}</h3><span class="n">${d.fotos.length}</span>
+      ${datos.borrar ? `<button data-todo="${esc(d.dia)}">Elegir todas del día</button>` : ''}</div>
+    <div class="grilla">${d.fotos.map(f => `<div class="f" data-f="${f.id}" data-v="${f.video ? 1 : ''}" title="${esc(f.nombre)}"><img loading="lazy" src="/fotos/girar/api/mini/${f.id}" alt="">
+      <span class="lupa">${f.video ? '▶' : '🔍'}</span>${f.video ? '<span class="v">🎬</span>' : ''}</div>`).join('')}</div>`).join('')
+    || '<p class="aviso">No subió nada en ese período.</p>';
+}
+async function cargar() {
+  if (!quien) return;
+  $('#lista').innerHTML = ''; $('#aviso').textContent = 'Cargando las fotos de ' + quien.nombre + '…';
+  try { datos = await api(`/fotos/familia/api/subidas?dueno=${quien.id}&dias=${$('#dias').value}`); pintar(); }
+  catch (e) { datos = null; $('#aviso').textContent = '⚠️ ' + e.message; }
+}
+$('#dias').onchange = cargar;
+$('#lista').addEventListener('click', e => {
+  const t = e.target.closest('[data-todo]');
+  if (t) { const d = datos.dias.find(x => x.dia === t.dataset.todo); d.fotos.forEach(f => sel.add(f.id));
+    d.fotos.forEach(f => document.querySelector(`.f[data-f="${f.id}"]`)?.classList.add('sel')); barra(); return; }
+  const f = e.target.closest('.f'); if (!f) return;
+  if (e.target.closest('.lupa') || !datos.borrar) {
+    const img = $('#lupa img'), vid = $('#lupa video');
+    if (f.dataset.v) { img.style.display = 'none'; vid.style.display = ''; vid.src = '/fotos/girar/api/video/' + f.dataset.f; vid.play().catch(() => {}); }
+    else { vid.style.display = 'none'; img.style.display = ''; img.src = '/fotos/girar/api/mini/' + f.dataset.f + '?grande=1'; }
+    $('#lupa').style.display = 'flex'; return;
+  }
+  sel.has(f.dataset.f) ? sel.delete(f.dataset.f) : sel.add(f.dataset.f);
+  f.classList.toggle('sel'); barra();
+});
+$('#lupa').onclick = e => { if (e.target.tagName === 'VIDEO') return; const v = $('#lupa video'); v.pause(); v.removeAttribute('src'); v.load(); $('#lupa').style.display = 'none'; $('#lupa img').src = ''; };
+$('#bNada').onclick = () => { sel.clear(); document.querySelectorAll('.f.sel').forEach(x => x.classList.remove('sel')); barra(); };
+$('#bBorrar').onclick = async () => {
+  if (!confirm(`¿Mandar ${sel.size} a la papelera de ${quien.nombre}? Se pueden recuperar durante 30 días desde su papelera en Immich.`)) return;
+  $('#bBorrar').disabled = true;
+  try {
+    const r = await api('/fotos/familia/api/borrar', { method:'POST', body: JSON.stringify({ dueno: quien.id, ids: [...sel] }) });
+    $('#aviso').textContent = `🗑 ${r.borradas} a la papelera de ${quien.nombre}.`;
+    await cargar();
+  } catch (e) { alert(e.message); }
+  $('#bBorrar').disabled = false;
+};
+let ingU = null, ingD = '';
+async function ingreso() {
+  $('#ingreso').style.display = ''; $('#aviso').textContent = '';
+  const d = await (await fetch('/api/usuarios/nombres')).json();
+  $('#ingTitulo').textContent = '¿Quién eres?'; $('#ingPin').style.display = 'none'; $('#ingUsuarios').style.display = '';
+  $('#ingUsuarios').innerHTML = d.usuarios.map(u => `<button data-id="${u.id}" data-n="${esc(u.nombre)}">👤 ${esc(u.nombre)}</button>`).join('');
+  document.querySelectorAll('#ingUsuarios button').forEach(b => b.onclick = () => {
+    ingU = Number(b.dataset.id); ingD = '';
+    $('#ingTitulo').textContent = 'PIN de ' + b.dataset.n; $('#ingUsuarios').style.display = 'none'; $('#ingPin').style.display = '';
+    $('#ingTeclado').innerHTML = ['1','2','3','4','5','6','7','8','9','⌫','0','✓'].map(t => `<button data-t="${t}">${t}</button>`).join('');
+    document.querySelectorAll('#ingTeclado button').forEach(x => x.onclick = () => tecla(x.dataset.t));
+    puntos();
+  });
+}
+function puntos() { $('#ingPuntos').innerHTML = [0,1,2,3].map(i => `<i class="${i < ingD.length ? 'lleno' : ''}"></i>`).join(''); }
+async function tecla(t) {
+  if (t === '⌫') ingD = ingD.slice(0, -1); else if (t !== '✓' && ingD.length < 4) ingD += t;
+  puntos();
+  if (ingD.length === 4) {
+    const pin = ingD; ingD = ''; puntos();
+    try { await api('/api/ingresar', { method: 'POST', body: JSON.stringify({ usuario_id: ingU, pin }) }); location.reload(); }
+    catch (e) { $('#ingError').textContent = e.message; }
+  }
+}
+document.addEventListener('keydown', e => { if ($('#ingPin').style.display !== 'none' && $('#ingreso').style.display !== 'none') { if (/^[0-9]$/.test(e.key)) tecla(e.key); else if (e.key === 'Backspace') tecla('⌫'); } });
+$('#ingVolver').onclick = ingreso;
+(async () => {
+  try {
+    const d = await api('/fotos/familia/api/gente');
+    const yo = await api('/api/yo').catch(() => null);
+    if (yo && yo.nombre) { $('#bYo').textContent = '👤 ' + yo.nombre; $('#bYo').style.display = ''; }
+    gente = d.gente;
+    quien = gente.find(p => !p.yo) || gente[0];
+    pintarGente();
+    if (gente.length < 2) $('#aviso').innerHTML = 'Nadie te comparte sus fotos todavía. Cada persona te agrega en Immich: <b>Ajustes → Compartidos → Miembros</b>.';
+    else cargar();
+  } catch (e) { $('#aviso').textContent = '⚠️ ' + e.message; }
+})();
+$('#bYo').onclick = async () => { if (confirm('¿Cerrar sesión?')) { await fetch('/api/salir', { method: 'POST' }); location.reload(); } };
+</script>
+</body>
+</html>

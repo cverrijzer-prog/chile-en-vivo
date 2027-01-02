@@ -20,6 +20,7 @@ import fuentes
 import girar
 import repetidas
 import live
+import familia
 import revisar
 import musica
 import musica_local
@@ -29,7 +30,7 @@ import tareas
 import usuarios
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-VERSION = "1.17.3"
+VERSION = "1.18.0"
 WEB = Path(__file__).parent / "web"
 
 
@@ -681,6 +682,49 @@ class Grupo(BaseModel):
     id: str
     quedan: list[str] = []
     todas: bool = False
+
+
+@app.get("/fotos/familia")
+async def familia_pagina(request: Request):
+    if not _solo_red_privada(request.headers.get("host")):
+        return HTMLResponse("<h2 style='font-family:sans-serif;color:#ddd;background:#111;padding:30px'>🔒 Solo desde la red de la casa o con Tailscale</h2>", status_code=403)
+    return FileResponse(WEB / "familia.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/fotos/familia/api/gente")
+def familia_gente(request: Request, u=Depends(admin)):
+    _privada(request)
+    try:
+        return {"gente": familia.familia(), "claves": bool(os.environ.get("IMMICH_CLAVES_FAMILIA"))}
+    except Exception as ex:  # noqa: BLE001
+        raise HTTPException(502, f"No pude hablar con Immich: {ex}")
+
+
+@app.get("/fotos/familia/api/subidas")
+def familia_subidas(request: Request, dueno: str, dias: int = 30, u=Depends(admin)):
+    _privada(request)
+    if not girar.valido(dueno):
+        raise HTTPException(400, "Persona no válida")
+    try:
+        return familia.subidas(dueno, max(1, min(dias, 365)))
+    except Exception as ex:  # noqa: BLE001
+        raise HTTPException(502, f"No pude leer sus fotos: {ex}")
+
+
+class FamiliaBorrar(BaseModel):
+    dueno: str
+    ids: list[str]
+
+
+@app.post("/fotos/familia/api/borrar")
+def familia_borrar(request: Request, b: FamiliaBorrar, u=Depends(admin)):
+    _privada(request)
+    try:
+        return familia.borrar(b.dueno, b.ids)
+    except PermissionError as ex:
+        raise HTTPException(403, str(ex))
+    except Exception as ex:  # noqa: BLE001
+        raise HTTPException(502, str(ex))
 
 
 @app.get("/fotos/repetidas")
