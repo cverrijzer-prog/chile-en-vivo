@@ -189,6 +189,7 @@ class MainActivity : Activity() {
                     Immich(mejor, clave(), token()).also {
                         it.probar()
                         it.conPareja = prefs.getBoolean("pareja", true) && it.hayPareja()
+                        it.soloDe = prefs.getString("solo_de", "") ?: ""
                     }
                 }.getOrNull() ?: return@thread
                 runOnUiThread {
@@ -226,6 +227,7 @@ class MainActivity : Activity() {
                     Immich(base, clave(), token()).also {
                         it.probar()
                         it.conPareja = prefs.getBoolean("pareja", true) && it.hayPareja()
+                        it.soloDe = prefs.getString("solo_de", "") ?: ""
                     }
                 }
                 contrasenaPendiente = null
@@ -1591,6 +1593,32 @@ class MainActivity : Activity() {
 
     // ================================================================ ajustes
 
+    /** Elegir de quién ver las fotos: todos o una persona de la familia (de quienes me comparten en Immich). */
+    private fun elegirDueno(listo: () -> Unit) {
+        val i = api ?: run { mostrarAviso("Primero conecta con Immich", 3000); return }
+        thread {
+            val fam = i.familia()
+            runOnUiThread {
+                if (fam.size < 2) {
+                    mostrarAviso("Nadie te comparte sus fotos todavía: en Immich, cada uno te agrega en Ajustes → Compartidos → Miembros.", 6000)
+                    return@runOnUiThread
+                }
+                val opciones = listOf("" to "Todos") + fam
+                val actual = opciones.indexOfFirst { it.first == (prefs.getString("solo_de", "") ?: "") }.coerceAtLeast(0)
+                dialogo().setTitle("¿De quién ver las fotos?")
+                    .setSingleChoiceItems(opciones.map { it.second }.toTypedArray(), actual) { d, cual ->
+                        val (id, nombre) = opciones[cual]
+                        prefs.edit().putString("solo_de", id).putString("solo_de_nombre", if (id.isBlank()) "" else nombre).apply()
+                        i.soloDe = id
+                        d.dismiss()
+                        mostrarAviso(if (id.isBlank()) "Fotos de todos" else "Solo las fotos de $nombre (Línea de tiempo, Años y Un día como hoy)", 4000)
+                        listo()
+                    }
+                    .setNegativeButton("Cancelar", null).show().also { estiloMenu(it); ajustarAncho(it) }
+            }
+        }
+    }
+
     private fun abrirAjustes(primeraVez: Boolean) {
         ordenarDirecciones()
         val caja = LinearLayout(this).apply {
@@ -1656,6 +1684,8 @@ class MainActivity : Activity() {
                 }
             }
         }
+        fun textoDueno() = "👤 Ver fotos de: " + (prefs.getString("solo_de_nombre", "") ?: "").ifBlank { "Todos" }
+        opcion(par.second, { textoDueno() }) { v -> elegirDueno { v.text = textoDueno() } }
         par = fila(); columna = par.first
         val eLocal = campo("🏠 IP del PC de Plex (casa)", prefs.getString("local", "") ?: "", "ej. 192.168.1.50")
         columna = par.second

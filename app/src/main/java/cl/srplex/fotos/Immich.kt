@@ -95,7 +95,26 @@ class Immich(val base: String, private val clave: String, private val token: Str
         (0 until arr.length()).any { arr.getJSONObject(it).optBoolean("inTimeline", false) }
     }.getOrDefault(false)
 
-    private val PAREJA = "withPartners=true&visibility=timeline"
+    /**
+     * Ver solo las fotos de una persona de la familia (su id de Immich); vacío = todos.
+     * Sirve para la línea de tiempo, los años y "un día como hoy" (Personas, Lugares y Buscar siguen con las mías).
+     */
+    @Volatile var soloDe: String = ""
+        set(v) { if (v != field) { field = v; synchronized(this) { mesesPareja = null; contenidoMes.clear() } } }
+    private val porLinea get() = conPareja || soloDe.isNotBlank()
+
+    /** Yo y quienes me comparten sus fotos (id, nombre), para elegir de quién ver. */
+    fun familia(): List<Pair<String, String>> {
+        val l = mutableListOf<Pair<String, String>>()
+        runCatching { JSONObject(pedir("GET", "/users/me", espera = 8_000)).let { l += it.getString("id") to it.optString("name").ifBlank { "Yo" } } }
+        runCatching {
+            val arr = JSONArray(pedir("GET", "/partners?direction=shared-with", espera = 8_000))
+            for (i in 0 until arr.length()) arr.getJSONObject(i).let { l += it.getString("id") to it.optString("name").ifBlank { it.optString("email") } }
+        }
+        return l
+    }
+
+    private val PAREJA get() = if (soloDe.isBlank()) "withPartners=true&visibility=timeline" else "userId=$soloDe&visibility=timeline"
     private var mesesPareja: List<Pair<String, Int>>? = null
     private var mesesPerejaHora = 0L
     private val contenidoMes = java.util.concurrent.ConcurrentHashMap<String, List<Foto>>()
@@ -156,7 +175,7 @@ class Immich(val base: String, private val clave: String, private val token: Str
 
     /** Busca con filtros (año, persona, lugar). Devuelve las fotos de la página y si hay más. */
     fun buscar(filtro: JSONObject, pagina: Int, tamano: Int = 200): Pair<List<Foto>, Boolean> {
-        if (conPareja && soloFechas(filtro)) runCatching { return buscarEnLinea(filtro, pagina, tamano) }
+        if (porLinea && soloFechas(filtro)) runCatching { return buscarEnLinea(filtro, pagina, tamano) }
         val cuerpo = JSONObject(filtro.toString())
             .put("page", pagina).put("size", tamano).put("order", "desc").put("withExif", true)
         val r = JSONObject(pedir("POST", "/search/metadata", cuerpo)).getJSONObject("assets")
@@ -205,7 +224,7 @@ class Immich(val base: String, private val clave: String, private val token: Str
     fun anios(tipo: String?): List<Pair<Int, Int>> {
         val todos = aniosMezclados()
         // con pareja, la cuenta por tipo solo sabría de las mías: se muestran los años con el total mezclado
-        if (tipo == null || conPareja) return todos
+        if (tipo == null || porLinea) return todos
         val pool = java.util.concurrent.Executors.newFixedThreadPool(6)
         try {
             val cuentas = todos.map { (a, n) -> pool.submit<Pair<Int, Int>> { a to (contar(filtroAnio(a).put("type", tipo)) ?: n) } }
@@ -234,7 +253,7 @@ class Immich(val base: String, private val clave: String, private val token: Str
     }
 
     private fun aniosMezclados(): List<Pair<Int, Int>> {
-        if (conPareja) runCatching {
+        if (porLinea) runCatching {
             val cuenta = java.util.TreeMap<Int, Int>(compareByDescending<Int> { it })
             for ((tb, n) in mesesConPareja()) tb.take(4).toIntOrNull()?.let { cuenta[it] = (cuenta[it] ?: 0) + n }
             return cuenta.map { it.key to it.value }
@@ -333,7 +352,7 @@ class Immich(val base: String, private val clave: String, private val token: Str
 
     /** Cuántas fotos y videos hay en total con ese filtro (null si Immich no lo dice). */
     fun total(filtro: JSONObject): Int? {
-        if (conPareja && soloFechas(filtro)) {
+        if (porLinea && soloFechas(filtro)) {
             // los meses mezclan fotos y videos, y "un día" es menos que un mes: ahí no se sabe el total
             val porMes = filtro.optString("takenAfter").isEmpty() ||
                 (filtro.optString("takenAfter").drop(5).startsWith("01-01") && filtro.optString("takenBefore").drop(5).startsWith("01-01"))
