@@ -1,5 +1,5 @@
 {
- "fecha": "2027-01-01 15:51",
+ "fecha": "2027-01-02 07:27",
  "listas": {
   "chile": [
    {
@@ -57,6 +57,12 @@
     "nombre": "El Faro · La Serena",
     "fuentes": [
      {
+      "id": "CpxCQil9JdQ",
+      "estado": "no_en_vivo",
+      "embebible": true,
+      "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena"
+     },
+     {
       "id": "r0goomwo9qw",
       "estado": "no_en_vivo",
       "embebible": true,
@@ -68,29 +74,11 @@
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena"
-     },
-     {
-      "id": "43S_KOp2glo",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena"
      }
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
-   },
-   {
-    "nombre": "Mi Radio TV · La Serena",
-    "fuentes": [
-     {
-      "canal": "@MIRADIO_TV",
-      "estado": "no_en_vivo"
-     }
-    ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Muelle 1 · Coquimbo",
@@ -273,7 +261,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Centro 2 · Viña del Mar",
@@ -300,6 +288,12 @@
     "nombre": "Av. Álvarez · Viña",
     "fuentes": [
      {
+      "id": "h7KCS2JTOPs",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
+     },
+     {
       "id": "IXS9Ce65eIo",
       "estado": "no_en_vivo",
       "embebible": false,
@@ -310,17 +304,11 @@
       "estado": "no_en_vivo",
       "embebible": false,
       "titulo": "Viña del Mar EN VIVO 🇨🇱 Cámara urbana | Chile Live Webcam"
-     },
-     {
-      "id": "H3QULytmc7A",
-      "estado": "no_en_vivo",
-      "embebible": false,
-      "titulo": "Viña del Mar EN VIVO 🇨🇱 Cámara urbana | Chile Live Webcam"
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Torpederas · Valpo",
@@ -451,7 +439,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Barros Luco · S. Antonio",
@@ -629,7 +617,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "La Parva - Sector 3100 en vivo",
-      "via": "transmisiones"
+      "inicio": "2026-10-06T17:05:01+00:00"
      }
     ],
     "ok": true,
@@ -966,6 +954,13 @@
     "nombre": "Baquedano · Santiago",
     "fuentes": [
      {
+      "id": "4lXbt3EfN1U",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Transmisión en vivo de Vicuña con Alameda",
+      "via": "transmisiones"
+     },
+     {
       "id": "i6WN9TRwvYs",
       "estado": "no_en_vivo",
       "embebible": true,
@@ -976,17 +971,11 @@
       "estado": "no_en_vivo",
       "embebible": true,
       "titulo": "Transmisión en vivo de Vicuña con Alameda"
-     },
-     {
-      "id": "wcx2OdBV2c8",
-      "estado": "no_en_vivo",
-      "embebible": true,
-      "titulo": "Transmisión en vivo de Vicuña con Alameda"
      }
     ],
-    "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Sismógrafo · Santiago",
@@ -1155,7 +1144,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Aeródromo · Talca",
@@ -1213,6 +1202,20 @@
       "estado": "desconocido",
       "embebible": false,
       "titulo": ""
+     }
+    ],
+    "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Catedral · Linares",
+    "fuentes": [
+     {
+      "id": "kHHGIar63vo",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": "Linares Chile, Region de Maule"
      }
     ],
     "ok": false,
@@ -1354,6 +1357,27 @@
      }
     ],
     "ok": false,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Ciudad · Punta Arenas",
+    "fuentes": [
+     {
+      "id": "_qw5srrwQdY",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "🔴 LIVE Punta Arenas Chile | Estrecho de Magallanes | Patagonia Live Cam 24/7",
+      "via": "transmisiones"
+     },
+     {
+      "id": "VYfPdw29IZg",
+      "estado": "desconocido",
+      "embebible": true,
+      "titulo": "PUNTA ARENAS | LIVE CAM"
+     }
+    ],
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -1609,10 +1633,9 @@
     "fuentes": [
      {
       "id": "KkLs5xkL_6Y",
-      "estado": "en_vivo",
+      "estado": "no_en_vivo",
       "embebible": true,
-      "titulo": "EUMETSAT Earth view – Atlantic Ocean",
-      "inicio": "2026-02-13T11:15:01+00:00"
+      "titulo": "EUMETSAT Earth view – Atlantic Ocean"
      },
      {
       "id": "nigtvuOspmM",
@@ -1621,9 +1644,9 @@
       "titulo": "EUMETSAT Earth view - Europe"
      }
     ],
-    "ok": true,
-    "caida": false,
-    "dias_caida": 0
+    "ok": false,
+    "caida": true,
+    "dias_caida": 1
    },
    {
     "nombre": "Starbase SpaceX",
@@ -1658,10 +1681,10 @@
       "titulo": "【LIVE】渋谷スクランブル交差点 / Shibuya Scramble Crossing Live Camera/ANN・テレ朝"
      },
      {
-      "id": "bTGL9FiBMuw",
+      "id": "nZwjfNDsucw",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "【ライブ】1/1 深夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
+      "titulo": "【ライブ】1/2 夜ニュースまとめ 最新情報を厳選してお届け ANN/テレ朝【LIVE】",
       "via": "transmisiones",
       "canal": "@ANNnewsCH"
      }
@@ -1774,10 +1797,10 @@
       "titulo": "EarthCam Live:  Times Square in 4K"
      },
      {
-      "id": "-tnmvCBkvCQ",
+      "id": "pIIlpLL2z9I",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "EarthCam Live:  New Year's 2027 Times Square Ball Drop",
+      "titulo": "EarthCam Live: Times Square Skywalk",
       "via": "transmisiones",
       "canal": "@EarthCam"
      }
@@ -1820,10 +1843,10 @@
     "nombre": "Maho Beach",
     "fuentes": [
      {
-      "id": "XG64i6csbqw",
+      "id": "iSeH45R-8R0",
       "estado": "en_vivo",
       "embebible": true,
-      "titulo": "✈️ LIVE January 1 | Maho Beach | SXM Airport St. Maarten (with ATC & Jetblasts)",
+      "titulo": "✈️  Maho Beach St Maarten | Princess Juliana Airport Beach 24/7 | Tortuga Cam",
       "via": "transmisiones",
       "canal": "@SHOWMECaribbean"
      }
@@ -1995,7 +2018,7 @@
     ],
     "ok": false,
     "caida": true,
-    "dias_caida": 1
+    "dias_caida": 2
    },
    {
     "nombre": "Muro de los Lamentos",
@@ -2146,6 +2169,12 @@
     "nombre": "Playa Jatiúca",
     "fuentes": [
      {
+      "id": "Zotn07NzEMs",
+      "estado": "desconocido",
+      "embebible": false,
+      "titulo": ""
+     },
+     {
       "id": "XCnfjewp8ok",
       "estado": "no_en_vivo",
       "embebible": false,
@@ -2159,8 +2188,8 @@
      }
     ],
     "ok": false,
-    "caida": true,
-    "dias_caida": 1
+    "caida": false,
+    "dias_caida": 0
    },
    {
     "nombre": "Volcán Popocatépetl",
@@ -2342,35 +2371,53 @@
     "ok": true,
     "caida": false,
     "dias_caida": 0
+   },
+   {
+    "nombre": "Balneário Camboriú",
+    "fuentes": [
+     {
+      "id": "XQ9MBlM0kCU",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "Balneário Camboriú ao vivo - Avenida Atlântica",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Puente de la Amistad",
+    "fuentes": [
+     {
+      "id": "Tldo8RNCT-0",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "🔴  PARAGUAI AO VIVO | CIUDAD DEL ESTE | TRÂNSITO E MOVIMENTO NA FRONTEIRA",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
+   },
+   {
+    "nombre": "Praia do Tenório",
+    "fuentes": [
+     {
+      "id": "E3W_tfPwLPc",
+      "estado": "en_vivo",
+      "embebible": true,
+      "titulo": "TENÓRIO - CANTO DIREITO - UBATUBA - AO VIVO",
+      "via": "transmisiones"
+     }
+    ],
+    "ok": true,
+    "caida": false,
+    "dias_caida": 0
    }
   ]
  },
- "candidatos": [
-  {
-   "id": "SxeF3INAxT8",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "En Vivo desde Punta del Este",
-   "via": "transmisiones"
-  },
-  {
-   "id": "cCeX9BoCYSM",
-   "estado": "desconocido",
-   "embebible": true,
-   "titulo": "Stradun Dubrovnik - LiveCamCroatia"
-  },
-  {
-   "id": "Tldo8RNCT-0",
-   "estado": "en_vivo",
-   "embebible": true,
-   "titulo": "🔴  PARAGUAI AO VIVO | CIUDAD DEL ESTE | TRÂNSITO E MOVIMENTO NA FRONTEIRA",
-   "via": "transmisiones"
-  },
-  {
-   "id": "szur4H43bKk",
-   "estado": "no_en_vivo",
-   "embebible": true,
-   "titulo": "🔴 AO VIVO AGORA 🇵🇾 | Ciudad del Este | Ponte da Amizade Movimentada | Câmeras 24h"
-  }
- ]
+ "candidatos": []
 }
