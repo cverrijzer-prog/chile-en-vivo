@@ -1,5 +1,5 @@
 {
- "fecha": "2027-01-02 07:27",
+ "fecha": "2027-01-02 09:06",
  "listas": {
   "chile": [
    {
@@ -617,7 +617,7 @@
       "estado": "en_vivo",
       "embebible": true,
       "titulo": "La Parva - Sector 3100 en vivo",
-      "inicio": "2026-10-06T17:05:01+00:00"
+      "via": "transmisiones"
      }
     ],
     "ok": true,
@@ -1213,12 +1213,13 @@
     "fuentes": [
      {
       "id": "kHHGIar63vo",
-      "estado": "desconocido",
+      "estado": "en_vivo",
       "embebible": true,
-      "titulo": "Linares Chile, Region de Maule"
+      "titulo": "Linares Chile, Region de Maule",
+      "via": "transmisiones"
      }
     ],
-    "ok": false,
+    "ok": true,
     "caida": false,
     "dias_caida": 0
    },
@@ -2419,5 +2420,60 @@
    }
   ]
  },
- "candidatos": []
+ "candidatos": [
+  {
+   "id": "3WEPv6Cg_vk",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Camara el Faro La Serena - Live Cam"
+  },
+  {
+   "id": "LPp8giPK3dE",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Camara el Faro La Serena - Live Cam"
+  },
+  {
+   "id": "mXJRFGHATaw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro La Serena Chile - Gentileza Municipalidad La Serena #marejadas"
+  },
+  {
+   "id": "RdfZX_ChX3E",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "Cámara en Vivo y Directo desde Faro Monumental La Serena, Chile"
+  },
+  {
+   "id": "FYvuAl83yys",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "🔴#EpicentroCam | CÁMARA EN VIVO DESDE VIÑA DEL MAR"
+  },
+  {
+   "id": "zbV46DoxI5M",
+   "estado": "no_en_vivo",
+   "embebible": false,
+   "titulo": "[GRABADO] Viña del Mar 🇨🇱 Cámara urbana | Chile Live Webcam 15-16 de Julio 2026"
+  },
+  {
+   "id": "UgakTDFKMuM",
+   "estado": "no_en_vivo",
+   "embebible": false,
+   "titulo": "Viña del Mar EN VIVO 🇨🇱 Cámara urbana | Chile Live Webcam"
+  },
+  {
+   "id": "LTpchFWkkBU",
+   "estado": "desconocido",
+   "embebible": true,
+   "titulo": "LIVE | Cartagena en Vivo | Walking Tour por la Ciudad Amurallada | GuíaPorColombia"
+  },
+  {
+   "id": "jVO8hgKO1Iw",
+   "estado": "no_en_vivo",
+   "embebible": true,
+   "titulo": "Apukka Resort Rovaniemi - Live Aurora Cam by Aurora Alert Realtime"
+  }
+ ]
 }
